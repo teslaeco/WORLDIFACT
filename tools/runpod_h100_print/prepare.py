@@ -73,15 +73,17 @@ def prompt_text():
 def prefix():return f'jobs/{SCOPE}/{JOB_ID}/'
 
 
-def openai(path,body):
+def openai(path,body,*,response_timeout_seconds=300):
     """One bounded POST, no redirects or retries, no request/error-body logging."""
     require(path in ('/responses/input_tokens','/responses') and type(body) is dict,'UNAPPROVED_ASTRA_OPERATION')
+    require(integer(response_timeout_seconds,1,600),'ASTRA_RESPONSE_TIMEOUT_LIMIT')
     key=os.environ.get('OPENAI_API_KEY','')
     require(len(key)>=12 and not re.search(r'\s',key),'ASTRA_SECRET_MISSING')
     request=urllib.request.Request('https://api.openai.com/v1'+path,method='POST',
         data=json.dumps(body).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key})
     try:
-        with urllib.request.build_opener(NoRedirect()).open(request,timeout=300 if path=='/responses' else 60) as response:
+        with urllib.request.build_opener(NoRedirect()).open(request,
+                timeout=response_timeout_seconds if path=='/responses' else 60) as response:
             raw=response.read(262145)
             require(len(raw)<=262144,'ASTRA_RESPONSE_TOO_LARGE')
             return json.loads(raw)
@@ -374,6 +376,38 @@ def job_from_response(cfg,response,now_ms):
         return job_from_plan(cfg,json.loads(texts[0]),response['id'],now_ms)
     except Refused:raise
     except Exception:raise Refused('PLANNER_STRICT_OUTPUT_INVALID') from None
+
+
+def validate_planner_claim(cfg,claim,prompt_sha256):
+    specs={item['name']:item for item in cfg['images']}
+    require(type(claim) is dict and claim.get('batch')==BATCH and claim.get('jobId')==JOB_ID
+        and claim.get('scope')==SCOPE and claim.get('sourceManifestSha256')==cfg['sourceManifestSha256']
+        and claim.get('reviewManifestSha256')==cfg['reviewManifestSha256']
+        and claim.get('printProfile')==cfg['printProfile']
+        and claim.get('image')==cfg['image'] and claim.get('imageReceiptSha256')==cfg['imageReceiptSha256']
+        and claim.get('promptSha256')==prompt_sha256
+        and claim.get('sourceSha256')==specs['reference.png']['sha256']
+        and claim.get('fourViewSha256')==specs['original-fourview.png']['sha256']
+        and claim.get('maskSha256')==specs['mask.png']['sha256'],'ASTRA_SOURCE_BOUND_CLAIM_REQUIRED')
+
+
+def planner_selection_from_receipts(records,cfg,*,root=ROOT):
+    """Select a completed original or explicitly bound repaired plan, never pay."""
+    from tools.runpod_h100_print import resume_planner as resume
+    if records.get(resume.REPAIR_CLAIM) is not None or records.get(resume.REPAIR_RESPONSE) is not None:
+        chain=resume.validate_resume_receipts(records,cfg,root=root)
+        claim,_=resume.record(records,resume.REPAIR_CLAIM)
+        response,_=resume.record(records,resume.REPAIR_RESPONSE)
+        return {'claim':claim,'response':response,'plannerResume':chain}
+    claim,_=resume.record(records,'astra-dispatch-claim.json')
+    response,_=resume.record(records,'astra-response.json')
+    validate_planner_claim(cfg,claim,prompt_text()[1])
+    return {'claim':claim,'response':response,'plannerResume':None}
+
+
+def select_planner_response(store,cfg,*,root=ROOT):
+    from tools.runpod_h100_print import resume_planner as resume
+    return planner_selection_from_receipts(resume.read_records(store),cfg,root=root)
 
 
 def prepare(store,cfg,environment,*,wall=time.time,api=None):

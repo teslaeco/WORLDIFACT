@@ -28,7 +28,7 @@ from tools.runpod_owner_v3.execute import (
 from tools.runpod_h100_print.prepare import (
     BATCH,SCOPE,JOB_ID,SETTINGS,MAX_GPU_MICRO_USD,IMAGE_NAMES,SHA,RUN_ID,
     config,checked_config,trusted_context,prefix,read_json,image_bytes,budget,
-    job_from_plan,job_from_response,verify_image_proof,prompt_text)
+    job_from_plan,job_from_response,verify_image_proof,prompt_text,select_planner_response)
 
 H100_POOL='HOPPER_80'
 ENDPOINT_NAME='WORLDIFACT-H100-PRINT-V1'
@@ -243,20 +243,16 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
         'VERIFIED_H100_IMAGE_RECEIPT_REQUIRED')
     prepared=read_json(store,p+'prepared-job.json')
     require(type(prepared) is dict,'PREPARED_JOB_REQUIRED')
-    expected=job_from_response(cfg,read_json(store,p+'astra-response.json'),int(wall()*1000))
+    selection=select_planner_response(store,cfg)
+    expected=job_from_response(cfg,selection['response'],int(wall()*1000))
     require({k:v for k,v in prepared.items() if k!='budget'}=={k:v for k,v in expected.items() if k!='budget'},
         'PREPARED_JOB_SOURCE_OR_PROFILE_CHANGED')
-    specs={item['name']:item for item in cfg['images']}
-    astra_claim=read_json(store,p+'astra-dispatch-claim.json')
-    require(type(astra_claim) is dict and astra_claim.get('jobId')==JOB_ID
-        and astra_claim.get('sourceManifestSha256')==cfg['sourceManifestSha256']
-        and astra_claim.get('reviewManifestSha256')==cfg['reviewManifestSha256']
-        and astra_claim.get('printProfile')==cfg['printProfile']
-        and astra_claim.get('image')==cfg['image'] and astra_claim.get('imageReceiptSha256')==cfg['imageReceiptSha256']
-        and astra_claim.get('promptSha256')==prompt_text()[1]
-        and astra_claim.get('sourceSha256')==specs['reference.png']['sha256']
-        and astra_claim.get('fourViewSha256')==specs['original-fourview.png']['sha256']
-        and astra_claim.get('maskSha256')==specs['mask.png']['sha256'],'ASTRA_SOURCE_BOUND_CLAIM_REQUIRED')
+    astra_claim=selection['claim'];planner_resume=selection['plannerResume']
+    if planner_resume is not None:
+        require(astra_claim.get('githubRunId')==run_id,'ASTRA_REPAIR_WORKFLOW_RUN_CHANGED')
+        review=read_json(store,p+'astra-review-receipt.json')
+        require(type(review) is dict and review.get('responseId')==selection['response']['id']
+            and review.get('plannerResume')==planner_resume,'ASTRA_REPAIR_REVIEW_RECEIPT_CHANGED')
     for key in ('operator-run-claim.json','operator-dispatch-claim.json','claim.json','result.json'):
         require(read_json(store,p+key) is None,'H100_JOB_ALREADY_CONSUMED_RECONCILE_ONLY')
     for name in IMAGE_NAMES:image_bytes(store,cfg,name)
@@ -267,7 +263,8 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
     require(store.create_json(p+'operator-run-claim.json',{'batch':BATCH,'jobId':JOB_ID,'scope':SCOPE,
         'image':cfg['image'],'imageReceiptSha256':cfg['imageReceiptSha256'],'sourceManifestSha256':cfg['sourceManifestSha256'],
         'reviewManifestSha256':cfg['reviewManifestSha256'],'printProfile':copy.deepcopy(job['printProfile']),
-        'name':ENDPOINT_NAME,'githubRunId':run_id,'fingerprint':fp}),'H100_RUN_ALREADY_CLAIMED')
+        'name':ENDPOINT_NAME,'githubRunId':run_id,'fingerprint':fp,
+        **({'plannerResume':planner_resume} if planner_resume is not None else {})}),'H100_RUN_ALREADY_CLAIMED')
     path=Path(state_path)
     proof={'batch':BATCH,'jobId':JOB_ID,'scope':SCOPE,'githubRunId':run_id,'image':cfg['image'],
         'sourceManifestSha256':cfg['sourceManifestSha256'],'reviewManifestSha256':cfg['reviewManifestSha256'],
@@ -276,6 +273,7 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
         'gpuReservedMicroUsd':MAX_GPU_MICRO_USD,'providerInvoiceCapAbsolute':False,
         'astraPromptSha256':astra_claim['promptSha256'],
         'customerRoutingChanged':False,'automaticRetryAllowed':False,'startedAtUnixMs':int(wall()*1000)}
+    if planner_resume is not None:proof['plannerResume']=planner_resume
     state=None;create_started=False;end=clock()+WALL_SECONDS;phase='ENDPOINT_SETUP'
     try:
         create_started=True

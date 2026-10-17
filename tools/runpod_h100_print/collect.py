@@ -71,6 +71,7 @@ BASE = frozenset(ARTIFACT_TYPES) - MAKE
 MAKE_BOUNDS_TOLERANCE_MM = .01
 RECEIPTS = (
     'astra-dispatch-claim.json', 'astra-response.json', 'astra-review-receipt.json', 'prepared-job.json',
+    'astra-repair-dispatch-claim.json', 'astra-repair-response.json',
     'operator-run-claim.json', 'operator-endpoint.json', 'operator-dispatch-claim.json',
     'operator-provider-job.json', 'operator-execution.json', 'operator-cleanup.json',
     'claim.json', 'result.json',
@@ -158,7 +159,7 @@ def unapproved_flags(value):
             unapproved_flags(item)
 
 
-def inspect_receipts(client, bucket, cfg):
+def inspect_receipts(client, bucket, cfg, *, root=ROOT):
     """Historical claims bind recovery; their old TTL cannot dispatch new work."""
     try:
         checked_review_binding(cfg)
@@ -171,13 +172,21 @@ def inspect_receipts(client, bucket, cfg):
         if value is not None:
             receipts[name] = value
             private['receipts/' + name] = raw
-    for name in ('astra-dispatch-claim.json', 'astra-review-receipt.json',
+    for name in ('astra-dispatch-claim.json', 'astra-repair-dispatch-claim.json', 'astra-review-receipt.json',
                  'operator-run-claim.json', 'operator-execution.json'):
         record = receipts.get(name)
         if record is not None:
             require(record.get('sourceManifestSha256') == cfg['sourceManifestSha256']
                     and record.get('reviewManifestSha256') == cfg['reviewManifestSha256']
                     and record.get('printProfile') == cfg['printProfile'], 'RECEIPT_REVIEW_BINDING_CHANGED')
+    planner_resume = None
+    if any(name in receipts for name in ('astra-repair-dispatch-claim.json', 'astra-repair-response.json')):
+        from tools.runpod_h100_print.resume_planner import validate_resume_receipts
+        raw_records = {name: private['receipts/' + name] for name in receipts}
+        try:
+            planner_resume = validate_resume_receipts(raw_records, cfg, root=root, allow_incomplete=True)
+        except PreparationRefused as error:
+            raise CollectionError(safe_error(error)) from None
     dispatch = receipts.get('operator-dispatch-claim.json')
     fp, job = None, None
     if dispatch is not None:
@@ -241,6 +250,11 @@ def inspect_receipts(client, bucket, cfg):
                     and type(final.get('makeArtifactsExported')) is bool
                     and final.get('makeStatus') in ('REFUSED', 'REVIEW_REQUIRED'),
                     'FINAL_PROVENANCE_INVALID')
+            if planner_resume is not None:
+                require(planner_resume['repairStatus'] == 'completed'
+                        and final['planner']['responseId'] == planner_resume['repairResponseId']
+                        and receipts.get('astra-review-receipt.json', {}).get('plannerResume') == planner_resume,
+                        'FINAL_REPAIR_PLANNER_PROVENANCE_CHANGED')
             expected = BASE | MAKE if final['makeArtifactsExported'] else BASE
             if final_names != expected:
                 issues.append('INCOMPLETE_SUCCESS_ARTIFACT_SET')
@@ -262,7 +276,7 @@ def inspect_receipts(client, bucket, cfg):
         issues.append('SUCCESS_CHECKPOINT_SET_MISMATCH')
     return {'state': state, 'fingerprint': fp, 'job': job, 'receipts': receipts,
             'artifacts': artifacts, 'privateReceipts': private, 'issues': issues,
-            'checkpointCount': len(checkpoint_names)}
+            'checkpointCount': len(checkpoint_names), 'plannerResume': planner_resume}
 
 
 def download(client, bucket, spec, target):
@@ -833,6 +847,8 @@ def collect(client, bucket, cfg, destination=OUT):
             'observed8KDetailClaimed': False, 'geometry8KClaimed': False,
             'gpuRequests': 0, 'astraRequests': 0, 'storageWrites': 0,
         }
+        if inspection['plannerResume'] is not None:
+            report['plannerResume'] = inspection['plannerResume']
         for name, raw in inspection['privateReceipts'].items():
             target = private / name
             target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

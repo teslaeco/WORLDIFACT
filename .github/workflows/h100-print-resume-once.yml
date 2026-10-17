@@ -1,0 +1,186 @@
+name: Complete the one truncated Astra plan with ultrafast before the first H100 attempt
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/h100-print-resume-once.yml'
+      - 'tools/runpod_h100_print/resume_planner.py'
+      - 'tools/runpod_h100_print/astra_repair_prompt.txt'
+      - 'tools/runpod_h100_print/prepare.py'
+      - 'tools/runpod_h100_print/execute.py'
+      - 'tools/runpod_h100_print/collect.py'
+      - 'tests/test_h100_print_*.py'
+      - 'ops/RUNPOD_H100_PRINT_PLANNER_RESUME_20261017.json'
+  push:
+    branches: [main]
+    paths: ['ops/RUNPOD_H100_PRINT_PLANNER_RESUME_20261017.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-print-20261017-v1
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Install CPU validation dependencies without provider credentials
+        run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Verify preserved attempt accounting, one GPU claim and publication boundaries
+        run: |
+          python -m unittest discover -s tests -p 'test_h100_print_*.py' -v
+          python -m py_compile tools/runpod_h100_print/resume_planner.py tools/runpod_h100_print/prepare.py tools/runpod_h100_print/execute.py tools/runpod_h100_print/collect.py
+  execute:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    timeout-minutes: 65
+    env:
+      # Historical H100 admission identity. The newly authorized Astra amount
+      # and ultrafast tier are bound by astraSpeedPolicy in the resume marker.
+      H100_PRINT_CONFIRMATION: H100-PRINT-ONE-MAX-4USD-GPU-0_8USD-ASTRA
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 0}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Install bounded CPU operator dependencies
+        run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Read the exact prior failed workflow without provider credentials
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/teslaeco/WORLDIFACT/actions/runs/39063719869 > "$RUNNER_TEMP/h100-prior-failed-run.json"
+      - name: Require a new resume marker and the exact first-attempt failure
+        id: activation
+        run: python tools/runpod_h100_print/resume_planner.py gate --prior-run "$RUNNER_TEMP/h100-prior-failed-run.json"
+      - name: Verify the unchanged successful image build and private registry destination
+        env:
+          GH_TOKEN: ${{ github.token }}
+          H100_BUILD_RUN_ID: ${{ steps.activation.outputs.build_run_id }}
+          H100_IMAGE_SOURCE: ${{ steps.activation.outputs.source_commit }}
+        run: |
+          set -euo pipefail
+          gh api "repos/teslaeco/WORLDIFACT/actions/runs/$H100_BUILD_RUN_ID" > "$RUNNER_TEMP/h100-image-build-run.json"
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          run=json.loads((Path(os.environ['RUNNER_TEMP'])/'h100-image-build-run.json').read_text())
+          assert str(run['id'])==os.environ['H100_BUILD_RUN_ID']
+          assert run['repository']['full_name']=='teslaeco/WORLDIFACT'
+          assert run['head_repository']['full_name']=='teslaeco/WORLDIFACT'
+          assert run['head_sha']==os.environ['H100_IMAGE_SOURCE']
+          assert run['head_branch']=='codex/h100-print-experiment-v1'
+          assert run['event']=='push' and run['run_attempt']==1
+          assert run['status']=='completed' and run['conclusion']=='success'
+          assert run['path'].split('@',1)[0]=='.github/workflows/h100-print-image.yml'
+          print('The same exact first-attempt private image build is verified; no paid request made.')
+          PY
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: h100-print-image-proof-${{ steps.activation.outputs.source_commit }}
+          run-id: ${{ steps.activation.outputs.build_run_id }}
+          repository: teslaeco/WORLDIFACT
+          github-token: ${{ github.token }}
+          path: h100-print-image-proof
+      - name: Match all baked worker and runtime bytes without rebuilding the image
+        run: python tools/runpod_h100_print/prepare.py --verify-image-proof
+      - name: Complete the plan once with requested ultrafast and the authorized 5 USD combined modeled allowance
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: python tools/runpod_h100_print/resume_planner.py prepare
+      - name: Dispatch the first and only H100 request after the completed source-bound plan
+        timeout-minutes: 44
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python tools/runpod_h100_print/execute.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h100-print-operator-${{ github.run_id }}
+          path: |
+            h100-print-local/*-receipt.json
+            h100-print-local/state.json
+          retention-days: 7
+          if-no-files-found: warn
+  cleanup:
+    needs: execute
+    if: always() && github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main'
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      H100_PRINT_CONFIRMATION: H100-PRINT-ONE-MAX-4USD-GPU-0_8USD-ASTRA
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r tools/runpod_worker/requirements.txt
+      - name: Independently reconcile and delete only the endpoint claimed by this resume run
+        timeout-minutes: 3
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python tools/runpod_h100_print/execute.py --cleanup
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h100-print-cleanup-${{ github.run_id }}
+          path: h100-print-local/cleanup-receipt.json
+          retention-days: 7
+          if-no-files-found: warn
+  collect:
+    needs: [execute, cleanup]
+    if: always() && github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main'
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Preserve both Astra attempts and seal actual complete or partial delivery after cleanup
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python tools/runpod_h100_print/collect.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h100-print-delivery-${{ github.run_id }}
+          path: h100-print-delivery/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error

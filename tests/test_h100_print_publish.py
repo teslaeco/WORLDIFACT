@@ -20,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tests'))
 from tools.runpod_h100_print import publish as publication
+from tools.runpod_h100_print import resume_planner as planner_resume
 import test_h100_print_collect as recovery_fixtures
+from test_h100_print_planner_resume import PlannerResumeFixture
 
 
 def encode(value):
@@ -128,6 +130,7 @@ class H100PrintPublishTests(unittest.TestCase):
             'runActivationSha256': publication.digest(run_raw), 'image': cfg['image'],
             'imageSourceCommit': cfg['imageSourceCommit'], 'imageBuildRunId': cfg['imageBuildRunId'],
             'imageReceiptSha256': 'd' * 64, 'executionRunId': '23456', 'executionSourceCommit': 'e' * 40,
+            'plannerResume': None,
             'resultSha256': publication.digest(raw_final), 'evidenceFiles': metadata(publication.EVIDENCE_NAMES),
             'assets': metadata(selected), 'viewerFiles': viewer_specs, 'qa': actual_qa,
             'galleryEntry': {'name': publication.GALLERY_FILE, 'bytes': gallery.stat().st_size,
@@ -313,6 +316,204 @@ class H100PrintPublishTests(unittest.TestCase):
                 publication.validate_workflow_run({**value, key: invalid}, marker, 'image')
         with self.assertRaisesRegex(ValueError, 'PUBLICATION_REVIEW_PRECEDES_COMPLETED_RUN'):
             publication.validate_workflow_run({**value, 'updated_at': '2026-10-17T02:00:00Z'}, marker, 'image')
+
+    def resume_metadata_fixture(self, root):
+        """Synthetic review metadata; no provider response or model success is invented."""
+        root = Path(root)
+        for relative in (publication.SOURCE, publication.REVIEW, publication.RUN, planner_resume.PROMPT):
+            target = root / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / relative, target)
+        cfg = publication.config(root / publication.SOURCE, root / publication.RUN,
+                                 review_path=root / publication.REVIEW, allow_expired=True)
+        activation = {'schemaVersion': 1, 'id': publication.EXPERIMENT_ID, 'enabled': True,
+            'sourceManifestSha256': cfg['sourceManifestSha256'], 'reviewManifestSha256': cfg['reviewManifestSha256'],
+            'image': planner_resume.FIXED_IMAGE, 'imageReceiptSha256': planner_resume.FIXED_IMAGE_PROOF,
+            'priorExecutionRunId': publication.PRIOR_EXECUTION_RUN,
+            'priorExecutionSourceCommit': publication.PRIOR_EXECUTION_SOURCE,
+            'priorDispatchClaimSha256': publication.PRIOR_DISPATCH_SHA256,
+            'priorResponseSha256': publication.PRIOR_RESPONSE_SHA256,
+            'priorResponseId': planner_resume.PRIOR_RESPONSE_ID,
+            'repairPromptSha256': publication.file_digest(root / planner_resume.PROMPT),
+            'astraSpeedPolicy': {'serviceTier': 'ultrafast', 'maxOutputTokens': 12000,
+                'responseTimeoutSeconds': 600, 'totalModeledMicroUsd': 5000000,
+                'inputMicroUsdPerToken': 75, 'outputMicroUsdPerToken': 300,
+                'approvedAt': '2026-10-17T20:25:49Z'}}
+        raw = encode(activation)
+        (root / publication.RESUME).write_bytes(raw)
+        chain = {'activationSha256': publication.digest(raw),
+            'priorExecutionRunId': publication.PRIOR_EXECUTION_RUN,
+            'priorExecutionSourceCommit': publication.PRIOR_EXECUTION_SOURCE,
+            'priorDispatchClaimSha256': publication.PRIOR_DISPATCH_SHA256,
+            'priorResponseSha256': publication.PRIOR_RESPONSE_SHA256,
+            'priorResponseId': planner_resume.PRIOR_RESPONSE_ID, 'priorConservativeMicroUsd': 535680,
+            'repairDispatchClaimSha256': 'f' * 64, 'repairResponseSha256': 'a' * 64,
+            'repairResponseId': 'resp_offline_repair_fixture', 'repairStatus': 'completed',
+            'repairPromptSha256': activation['repairPromptSha256'], 'repairConservativeMicroUsd': 510000,
+            'combinedConservativeMicroUsd': 1045680, 'combinedModeledMaximumMicroUsd': 4295280,
+            'astraSpeedPolicy': copy.deepcopy(activation['astraSpeedPolicy']),
+            'requestedServiceTier': 'ultrafast', 'observedServiceTier': 'ultrafast', 'ultrafastObserved': True,
+            'attempts': [{'ordinal': 1, 'fixtureOnly': True}, {'ordinal': 2, 'fixtureOnly': True}]}
+        marker = {'plannerResume': chain, 'imageReceiptSha256': planner_resume.FIXED_IMAGE_PROOF,
+                  'executionRunId': '45678', 'executionSourceCommit': 'e' * 40}
+        return cfg, marker, chain
+
+    def test_resume_marker_binds_frozen_attempt_and_cumulative_allowance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cfg, marker, chain = self.resume_metadata_fixture(root)
+            self.assertEqual(publication.validate_planner_resume(marker, root, cfg), chain)
+            for field, invalid, error in (
+                ('activationSha256', '0' * 64, 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
+                ('priorExecutionRunId', '11111', 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
+                ('priorDispatchClaimSha256', '0' * 64, 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
+                ('priorResponseSha256', '0' * 64, 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
+                ('priorConservativeMicroUsd', 0, 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
+                ('repairStatus', 'incomplete', 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
+                ('combinedConservativeMicroUsd', 510000, 'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED'),
+                ('combinedModeledMaximumMicroUsd', 5000001, 'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED'),
+                ('astraSpeedPolicy', {**chain['astraSpeedPolicy'], 'totalModeledMicroUsd': 9000000},
+                 'PUBLICATION_ASTRA_SPEED_POLICY_CHANGED'),
+                ('requestedServiceTier', 'default', 'PUBLICATION_ASTRA_SPEED_POLICY_CHANGED'),
+                ('observedServiceTier', 'unrecognized-value', 'PUBLICATION_ASTRA_OBSERVED_TIER_CHANGED'),
+                ('ultrafastObserved', False, 'PUBLICATION_ASTRA_OBSERVED_TIER_CHANGED'),
+            ):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, error):
+                    publication.validate_planner_resume({**marker, 'plannerResume': {**chain, field: invalid}}, root, cfg)
+            for observed in ('default', 'unknown'):
+                with self.subTest(observed=observed):
+                    downgraded = {**chain, 'observedServiceTier': observed, 'ultrafastObserved': False}
+                    self.assertEqual(publication.validate_planner_resume(
+                        {**marker, 'plannerResume': downgraded}, root, cfg), downgraded)
+            with self.assertRaisesRegex(ValueError, 'FAILED_PRIOR_RUN_CANNOT_BE_PUBLICATION_EXECUTION'):
+                publication.validate_planner_resume({**marker, 'executionRunId': publication.PRIOR_EXECUTION_RUN}, root, cfg)
+            (root / planner_resume.PROMPT).write_text('changed compact prompt')
+            with self.assertRaisesRegex(planner_resume.Refused, 'ASTRA_REPAIR_PROMPT_CHANGED'):
+                publication.validate_planner_resume(marker, root, cfg)
+
+    def test_activated_resume_cannot_be_silently_dropped_from_publication(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            self.assertIsNone(publication.validate_planner_resume({'plannerResume': None}, root))
+            (root / publication.RESUME).parent.mkdir(parents=True)
+            (root / publication.RESUME).write_text('{}')
+            with self.assertRaisesRegex(ValueError, 'ACTIVATED_PLANNER_RESUME_PROVENANCE_REQUIRED'):
+                publication.validate_planner_resume({'plannerResume': None}, root)
+
+    def test_only_bound_successful_resume_can_follow_the_actual_failed_workflow(self):
+        marker = {'executionRunId': '45678', 'executionSourceCommit': 'e' * 40,
+                  'plannerResume': {'priorExecutionRunId': publication.PRIOR_EXECUTION_RUN,
+                                    'priorExecutionSourceCommit': publication.PRIOR_EXECUTION_SOURCE},
+                  'publicationReview': {'reviewedAt': '2026-10-17T21:00:00Z'}}
+        run = {'id': 45678, 'repository': {'full_name': 'teslaeco/WORLDIFACT'},
+               'head_repository': {'full_name': 'teslaeco/WORLDIFACT'}, 'head_sha': 'e' * 40,
+               'path': '.github/workflows/h100-print-resume-once.yml', 'head_branch': 'main',
+               'event': 'push', 'run_attempt': 1, 'status': 'completed', 'conclusion': 'success',
+               'created_at': '2026-10-17T20:00:00Z', 'updated_at': '2026-10-17T20:40:00Z'}
+        prior = {**run, 'id': int(publication.PRIOR_EXECUTION_RUN),
+                 'head_sha': publication.PRIOR_EXECUTION_SOURCE,
+                 'path': '.github/workflows/h100-print-execute-once.yml', 'conclusion': 'failure',
+                 'updated_at': '2026-10-17T19:47:07Z'}
+        publication.validate_workflow_run(run, marker, 'execution')
+        publication.validate_prior_execution_run(prior, marker, run)
+        for field, invalid in (('path', '.github/workflows/h100-print-execute-once.yml'),
+                               ('run_attempt', 2), ('run_attempt', True), ('conclusion', 'failure'),
+                               ('head_sha', publication.PRIOR_EXECUTION_SOURCE)):
+            with self.subTest(resume=field), self.assertRaisesRegex(ValueError, 'SUCCESSFUL_SOURCE_BOUND_WORKFLOW_REQUIRED'):
+                publication.validate_workflow_run({**run, field: invalid}, marker, 'execution')
+        for field, invalid in (('id', 11111), ('head_sha', 'a' * 40), ('conclusion', 'success'),
+                               ('run_attempt', 2), ('run_attempt', True), ('head_repository', {'full_name': 'other/fork'})):
+            with self.subTest(prior=field), self.assertRaisesRegex(ValueError, 'EXACT_PRIOR_FAILED_WORKFLOW_REQUIRED'):
+                publication.validate_prior_execution_run({**prior, field: invalid}, marker, run)
+        with self.assertRaisesRegex(ValueError, 'PRIOR_FAILURE_MUST_PRECEDE_RESUME_AND_REVIEW'):
+            publication.validate_prior_execution_run({**prior, 'updated_at': '2026-10-17T20:10:00Z'}, marker, run)
+        with self.assertRaisesRegex(ValueError, 'SUCCESSFUL_SOURCE_BOUND_WORKFLOW_REQUIRED'):
+            publication.validate_workflow_run(run, {**marker, 'plannerResume': None}, 'execution')
+
+    def test_resume_chain_is_rechecked_from_raw_receipts_before_gpu_and_cleanup_acceptance(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cfg, client, marker, *_ = self.fixture(root)
+            chain = {'fixtureOnly': True, 'repairResponseId': 'resp_test_repair'}
+            marker['plannerResume'] = chain
+            for name in ('operator-run-claim.json', 'operator-execution.json'):
+                value = json.loads(client.objects[name][0])
+                value['plannerResume'] = copy.deepcopy(chain)
+                client.objects[name] = (encode(value), 'application/json', {})
+            for name in publication.PLANNER_RECEIPTS:
+                client.objects[name] = (encode({'fixtureOnly': True, 'githubRunId': marker['executionRunId']}), 'application/json', {})
+            # The pure helper's actual raw-response/cost gates are tested in
+            # test_h100_print_planner_resume.py. This test isolates the publication
+            # boundary and proves resumed execution still passes every GPU and
+            # cleanup check, with no mocked asset or provider implementation.
+            with patch.object(publication, 'resumed_planner_evidence', return_value=chain) as reader:
+                publication.verify_receipts(client, marker, cfg, root=root)
+                self.assertEqual(set(reader.call_args.args[0]), set(publication.PLANNER_RECEIPTS))
+                self.assertTrue(all(type(raw) is bytes for raw in reader.call_args.args[0].values()))
+                claim = json.loads(client.objects['operator-run-claim.json'][0])
+                claim['plannerResume'] = None
+                client.objects['operator-run-claim.json'] = (encode(claim), 'application/json', {})
+                with self.assertRaisesRegex(ValueError, 'OPERATOR_AND_PUBLICATION_PLANNER_RESUME_DIFFER'):
+                    publication.verify_receipts(client, marker, cfg, root=root)
+                claim['plannerResume'] = chain
+                client.objects['operator-run-claim.json'] = (encode(claim), 'application/json', {})
+                cleanup = json.loads(client.objects['operator-cleanup.json'][0])
+                cleanup['cleanup']['deleted'] = False
+                client.objects['operator-cleanup.json'] = (encode(cleanup), 'application/json', {})
+                with self.assertRaisesRegex(ValueError, 'H100_ENDPOINT_CLEANUP_NOT_CONFIRMED'):
+                    publication.verify_receipts(client, marker, cfg, root=root)
+                del client.objects['astra-response.json']
+                with self.assertRaisesRegex(ValueError, 'DURABLE_PLANNER_RESUME_PROVENANCE_MISSING'):
+                    publication.verify_receipts(client, marker, cfg, root=root)
+
+    def test_raw_resume_evidence_uses_real_cpu_validator_and_preserves_both_attempt_costs(self):
+        # The fixture supplies synthetic API responses and patches their pinned
+        # hashes only inside its context. Publication runs the real receipt and
+        # cost validators; no network, paid API, or customer output is involved.
+        with PlannerResumeFixture() as fixture:
+            fixture.mutate = lambda response: response.update(service_tier='default')
+            fixture.complete()
+            records = {name: fixture.store.values[publication.collect.PREFIX + name]
+                       for name in publication.PLANNER_RECEIPTS}
+            chain = publication.resumed_planner_evidence(records, fixture.cfg, fixture.root)
+            self.assertEqual(chain, fixture.chain())
+            self.assertEqual(chain['priorConservativeMicroUsd'], 535680)
+            self.assertEqual(chain['repairConservativeMicroUsd'], 510000)
+            self.assertEqual(chain['combinedConservativeMicroUsd'], 1045680)
+            self.assertEqual(chain['combinedModeledMaximumMicroUsd'], 4295280)
+            self.assertEqual(chain['requestedServiceTier'], 'ultrafast')
+            self.assertEqual(chain['observedServiceTier'], 'default')
+            self.assertFalse(chain['ultrafastObserved'])
+            self.assertEqual(chain['astraSpeedPolicy']['maxOutputTokens'], 12000)
+            self.assertEqual(chain['astraSpeedPolicy']['responseTimeoutSeconds'], 600)
+            self.assertEqual(chain['astraSpeedPolicy']['totalModeledMicroUsd'], 5000000)
+            self.assertEqual([attempt['status'] for attempt in chain['attempts']], ['incomplete', 'completed'])
+            self.assertEqual(len(fixture.calls), 2)
+
+            missing = {name: raw for name, raw in records.items() if name != 'astra-response.json'}
+            with self.assertRaisesRegex(ValueError, 'DURABLE_PLANNER_RESUME_PROVENANCE_MISSING'):
+                publication.resumed_planner_evidence(missing, fixture.cfg, fixture.root)
+            altered = {**records, 'astra-response.json': records['astra-response.json'] + b'\n'}
+            with self.assertRaisesRegex(planner_resume.Refused, 'ASTRA_RESUME_ORIGINAL_BYTES_CHANGED'):
+                publication.resumed_planner_evidence(altered, fixture.cfg, fixture.root)
+
+            response = json.loads(records['astra-repair-response.json'])
+            response['usage']['output_tokens'] = 12001
+            response['usage']['total_tokens'] = response['usage']['input_tokens'] + 12001
+            with self.assertRaisesRegex(planner_resume.Refused, 'ASTRA_RESUME_PROVIDER_USAGE_INVALID'):
+                publication.resumed_planner_evidence(
+                    {**records, 'astra-repair-response.json': encode(response)}, fixture.cfg, fixture.root)
+
+            review = json.loads(records['astra-review-receipt.json'])
+            review['plannerResume'] = {**chain, 'combinedConservativeMicroUsd': 510000}
+            with self.assertRaisesRegex(ValueError, 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED'):
+                publication.resumed_planner_evidence(
+                    {**records, 'astra-review-receipt.json': encode(review)}, fixture.cfg, fixture.root)
+            review = json.loads(records['astra-review-receipt.json'])
+            review['ultrafastObserved'] = True
+            with self.assertRaisesRegex(ValueError, 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED'):
+                publication.resumed_planner_evidence(
+                    {**records, 'astra-review-receipt.json': encode(review)}, fixture.cfg, fixture.root)
 
     def test_new_marker_must_be_only_added_file_in_real_git_history(self):
         with tempfile.TemporaryDirectory() as folder:

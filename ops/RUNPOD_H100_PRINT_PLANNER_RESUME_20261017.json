@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "h100-print-20261017-v1",
+  "enabled": true,
+  "sourceManifestSha256": "bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3",
+  "reviewManifestSha256": "1a3c1a1576ec499f07c164c4ae159a554d2e19bdc64b20a063cae8bb36e83ffd",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc",
+  "imageReceiptSha256": "9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7",
+  "priorExecutionRunId": "39063719869",
+  "priorExecutionSourceCommit": "6a1d2b48aae6318c40a8c8f2946641e3f38b8119",
+  "priorDispatchClaimSha256": "efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4",
+  "priorResponseSha256": "311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2",
+  "priorResponseId": "resp_066eab3560133f1d016ad3d0220a5487d281fa303f400a0f66",
+  "repairPromptSha256": "fa0c8f0ad1e9570829816d1504c7aafd51ad6fe66e5b7a30aeae0940d9268ca3",
+  "astraSpeedPolicy": {
+    "serviceTier": "ultrafast",
+    "maxOutputTokens": 12000,
+    "responseTimeoutSeconds": 600,
+    "totalModeledMicroUsd": 5000000,
+    "inputMicroUsdPerToken": 75,
+    "outputMicroUsdPerToken": 300,
+    "approvedAt": "2026-10-17T20:25:49Z"
+  }
+}
