@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from tools.runpod_h100_print import collect
 from tools.runpod_h100_print.prepare import config, verify_image_proof
+from tools.runpod_h100_print.resume_planner import resume_config, validate_resume_receipts
 from tools.runpod_h100_print.transfer import (
     EXPERIMENT_ID, FIXED_SCOPE, FIXED_JOB_ID, configured_client, STORAGE_BUCKET,
 )
@@ -38,6 +39,23 @@ MARKER = 'ops/RUNPOD_H100_PRINT_PUBLISH_20261017.json'
 SOURCE = 'ops/RUNPOD_H100_PRINT_20261017.json'
 REVIEW = 'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
 RUN = 'ops/RUNPOD_H100_PRINT_RUN_20261017.json'
+RESUME = 'ops/RUNPOD_H100_PRINT_PLANNER_RESUME_20261017.json'
+PRIOR_EXECUTION_RUN = '39063719869'
+PRIOR_EXECUTION_SOURCE = '6a1d2b48aae6318c40a8c8f2946641e3f38b8119'
+PRIOR_DISPATCH_SHA256 = 'efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4'
+PRIOR_RESPONSE_SHA256 = '311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2'
+PRIOR_ASTRA_MICRO_USD = 535680
+MAX_COMBINED_ASTRA_MICRO_USD = 800000
+PLANNER_RECEIPTS = ('astra-dispatch-claim.json', 'astra-response.json',
+                    'astra-repair-dispatch-claim.json', 'astra-repair-response.json',
+                    'astra-review-receipt.json')
+PLANNER_RESUME_FIELDS = (
+    'activationSha256', 'priorExecutionRunId', 'priorExecutionSourceCommit',
+    'priorDispatchClaimSha256', 'priorResponseSha256', 'priorResponseId', 'priorConservativeMicroUsd',
+    'repairDispatchClaimSha256', 'repairResponseSha256', 'repairResponseId', 'repairStatus',
+    'repairPromptSha256', 'repairConservativeMicroUsd', 'combinedConservativeMicroUsd',
+    'combinedModeledMaximumMicroUsd', 'attempts',
+)
 MIB = 1024 * 1024
 PART_BYTES = 20 * MIB  # Below the host's 25 MiB individual static-asset limit.
 MAX_MODEL = 512 * MIB
@@ -168,7 +186,8 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
     keys(marker, ('schemaVersion', 'id', 'enabled', 'scope', 'jobId', 'reviewedCodeCommit',
         'sourceManifestSha256', 'reviewManifestSha256', 'runActivationSha256', 'image', 'imageSourceCommit', 'imageBuildRunId',
         'imageReceiptSha256', 'executionRunId', 'executionSourceCommit', 'resultSha256', 'evidenceFiles',
-        'assets', 'viewerFiles', 'galleryEntry', 'publicationReview', 'display', 'qa'), 'PUBLICATION_MARKER_FIELDS_INVALID')
+        'assets', 'viewerFiles', 'galleryEntry', 'publicationReview', 'display', 'qa', 'plannerResume'),
+        'PUBLICATION_MARKER_FIELDS_INVALID')
     require(marker['schemaVersion'] == 1 and marker['enabled'] is True and marker['id'] == EXPERIMENT_ID
             and marker['scope'] == FIXED_SCOPE and marker['jobId'] == FIXED_JOB_ID, 'PUBLICATION_IDENTITY_CHANGED')
     for key in ('reviewedCodeCommit', 'imageSourceCommit', 'executionSourceCommit'):
@@ -187,6 +206,7 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
             and all(marker[key] == activation.get(key) for key in
                 ('id', 'sourceManifestSha256', 'reviewManifestSha256', 'image', 'imageSourceCommit', 'imageBuildRunId'))
             and activation.get('enabled') is True, 'PUBLICATION_IMAGE_BINDING_CHANGED')
+    validate_planner_resume(marker, viewer_root)
     selected = specs(marker['assets'], PUBLIC_BASE | PUBLIC_MAKE, exact=False)
     require(set(selected) in (PUBLIC_BASE, PUBLIC_BASE | PUBLIC_MAKE), 'PUBLIC_DERIVATIVE_SET_INCOMPLETE')
     specs(marker['evidenceFiles'], EVIDENCE_NAMES)
@@ -214,6 +234,60 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
     keys(marker['qa'], ('game', 'make'), 'SELECTED_QA_REQUIRED')
     collect.unapproved_flags(marker['qa'])
     return selected
+
+
+def validate_planner_resume(marker, root, cfg=None):
+    """Bind one explicit completion to the frozen failed first planner attempt."""
+    value = marker['plannerResume']
+    resume_path = Path(root) / RESUME
+    if value is None:
+        require(not resume_path.exists(), 'ACTIVATED_PLANNER_RESUME_PROVENANCE_REQUIRED')
+        return None
+    keys(value, PLANNER_RESUME_FIELDS, 'PUBLICATION_PLANNER_RESUME_FIELDS_INVALID')
+    cfg = dict(cfg or config(Path(root) / SOURCE, Path(root) / RUN,
+                             review_path=Path(root) / REVIEW, allow_expired=True))
+    cfg['imageReceiptSha256'] = marker['imageReceiptSha256']
+    activation = resume_config(cfg, root=Path(root))
+    for key in ('activationSha256', 'priorDispatchClaimSha256', 'priorResponseSha256',
+                'repairDispatchClaimSha256', 'repairResponseSha256', 'repairPromptSha256'):
+        require(type(value[key]) is str and SHA.fullmatch(value[key]), 'PUBLICATION_PLANNER_HASH_INVALID')
+    pinned = {'activationSha256': activation['activationSha256'],
+              'priorExecutionRunId': PRIOR_EXECUTION_RUN, 'priorExecutionSourceCommit': PRIOR_EXECUTION_SOURCE,
+              'priorDispatchClaimSha256': PRIOR_DISPATCH_SHA256, 'priorResponseSha256': PRIOR_RESPONSE_SHA256,
+              'priorResponseId': activation['priorResponseId'], 'repairPromptSha256': activation['repairPromptSha256'],
+              'priorConservativeMicroUsd': PRIOR_ASTRA_MICRO_USD, 'repairStatus': 'completed'}
+    require(all(value[key] == expected for key, expected in pinned.items())
+            and all(activation.get(key) == expected for key, expected in pinned.items()
+                    if key not in ('priorConservativeMicroUsd', 'repairStatus')),
+            'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED')
+    require(marker['executionRunId'] != PRIOR_EXECUTION_RUN
+            and marker['executionSourceCommit'] != PRIOR_EXECUTION_SOURCE,
+            'FAILED_PRIOR_RUN_CANNOT_BE_PUBLICATION_EXECUTION')
+    require(type(value['repairResponseId']) is str and re.fullmatch(r'resp_[A-Za-z0-9_-]{1,120}', value['repairResponseId'])
+            and value['repairResponseId'] != value['priorResponseId'], 'DISTINCT_COMPLETED_PLANNER_RESPONSE_REQUIRED')
+    costs = ('priorConservativeMicroUsd', 'repairConservativeMicroUsd',
+             'combinedConservativeMicroUsd', 'combinedModeledMaximumMicroUsd')
+    require(all(type(value[key]) is int and 0 <= value[key] <= MAX_COMBINED_ASTRA_MICRO_USD for key in costs)
+            and value['combinedConservativeMicroUsd'] == value['priorConservativeMicroUsd'] + value['repairConservativeMicroUsd']
+            and value['combinedConservativeMicroUsd'] <= value['combinedModeledMaximumMicroUsd'] <= MAX_COMBINED_ASTRA_MICRO_USD,
+            'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED')
+    require(type(value['attempts']) is list and len(value['attempts']) == 2
+            and all(type(item) is dict for item in value['attempts']), 'EXACT_TWO_PLANNER_ATTEMPTS_REQUIRED')
+    return value
+
+
+def resumed_planner_evidence(records, cfg, root):
+    """Validate raw preserved attempts; provider bodies never enter public assets."""
+    require(all(type(records.get(name)) is bytes for name in PLANNER_RECEIPTS),
+            'DURABLE_PLANNER_RESUME_PROVENANCE_MISSING')
+    configured = dict(cfg)
+    configured['imageReceiptSha256'] = json_file(Path(root) / RESUME, 65536)['imageReceiptSha256']
+    chain = validate_resume_receipts(records, configured, root=Path(root))
+    review = collect.parse_json(records['astra-review-receipt.json'])
+    require(type(chain) is dict and chain.get('repairStatus') == 'completed'
+            and review.get('plannerResume') == chain and review.get('responseId') == chain.get('repairResponseId')
+            and review.get('status') == 'REVIEW_PLAN_PREPARED', 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED')
+    return chain
 
 
 def verify_gallery_entry(reviewed_root, marker, overlay=None):
@@ -267,6 +341,11 @@ def activation_gate(environment, root=ROOT):
         result = subprocess.run(['git', 'merge-base', '--is-ancestor', commit, before], cwd=root,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         require(result.returncode == 0, 'GENERATION_SOURCE_NOT_IN_REVIEWED_HISTORY')
+    if marker['plannerResume'] is not None:
+        result = subprocess.run(['git', 'merge-base', '--is-ancestor', PRIOR_EXECUTION_SOURCE,
+                                 marker['executionSourceCommit']], cwd=root,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(result.returncode == 0, 'PRIOR_FAILURE_NOT_IN_RESUME_HISTORY')
     return marker
 
 
@@ -275,18 +354,40 @@ def validate_workflow_run(value, marker, kind):
     image = kind == 'image'
     run_id = marker['imageBuildRunId' if image else 'executionRunId']
     source = marker['imageSourceCommit' if image else 'executionSourceCommit']
-    path = '.github/workflows/h100-print-image.yml' if image else '.github/workflows/h100-print-execute-once.yml'
+    path = '.github/workflows/h100-print-image.yml' if image else (
+        '.github/workflows/h100-print-resume-once.yml' if marker.get('plannerResume') is not None
+        else '.github/workflows/h100-print-execute-once.yml')
     require(type(value) is dict and str(value.get('id')) == run_id
             and value.get('repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
             and value.get('head_repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
             and value.get('head_sha') == source and type(value.get('path')) is str
             and value['path'].split('@', 1)[0] == path
             and value.get('head_branch') == ('codex/h100-print-experiment-v1' if image else 'main')
-            and value.get('event') == 'push' and value.get('run_attempt') == 1
+            and value.get('event') == 'push' and type(value.get('run_attempt')) is int and value['run_attempt'] == 1
             and value.get('status') == 'completed' and value.get('conclusion') == 'success',
             'SUCCESSFUL_SOURCE_BOUND_WORKFLOW_REQUIRED')
     require(timestamp(value.get('updated_at')) <= timestamp(marker['publicationReview']['reviewedAt']),
             'PUBLICATION_REVIEW_PRECEDES_COMPLETED_RUN')
+
+
+def validate_prior_execution_run(value, marker, resumed_run):
+    """Independently preserve the actual first-attempt failure instead of relabeling it."""
+    chain = marker.get('plannerResume')
+    require(type(chain) is dict, 'PUBLICATION_PLANNER_RESUME_REQUIRED')
+    require(type(value) is dict and str(value.get('id')) == PRIOR_EXECUTION_RUN
+            and chain.get('priorExecutionRunId') == PRIOR_EXECUTION_RUN
+            and value.get('repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
+            and value.get('head_repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
+            and value.get('head_sha') == PRIOR_EXECUTION_SOURCE
+            and chain.get('priorExecutionSourceCommit') == PRIOR_EXECUTION_SOURCE
+            and type(value.get('path')) is str
+            and value['path'].split('@', 1)[0] == '.github/workflows/h100-print-execute-once.yml'
+            and value.get('head_branch') == 'main' and value.get('event') == 'push'
+            and type(value.get('run_attempt')) is int and value['run_attempt'] == 1
+            and value.get('status') == 'completed'
+            and value.get('conclusion') == 'failure', 'EXACT_PRIOR_FAILED_WORKFLOW_REQUIRED')
+    require(timestamp(value.get('updated_at')) <= timestamp(resumed_run.get('created_at'))
+            <= timestamp(marker['publicationReview']['reviewedAt']), 'PRIOR_FAILURE_MUST_PRECEDE_RESUME_AND_REVIEW')
 
 
 def metadata_spec(relative, item):
@@ -294,7 +395,7 @@ def metadata_spec(relative, item):
             'sha256': item['sha256'], 'mime': collect.ARTIFACT_TYPES[relative]}
 
 
-def verify_receipts(client, marker, cfg):
+def verify_receipts(client, marker, cfg, *, root=ROOT):
     names = ('result.json', 'operator-run-claim.json', 'operator-execution.json', 'operator-cleanup.json')
     receipts, raw = {}, {}
     for name in names:
@@ -323,6 +424,22 @@ def verify_receipts(client, marker, cfg):
             and claim.get('sourceManifestSha256') == marker['sourceManifestSha256']
             and claim.get('imageReceiptSha256') == marker['imageReceiptSha256']
             and execution.get('status') == 'EXPORTED_REVIEW_REQUIRED', 'COMPLETED_OPERATOR_EXECUTION_REQUIRED')
+    if marker.get('plannerResume') is not None:
+        planner_raw = {}
+        for name in PLANNER_RECEIPTS:
+            value, raw_value = collect.get_json(client, STORAGE_BUCKET, name)
+            require(value is not None, 'DURABLE_PLANNER_RESUME_PROVENANCE_MISSING')
+            planner_raw[name] = raw_value
+        chain = resumed_planner_evidence(planner_raw, cfg, root)
+        require(chain == marker['plannerResume'] and claim.get('plannerResume') == chain
+                and execution.get('plannerResume') == chain, 'OPERATOR_AND_PUBLICATION_PLANNER_RESUME_DIFFER')
+        for name in ('astra-repair-dispatch-claim.json', 'astra-review-receipt.json'):
+            planner_receipt = collect.parse_json(planner_raw[name])
+            require(planner_receipt.get('githubRunId') == marker['executionRunId'],
+                    'PLANNER_RESUME_EXECUTION_RUN_CHANGED')
+    else:
+        require(claim.get('plannerResume') is None and execution.get('plannerResume') is None,
+                'RESUMED_EXECUTION_REQUIRES_EXPLICIT_PUBLICATION_PROVENANCE')
     require(all(execution.get(key) == final.get(key) for key in ('gpuEvidence', 'textureEvidence', 'gameTextureEvidence')),
             'EXECUTION_AND_FINAL_GPU_OR_TEXTURE_EVIDENCE_DIFFER')
     identity, deleted = cleanup.get('identity', {}), cleanup.get('cleanup', {})
@@ -556,7 +673,7 @@ def public_inventory(root):
 def build_package(client, marker, cfg, destination, viewer_root=ROOT):
     destination = Path(destination)
     require(not destination.exists() and not destination.is_symlink(), 'PUBLIC_PACKAGE_ALREADY_EXISTS')
-    final, artifacts = verify_receipts(client, marker, cfg)
+    final, artifacts = verify_receipts(client, marker, cfg, root=viewer_root)
     selected = specs(marker['assets'], PUBLIC_BASE | PUBLIC_MAKE, exact=False)
     private_evidence = specs(marker['evidenceFiles'], EVIDENCE_NAMES)
     try:
@@ -588,6 +705,7 @@ def build_package(client, marker, cfg, destination, viewer_root=ROOT):
             'reviewedCodeCommit': marker['reviewedCodeCommit'], 'image': marker['image'],
             'reviewManifestSha256': marker['reviewManifestSha256'],
             'imageBuildRunId': marker['imageBuildRunId'], 'executionRunId': marker['executionRunId'],
+            'plannerResume': marker['plannerResume'],
             'applicationBase': BASE_COMMIT, 'ownerOverlay': OVERLAY_COMMIT,
             'files': inventory, 'privateSourcesPublished': False, 'paidGenerationCalls': 0,
             **{flag: False for flag in collect.APPROVALS}}
@@ -734,12 +852,20 @@ def verify_live(root, expected, *, opener=None):
         **{flag: False for flag in collect.APPROVALS}}
 
 
-def derive_local(private_root, cfg):
+def derive_local(private_root, cfg, *, root=ROOT):
     """Produce review data from recovered bytes; never manufacture acceptance."""
     private_root = Path(private_root)
     final_path = private_root / 'receipts/result.json'
     final = json_file(final_path)
     require(final.get('state') == 'REVIEW_REQUIRED', 'SUCCESSFUL_RECOVERED_RESULT_REQUIRED')
+    planner_resume = None
+    if (Path(root) / RESUME).exists():
+        raw_receipts = {}
+        for name in PLANNER_RECEIPTS:
+            path = regular(private_root / 'receipts' / name)
+            require(1 <= path.stat().st_size <= 262144, 'JSON_SIZE_LIMIT')
+            raw_receipts[name] = path.read_bytes()
+        planner_resume = resumed_planner_evidence(raw_receipts, cfg, root)
     artifacts = {collect.check_artifact(item): item for item in final['artifacts']}
     selected = PUBLIC_BASE | (PUBLIC_MAKE if final.get('makeArtifactsExported') else frozenset())
     paths, evidence = {}, {}
@@ -750,7 +876,7 @@ def derive_local(private_root, cfg):
         paths[name] = path
         evidence[name] = collect.validate_file(path, name, cfg)
     metadata = lambda names: [{'name': name, 'bytes': artifacts[name]['bytes'], 'sha256': artifacts[name]['sha256']} for name in sorted(names)]
-    return {'resultSha256': file_digest(final_path), 'assets': metadata(selected),
+    return {'resultSha256': file_digest(final_path), 'assets': metadata(selected), 'plannerResume': planner_resume,
         'evidenceFiles': metadata(EVIDENCE_NAMES), 'qa': selected_qa(paths, evidence, final, cfg, artifacts),
         'publicationReview': {'accepted': False, 'reviewedAt': None, 'reviewedBy': None,
                              'reviewedAssetSha256': [artifacts[name]['sha256'] for name in sorted(selected)]}}
@@ -767,6 +893,7 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--image-run', type=Path)
     parser.add_argument('--execution-run', type=Path)
+    parser.add_argument('--prior-run', type=Path)
     parser.add_argument('--private-root', type=Path)
     args = parser.parse_args()
     try:
@@ -778,18 +905,24 @@ def main():
                 with open(os.environ['GITHUB_OUTPUT'], 'a') as stream:
                     for key in ('imageBuildRunId', 'executionRunId'):
                         stream.write(key + '=' + marker[key] + '\n')
+                    stream.write('priorExecutionRunId=' + (PRIOR_EXECUTION_RUN if marker['plannerResume'] is not None else '') + '\n')
                     stream.write('imageArtifact=h100-print-image-proof-' + marker['imageSourceCommit'] + '\n')
             result = {'result': 'NEW_REVIEWED_PUBLICATION_ACTIVATION', 'id': EXPERIMENT_ID}
         elif args.command == 'runs':
             marker = activation_gate(os.environ, root)
             validate_workflow_run(json_file(args.image_run), marker, 'image')
-            validate_workflow_run(json_file(args.execution_run), marker, 'execution')
+            execution_run = json_file(args.execution_run)
+            validate_workflow_run(execution_run, marker, 'execution')
+            if marker['plannerResume'] is not None:
+                require(args.prior_run is not None, 'PRIOR_FAILED_WORKFLOW_RECEIPT_REQUIRED')
+                validate_prior_execution_run(json_file(args.prior_run), marker, execution_run)
             cfg = config(root / SOURCE, root / RUN, review_path=root / REVIEW, allow_expired=True)
             require(verify_image_proof(cfg, root / 'h100-print-image-proof/image-receipt.json', root)
                     == marker['imageReceiptSha256'], 'REVIEWED_IMAGE_RECEIPT_CHANGED')
             result = {'result': 'GENERATION_RUNS_AND_IMAGE_VERIFIED', 'gpuProvisionedByPublication': False}
         elif args.command == 'derive':
-            result = derive_local(args.private_root, config(root / SOURCE, root / RUN, review_path=root / REVIEW, allow_expired=True))
+            result = derive_local(args.private_root, config(root / SOURCE, root / RUN,
+                                  review_path=root / REVIEW, allow_expired=True), root=root)
         elif args.command == 'package':
             marker = activation_gate(os.environ, root)
             cfg = config(root / SOURCE, root / RUN, review_path=root / REVIEW, allow_expired=True)

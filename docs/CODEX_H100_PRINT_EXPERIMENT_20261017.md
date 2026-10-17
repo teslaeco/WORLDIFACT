@@ -41,9 +41,16 @@ extract Production secrets to a local machine or expose signed storage URLs.
    actual allocated H100 before loading model weights. The CUDA target must include
    SM90. Inspect the runtime GPU name, capability 9.0 and memory; a requested SKU
    or a successful CPU build is insufficient evidence.
-3. Run paid GPT-6 Astra once against the complete four-view source and frontal crop.
-   Use `tools/runpod_h100_print/astra_prompt.txt`, structured output and the pinned
-   source hash. Retain the real response ID and token usage. Its plan is review data;
+3. Preserve the original paid GPT-6 Astra review against the complete four-view
+   source and frontal crop. It used `tools/runpod_h100_print/astra_prompt.txt` and
+   ended with the recorded terminal `incomplete/max_output_tokens` response in
+   run 39063719869. Never relabel that response complete or reuse its partial JSON.
+   The separately activated `resume_planner.py` may perform one compact completion
+   using `astra_repair_prompt.txt`, the exact four-view source and the remaining
+   combined allowance. It must verify both original byte hashes, aggregate actual
+   usage and the absence of every GPU claim before making its new create-only
+   claim. Retain both real response IDs and token usage. A further incomplete or
+   ambiguous response stops before GPU. The successful plan remains review data;
    do not execute model-produced code or pretend it directly conditions TRELLIS.
 4. Run one image-conditioned TRELLIS.2 reconstruction at requested geometry
    resolution 1536, native PBR bake size 8192 and a 1,000,000-triangle export target.

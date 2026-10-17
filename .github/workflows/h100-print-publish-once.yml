@@ -5,11 +5,13 @@ on:
       - '.github/workflows/h100-print-publish-once.yml'
       - 'tools/runpod_h100_print/publish.py'
       - 'tools/runpod_h100_print/collect.py'
+      - 'tools/runpod_h100_print/resume_planner.py'
       - 'tests/test_h100_print_publish.py'
       - 'public/h100-print-experiment/**'
       - 'tests/h100-experiment-viewer.test.mjs'
       - 'src/pages/OwnerModelsPage.tsx'
       - 'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
+      - 'ops/RUNPOD_H100_PRINT_PLANNER_RESUME_20261017.json'
       - 'ops/RUNPOD_H100_PRINT_PUBLISH_20261017.json'
   push:
     branches: [main]
@@ -69,11 +71,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           IMAGE_BUILD_RUN: ${{ steps.activation.outputs.imageBuildRunId }}
           EXECUTION_RUN: ${{ steps.activation.outputs.executionRunId }}
+          PRIOR_EXECUTION_RUN: ${{ steps.activation.outputs.priorExecutionRunId }}
         run: |
           set -euo pipefail
           mkdir -m 700 "$RUNNER_TEMP/h100-publication"
           gh api "repos/teslaeco/WORLDIFACT/actions/runs/$IMAGE_BUILD_RUN" > "$RUNNER_TEMP/h100-publication/image-run.json"
           gh api "repos/teslaeco/WORLDIFACT/actions/runs/$EXECUTION_RUN" > "$RUNNER_TEMP/h100-publication/execution-run.json"
+          if [ -n "$PRIOR_EXECUTION_RUN" ]; then
+            gh api "repos/teslaeco/WORLDIFACT/actions/runs/$PRIOR_EXECUTION_RUN" > "$RUNNER_TEMP/h100-publication/prior-run.json"
+          fi
           test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
@@ -87,7 +93,8 @@ jobs:
         run: |
           python tools/runpod_h100_print/publish.py runs \
             --image-run "$RUNNER_TEMP/h100-publication/image-run.json" \
-            --execution-run "$RUNNER_TEMP/h100-publication/execution-run.json"
+            --execution-run "$RUNNER_TEMP/h100-publication/execution-run.json" \
+            --prior-run "$RUNNER_TEMP/h100-publication/prior-run.json"
       - name: Read only selected private derivatives and package their exact reviewed bytes
         working-directory: reviewed
         env:
@@ -246,6 +253,7 @@ jobs:
             'reviewManifestSha256':load('package-receipt.json')['reviewManifestSha256'],
             'imageBuildRunId':load('package-receipt.json')['imageBuildRunId'],
             'executionRunId':load('package-receipt.json')['executionRunId'],
+            'plannerResume':load('package-receipt.json')['plannerResume'],
             'publicationMarkerSha256':load('package-receipt.json')['publicationMarkerSha256'],
             'visualBrowserCheck':'PENDING','referenceImagesPublic':False}
           (root/'publication-live-receipt.json').write_text(json.dumps(report,indent=2)+'\n')
