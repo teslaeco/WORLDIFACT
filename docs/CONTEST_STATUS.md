@@ -29,3 +29,11 @@ Next: recover and independently rehash the real source files; inspect original r
 ## Previous evidence retained intact
 
 The entire previous ledger is retained byte-for-byte as [history/CONTEST_STATUS.before-actual-v3-recovery-20261017.md](history/CONTEST_STATUS.before-actual-v3-recovery-20261017.md), original blob bb43a2fd5478a80828cea559bf9f66596e9bd70f. Older PREPARING/no-stage2 statements there are historical and superseded by the evidence above, not current status.
+
+## OAuth brand ownership verification — 17 October 2026
+
+**VERIFIED (repository only):** Google Search Console issued `google3b6fe4cd02f9c7ef.html` for the WORLDIFACT URL-prefix property. Its exact 53-byte body was received from the owner and added at `public/google3b6fe4cd02f9c7ef.html`; an automated test asserts the issued bytes. The Vite public assets convention and Cloudflare `assets.directory=./dist` make the root path the intended published location.
+
+**BLOCKED (production verification):** The file is staged in a review branch and has not yet been deployed to `https://worldifact.xodobrox.workers.dev/google3b6fe4cd02f9c7ef.html`. Current production workflow contains a restrictive context-tools preflight, so neither merging nor running a generic deploy guarantees publication. Do not click Google Search Console Verify until the exact HTTPS path returns the expected body. This property verification does not itself publish Google OAuth branding; that is a separate Google Auth Platform review.
+
+**SAFETY:** No Supabase project, Google OAuth client, auth callback, domain, or secret was changed in this branch. Production release requires the owner's separate approval and verified compatibility with deployed Worker configuration.
