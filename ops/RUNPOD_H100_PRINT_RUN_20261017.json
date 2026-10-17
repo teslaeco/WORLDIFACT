@@ -1,0 +1,9 @@
+{
+  "id": "h100-print-20261017-v1",
+  "sourceManifestSha256": "bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3",
+  "reviewManifestSha256": "1a3c1a1576ec499f07c164c4ae159a554d2e19bdc64b20a063cae8bb36e83ffd",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc",
+  "imageSourceCommit": "18c535b8dc44e77982a7f1e48c9b8e1187305f10",
+  "imageBuildRunId": "39062301812",
+  "enabled": true
+}

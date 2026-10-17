@@ -63,16 +63,23 @@ source checks. Its immutable digest is
 `sha256:a237e31a1cf139df64e158e49cc5c16ab6ddc503fd203232755bfa734c1c57e1`;
 the final image-receipt SHA256 is
 `53709e7f628d7d5bab8f37cf3373f120f42458ac2c25e3c41521506abd122bb2`.
-The next build copies exactly three diagnostic worker files over that image;
+The final build copied exactly three diagnostic worker files over that image;
 `ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json` binds the base proof and the
 refresh recipe. Native libraries, Blender, model weights and the original cache
-remain unchanged. No GPU qualification is inferred from either CPU build.
+remain unchanged. [Final image run 39062301812](https://github.com/teslaeco/WORLDIFACT/actions/runs/39062301812)
+passed on `18c535b8dc44e77982a7f1e48c9b8e1187305f10`. Its private immutable image
+is `ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc`,
+with final image-receipt SHA256
+`9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7`.
+The local operator verified that receipt against all current source bytes and
+the effective reviewed profile. No GPU qualification is inferred from either CPU build.
 
 **NOT YET EXECUTED:** no paid Astra request, H100 allocation, new model generation
 or publication has been performed by this experiment at this checkpoint. The
 image build is CPU-only and cannot confer H100 qualification. The separate RUN
-activation will bind the reviewed image digest, source and review manifests after
-build verification. The modeled admission limits are $4 GPU and $0.80 Astra;
+activation now binds the successful final image, source and review manifests.
+Adding it to main through the authorized PR triggers the single live experiment.
+The modeled admission limits are $4 GPU and $0.80 Astra;
 provider billing reconciliation is separate from these estimates.
 
 The effective profile is 200 mm, FDM/PLA, 0.4 mm nozzle, 0.45 mm line and 0.2 mm
