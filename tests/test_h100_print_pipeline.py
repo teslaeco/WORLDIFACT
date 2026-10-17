@@ -5,10 +5,12 @@ import hashlib
 import json
 import os
 import struct
+import subprocess
 import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 import xml.etree.ElementTree as ET
 import zipfile
 
@@ -20,6 +22,7 @@ sys.path.insert(0,str(ROOT/'tools/runpod_worker'))
 sys.path.insert(0,str(ROOT/'tests'))
 from contracts import Rejected
 from handler import execute
+from engine import blender,h100_failure_fields
 from print_artifacts import write_stl,write_3mf,print_export_set
 from test_h100_print_contract import h100_job,enabled_context,FIX
 from test_worker import Store,FakeEngine
@@ -141,6 +144,99 @@ class H100DurablePipeline(unittest.TestCase):
                 enabled=True,now_ms=FIX['nowMs'])
         self.assertEqual(result['state'],'FAILED_RECONCILE')
         self.assertEqual(len(result['artifacts']),4)
+        self.assertEqual(result['failureCode'],'TEXTURE_DIMENSIONS_OR_FORMAT_MISMATCH')
+        self.assertEqual(result['failureType'],'Rejected')
+
+    def test_h100_failure_receipt_classifies_oom_and_hides_private_exception_text(self):
+        # A class-identity test double, never a simulated hardware qualification.
+        oom=type('OutOfMemoryError',(RuntimeError,),{'__module__':'torch'})
+        private='PRIVATE_TEST_SECRET https://private.invalid?token=DO_NOT_SAVE'
+        for error,code,kind in (
+                (Rejected('H100_NATIVE_KERNEL_PREFLIGHT_FAILED'),'H100_NATIVE_KERNEL_PREFLIGHT_FAILED','Rejected'),
+                (Rejected('H100_'+private),'H100_REJECTED_UNCLASSIFIED','Rejected'),
+                (RuntimeError(private),'H100_RUNTIME_ERROR','RuntimeError'),
+                (oom(private),'H100_CUDA_OUT_OF_MEMORY','torch.OutOfMemoryError'),
+                (MemoryError(private),'H100_HOST_MEMORY_EXHAUSTED','MemoryError')):
+            with self.subTest(code=code):
+                def fail(*_):raise error
+                store=Store();result=run(store,engine=fail)
+                self.assertEqual(result['state'],'FAILED_RECONCILE')
+                self.assertEqual((result['failureCode'],result['failureType']),(code,kind))
+                self.assertFalse(result['automaticRetryAllowed'])
+                self.assertNotIn('PRIVATE_TEST_SECRET',json.dumps(result))
+                for data in store.values.values():
+                    self.assertNotIn(b'PRIVATE_TEST_SECRET',data)
+
+
+class H100BlenderFailureDiagnostics(unittest.TestCase):
+    def test_failed_process_reads_only_bounded_allowlisted_local_marker(self):
+        cases=(
+            (None,'H100_BLENDER_NONZERO_EXIT'),
+            (json.dumps({'failureCode':'GEOMETRY_RESOURCE_LIMIT','failureType':'ValueError'}).encode(),
+             'GEOMETRY_RESOURCE_LIMIT'),
+            (json.dumps({'failureCode':'H100_PRIVATE_TEST_SECRET','failureType':'RuntimeError'}).encode(),
+             'H100_BLENDER_FAILURE_MARKER_INVALID'),
+            (b'PRIVATE_TEST_SECRET'*200,'H100_BLENDER_FAILURE_MARKER_INVALID'),
+            (b'{','H100_BLENDER_FAILURE_MARKER_INVALID'))
+        for marker,code in cases:
+            with self.subTest(code=code),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);binary=root/'blender';binary.write_bytes(b'OFFLINE PROCESS FIXTURE')
+                out=root/'out'
+                def start(command,**kwargs):
+                    self.assertEqual(kwargs['stdout'],subprocess.DEVNULL)
+                    self.assertEqual(kwargs['stderr'],subprocess.DEVNULL)
+                    if marker is not None:(out/'.h100-failure.json').write_bytes(marker)
+                    return SimpleNamespace(poll=lambda:3)
+                with patch.dict(os.environ,{'BLENDER_BIN':str(binary)},clear=True), \
+                        patch('engine.subprocess.Popen',side_effect=start):
+                    with self.assertRaises(Rejected) as caught:
+                        blender(root/'source.glb',out,10,preserve=lambda *_:self.fail('No completed file'),
+                                profile='h100_print',print_profile=h100_job()['printProfile'])
+                fields=h100_failure_fields(caught.exception,'BLENDER')
+                self.assertEqual(fields['failureCode'],code)
+                self.assertEqual(fields['blenderExitCode'],3)
+                self.assertNotIn('PRIVATE_TEST_SECRET',json.dumps(fields))
+
+    def test_h100_timeout_and_legacy_process_exception_behavior(self):
+        for profile in ('h100_print','robot'):
+            with self.subTest(profile=profile),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory);binary=root/'blender';binary.write_bytes(b'OFFLINE PROCESS FIXTURE')
+                process=SimpleNamespace(poll=lambda:None)
+                with patch.dict(os.environ,{'BLENDER_BIN':str(binary)},clear=True), \
+                        patch('engine.subprocess.Popen',return_value=process), \
+                        patch('engine._stop_process') as stop:
+                    expected=Rejected if profile=='h100_print' else subprocess.TimeoutExpired
+                    with self.assertRaises(expected) as caught:
+                        blender(root/'source.glb',root/'out',0,preserve=lambda *_:None,profile=profile,
+                                print_profile=h100_job()['printProfile'] if profile=='h100_print' else None)
+                    if profile=='h100_print':
+                        self.assertEqual(h100_failure_fields(caught.exception,'BLENDER')['failureCode'],
+                                         'H100_BLENDER_TIMEOUT')
+                    stop.assert_called_once_with(process)
+        for result in (-129,-9,3,256,True):
+            fields=h100_failure_fields(subprocess.CalledProcessError(result,['PRIVATE_TEST_SECRET']),'BLENDER')
+            self.assertEqual('blenderExitCode' in fields,type(result) is int and -128<=result<=255)
+            self.assertNotIn('PRIVATE_TEST_SECRET',json.dumps(fields))
+
+    def test_exporter_marker_contains_only_safe_fields_and_requires_validated_output(self):
+        import blender_print_export as exporter
+        for validated in (True,False):
+            with self.subTest(validated=validated),tempfile.TemporaryDirectory() as directory:
+                root=Path(directory)
+                def fail():
+                    exporter._FAILURE_OUTPUT=root if validated else None
+                    raise RuntimeError('PRIVATE_TEST_SECRET')
+                with patch.object(exporter,'main',side_effect=fail), \
+                        patch.object(exporter,'_FAILURE_OUTPUT',None):
+                    with self.assertRaisesRegex(RuntimeError,'PRIVATE_TEST_SECRET'):
+                        exporter.run_with_diagnostics()
+                marker=root/'.h100-failure.json'
+                self.assertEqual(marker.exists(),validated)
+                if validated:
+                    self.assertLessEqual(marker.stat().st_size,2048)
+                    self.assertEqual(json.loads(marker.read_bytes()),
+                        {'failureCode':'H100_RUNTIME_ERROR','failureType':'RuntimeError'})
+                    self.assertNotIn(b'PRIVATE_TEST_SECRET',marker.read_bytes())
 
 
 class ManufacturingFileFormats(unittest.TestCase):

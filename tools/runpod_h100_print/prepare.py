@@ -32,6 +32,13 @@ CONFIG=ROOT/'ops/RUNPOD_H100_PRINT_20261017.json'
 REVIEW=ROOT/'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
 ACTIVATION=ROOT/'ops/RUNPOD_H100_PRINT_RUN_20261017.json'
 IMAGE_PROOF=ROOT/'h100-print-image-proof/image-receipt.json'
+IMAGE_REFRESH='ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json'
+REFRESH_BASE_SOURCE='c892aef4756bfa8fa0cf06c464e2b92e1ef82379'
+REFRESH_BASE_RUN='39057832883'
+REFRESH_WORKER_CHANGES=['tools/runpod_worker/engine.py','tools/runpod_worker/handler.py',
+    'tools/runpod_worker/blender_print_export.py']
+REFRESH_FIELDS={'schemaVersion','baseImage','baseImageSourceCommit','baseImageBuildRunId',
+    'baseImageReceiptSha256','refreshDockerfileSha256','refreshDockerignoreSha256','allowedWorkerChanges'}
 BATCH='h100-print-20261017-v1'
 SCOPE='881f163cc40c9edb9d9c690696e65e1cfec57b2f501d6f42df598e4a1f7fc3e6'
 JOB_ID='cd97df75-f4ad-4488-9a9d-551cd48691e5'
@@ -254,6 +261,47 @@ def new_activation_push(environment,root=ROOT):
     require(changed=='A\t'+relative,'H100_ACTIVATION_MUST_BE_ADDED_ONCE')
 
 
+def verify_refresh_proof(cfg,receipt,root):
+    """Bind the optional diagnostic-only refresh to the successful first build."""
+    root=Path(root);configuration=root/IMAGE_REFRESH
+    receipt_fields=(REFRESH_FIELDS-{'schemaVersion'})|{'buildMode','refreshConfigSha256'}
+    if not configuration.exists() and not configuration.is_symlink():
+        require(not receipt_fields.intersection(receipt),'H100_REFRESH_CONFIG_REQUIRED')
+        return
+    require(configuration.is_file() and not configuration.is_symlink()
+        and not any(parent.is_symlink() for parent in configuration.parents)
+        and 1<=configuration.stat().st_size<=16384,'H100_REFRESH_CONFIG_INVALID')
+    raw=configuration.read_bytes()
+    try:refresh=json.loads(raw)
+    except (ValueError,UnicodeError):raise Refused('H100_REFRESH_CONFIG_INVALID') from None
+    require(type(refresh) is dict and set(refresh)==REFRESH_FIELDS
+        and type(refresh.get('schemaVersion')) is int and refresh['schemaVersion']==1,
+        'H100_REFRESH_CONFIG_INVALID')
+    require(type(refresh['baseImage']) is str and IMAGE.fullmatch(refresh['baseImage']) is not None
+        and all(type(refresh[key]) is str and SHA.fullmatch(refresh[key]) is not None
+            for key in ('baseImageReceiptSha256','refreshDockerfileSha256','refreshDockerignoreSha256')),
+        'H100_REFRESH_CONFIG_INVALID')
+    require(refresh['baseImageSourceCommit']==REFRESH_BASE_SOURCE
+        and refresh['baseImageBuildRunId']==REFRESH_BASE_RUN,'H100_REFRESH_FIRST_BUILD_REQUIRED')
+    require(refresh['allowedWorkerChanges']==REFRESH_WORKER_CHANGES,'H100_REFRESH_EXACT_WORKER_SCOPE_REQUIRED')
+    require(receipt.get('buildMode')=='H100_REFRESH','H100_REFRESH_IMAGE_REQUIRED')
+    require(receipt.get('refreshConfigSha256')==hashlib.sha256(raw).hexdigest()
+        and all(receipt.get(key)==refresh[key] for key in REFRESH_FIELDS-{'schemaVersion'}),
+        'H100_REFRESH_CONFIG_BINDING_CHANGED')
+    require(refresh['baseImage']!=cfg['image']
+        and refresh['baseImageSourceCommit']!=cfg['imageSourceCommit']
+        and refresh['baseImageBuildRunId']!=cfg['imageBuildRunId'],
+        'H100_REFRESH_BASE_CANNOT_BE_FINAL_IMAGE')
+    for name,key in (('Dockerfile.h100-refresh','refreshDockerfileSha256'),
+            ('Dockerfile.h100-refresh.dockerignore','refreshDockerignoreSha256')):
+        path=root/'tools/runpod_runtime'/name
+        require(path.is_file() and not path.is_symlink()
+            and not any(parent.is_symlink() for parent in path.parents)
+            and 1<=path.stat().st_size<=65536
+            and hashlib.sha256(path.read_bytes()).hexdigest()==refresh[key],
+            'H100_REFRESH_RECIPE_CHANGED')
+
+
 def verify_image_proof(cfg,path=IMAGE_PROOF,root=ROOT):
     """Compare the downloaded build receipt against the current committed files."""
     path=Path(path);root=Path(root)
@@ -276,6 +324,7 @@ def verify_image_proof(cfg,path=IMAGE_PROOF,root=ROOT):
     dockerfile=root/'tools/runpod_runtime/Dockerfile'
     require(not dockerfile.is_symlink() and receipt.get('dockerfileSha256')==hashlib.sha256(dockerfile.read_bytes()).hexdigest(),
         'H100_BUILD_DOCKERFILE_CHANGED')
+    verify_refresh_proof(cfg,receipt,root)
     return hashlib.sha256(raw).hexdigest()
 
 

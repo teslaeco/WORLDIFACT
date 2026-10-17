@@ -44,16 +44,29 @@ reports **2,356/2,356 tests**, both actual native-browser regressions, the HTTP
 smoke tests, foundation assembly and deployment dry run on commit
 `c892aef4756bfa8fa0cf06c464e2b92e1ef82379`. This does not certify the new
 experiment viewer visually; the recorded browser/device preview block remains.
-The subsequent application [CI run 39058854087](https://github.com/teslaeco/WORLDIFACT/actions/runs/39058854087)
-also passed on `2d4ad5d67129cea9154cd1dbdc6b2366a3ae2e6f`, including the newly
-added experiment viewer contract. No new browser visual pass is inferred.
+The subsequent application [CI run 39061692951](https://github.com/teslaeco/WORLDIFACT/actions/runs/39061692951)
+passed **2,371/2,371 tests** on `83ac8aca06510b889695dc1eeba16a94df7dc907`,
+including the new experiment viewer contract and gallery link. The H100-specific
+integration suite passed 107 local tests before the final five image-refresh
+regressions; those five and the preceding execution tests also passed. The
+production package and deployment dry run passed after the gallery addition.
+No new browser visual pass is inferred; sandbox loopback restrictions prevent a
+complete local HTTP suite, so the successful GitHub run supplies that gate.
 
 The [private source-transfer run 39057832739](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832739)
 passed. The three exact PNGs each returned HTTP 200 for their create-only upload;
 all local byte counts, complete PNG decodes and SHA-256 values were rechecked
-before upload. The source manifest remains unchanged. The private H100 image
-is compiling in [run 39057832883](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832883);
-no GPU qualification is inferred from this CPU build.
+before upload. The source manifest remains unchanged. The first private H100 image
+passed [run 39057832883](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832883),
+including actual CPU Blender fixture exports, complete weight hashes and baked
+source checks. Its immutable digest is
+`sha256:a237e31a1cf139df64e158e49cc5c16ab6ddc503fd203232755bfa734c1c57e1`;
+the final image-receipt SHA256 is
+`53709e7f628d7d5bab8f37cf3373f120f42458ac2c25e3c41521506abd122bb2`.
+The next build copies exactly three diagnostic worker files over that image;
+`ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json` binds the base proof and the
+refresh recipe. Native libraries, Blender, model weights and the original cache
+remain unchanged. No GPU qualification is inferred from either CPU build.
 
 **NOT YET EXECUTED:** no paid Astra request, H100 allocation, new model generation
 or publication has been performed by this experiment at this checkpoint. The

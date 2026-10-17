@@ -172,11 +172,14 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                     'textureEvidence':raw.get('textureEvidence'), 'gpuEvidence':raw.get('gpu'),
                     'gameTextureEvidence':game_texture,
                     'slicerVerified':False,'physicalPrintVerified':False})
-    except Exception:
+    except Exception as error:
         # Store partial originals and a safe phase, never exception text, tokens or URLs.
         receipt={'revision':j['revision'],'jobId':j['jobId'],'fingerprint':fp,'state':'FAILED_RECONCILE',
             'failedStage':stage,'artifacts':artifacts,'visualAccepted':False,'printReady':False,
             'actualBilledMicroUsd':None,'automaticRetryAllowed':False}
+        if h100_print:
+            from engine import h100_failure_fields
+            receipt.update(h100_failure_fields(error,stage))
     if durable_exports:receipt['checkpointProtocol']='immutable-artifact-receipts-v1'
     if not store.create_json(result_key,receipt):raise Rejected('RESULT_COMMIT_CONFLICT')
     return receipt

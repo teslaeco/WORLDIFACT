@@ -15,6 +15,129 @@ WEIGHTS_REVISION='af44b45f2e35a493886929c6d786e563ec68364d'
 PARTS=('sparse_structure_decoder','sparse_structure_flow_model','shape_slat_decoder',
  'shape_slat_flow_model_512','shape_slat_flow_model_1024','tex_slat_decoder','tex_slat_flow_model_512','tex_slat_flow_model_1024')
 
+# Exact reviewed constants only. Neither an exception message prefix nor an
+# arbitrary exception class name is safe diagnostic output for private jobs.
+H100_FAILURE_CODES=frozenset('''
+ARTIFACT_READBACK_MISMATCH BASE_COLOR_TEXTURE_REQUIRED BLENDER_MESH_REQUIRED
+BLENDER_RUNTIME_MISSING BLENDER_RUNTIME_REQUIRED BUNDLE_FILE_HASH_MISMATCH
+BUNDLE_HASHES_REQUIRED BUNDLE_PATH_ESCAPE BUNDLE_REVISION_OR_LICENSE_REVIEW_REQUIRED
+CHECKPOINT_COMMIT_CONFLICT COMMERCIAL_RASTERIZER_BUNDLE_NOT_VERIFIED CONNECTIVITY_ITERATION_LIMIT
+CUDA_24GB_REQUIRED DEGENERATE_HOLE_LOOP DEGENERATE_PRINT_TRIANGLE
+DRTK_UNEXPECTED_INTERPOLATION_SHAPE DRTK_UNEXPECTED_RASTER_SHAPE DUPLICATE_EXPORT_CHECKPOINT
+EMBEDDED_IMAGE_RANGE_INVALID EMBEDDED_TEXTURE_DECODE_FAILED EMPTY_GEOMETRY EMPTY_MESH
+EMPTY_OR_NONFINITE_EXTENT EXISTING_INCOMPLETE_JOB_RECONCILIATION_REQUIRED EXPLICIT_MASK_REQUIRED
+EXPORT_CHECKPOINTS_MISSING EXPORT_CHECKPOINT_ACK_TIMEOUT EXPORT_CHECKPOINT_MISMATCH
+EXPORT_CHECKPOINT_NOT_ACKNOWLEDGED EXPORT_OR_RENDER_MISSING EXTERNAL_GLTF_RESOURCE
+FACE_INDEX_OUT_OF_RANGE FALSE_APPROVAL FALSE_SUPPLIER_APPROVAL GEOMETRY_RESOURCE_LIMIT
+GLB_SIZE_LIMIT GPU_WORKER_DISABLED H100_CUDA_80GB_REQUIRED H100_CUDA_UNAVAILABLE
+H100_CUMESH_KERNEL_MISMATCH H100_DRTK_COVERAGE_MISMATCH H100_DRTK_INTERPOLATION_MISMATCH
+H100_EXPERIMENT_IDENTITY_MISMATCH H100_FLASH_ATTENTION_MISMATCH H100_IMMUTABLE_IMAGE_REQUIRED
+H100_NATIVE_KERNEL_PREFLIGHT_FAILED H100_PRINT_EXPERIMENT_DISABLED H100_PRINT_EXPERIMENT_NOT_BOUND
+H100_RUNTIME_EVIDENCE_MISSING H100_SM90_REQUIRED H100_TEXTURE_EVIDENCE_MISSING
+HOLE_BOUNDARY_WINDING_INCONSISTENT HOLE_COUNT_LIMIT HOLE_DIAMETER_LIMIT HOLE_LOOP_EDGE_LIMIT
+HOLE_REQUIRES_EXPLICIT_DIAMETER INCOMPLETE_MAKE_EXPORT_SET INVALID_ANALYSIS_LIMITS
+INVALID_ARTIFACT INVALID_BUCKET INVALID_BUNDLE_PATH INVALID_CHECKPOINT_PATH
+INVALID_CLIP_SPACE_COORDINATES INVALID_COVERED_PIXEL INVALID_DECODER_OUTPUT
+INVALID_DECODER_RESOLUTION INVALID_EXPECTED_COMPONENTS INVALID_EXPORT_CHECKPOINT
+INVALID_EXPORT_CHECKPOINT_PATH INVALID_FACE_INDEX INVALID_FACE_INDICES INVALID_FOREGROUND_MASK
+INVALID_GLB INVALID_GLB_JSON INVALID_GPU_UV_GEOMETRY INVALID_GPU_UV_INTERPOLATION
+INVALID_H100_PRINT_PROFILE INVALID_HOLE_EDGE_LIMIT INVALID_HOLE_LOOP INVALID_INPUT_RESOLUTION
+INVALID_NORMAL_REPAIR_FLAG INVALID_OWNER_EXPORT_PROFILE INVALID_PRINT_EXPORT_GEOMETRY
+INVALID_PRINT_EXPORT_INPUT INVALID_PRINT_PROFILE INVALID_PRINT_PROFILE_LAYER_HEIGHT
+INVALID_PRINT_QA INVALID_PRINT_REPORT INVALID_REFERENCE_IMAGE INVALID_RUNPOD_ENVELOPE
+INVALID_SCALE_FACTOR INVALID_SOURCE_GLB INVALID_STORAGE_ENDPOINT INVALID_STRUCTURAL_REPAIR_OPT_IN
+INVALID_TEXTURE_ACTIVE_SCENE INVALID_TEXTURE_GLB INVALID_TEXTURE_GLB_BIN INVALID_TEXTURE_GLTF
+INVALID_TEXTURE_GLTF_MESH INVALID_TEXTURE_GLTF_RESOURCES INVALID_TEXTURE_INDEX
+INVALID_TEXTURE_MATERIAL INVALID_TEXTURE_SCENE_NODE INVALID_UV_FACE_INDEX INVALID_UV_RASTER_FACE_ID
+INVALID_UV_RESOLUTION INVALID_UV_RESOLUTION_LIMIT INVALID_VERTICES INVALID_VOXEL_BOUNDS
+INVALID_VOXEL_REQUEST JOB_EXECUTION_DEADLINE JOB_ID_REUSED_WITH_DIFFERENT_INPUT
+MAKE_EXPORT_GROUP_INCOMPLETE MAKE_TOPOLOGY_NOT_ACCEPTED MASK_DIMENSIONS_DIFFER MASK_EMPTY
+MASK_SIZE_MISMATCH MISSING_CHECKPOINT_PART NATIVE_SOURCE_CHANGED NONCONVEX_HOLE_LOOP
+NONFINITE_GEOMETRY NONFINITE_VERTICES NONPLANAR_HOLE_LOOP NO_GLTF_MESH NO_MESH NO_REPAIR_REQUESTED
+PHYSICAL_EXTENT_OUT_OF_RANGE PRINT_PROFILE_UNITS_MUST_BE_MM QA_REPORT_TOO_LARGE
+QUALITY_CUDA_80GB_REQUIRED RAW_OUTPUT_MISSING RECEIPT_TOO_LARGE REFERENCE_HASH_MISMATCH
+REPAIR_CHANGED_COMPONENT_COUNT REPAIR_REQUIRES_EXPLICIT_EVALUATED_SOURCE
+REPAIR_REQUIRES_PHYSICAL_SCALE REPAIR_REQUIRES_STATIC_DERIVATIVE RESULT_COMMIT_CONFLICT
+RESULT_FINGERPRINT_MISMATCH SELECTED_LOOP_IS_NOT_A_BOUNDARY SELF_CROSSING_HOLE_LOOP
+SEPARATE_VOXEL_REPAIR_STEP SEPARATE_WELD_AND_TARGETED_HOLE_STEPS SOURCE_GEOMETRY_CHANGED
+STL_COORDINATE_RANGE STORAGE_CLAIM_UNKNOWN STORAGE_OBJECT_TOO_LARGE STORAGE_READ_FAILED
+TARGETED_HOLE_FILL_FAILED TEXTURE_DIMENSIONS_OR_FORMAT_MISMATCH TEXTURE_MUST_BE_EMBEDDED
+TRIANGLE_INDICES_REQUIRED UNAPPROVED_GEOMETRY_ENGINE UNEXPECTED_PRINT_PROFILE UNHASHED_CHECKPOINT
+UNHASHED_IMAGE_ENCODER UNHASHED_PIPELINE UNREPORTED_MAKE_EXPORT UNREVIEWED_UV_CONTEXT
+UNSUPPORTED_EMBEDDED_IMAGE UNSUPPORTED_TEXTURE_SOURCE UPSTREAM_REVISION_CHANGED
+UV_FACE_INDEX_OUT_OF_BOUNDS VOXEL_COMPONENT_BOUNDS_CHANGE_LIMIT VOXEL_COMPONENT_FUSION_NOT_AUTHORIZED
+VOXEL_COMPONENT_MAPPING_INCOMPLETE VOXEL_COMPONENT_MAPPING_NOT_RECIPROCAL
+VOXEL_COMPONENT_TRACKING_LIMIT VOXEL_CPU_MEMORY_NOT_VERIFIED VOXEL_FUSION_COMPONENT_TOO_SMALL_TO_TRACK
+VOXEL_INSUFFICIENT_CPU_MEMORY VOXEL_OPEN_SURFACE_REQUIRES_ORIENTED_CLEAN_FACES
+VOXEL_OUTPUT_COMPONENT_UNACCOUNTED VOXEL_REQUIRES_EXPLICIT_FDM_PROFILE VOXEL_REQUIRES_PHYSICAL_SCALE
+VOXEL_RESOURCE_LIMIT VOXEL_SAMPLED_SHAPE_CHANGE_LIMIT VOXEL_SIZE_EXCEEDS_DETAIL_ALLOWANCE
+VOXEL_SOURCE_COMPONENT_SPLIT_OR_AMBIGUOUS VOXEL_SOURCE_IS_NOT_AN_OPEN_SURFACE
+VOXEL_SOURCE_VOLUME_NOT_VERIFIABLE VOXEL_SURFACE_ESTIMATE_FAILED VOXEL_TOPOLOGY_NOT_ACCEPTED
+VOXEL_VOLUME_CHANGE_LIMIT WELD_GRID_PRECISION_LIMIT WELD_REQUIRES_PHYSICAL_SCALE
+H100_BLENDER_TIMEOUT H100_BLENDER_NONZERO_EXIT H100_BLENDER_FAILURE_MARKER_INVALID
+H100_CUDA_OUT_OF_MEMORY H100_HOST_MEMORY_EXHAUSTED H100_SUBPROCESS_TIMEOUT H100_JOB_TIMEOUT
+H100_REJECTED_UNCLASSIFIED H100_VALUE_ERROR H100_RUNTIME_ERROR H100_DEPENDENCY_IMPORT_ERROR
+H100_OS_ERROR H100_UNCLASSIFIED_FAILURE
+'''.split())
+H100_FAILURE_TYPES=frozenset(('Rejected','ValueError','RuntimeError','MemoryError','torch.OutOfMemoryError',
+    'TimeoutExpired','TimeoutError','CalledProcessError','ImportError','OSError','Exception'))
+
+def _checked_h100_failure_fields(value):
+    if (type(value) is not dict or set(value) not in ({'failureCode','failureType'},
+            {'failureCode','failureType','blenderExitCode'})
+            or type(value.get('failureCode')) is not str or value['failureCode'] not in H100_FAILURE_CODES
+            or type(value.get('failureType')) is not str or value['failureType'] not in H100_FAILURE_TYPES):
+        return False
+    return ('blenderExitCode' not in value
+        or (type(value['blenderExitCode']) is int and -128<=value['blenderExitCode']<=255))
+
+def h100_failure_fields(error,stage):
+    """Bounded diagnostics without error text, traceback, filenames or URLs."""
+    attached=getattr(error,'h100_diagnostics',None)
+    if _checked_h100_failure_fields(attached):return dict(attached)
+    actual_type=type(error)
+    if (actual_type.__module__,actual_type.__name__) in (
+            ('torch','OutOfMemoryError'),('torch.cuda','OutOfMemoryError')):
+        code,kind='H100_CUDA_OUT_OF_MEMORY','torch.OutOfMemoryError'
+    elif isinstance(error,MemoryError):code,kind='H100_HOST_MEMORY_EXHAUSTED','MemoryError'
+    elif isinstance(error,subprocess.TimeoutExpired):
+        code,kind=('H100_BLENDER_TIMEOUT' if stage=='BLENDER' else 'H100_SUBPROCESS_TIMEOUT'),'TimeoutExpired'
+    elif isinstance(error,subprocess.CalledProcessError):
+        code,kind=('H100_BLENDER_NONZERO_EXIT' if stage=='BLENDER' else 'H100_RUNTIME_ERROR'),'CalledProcessError'
+    elif isinstance(error,TimeoutError):code,kind='H100_JOB_TIMEOUT','TimeoutError'
+    elif isinstance(error,Rejected):code,kind='H100_REJECTED_UNCLASSIFIED','Rejected'
+    elif isinstance(error,ValueError):code,kind='H100_VALUE_ERROR','ValueError'
+    elif isinstance(error,ImportError):code,kind='H100_DEPENDENCY_IMPORT_ERROR','ImportError'
+    elif isinstance(error,RuntimeError):code,kind='H100_RUNTIME_ERROR','RuntimeError'
+    elif isinstance(error,OSError):code,kind='H100_OS_ERROR','OSError'
+    else:code,kind='H100_UNCLASSIFIED_FAILURE','Exception'
+    # A bounded exact constant is useful for our contracts and geometry guards.
+    # Unknown values, including plausible-looking constant prefixes, are hidden.
+    if (isinstance(error,(ValueError,TimeoutError)) and len(error.args)==1
+            and type(error.args[0]) is str and error.args[0] in H100_FAILURE_CODES):
+        code=error.args[0]
+    fields={'failureCode':code,'failureType':kind}
+    result=(error.returncode if isinstance(error,subprocess.CalledProcessError)
+            else getattr(error,'blender_exit_code',None))
+    if stage=='BLENDER' and type(result) is int and -128<=result<=255:fields['blenderExitCode']=result
+    return fields
+
+def _h100_blender_failure(out,result):
+    error=Rejected('H100_BLENDER_NONZERO_EXIT')
+    error.blender_exit_code=result
+    marker=out/'.h100-failure.json'
+    if marker.exists() or marker.is_symlink():
+        try:
+            if marker.is_symlink() or not marker.is_file() or not 1<=marker.stat().st_size<=2048:
+                raise ValueError()
+            fields=json.loads(marker.read_bytes())
+            if not _checked_h100_failure_fields(fields):raise ValueError()
+        except Exception:
+            fields={'failureCode':'H100_BLENDER_FAILURE_MARKER_INVALID','failureType':'ValueError'}
+        if type(result) is int and -128<=result<=255:fields['blenderExitCode']=result
+        error.h100_diagnostics=fields
+    return error
+
 class ExplicitMaskOnly:
     def __call__(self,*_,**__):raise Rejected('EXPLICIT_MASK_REQUIRED')
     def to(self,*_,**__):return self
@@ -461,7 +584,9 @@ def blender(source,out,seconds,preserve=None,profile=None,print_profile=None):
     process=subprocess.Popen(command,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
     try:
         while True:
-            if time.monotonic()>=end:raise subprocess.TimeoutExpired(command,seconds)
+            if time.monotonic()>=end:
+                if experimental:raise Rejected('H100_BLENDER_TIMEOUT')
+                raise subprocess.TimeoutExpired(command,seconds)
             if checkpoint_dir.exists():
                 if checkpoint_dir.is_symlink():raise Rejected('INVALID_EXPORT_CHECKPOINT')
                 for marker in sorted(checkpoint_dir.glob('*.ready')):
@@ -475,14 +600,18 @@ def blender(source,out,seconds,preserve=None,profile=None,print_profile=None):
                         data['bytes']!=path.stat().st_size or data['sha256']!=digest(path)):
                         raise Rejected('EXPORT_CHECKPOINT_MISMATCH')
                     preserve(path)
-                    if time.monotonic()>=end:raise subprocess.TimeoutExpired(command,seconds)
+                    if time.monotonic()>=end:
+                        if experimental:raise Rejected('H100_BLENDER_TIMEOUT')
+                        raise subprocess.TimeoutExpired(command,seconds)
                     # Acknowledge only after the durable callback returned. The
                     # renderer cannot proceed to the next expensive stage first.
                     (checkpoint_dir/(name+'.ack')).write_bytes(b'persisted\n')
                     done.add(name)
             result=process.poll()
             if result is not None:
-                if result:raise subprocess.CalledProcessError(result,command)
+                if result:
+                    if experimental:raise _h100_blender_failure(out,result)
+                    raise subprocess.CalledProcessError(result,command)
                 if experimental:
                     if not (EXPORT_CHECKPOINTS | {'print-qa.json'}).issubset(done):
                         raise Rejected('EXPORT_CHECKPOINTS_MISSING')

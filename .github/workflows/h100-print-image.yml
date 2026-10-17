@@ -9,12 +9,14 @@ on:
       - 'tests/test_h100_print*.py'
       - 'tests/test_h100_blender_export.py'
       - 'tests/fixtures/runpod/**'
+      - 'ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json'
       - '.github/workflows/h100-print-image.yml'
   push:
     branches: [codex/h100-print-experiment-v1]
     paths:
       - 'tools/runpod_worker/**'
       - 'tools/runpod_runtime/**'
+      - 'ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json'
       - '.github/workflows/h100-print-image.yml'
 permissions:
   contents: read
@@ -72,6 +74,7 @@ jobs:
     if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/codex/h100-print-experiment-v1' && github.run_attempt == 1
     permissions:
       contents: read
+      actions: read
       packages: write
     runs-on: ubuntu-24.04
     environment: Production
@@ -79,6 +82,118 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: { persist-credentials: false }
+      - name: Select the full build or strictly bound diagnostic refresh
+        id: mode
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, re
+          configuration = Path('ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json')
+          if not configuration.exists() and not configuration.is_symlink():
+              with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+                  output.write('mode=full\n')
+              print('No refresh activation; the original complete image recipe applies.')
+              raise SystemExit(0)
+          assert configuration.is_file() and not configuration.is_symlink(), 'REFRESH_CONFIG_NOT_REGULAR'
+          assert not any(parent.is_symlink() for parent in configuration.parents), 'REFRESH_CONFIG_PARENT_SYMLINK'
+          assert 1 <= configuration.stat().st_size <= 16384, 'REFRESH_CONFIG_SIZE'
+          cfg = json.loads(configuration.read_bytes())
+          expected = {'schemaVersion', 'baseImage', 'baseImageSourceCommit', 'baseImageBuildRunId',
+                      'baseImageReceiptSha256', 'refreshDockerfileSha256', 'refreshDockerignoreSha256',
+                      'allowedWorkerChanges'}
+          assert type(cfg) is dict and set(cfg) == expected, 'REFRESH_CONFIG_FIELDS'
+          assert type(cfg['schemaVersion']) is int and cfg['schemaVersion'] == 1, 'REFRESH_CONFIG_VERSION'
+          assert type(cfg['baseImage']) is str and re.fullmatch(
+              r'ghcr\.io/teslaeco/worldifact-runpod3d@sha256:[a-f0-9]{64}', cfg['baseImage']), 'REFRESH_IMMUTABLE_BASE_REQUIRED'
+          assert cfg['baseImageSourceCommit'] == 'c892aef4756bfa8fa0cf06c464e2b92e1ef82379', 'REFRESH_FIRST_SOURCE_REQUIRED'
+          assert cfg['baseImageBuildRunId'] == '39057832883', 'REFRESH_FIRST_BUILD_REQUIRED'
+          allowed = ['tools/runpod_worker/engine.py', 'tools/runpod_worker/handler.py',
+                     'tools/runpod_worker/blender_print_export.py']
+          assert cfg['allowedWorkerChanges'] == allowed, 'REFRESH_EXACT_WORKER_SCOPE_REQUIRED'
+          for key in ('baseImageReceiptSha256', 'refreshDockerfileSha256', 'refreshDockerignoreSha256'):
+              assert type(cfg[key]) is str and re.fullmatch(r'[a-f0-9]{64}', cfg[key]), 'REFRESH_HASH_REQUIRED'
+          for name, key in (('Dockerfile.h100-refresh', 'refreshDockerfileSha256'),
+                            ('Dockerfile.h100-refresh.dockerignore', 'refreshDockerignoreSha256')):
+              path = Path('tools/runpod_runtime') / name
+              assert path.is_file() and not path.is_symlink(), 'REFRESH_RECIPE_REQUIRED'
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == cfg[key], 'REFRESH_RECIPE_CHANGED'
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write('mode=refresh\nbase_image=' + cfg['baseImage'] + '\n')
+              output.write('base_run=' + cfg['baseImageBuildRunId'] + '\n')
+              output.write('base_artifact=h100-print-image-proof-' + cfg['baseImageSourceCommit'] + '\n')
+          print('Explicit refresh configuration and exact three-file scope verified; no fallback to a full build.')
+          PY
+      - name: Require the successful first source-bound H100 image run
+        if: steps.mode.outputs.mode == 'refresh'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_IMAGE_BUILD_RUN: ${{ steps.mode.outputs.base_run }}
+        run: |
+          set -euo pipefail
+          gh api "repos/teslaeco/WORLDIFACT/actions/runs/$BASE_IMAGE_BUILD_RUN" > "$RUNNER_TEMP/h100-base-run.json"
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, os
+          cfg = json.loads(Path('ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json').read_bytes())
+          run = json.loads((Path(os.environ['RUNNER_TEMP']) / 'h100-base-run.json').read_bytes())
+          assert type(run) is dict and str(run.get('id')) == cfg['baseImageBuildRunId']
+          assert run.get('repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
+          assert run.get('head_repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
+          assert run.get('head_sha') == cfg['baseImageSourceCommit']
+          assert run.get('path', '').split('@', 1)[0] == '.github/workflows/h100-print-image.yml'
+          assert run.get('head_branch') == 'codex/h100-print-experiment-v1'
+          assert run.get('event') == 'push' and run.get('run_attempt') == 1
+          assert run.get('status') == 'completed' and run.get('conclusion') == 'success', 'FIRST_IMAGE_BUILD_NOT_SUCCESSFUL'
+          print('Successful first-attempt H100 image build source verified.')
+          PY
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        if: steps.mode.outputs.mode == 'refresh'
+        with:
+          name: ${{ steps.mode.outputs.base_artifact }}
+          run-id: ${{ steps.mode.outputs.base_run }}
+          repository: teslaeco/WORLDIFACT
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/h100-base-image-proof
+      - name: Verify the first image receipt and all unchanged build inputs
+        if: steps.mode.outputs.mode == 'refresh'
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os
+          def sha(path):
+              assert path.is_file() and not path.is_symlink(), 'REGULAR_BUILD_INPUT_REQUIRED'
+              assert not any(parent.is_symlink() for parent in path.parents), 'BUILD_INPUT_PARENT_SYMLINK'
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+          cfg = json.loads(Path('ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json').read_bytes())
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'h100-base-image-proof'
+          path = evidence / 'image-receipt.json'
+          assert path.stat().st_size <= 262144 and sha(path) == cfg['baseImageReceiptSha256'], 'BASE_RECEIPT_CHANGED'
+          receipt = json.loads(path.read_bytes())
+          assert receipt.get('image') == cfg['baseImage'] and receipt.get('sourceCommit') == cfg['baseImageSourceCommit']
+          assert receipt.get('visibility') == 'private' and receipt.get('buildMode') in (None, 'H100_FULL')
+          assert all(receipt.get(key) is True for key in ('cpuImportVerified', 'bakedWeightFilesVerified', 'blenderCpuFixturesVerified'))
+          assert receipt.get('gpuQualified') is False and receipt.get('photoTo3dTested') is False
+          arches = receipt.get('cudaArchitecturesRequested')
+          assert type(arches) is list and any(value in ('9.0', '9.0+PTX') for value in arches)
+          assert sha(Path('tools/runpod_runtime/Dockerfile')) == receipt.get('dockerfileSha256'), 'NATIVE_RECIPE_CHANGED'
+          for name, key in (('runtime-build-receipt.json', 'runtimeReceiptSha256'),
+                            ('worldifact-bundle.json', 'weightBundleManifestSha256')):
+              assert sha(evidence / name) == receipt.get(key), 'BASE_NATIVE_OR_WEIGHT_RECEIPT_CHANGED'
+          for directory, key in (('tools/runpod_worker', 'workerFilesSha256'),
+                                 ('tools/runpod_runtime', 'runtimeFilesSha256')):
+              paths = sorted(Path(directory).iterdir())
+              assert not any(path.is_symlink() for path in paths), 'SOURCE_SYMLINK_REJECTED'
+              current = {str(path): sha(path) for path in paths if path.is_file() and path.suffix in ('.py', '.txt', '.json')}
+              previous = receipt.get(key)
+              assert type(previous) is dict and current and set(current) == set(previous), 'REFRESH_SOURCE_INVENTORY_CHANGED'
+              changed = {name for name, value in current.items() if previous[name] != value}
+              allowed = set(cfg['allowedWorkerChanges']) if directory.endswith('runpod_worker') else set()
+              assert changed <= allowed, 'REFRESH_UNAPPROVED_SOURCE_CHANGE'
+              if allowed:
+                  assert allowed <= set(current), 'REFRESH_EXPECTED_FILES_MISSING'
+          print('Base digest, native recipe, dependency inputs and all non-diagnostic source bytes preserved.')
+          PY
       - name: Require the existing private weight-bearing package
         env:
           GH_TOKEN: ${{ github.token }}
@@ -99,6 +214,7 @@ jobs:
           set -euo pipefail
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username teslaeco --password-stdin
       - name: Compile SM90 native runtime and bake hash-verified weights
+        if: steps.mode.outputs.mode == 'full'
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
@@ -113,6 +229,23 @@ jobs:
             --tag ghcr.io/teslaeco/worldifact-runpod3d:h100-print-buildcache \
             --cache-from ghcr.io/teslaeco/worldifact-runpod3d:h100-print-buildcache \
             --build-arg BUILDKIT_INLINE_CACHE=1 \
+            --metadata-file "$RUNNER_TEMP/h100-print-build-metadata.json" \
+            --provenance=false --push .
+          jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/h100-print-build-metadata.json"
+      - name: Refresh only three diagnostic worker files over the immutable H100 image
+        if: steps.mode.outputs.mode == 'refresh'
+        env:
+          H100_BASE_IMAGE: ${{ steps.mode.outputs.base_image }}
+        run: |
+          set -euo pipefail
+          # No HF token, package install, weight download or native compilation.
+          # Preserve the full native build's cache tag for future reuse.
+          docker pull "$H100_BASE_IMAGE"
+          docker image inspect "$H100_BASE_IMAGE" > "$RUNNER_TEMP/h100-base-image-inspect.json"
+          docker buildx build --platform linux/amd64 --network none \
+            --file tools/runpod_runtime/Dockerfile.h100-refresh \
+            --build-arg "H100_BASE_IMAGE=$H100_BASE_IMAGE" \
+            --tag "ghcr.io/teslaeco/worldifact-runpod3d:h100-print-$GITHUB_SHA" \
             --metadata-file "$RUNNER_TEMP/h100-print-build-metadata.json" \
             --provenance=false --push .
           jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/h100-print-build-metadata.json"
@@ -136,6 +269,7 @@ jobs:
           docker cp "$container:/opt/worldifact/runtime/runtime-build-receipt.json" h100-print-image-proof/
           docker cp "$container:/models/trellis2/worldifact-bundle.json" h100-print-image-proof/
           docker image inspect --format '{{json .Config.Env}}' "$image" > "$RUNNER_TEMP/h100-print-image-env.json"
+          docker image inspect "$image" > "$RUNNER_TEMP/h100-print-image-inspect.json"
           python3 - "$image" <<'PY'
           from pathlib import Path
           import hashlib, json, os, re, subprocess, sys
@@ -167,6 +301,12 @@ jobs:
                   assert sha(path) == sha(actual), 'BAKED_SOURCE_MISMATCH_' + path.name
                   output[str(path)] = sha(actual)
           assert worker_files and runtime_files, 'BAKED_SOURCE_EVIDENCE_REQUIRED'
+          worker_names = {path.name for path in (temporary / 'h100-print-worker').iterdir()
+                          if path.is_file() and path.suffix in ('.py', '.txt', '.json')}
+          assert worker_names == {Path(name).name for name in worker_files}, 'UNEXPECTED_BAKED_WORKER_SOURCE'
+          runtime_names = {path.name for path in (temporary / 'h100-print-runtime').iterdir()
+                           if path.is_file() and path.suffix in ('.py', '.txt', '.json')}
+          assert runtime_names == {Path(name).name for name in runtime_files} | {'runtime-build-receipt.json'}, 'UNEXPECTED_BAKED_RUNTIME_SOURCE'
           runtime = json.loads((evidence / 'runtime-build-receipt.json').read_text())
           assert runtime.get('gpuTested') is False and runtime.get('photoTo3dTested') is False
           assert runtime.get('nativeModuleDiscovery') is True and runtime.get('nativeBinarySha256')
@@ -184,6 +324,21 @@ jobs:
               'gpuResourcesCreated': False, 'astraRequests': 0,
               'customerRoutesChanged': False, 'productionDeployed': False,
           }
+          configuration = Path('ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json')
+          if configuration.exists():
+              cfg = json.loads(configuration.read_bytes())
+              base = json.loads((temporary / 'h100-base-image-proof/image-receipt.json').read_bytes())
+              assert receipt['runtimeReceiptSha256'] == base['runtimeReceiptSha256'], 'REFRESH_NATIVE_RECEIPT_CHANGED'
+              assert receipt['weightBundleManifestSha256'] == base['weightBundleManifestSha256'], 'REFRESH_WEIGHT_RECEIPT_CHANGED'
+              before = json.loads((temporary / 'h100-base-image-inspect.json').read_bytes())[0]
+              after = json.loads((temporary / 'h100-print-image-inspect.json').read_bytes())[0]
+              layers = before['RootFS']['Layers']
+              assert layers and after['RootFS']['Layers'][:len(layers)] == layers, 'REFRESH_BASE_LAYERS_CHANGED'
+              assert before['Config'].get('User') == '10001:10001', 'BASE_RUNTIME_USER_CHANGED'
+              for key in ('Env', 'User', 'Cmd', 'Entrypoint', 'WorkingDir', 'Volumes', 'ExposedPorts', 'Healthcheck'):
+                  assert after['Config'].get(key) == before['Config'].get(key), 'REFRESH_RUNTIME_CONFIGURATION_CHANGED_' + key
+              receipt.update({key: value for key, value in cfg.items() if key != 'schemaVersion'})
+              receipt.update(buildMode='H100_REFRESH', refreshConfigSha256=sha(configuration))
           (evidence / 'image-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
           print(json.dumps(receipt))
           with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:

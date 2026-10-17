@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# The workflow requires the successful first H100 build's private immutable
+# digest and receipt. There is deliberately no default image or rebuild path.
+ARG H100_BASE_IMAGE
+FROM ${H100_BASE_IMAGE}
+
+# Only these reviewed diagnostics change; native modules and weights remain in
+# their original immutable layers. Files remain owned by root and read-only to
+# the unprivileged runtime user.
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/engine.py /opt/worldifact/worker/engine.py
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/handler.py /opt/worldifact/worker/handler.py
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/blender_print_export.py /opt/worldifact/worker/blender_print_export.py
+USER 10001:10001
+RUN --network=none python /opt/worldifact/worker/trellis_mit_patch.py --check --source /opt/TRELLIS.2
+
+# ENV, WORKDIR, ENTRYPOINT and CMD are inherited and compared to the base image
+# by the workflow. No package installation, weight download or GPU work occurs.

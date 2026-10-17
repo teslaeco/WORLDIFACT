@@ -27,9 +27,12 @@ LIMITS=AnalysisLimits(max_workspace_bytes=2*1024**3,max_voxel_cells=128_000_000,
 VOXEL_REQUEST={'voxelSizeMm':0.30,'maxSurfaceDeviationMm':0.60,
                'maxRelativeVolumeChange':0.15,'allowOpenSurface':True,
                'allowComponentFusion':True}
+_FAILURE_OUTPUT=None
 
 
 def main():
+    global _FAILURE_OUTPUT
+    _FAILURE_OUTPUT=None
     import bpy
     import numpy as np
     from mathutils import Matrix,Vector
@@ -45,6 +48,7 @@ def main():
     if (source.is_symlink() or not source.is_file() or not out.is_dir()
             or out.is_symlink() or not 28<=source.stat().st_size<=256*1024*1024):
         raise ValueError('INVALID_PRINT_EXPORT_INPUT')
+    _FAILURE_OUTPUT=out.resolve()
     with source.open('rb') as stream:
         if stream.read(4)!=b'glTF':raise ValueError('INVALID_SOURCE_GLB')
     source_hash=file_evidence(source)['sha256']
@@ -300,4 +304,27 @@ def main():
     qa['renderStatus']='COMPLETE';json_output('qa.json',qa)
 
 
-if __name__=='__main__':main()
+def run_with_diagnostics():
+    try:
+        main()
+    except Exception as error:
+        # A private local marker, never a new output artifact. The parent reads
+        # only fixed fields after a failed process; all process streams stay
+        # suppressed. Unknown exception strings and tracebacks are not saved.
+        try:
+            if _FAILURE_OUTPUT is not None and _FAILURE_OUTPUT.is_dir() and not _FAILURE_OUTPUT.is_symlink():
+                from engine import h100_failure_fields
+                raw=json.dumps(h100_failure_fields(error,'BLENDER'),separators=(',',':')).encode()
+                if len(raw)<=2048:
+                    pending=_FAILURE_OUTPUT/'.h100-failure.tmp'
+                    marker=_FAILURE_OUTPUT/'.h100-failure.json'
+                    if not marker.exists() and not marker.is_symlink():
+                        with pending.open('xb') as stream:
+                            stream.write(raw);stream.flush();os.fsync(stream.fileno())
+                        pending.replace(marker)
+        except Exception:
+            pass  # Failure diagnostics cannot hide the original failed exit.
+        raise
+
+
+if __name__=='__main__':run_with_diagnostics()

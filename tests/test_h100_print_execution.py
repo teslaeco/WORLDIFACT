@@ -74,6 +74,40 @@ def configuration():
     return cfg,store
 
 
+def image_proof_fixture(root,cfg,refresh=False):
+    """Synthetic build metadata only; no image build, native code or GPU calls."""
+    maps={}
+    for directory,key,names in (
+        ('tools/runpod_worker','workerFilesSha256',('fixture.py','engine.py','handler.py','blender_print_export.py')),
+        ('tools/runpod_runtime','runtimeFilesSha256',('fixture.py',))):
+        paths=[]
+        for name in names:
+            path=root/directory/name;path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_text('# OFFLINE BUILD FIXTURE '+name+'\n');paths.append(path)
+        maps[key]={str(path.relative_to(root)):hashlib.sha256(path.read_bytes()).hexdigest() for path in paths}
+    docker=root/'tools/runpod_runtime/Dockerfile';docker.write_text('ENV TORCH_CUDA_ARCH_LIST="9.0"\n')
+    receipt={**maps,'image':cfg['image'],'sourceCommit':cfg['imageSourceCommit'],'visibility':'private',
+        'cpuImportVerified':True,'bakedWeightFilesVerified':True,'blenderCpuFixturesVerified':True,
+        'gpuQualified':False,'photoTo3dTested':False,'cudaArchitecturesRequested':['8.0','9.0'],
+        'dockerfileSha256':hashlib.sha256(docker.read_bytes()).hexdigest()}
+    refresh_cfg=None
+    if refresh:
+        recipe=root/'tools/runpod_runtime/Dockerfile.h100-refresh'
+        ignore=root/'tools/runpod_runtime/Dockerfile.h100-refresh.dockerignore'
+        recipe.write_text('ARG H100_BASE_IMAGE\nFROM ${H100_BASE_IMAGE}\n# OFFLINE FIXTURE\n')
+        ignore.write_text('**\n!tools/\n!tools/runpod_worker/\n!tools/runpod_worker/engine.py\n')
+        refresh_cfg={'schemaVersion':1,'baseImage':'ghcr.io/teslaeco/worldifact-runpod3d@sha256:'+'d'*64,
+            'baseImageSourceCommit':prep.REFRESH_BASE_SOURCE,'baseImageBuildRunId':prep.REFRESH_BASE_RUN,
+            'baseImageReceiptSha256':'2'*64,'refreshDockerfileSha256':hashlib.sha256(recipe.read_bytes()).hexdigest(),
+            'refreshDockerignoreSha256':hashlib.sha256(ignore.read_bytes()).hexdigest(),
+            'allowedWorkerChanges':list(prep.REFRESH_WORKER_CHANGES)}
+        path=root/prep.IMAGE_REFRESH;path.parent.mkdir();path.write_text(json.dumps(refresh_cfg))
+        receipt.update({key:value for key,value in refresh_cfg.items() if key!='schemaVersion'})
+        receipt.update(buildMode='H100_REFRESH',refreshConfigSha256=hashlib.sha256(path.read_bytes()).hexdigest())
+    proof=root/'receipt.json';proof.write_text(json.dumps(receipt))
+    return proof,receipt,refresh_cfg
+
+
 def response(**changes):
     value={'id':'resp_OFFLINE_H100_NOT_LIVE','status':'completed','model':'gpt-6-astra',
         'usage':{'input_tokens':18000,'output_tokens':800,'total_tokens':18800},
@@ -321,16 +355,8 @@ class ActivationTests(unittest.TestCase):
     def test_image_receipt_requires_sm90_private_image_and_current_source_hashes(self):
         cfg,_=configuration()
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp);proof=root/'receipt.json';maps={}
-            for directory,key in (('tools/runpod_worker','workerFilesSha256'),('tools/runpod_runtime','runtimeFilesSha256')):
-                path=root/directory/'fixture.py';path.parent.mkdir(parents=True);path.write_text('# OFFLINE BUILD FIXTURE\n')
-                maps[key]={str(path.relative_to(root)):hashlib.sha256(path.read_bytes()).hexdigest()}
-            docker=root/'tools/runpod_runtime/Dockerfile';docker.write_text('ENV TORCH_CUDA_ARCH_LIST="9.0"\n')
-            receipt={**maps,'image':cfg['image'],'sourceCommit':cfg['imageSourceCommit'],'visibility':'private',
-                'cpuImportVerified':True,'bakedWeightFilesVerified':True,'blenderCpuFixturesVerified':True,
-                'gpuQualified':False,'photoTo3dTested':False,
-                'cudaArchitecturesRequested':['8.0','9.0'],'dockerfileSha256':hashlib.sha256(docker.read_bytes()).hexdigest()}
-            proof.write_text(json.dumps(receipt));self.assertEqual(len(prep.verify_image_proof(cfg,proof,root)),64)
+            root=Path(temp);proof,receipt,_=image_proof_fixture(root,cfg)
+            self.assertEqual(len(prep.verify_image_proof(cfg,proof,root)),64)
             for value in (None,False,1,'true'):
                 with self.subTest(blenderCpuFixturesVerified=value):
                     candidate=dict(receipt)
@@ -342,6 +368,79 @@ class ActivationTests(unittest.TestCase):
             proof.write_text(json.dumps(receipt))
             (root/'tools/runpod_worker/fixture.py').write_text('# CHANGED\n')
             with self.assertRaisesRegex(worker.Refused,'H100_BAKED_SOURCE_BYTES_CHANGED'):prep.verify_image_proof(cfg,proof,root)
+    def test_refresh_requires_explicit_config_and_cannot_fall_back_to_full_receipt(self):
+        cfg,_=configuration()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);proof,receipt,_=image_proof_fixture(root,cfg,refresh=True)
+            self.assertEqual(prep.verify_image_proof(cfg,proof,root),hashlib.sha256(proof.read_bytes()).hexdigest())
+            path=root/prep.IMAGE_REFRESH;raw=path.read_bytes();path.unlink()
+            with self.assertRaisesRegex(worker.Refused,'H100_REFRESH_CONFIG_REQUIRED'):
+                prep.verify_image_proof(cfg,proof,root)
+            path.write_bytes(raw)
+            full={key:value for key,value in receipt.items()
+                if key not in (prep.REFRESH_FIELDS-{'schemaVersion'})|{'buildMode','refreshConfigSha256'}}
+            proof.write_text(json.dumps(full))
+            with self.assertRaisesRegex(worker.Refused,'H100_REFRESH_IMAGE_REQUIRED'):
+                prep.verify_image_proof(cfg,proof,root)
+    def test_refresh_receipt_binds_every_base_and_recipe_field_and_raw_config_bytes(self):
+        cfg,_=configuration()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);proof,receipt,_=image_proof_fixture(root,cfg,refresh=True)
+            for key,value in (
+                ('refreshConfigSha256','0'*64),('baseImage','ghcr.io/teslaeco/worldifact-runpod3d@sha256:'+'f'*64),
+                ('baseImageSourceCommit','f'*40),('baseImageBuildRunId','123'),
+                ('baseImageReceiptSha256','f'*64),('refreshDockerfileSha256','f'*64),
+                ('refreshDockerignoreSha256','f'*64),('allowedWorkerChanges',[])):
+                proof.write_text(json.dumps({**receipt,key:value}))
+                with self.subTest(field=key),self.assertRaisesRegex(worker.Refused,'H100_REFRESH_CONFIG_BINDING_CHANGED'):
+                    prep.verify_image_proof(cfg,proof,root)
+            proof.write_text(json.dumps(receipt));path=root/prep.IMAGE_REFRESH
+            path.write_bytes(path.read_bytes()+b'\n')
+            with self.assertRaisesRegex(worker.Refused,'H100_REFRESH_CONFIG_BINDING_CHANGED'):
+                prep.verify_image_proof(cfg,proof,root)
+    def test_refresh_configuration_cannot_expand_scope_or_substitute_the_first_build(self):
+        cfg,_=configuration()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);proof,receipt,refresh=image_proof_fixture(root,cfg,refresh=True)
+            for key,value,code in (
+                ('schemaVersion',True,'H100_REFRESH_CONFIG_INVALID'),
+                ('extra',True,'H100_REFRESH_CONFIG_INVALID'),
+                ('baseImage','ghcr.io/teslaeco/worldifact-runpod3d:latest','H100_REFRESH_CONFIG_INVALID'),
+                ('baseImageReceiptSha256','not-a-hash','H100_REFRESH_CONFIG_INVALID'),
+                ('baseImageSourceCommit','f'*40,'H100_REFRESH_FIRST_BUILD_REQUIRED'),
+                ('baseImageBuildRunId','123','H100_REFRESH_FIRST_BUILD_REQUIRED'),
+                ('allowedWorkerChanges',prep.REFRESH_WORKER_CHANGES+['tools/runpod_worker/contracts.py'],
+                    'H100_REFRESH_EXACT_WORKER_SCOPE_REQUIRED')):
+                changed={**refresh,key:value};path=root/prep.IMAGE_REFRESH;path.write_text(json.dumps(changed))
+                candidate={**receipt,**{name:value for name,value in changed.items() if name!='schemaVersion'},
+                    'refreshConfigSha256':hashlib.sha256(path.read_bytes()).hexdigest()}
+                proof.write_text(json.dumps(candidate))
+                with self.subTest(field=key),self.assertRaisesRegex(worker.Refused,code):
+                    prep.verify_image_proof(cfg,proof,root)
+    def test_refresh_still_checks_both_recipes_and_all_baked_sources(self):
+        cfg,_=configuration()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);proof,_,_=image_proof_fixture(root,cfg,refresh=True)
+            for name,code in (
+                ('tools/runpod_runtime/Dockerfile.h100-refresh','H100_REFRESH_RECIPE_CHANGED'),
+                ('tools/runpod_runtime/Dockerfile.h100-refresh.dockerignore','H100_REFRESH_RECIPE_CHANGED'),
+                ('tools/runpod_runtime/Dockerfile','H100_BUILD_DOCKERFILE_CHANGED'),
+                ('tools/runpod_worker/handler.py','H100_BAKED_SOURCE_BYTES_CHANGED'),
+                ('tools/runpod_runtime/fixture.py','H100_BAKED_SOURCE_BYTES_CHANGED')):
+                path=root/name;raw=path.read_bytes();path.write_bytes(raw+b'# CHANGED\n')
+                with self.subTest(path=name),self.assertRaisesRegex(worker.Refused,code):
+                    prep.verify_image_proof(cfg,proof,root)
+                path.write_bytes(raw)
+    def test_original_base_cannot_masquerade_as_refreshed_final_image(self):
+        cfg,_=configuration()
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);proof,receipt,refresh=image_proof_fixture(root,cfg,refresh=True)
+            for key,base in (('image','baseImage'),('imageSourceCommit','baseImageSourceCommit'),
+                    ('imageBuildRunId','baseImageBuildRunId')):
+                changed={**cfg,key:refresh[base]}
+                proof.write_text(json.dumps({**receipt,'image':changed['image'],'sourceCommit':changed['imageSourceCommit']}))
+                with self.subTest(field=key),self.assertRaisesRegex(worker.Refused,'H100_REFRESH_BASE_CANNOT_BE_FINAL_IMAGE'):
+                    prep.verify_image_proof(changed,proof,root)
     def test_paid_trigger_requires_new_activation_addition_in_exact_push_history(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
