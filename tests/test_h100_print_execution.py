@@ -167,7 +167,7 @@ class Provider:
         self.store=store;self.cfg=cfg;self.calls=[];self.created=None;self.deleted=False;self.output=None
         self.create_ambiguous=False;self.run_ambiguous=False;self.delete_ambiguous=False
         self.no_result=False;self.always_running=False;self.fail_poll=False;self.fail_storage_after_create=False
-        self.price=4.79;self.pool='HOPPER_80';self.name='NVIDIA H100 80GB HBM3';self.memory=80
+        self.price=4.79;self.pool='ADA_80_PRO';self.name='NVIDIA H100 80GB HBM3';self.memory=80
         self.pods=[];self.volumes=[];self.busy_old=False;self.extra_endpoints=[]
         self.response_mutation=None;self.output_mutation=None;self.make=False;self.submission=None
     def request(self,origin,method,path,body=None):
@@ -473,7 +473,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertFalse(result['largeArtifactBytesVerified']);self.assertTrue(result['cleanup']['deleted'])
         self.assertEqual(self.api.count('POST','/serverless'),1);self.assertEqual(self.api.count('POST','/run'),1)
         self.assertEqual(self.api.count('DELETE','h100_owned_fixture'),1)
-        self.assertEqual(self.api.created['gpu'],{'pools':['HOPPER_80'],'count':1,'minCudaVersion':'12.4'})
+        self.assertEqual(self.api.created['gpu'],{'pools':['ADA_80_PRO'],'count':1,'minCudaVersion':'12.4'})
         self.assertEqual(self.api.created['workers'],{'min':0,'max':1,'idleTimeout':5})
         self.assertEqual(self.api.created['mounts'],{'network':[],'global':[]});self.assertEqual(self.api.created['disk'],100)
         self.assertEqual(self.api.created['env']['WORLDIFACT_H100_PRINT_JOB_ID'],prep.JOB_ID)
@@ -496,7 +496,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(result['artifactCount'],22);self.assertEqual(result['makeStatus'],'REVIEW_REQUIRED')
         self.assertTrue(result['makeArtifactsExported']);self.assertFalse(self.api.output['printReady'])
     def test_price_pool_memory_identity_and_existing_resources_refuse_before_create(self):
-        mutations=(('price',6),('price',float('nan')),('pool','AMPERE_80'),('name','NVIDIA H200'),
+        mutations=(('price',6),('price',float('nan')),('pool','AMPERE_80'),('pool','HOPPER_80'),('name','NVIDIA H200'),
             ('memory',48),('pods',[{'id':'OFFLINE_EXISTING'}]),('volumes',[{'id':'OFFLINE_EXISTING'}]),('busy_old',True))
         for field,value in mutations:
             cfg,store=configuration();prepare_fixture(cfg,store);api=Provider(store,cfg);setattr(api,field,value)
@@ -559,7 +559,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertTrue(result['cleanup']['deleted']);self.assertTrue(result['cleanup']['deleteResponseAmbiguous'])
         self.assertEqual(self.api.count('DELETE','h100_owned_fixture'),1)
     def test_independent_cleanup_handles_storage_outage_but_refuses_wrong_owner(self):
-        gpu={'pool':'HOPPER_80'};planned=worker.endpoint_plan(self.cfg,gpu,ENV,ENV['GITHUB_RUN_ID'])
+        gpu={'pool':'ADA_80_PRO'};planned=worker.endpoint_plan(self.cfg,gpu,ENV,ENV['GITHUB_RUN_ID'])
         self.api.created={**planned,'id':'h100_owned_fixture'};self.store.fail_reads=True;self.store.fail_writes=True
         result=worker.cleanup_only(self.store,self.cfg,self.api,{**ENV,'GITHUB_RUN_ATTEMPT':'2'},
             state_path=self.path,clock=self.clock,sleep=self.clock.sleep)

@@ -21,8 +21,10 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tests'))
 from tools.runpod_h100_print import publish as publication
 from tools.runpod_h100_print import resume_planner as planner_resume
+from tools.runpod_h100_print import resume_gpu as gpu_resume
 import test_h100_print_collect as recovery_fixtures
 from test_h100_print_planner_resume import PlannerResumeFixture
+from test_h100_print_gpu_resume import GPUResumeFixture
 
 
 def encode(value):
@@ -130,7 +132,7 @@ class H100PrintPublishTests(unittest.TestCase):
             'runActivationSha256': publication.digest(run_raw), 'image': cfg['image'],
             'imageSourceCommit': cfg['imageSourceCommit'], 'imageBuildRunId': cfg['imageBuildRunId'],
             'imageReceiptSha256': 'd' * 64, 'executionRunId': '23456', 'executionSourceCommit': 'e' * 40,
-            'plannerResume': None,
+            'plannerResume': None, 'gpuResume': None,
             'resultSha256': publication.digest(raw_final), 'evidenceFiles': metadata(publication.EVIDENCE_NAMES),
             'assets': metadata(selected), 'viewerFiles': viewer_specs, 'qa': actual_qa,
             'galleryEntry': {'name': publication.GALLERY_FILE, 'bytes': gallery.stat().st_size,
@@ -514,6 +516,129 @@ class H100PrintPublishTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED'):
                 publication.resumed_planner_evidence(
                     {**records, 'astra-review-receipt.json': encode(review)}, fixture.cfg, fixture.root)
+
+    def test_gpu_resume_marker_requires_the_completed_plan_and_distinct_new_execution(self):
+        with GPUResumeFixture() as fixture:
+            binding = fixture.chain()
+            marker = {'gpuResume': binding, 'plannerResume': fixture.planner_chain(),
+                'imageReceiptSha256': fixture.cfg['imageReceiptSha256'],
+                'executionRunId': fixture.environment['GITHUB_RUN_ID'], 'executionSourceCommit': fixture.after}
+            self.assertEqual(publication.validate_gpu_resume(marker, fixture.root, fixture.cfg), binding)
+            for field, invalid in (('activationSha256', '0' * 64), ('priorPreparedJobSha256', '0' * 64),
+                                   ('priorRepairResponseSha256', '0' * 64), ('astraCallsAdded', 1),
+                                   ('astraCallsAdded', False), ('gpuPool', 'HOPPER_80')):
+                with self.subTest(field=field), self.assertRaisesRegex(ValueError, 'PUBLICATION_GPU_RESUME_BINDING_CHANGED'):
+                    publication.validate_gpu_resume(
+                        {**marker, 'gpuResume': {**binding, field: invalid}}, fixture.root, fixture.cfg)
+            with self.assertRaisesRegex(ValueError, 'ACTIVATED_GPU_RESUME_PROVENANCE_REQUIRED'):
+                publication.validate_gpu_resume({**marker, 'gpuResume': None}, fixture.root, fixture.cfg)
+            with self.assertRaisesRegex(ValueError, 'GPU_RESUME_REQUIRES_BOTH_PLANNER_ATTEMPTS'):
+                publication.validate_gpu_resume({**marker, 'plannerResume': None}, fixture.root, fixture.cfg)
+            with self.assertRaisesRegex(ValueError, 'FAILED_PRIOR_RUN_CANNOT_BE_PUBLICATION_EXECUTION'):
+                publication.validate_gpu_resume({**marker, 'executionRunId': gpu_resume.PRIOR_RUN}, fixture.root, fixture.cfg)
+            self.assertEqual(publication.gpu_continuation_evidence(fixture.records(), fixture.cfg, fixture.root), binding)
+            for name in publication.GPU_RESUME_RECEIPTS:
+                altered = {**fixture.records(), name: fixture.records()[name] + b'\n'}
+                with self.subTest(raw=name), self.assertRaises(gpu_resume.Refused):
+                    publication.gpu_continuation_evidence(altered, fixture.cfg, fixture.root)
+            missing = {name: raw for name, raw in fixture.records().items() if name != 'prepared-job.json'}
+            with self.assertRaisesRegex(ValueError, 'DURABLE_GPU_RESUME_PROVENANCE_MISSING'):
+                publication.gpu_continuation_evidence(missing, fixture.cfg, fixture.root)
+
+    def test_gpu_resume_run_chain_keeps_both_prior_failures_separate(self):
+        marker = {'executionRunId': '555666777', 'executionSourceCommit': 'e' * 40,
+            'plannerResume': {'priorExecutionRunId': publication.PRIOR_EXECUTION_RUN,
+                              'priorExecutionSourceCommit': publication.PRIOR_EXECUTION_SOURCE},
+            'gpuResume': {'priorExecutionRunId': publication.PRIOR_GPU_EXECUTION_RUN,
+                          'priorExecutionSourceCommit': publication.PRIOR_GPU_EXECUTION_SOURCE},
+            'publicationReview': {'reviewedAt': '2026-10-17T22:00:00Z'}}
+        current = {'id': 555666777, 'repository': {'full_name': 'teslaeco/WORLDIFACT'},
+            'head_repository': {'full_name': 'teslaeco/WORLDIFACT'}, 'head_sha': 'e' * 40,
+            'path': '.github/workflows/h100-print-gpu-resume-once.yml', 'head_branch': 'main',
+            'event': 'push', 'run_attempt': 1, 'status': 'completed', 'conclusion': 'success',
+            'created_at': '2026-10-17T21:00:00Z', 'updated_at': '2026-10-17T21:40:00Z'}
+        prior_gpu = {**current, 'id': int(publication.PRIOR_GPU_EXECUTION_RUN),
+            'head_sha': publication.PRIOR_GPU_EXECUTION_SOURCE, 'conclusion': 'failure',
+            'path': '.github/workflows/h100-print-resume-once.yml',
+            'created_at': '2026-10-17T20:40:00Z', 'updated_at': '2026-10-17T20:44:00Z'}
+        prior_planner = {**current, 'id': int(publication.PRIOR_EXECUTION_RUN),
+            'head_sha': publication.PRIOR_EXECUTION_SOURCE, 'conclusion': 'failure',
+            'path': '.github/workflows/h100-print-execute-once.yml',
+            'created_at': '2026-10-17T19:44:00Z', 'updated_at': '2026-10-17T19:47:07Z'}
+        publication.validate_workflow_run(current, marker, 'execution')
+        publication.validate_prior_gpu_execution_run(prior_gpu, marker, current)
+        publication.validate_prior_execution_run(prior_planner, marker, prior_gpu)
+        for field, invalid in (('path', '.github/workflows/h100-print-resume-once.yml'),
+                               ('conclusion', 'failure'), ('run_attempt', 2)):
+            with self.subTest(current=field), self.assertRaisesRegex(ValueError, 'SUCCESSFUL_SOURCE_BOUND_WORKFLOW_REQUIRED'):
+                publication.validate_workflow_run({**current, field: invalid}, marker, 'execution')
+        for field, invalid in (('id', int(publication.PRIOR_EXECUTION_RUN)), ('head_sha', 'a' * 40),
+                               ('conclusion', 'success'), ('run_attempt', True),
+                               ('head_repository', {'full_name': 'other/fork'})):
+            with self.subTest(prior=field), self.assertRaisesRegex(ValueError, 'EXACT_PRIOR_GPU_ADMISSION_FAILURE_REQUIRED'):
+                publication.validate_prior_gpu_execution_run({**prior_gpu, field: invalid}, marker, current)
+        with self.assertRaisesRegex(ValueError, 'GPU_ADMISSION_FAILURE_MUST_PRECEDE_EXECUTION_AND_REVIEW'):
+            publication.validate_prior_gpu_execution_run(
+                {**prior_gpu, 'updated_at': '2026-10-17T21:01:00Z'}, marker, current)
+        with self.assertRaisesRegex(ValueError, 'PRIOR_FAILURE_MUST_PRECEDE_RESUME_AND_REVIEW'):
+            publication.validate_prior_execution_run(
+                {**prior_planner, 'updated_at': '2026-10-17T20:41:00Z'}, marker, prior_gpu)
+
+    def test_gpu_resume_publication_revalidates_saved_plan_and_keeps_cleanup_required(self):
+        with tempfile.TemporaryDirectory() as folder, GPUResumeFixture() as fixture:
+            _, client, marker, *_ = self.fixture(Path(folder))
+            cfg = fixture.cfg
+            planner, gpu = fixture.planner_chain(), fixture.chain()
+            marker.update(sourceManifestSha256=cfg['sourceManifestSha256'],
+                reviewManifestSha256=cfg['reviewManifestSha256'], image=cfg['image'],
+                imageReceiptSha256=cfg['imageReceiptSha256'], plannerResume=planner, gpuResume=gpu,
+                executionRunId=fixture.environment['GITHUB_RUN_ID'], executionSourceCommit=fixture.after)
+            final = json.loads(client.objects['result.json'][0])
+            final['referenceSha256'] = next(item['sha256'] for item in cfg['images'] if item['name'] == 'reference.png')
+            final['textureEvidence']['sourceSha256'] = final['referenceSha256']
+            final['planner'] = json.loads(fixture.records()['prepared-job.json'])['planner']
+            final['gpuEvidence']['configuredImage'] = cfg['image']
+            raw_final = encode(final)
+            client.objects['result.json'] = (raw_final, 'application/json', {})
+            marker['resultSha256'] = publication.digest(raw_final)
+            for name in ('operator-run-claim.json', 'operator-execution.json'):
+                proof = json.loads(client.objects[name][0])
+                proof.update(sourceManifestSha256=cfg['sourceManifestSha256'],
+                    reviewManifestSha256=cfg['reviewManifestSha256'], printProfile=cfg['printProfile'],
+                    image=cfg['image'], imageReceiptSha256=cfg['imageReceiptSha256'],
+                    githubRunId=marker['executionRunId'], plannerResume=planner, gpuResume=gpu)
+                if name == 'operator-execution.json':
+                    proof.update({key: copy.deepcopy(final[key]) for key in
+                                  ('gpuEvidence', 'textureEvidence', 'gameTextureEvidence')})
+                client.objects[name] = (encode(proof), 'application/json', {})
+            cleanup = json.loads(client.objects['operator-cleanup.json'][0])
+            cleanup['identity'].update(githubRunId=marker['executionRunId'], image=cfg['image'])
+            client.objects['operator-cleanup.json'] = (encode(cleanup), 'application/json', {})
+            for name, raw in fixture.records().items():
+                client.objects[name] = (raw, 'application/json', {})
+            with patch.object(gpu_resume.prep, 'openai', side_effect=AssertionError('Publication called OpenAI')):
+                publication.verify_receipts(client, marker, cfg, root=fixture.root)
+            self.assertEqual(gpu['astraCallsAdded'], 0)
+            self.assertEqual(fixture.records(), fixture.original)
+            proof = json.loads(client.objects['operator-execution.json'][0])
+            proof['gpuResume'] = None
+            client.objects['operator-execution.json'] = (encode(proof), 'application/json', {})
+            with self.assertRaisesRegex(ValueError, 'OPERATOR_AND_PUBLICATION_GPU_RESUME_DIFFER'):
+                publication.verify_receipts(client, marker, cfg, root=fixture.root)
+            proof['gpuResume'] = gpu
+            client.objects['operator-execution.json'] = (encode(proof), 'application/json', {})
+            wrong_final = copy.deepcopy(final)
+            wrong_final['planner']['responseId'] = 'resp_WRONG_PRESERVED_PLAN'
+            client.objects['result.json'] = (encode(wrong_final), 'application/json', {})
+            marker['resultSha256'] = publication.digest(encode(wrong_final))
+            with self.assertRaisesRegex(ValueError, 'GPU_RESUME_FINAL_PLANNER_CHANGED'):
+                publication.verify_receipts(client, marker, cfg, root=fixture.root)
+            client.objects['result.json'] = (raw_final, 'application/json', {})
+            marker['resultSha256'] = publication.digest(raw_final)
+            cleanup['cleanup']['deleted'] = False
+            client.objects['operator-cleanup.json'] = (encode(cleanup), 'application/json', {})
+            with self.assertRaisesRegex(ValueError, 'H100_ENDPOINT_CLEANUP_NOT_CONFIRMED'):
+                publication.verify_receipts(client, marker, cfg, root=fixture.root)
 
     def test_new_marker_must_be_only_added_file_in_real_git_history(self):
         with tempfile.TemporaryDirectory() as folder:

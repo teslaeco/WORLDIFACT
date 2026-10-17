@@ -45,18 +45,18 @@ extract Production secrets to a local machine or expose signed storage URLs.
    source and frontal crop. It used `tools/runpod_h100_print/astra_prompt.txt` and
    ended with the recorded terminal `incomplete/max_output_tokens` response in
    run 39063719869. Never relabel that response complete or reuse its partial JSON.
-   The separately activated `resume_planner.py` may perform one compact completion
-   using `astra_repair_prompt.txt`, the exact four-view source and the separately
-   authorized speed policy of 2026-10-17T20:25:49Z. Request `service_tier: ultrafast`,
-   high reasoning, at most 12,000 output tokens and a 600-second response timeout.
-   Count the entire request and retain a 128-token input margin. Bind this exact
-   policy to the new marker, immutable claim and both-attempt receipt chain.
-   It must verify both original byte hashes, aggregate actual
-   usage and the absence of every GPU claim before making its new create-only
-   claim. Retain both real response IDs and token usage. Record the requested and
-   observed service tiers separately; never infer Ultrafast from the request alone.
-   A further incomplete or
-   ambiguous response stops before GPU. The successful plan remains review data;
+   The separately activated `resume_planner.py` completed its compact review in
+   run 39067658200 using `astra_repair_prompt.txt` and the exact four-view source.
+   It requested and actually received `service_tier: ultrafast`, with high
+   reasoning, a 12,000-output-token limit and a 600-second response timeout.
+   Actual usage is 2,482 input and 1,119 output tokens. Reuse this completed
+   response and both immutable receipt chains; do not call Astra again.
+   The GPU-only continuation must bind the exact prior failed workflow and all
+   completed-plan receipt hashes, require every GPU claim to be absent, and read
+   the current provider inventory and catalog before its first mutation.
+   Select the documented `ADA_80_PRO` H100 80 GB pool; `HOPPER_80` is invalid.
+   Preserve the runtime H100/SM90/memory/kernel checks, fresh rate admission and
+   single-dispatch cleanup controls. The successful plan remains review data;
    do not execute model-produced code or pretend it directly conditions TRELLIS.
 4. Run one image-conditioned TRELLIS.2 reconstruction at requested geometry
    resolution 1536, native PBR bake size 8192 and a 1,000,000-triangle export target.
@@ -175,6 +175,8 @@ route or change that route's provider.
 - [OpenAI Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
 - [OpenAI current service-tier pricing](https://developers.openai.com/api/docs/pricing)
 - [RunPod current pricing](https://www.runpod.io/pricing)
+- [Runpod GPU pools and exact models](https://docs.runpod.io/flash/configuration/gpu-types)
+- [Runpod current GPU catalog API](https://docs.runpod.io/api-reference-v2/catalog/list-gpu-types)
 - [Prusa modeling for 3D printing](https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135)
 - [Prusa layers and perimeters](https://help.prusa3d.com/article/layers-and-perimeters_1748)
 - [Prusa supports](https://help.prusa3d.com/article/support-material_1698)

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "h100-print-20261017-v1",
+  "enabled": true,
+  "sourceManifestSha256": "bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3",
+  "reviewManifestSha256": "1a3c1a1576ec499f07c164c4ae159a554d2e19bdc64b20a063cae8bb36e83ffd",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc",
+  "imageReceiptSha256": "9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7",
+  "plannerResumeActivationSha256": "2f4428929b1fce7620ec48f71b655cd0950c25ee7b44f94f64ad3d14e1b9efc8",
+  "priorExecutionRunId": "39067658200",
+  "priorExecutionSourceCommit": "4f2f9781994b319a3284f40695001a546fad381f",
+  "priorRepairDispatchClaimSha256": "b8838070c9d3aa77acd9b0d0d7ef5a13528dc70d3d987af059971a9d6405dedc",
+  "priorRepairResponseSha256": "522e12d1c28ac88c83e123d7e4719bbbfe720ad9213217015f523c7b94984a5d",
+  "priorAstraReviewSha256": "96f5ee91661861b352e8b1b6952d5fdb8d5a58ed4830a7e8995ffeb832a33089",
+  "priorPreparedJobSha256": "66f10320725a2822ba6571814d01cdd10355ffa8f761f41180b2ec52d7629dd3",
+  "gpuPool": "ADA_80_PRO"
+}
