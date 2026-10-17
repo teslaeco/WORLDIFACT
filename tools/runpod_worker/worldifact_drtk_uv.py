@@ -6,7 +6,28 @@ This is NOT a copy of NVIDIA nvdiffrast. Actual CUDA parity is UNVERIFIED.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
+
 from uv_contract import clip_to_pixel, validate_resolution
+
+_MAX_RESOLUTION = ContextVar("worldifact_uv_max_resolution", default=4096)
+
+
+@contextmanager
+def h100_texture_bake():
+    """Grant only this execution context the fixed, reviewed 8192 atlas limit.
+
+    NativeEngine enters after the new revision's job/image and actual H100
+    kernel preflight. Token reset prevents legacy or later jobs inheriting the
+    allowance, including when native UV baking raises. No request flag reaches
+    the upstream raster API and there is no generic unbounded size override.
+    """
+    token = _MAX_RESOLUTION.set(8192)
+    try:
+        yield
+    finally:
+        _MAX_RESOLUTION.reset(token)
 
 
 class RasterizeCudaContext:
@@ -28,7 +49,8 @@ def rasterize(ctx, pos, tri, resolution):
     """
     if type(ctx) is not RasterizeCudaContext:
         raise ValueError("UNREVIEWED_UV_CONTEXT")
-    h, w = validate_resolution(resolution)
+    limit = _MAX_RESOLUTION.get()
+    h, w = validate_resolution(resolution, max_resolution=limit)
     torch, drtk = _dependencies()
     if (pos.ndim != 3 or pos.shape[0] != 1 or pos.shape[-1] != 4
             or tri.ndim != 2 or tri.shape[1] != 3
@@ -40,7 +62,7 @@ def rasterize(ctx, pos, tri, resolution):
     if not bool((tri >= 0).all().item()) or not bool((tri < pos.shape[1]).all().item()):
         raise ValueError("INVALID_UV_FACE_INDEX")
     xy = pos[..., :2] / pos[..., 3:]
-    x, y = clip_to_pixel(xy[..., 0], xy[..., 1], w, h)
+    x, y = clip_to_pixel(xy[..., 0], xy[..., 1], w, h, max_resolution=limit)
     # All UV fragments use z = +1 in camera space for DRTK perspective barycentrics.
     v = torch.stack((x, y, torch.ones_like(x)), dim=-1).contiguous().float()
     faces = tri.contiguous().to(dtype=torch.int32)

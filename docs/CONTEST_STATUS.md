@@ -1,4 +1,53 @@
-# WORLDIFACT — actual owner V3 recovery, 17 October 2026
+# WORLDIFACT — H100 print experiment and retained V3 recovery evidence
+
+## New owner request: H100 and 8192 PBR experiment, 17 October 2026
+
+The owner explicitly authorized a new paid H100 test, a paid Astra review, a PR,
+implementation and publication of the new robot as a WORLDIFACT experiment. This
+is a fresh task identity, not a reset of either consumed V3 job. The newest
+four-view half-armored robot reference was recovered from the current owner's
+recent files and identified in the chat. Its full frontal crop and foreground mask
+were visually reviewed with the complete helmet, hands/fingers and feet retained.
+Exact source metadata and this reference-selection assumption are recorded in
+`ops/RUNPOD_H100_PRINT_20261017.json`; source image bytes remain private.
+
+**IMPLEMENTED LOCALLY, REAL GPU STILL PENDING:** a separate H100 print contract,
+SM90 compilation target, bounded 8192 UV bake capability, actual embedded-texture
+pixel verification, a tested single V-convention correction, independent GAME and
+MAKE exports, millimeter STL/3MF, measured topology and bounded copy-only gap
+closure/component fusion with complete source-part accounting. Reports distinguish
+topology from wall thickness, slicer checks, physical printing and supplier approval.
+
+**OFFLINE EVIDENCE:** existing worker, bundle and owner regressions pass. Actual
+Blender 4.3 CPU fixtures verified targeted hole closure, deliberate fusion,
+discarded-part refusal, original preservation and physical export units. A
+1,000,000-triangle topology fixture completed in 1.545 seconds with approximately
+381 MiB process peak RSS. These are fixture results, not the new robot or H100
+generation evidence. Real Blender export fixtures also confirmed all four MAKE
+formats, eight distinct render views, one V correction and original preservation;
+the split-UV fixture produced a closed, shared-index 3MF without moving vertices.
+Local application verification passed lint/type checking and 2,354 of 2,356 tests;
+the two native-browser tests could not start because Chromium/Chrome is absent.
+This existing browser limitation was preserved. HTTP smoke tests, the production
+build and `npm run deploy:check` passed. The existing GitHub CI remains the gate
+for the complete application suite in its supported browser environment.
+
+**NOT YET EXECUTED:** no paid Astra request, H100 allocation, new model generation
+or publication has been performed by this experiment at this checkpoint. The
+image build is CPU-only and cannot confer H100 qualification. The separate RUN
+activation will bind the reviewed image digest and exact source manifest after
+build verification. The modeled admission limits are $4 GPU and $0.80 Astra;
+provider billing reconciliation is separate from these estimates.
+
+The selected print pilot is 200 mm, FDM/PLA, 0.4 mm nozzle, 0.45 mm line and 0.2 mm
+layers, with target walls/features of 1.8/1.2 mm. It is an operator-selected
+experiment, not a supplier-approved process. Keep `printReady=false` and
+`supplierAccepted=false` until separate corresponding evidence exists. The
+customer Oracle route is not switched by this worker experiment. Execution brief:
+[CODEX_H100_PRINT_EXPERIMENT_20261017.md](CODEX_H100_PRINT_EXPERIMENT_20261017.md).
+
+The prior V3 recovery record follows unchanged; its statements describe that
+earlier task and do not stand in for measurements of the new robot.
 
 ## Current task and correction of the earlier record
 

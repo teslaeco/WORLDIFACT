@@ -6,16 +6,26 @@ These helpers do not import Torch or launch CUDA.
 from __future__ import annotations
 
 
-def validate_resolution(value):
+def _resolution_limit(value):
+    # The legacy ceiling stays 4096. Only the explicitly scoped H100 bake may
+    # select 8192; this is not an open-ended caller allocation parameter.
+    if type(value) is not int or value not in (4096, 8192):
+        raise ValueError("INVALID_UV_RESOLUTION_LIMIT")
+    return value
+
+
+def validate_resolution(value, *, max_resolution=4096):
+    limit = _resolution_limit(max_resolution)
     if (not isinstance(value, (tuple, list)) or len(value) != 2
-            or any(type(x) is not int or x < 16 or x > 4096 for x in value)):
+            or any(type(x) is not int or x < 16 or x > limit for x in value)):
         raise ValueError("INVALID_UV_RESOLUTION")
     return value[0], value[1]
 
 
-def clip_to_pixel(ndc_x, ndc_y, width, height):
+def clip_to_pixel(ndc_x, ndc_y, width, height, *, max_resolution=4096):
+    limit = _resolution_limit(max_resolution)
     if (type(width) is not int or type(height) is not int
-            or not 16 <= width <= 4096 or not 16 <= height <= 4096):
+            or not 16 <= width <= limit or not 16 <= height <= limit):
         raise ValueError("INVALID_UV_RESOLUTION")
     return ((ndc_x + 1) * width / 2 - 0.5,
             (1 - ndc_y) * height / 2 - 0.5)

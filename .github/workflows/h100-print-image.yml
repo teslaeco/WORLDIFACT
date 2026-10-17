@@ -1,0 +1,227 @@
+name: Review and build H100 print experiment image (no GPU)
+on:
+  pull_request:
+    paths:
+      - 'tools/runpod_*/**'
+      - 'tools/owner_v3_recovery/**'
+      - 'tests/test_owner*.py'
+      - 'tests/test_print_geometry.py'
+      - 'tests/test_h100_print*.py'
+      - 'tests/test_h100_blender_export.py'
+      - 'tests/fixtures/runpod/**'
+      - '.github/workflows/h100-print-image.yml'
+  push:
+    branches: [codex/h100-print-experiment-v1]
+    paths:
+      - 'tools/runpod_worker/**'
+      - 'tools/runpod_runtime/**'
+      - '.github/workflows/h100-print-image.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-print-image-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - name: Install CPU review dependencies
+        run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Require the new print regression suites and SM90 build target
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import re
+          for name in ('test_print_geometry.py', 'test_h100_print_contract.py', 'test_h100_print_pipeline.py', 'test_h100_blender_export.py'):
+              assert (Path('tests') / name).is_file(), 'MISSING_PRINT_REGRESSION_' + name
+          source = Path('tools/runpod_runtime/Dockerfile').read_text()
+          match = re.search(r'TORCH_CUDA_ARCH_LIST="([^"]+)"', source)
+          assert match and any(value in ('9.0', '9.0+PTX') for value in match[1].split(';')), 'SM90_BUILD_TARGET_REQUIRED'
+          print('Print regression files and SM90 compilation target present; no GPU qualification claimed.')
+          PY
+      - name: Run existing worker and bundle regressions
+        run: |
+          python -m unittest discover -s tools/runpod_worker -p 'test_*.py' -v
+          python -m unittest discover -s tools/runpod_runtime -p 'test_*.py' -v
+      - name: Run owner and new printing regressions
+        run: |
+          python -m unittest discover -s tests -p 'test_owner*.py' -v
+          python -m unittest discover -s tests -p 'test_print_geometry.py' -v
+          python -m unittest discover -s tests -p 'test_h100_print*.py' -v
+          python -m unittest discover -s tests -p 'test_h100_blender_export.py' -v
+      - name: Check Python syntax without importing provider entry points
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          roots = [path for path in Path('tools').iterdir() if path.is_dir() and path.name.startswith('runpod_')]
+          roots.append(Path('tools/owner_v3_recovery'))
+          files = [path for root in roots for path in root.rglob('*.py')]
+          assert files, 'MISSING_WORKER_SOURCES'
+          for path in files:
+              compile(path.read_bytes(), str(path), 'exec')
+          print('Python syntax verified without starting a worker, planner or provider request.')
+          PY
+      - run: git diff --check
+  build:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/codex/h100-print-experiment-v1' && github.run_attempt == 1
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-24.04
+    environment: Production
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - name: Require the existing private weight-bearing package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          echo 'Existing GHCR destination is private; no package visibility change requested.'
+      - name: Prepare ephemeral CPU build disk
+        run: |
+          set -euo pipefail
+          # Remove only unused SDKs from this disposable GitHub-hosted runner.
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          test "$(df --output=avail -k / | tail -1)" -gt 50000000
+      - name: Authenticate the CPU image builder to the existing private registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username teslaeco --password-stdin
+      - name: Compile SM90 native runtime and bake hash-verified weights
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          # HF_TOKEN is passed only as a BuildKit secret, never a build argument,
+          # image environment value, layer, report or inference-time credential.
+          # These new tags leave all existing runtime tags and caches unchanged.
+          docker buildx build --platform linux/amd64 \
+            --file tools/runpod_runtime/Dockerfile \
+            --secret id=hf_token,env=HF_TOKEN \
+            --tag "ghcr.io/teslaeco/worldifact-runpod3d:h100-print-$GITHUB_SHA" \
+            --tag ghcr.io/teslaeco/worldifact-runpod3d:h100-print-buildcache \
+            --cache-from ghcr.io/teslaeco/worldifact-runpod3d:h100-print-buildcache \
+            --build-arg BUILDKIT_INLINE_CACHE=1 \
+            --metadata-file "$RUNNER_TEMP/h100-print-build-metadata.json" \
+            --provenance=false --push .
+          jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/h100-print-build-metadata.json"
+      - name: Verify the private immutable image and actual baked source bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/h100-print-build-metadata.json")
+          image="ghcr.io/teslaeco/worldifact-runpod3d@$digest"
+          docker pull "$image"
+          # No GPU devices, provider credentials or network are available to
+          # this CPU-only import and model-file integrity verification.
+          docker run --rm --network none --entrypoint python "$image" -c 'import runpod; from pathlib import Path; from engine import load_bundle; [compile(p.read_bytes(),str(p),"exec") for p in Path("/opt/worldifact/worker").glob("*.py")]; load_bundle(Path("/models/trellis2")); print("H100_PRINT_CPU_IMPORT_AND_BUNDLE_PASS; GPU_NOT_QUALIFIED")'
+          container=$(docker create "$image")
+          trap 'docker rm "$container" >/dev/null' EXIT
+          mkdir -p h100-print-image-proof "$RUNNER_TEMP/h100-print-worker" "$RUNNER_TEMP/h100-print-runtime"
+          docker cp "$container:/opt/worldifact/worker/." "$RUNNER_TEMP/h100-print-worker/"
+          docker cp "$container:/opt/worldifact/runtime/." "$RUNNER_TEMP/h100-print-runtime/"
+          docker cp "$container:/opt/worldifact/runtime/runtime-build-receipt.json" h100-print-image-proof/
+          docker cp "$container:/models/trellis2/worldifact-bundle.json" h100-print-image-proof/
+          docker image inspect --format '{{json .Config.Env}}' "$image" > "$RUNNER_TEMP/h100-print-image-env.json"
+          python3 - "$image" <<'PY'
+          from pathlib import Path
+          import hashlib, json, os, re, subprocess, sys
+          def sha(path):
+              with path.open('rb') as stream:
+                  return hashlib.file_digest(stream, 'sha256').hexdigest()
+          image = sys.argv[1]
+          assert re.fullmatch(r'ghcr\.io/teslaeco/worldifact-runpod3d@sha256:[a-f0-9]{64}', image)
+          source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert source == os.environ['GITHUB_SHA']
+          temporary = Path(os.environ['RUNNER_TEMP'])
+          evidence = Path('h100-print-image-proof')
+          image_env = dict(value.split('=', 1) for value in json.loads((temporary / 'h100-print-image-env.json').read_text()))
+          arches = image_env.get('TORCH_CUDA_ARCH_LIST', '').split(';')
+          assert any(value in ('9.0', '9.0+PTX') for value in arches), 'SM90_IMAGE_TARGET_REQUIRED'
+          assert image_env.get('ENABLE_RUNPOD_WORKER') == 'false', 'WORKER_MUST_REMAIN_DISABLED'
+          assert image_env.get('HF_HUB_OFFLINE') == image_env.get('TRANSFORMERS_OFFLINE') == '1'
+          assert 'HF_TOKEN' not in image_env and 'OPENAI_API_KEY' not in image_env and 'RUNPOD_API_KEY' not in image_env
+          worker_files, runtime_files = {}, {}
+          for directory, baked, output in (
+              (Path('tools/runpod_worker'), temporary / 'h100-print-worker', worker_files),
+              (Path('tools/runpod_runtime'), temporary / 'h100-print-runtime', runtime_files),
+          ):
+              for path in sorted(directory.iterdir()):
+                  if not path.is_file() or path.suffix not in ('.py', '.txt', '.json'):
+                      continue
+                  actual = baked / path.name
+                  assert not path.is_symlink() and actual.is_file() and not actual.is_symlink()
+                  assert sha(path) == sha(actual), 'BAKED_SOURCE_MISMATCH_' + path.name
+                  output[str(path)] = sha(actual)
+          assert worker_files and runtime_files, 'BAKED_SOURCE_EVIDENCE_REQUIRED'
+          runtime = json.loads((evidence / 'runtime-build-receipt.json').read_text())
+          assert runtime.get('gpuTested') is False and runtime.get('photoTo3dTested') is False
+          assert runtime.get('nativeModuleDiscovery') is True and runtime.get('nativeBinarySha256')
+          bundle = json.loads((evidence / 'worldifact-bundle.json').read_text())
+          assert bundle.get('files'), 'WEIGHT_BUNDLE_MANIFEST_REQUIRED'
+          receipt = {
+              'image': image, 'sourceCommit': source, 'visibility': 'private',
+              'cudaArchitecturesRequested': arches,
+              'workerFilesSha256': worker_files, 'runtimeFilesSha256': runtime_files,
+              'dockerfileSha256': sha(Path('tools/runpod_runtime/Dockerfile')),
+              'runtimeReceiptSha256': sha(evidence / 'runtime-build-receipt.json'),
+              'weightBundleManifestSha256': sha(evidence / 'worldifact-bundle.json'),
+              'bakedWeightFilesVerified': True, 'cpuImportVerified': True,
+              'gpuQualified': False, 'photoTo3dTested': False,
+              'gpuResourcesCreated': False, 'astraRequests': 0,
+              'customerRoutesChanged': False, 'productionDeployed': False,
+          }
+          (evidence / 'image-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
+          print(json.dumps(receipt))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## H100 print image built for later qualification\n\n')
+              summary.write('Private immutable image: `' + image + '`\n\n')
+              summary.write('CPU imports, baked source bytes and weight hashes verified. This artifact is not H100 execution, live generation, print approval or production deployment evidence.\n')
+          PY
+      - name: Exercise actual Blender CPU geometry and manufacturing exports in the image
+        run: |
+          set -euo pipefail
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' "$RUNNER_TEMP/h100-print-build-metadata.json")
+          image="ghcr.io/teslaeco/worldifact-runpod3d@$digest"
+          # The preceding comparison proved these mounted worker bytes equal
+          # the baked worker. No GPU, network or provider credentials are passed.
+          docker run --rm --network none \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/review,readonly" \
+            --workdir /review --env WORLDIFACT_TEST_BLENDER_BIN=/opt/blender/blender \
+            --entrypoint python "$image" -m unittest discover -s tests -p test_print_geometry.py -v
+          docker run --rm --network none \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/review,readonly" \
+            --workdir /review --env BLENDER_BIN=/opt/blender/blender \
+            --entrypoint python "$image" -m unittest discover -s tests -p test_h100_blender_export.py -v
+          python - <<'PY'
+          from pathlib import Path
+          import json
+          path=Path('h100-print-image-proof/image-receipt.json')
+          receipt=json.loads(path.read_text())
+          receipt.update(blenderCpuFixturesVerified=True,fixtureAtlasSize=8,
+                         gpuQualified=False,photoTo3dTested=False)
+          path.write_text(json.dumps(receipt,indent=2)+'\n')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: h100-print-image-proof-${{ github.sha }}
+          path: h100-print-image-proof/*.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove ephemeral registry login
+        if: always()
+        run: docker logout ghcr.io

@@ -1,0 +1,81 @@
+{
+  "id": "h100-print-20261017-v1",
+  "jobId": "cd97df75-f4ad-4488-9a9d-551cd48691e5",
+  "scope": "881f163cc40c9edb9d9c690696e65e1cfec57b2f501d6f42df598e4a1f7fc3e6",
+  "revision": "astra-runpod-blender-h100-print-v1",
+  "expiresBefore": "2026-10-18T17:30:00Z",
+  "images": [
+    {
+      "name": "original-fourview.png",
+      "sha256": "5271a9c4387fa2b8ad0c1fbe18e0ae626fa1718528cf991629809b490131fdb2",
+      "bytes": 2454703,
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "name": "reference.png",
+      "sha256": "98db26c0bb997c1221fc30b5d2a922c1f50a2ad0e1f5cf5a89ff3b1e115613ce",
+      "bytes": 778774,
+      "width": 482,
+      "height": 1086
+    },
+    {
+      "name": "mask.png",
+      "sha256": "b8cf017f8742aba572a89e4905776236a2c9878a6e4966f6518b0f83f70c0ffe",
+      "bytes": 6328,
+      "width": 482,
+      "height": 1086
+    }
+  ],
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA1e5SPxGx+Um6tgYsWTTL\nGBUqUY5AMM1k41I301OaHQzgtH/Ghy6ClJBg4ZqU98TuuAodHnRXH/mXP2lba3dM\nD4N76dSVJVRfeRGoCZXD2xls/W/p2wLuJ1PErRA0mIX8oQ/i5t9aQFi6Gyh3jegE\nXWPvImvZEnQea8Qn/xcGt3vSfhF8Hw6MKid6q7pgkAV71ChY1QYPvl41TbMGPuL4\nNHYkh/VZ+eGTEO9lMXqW+7Ep+yoGr5DtYx3ZWW2uc6QQSP8twVEK4ght9H+NtZPq\n2GePnaG728/p/8Rv806JAqNtVKxEC8M1CM6BOVfTL24QprlNdk1ynWc7MNGoXzs3\nGVOhwZLSSsC4Gpy4bU4zmF35af7c4HVbaZs3pvhS1ycgkPFBmsSjXB9TzbJspAEv\nfWvkeHld3hZYwAelkB885SoBmZnCDmPaBjF3mPlJQlXdatC0yAcjI0KpIAvXoSUT\ncUpdEJIfRaPFAYxFSEgerWsaJhTD1y/HxH742RJ8a3EFAgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "sourceReview": {
+    "accepted": true,
+    "source": "Recovered newest four-view robot reference from the current owner session.",
+    "libraryFileId": "libfile_5994e9e2c55c8191a99a8f13231732fb",
+    "cropPixels": [
+      0,
+      0,
+      482,
+      1086
+    ],
+    "sourcePixelsModified": false,
+    "maskMethod": "OPERATOR_POLYGON_GUIDED_GRABCUT",
+    "maskAlgorithmVersion": "4.13.0",
+    "foregroundFraction": 0.4127962067200049,
+    "referenceAssumption": "Most recent four-view image is the new reference described by the owner.",
+    "observedDesign": "Half green-blue armor; exposed metallic mechanics; both hands down; no held prop.",
+    "wholeFigureReview": "REVIEWED: full helmet, both arms/hands/fingers, both feet retained; background separated without source pixel repainting.",
+    "reviewedBy": "Session operator visual inspection"
+  },
+  "printProfile": {
+    "process": "FDM",
+    "material": "PLA",
+    "units": "mm",
+    "heightMm": 200,
+    "nozzleMm": 0.4,
+    "lineWidthMm": 0.45,
+    "layerHeightMm": 0.2,
+    "minWallMm": 1.8,
+    "minFeatureMm": 1.2,
+    "clearanceMm": 0.3,
+    "supportPolicy": "REVIEW_REQUIRED",
+    "supplierAccepted": false
+  },
+  "settings": {
+    "seed": 42,
+    "resolution": 1536,
+    "textureSize": 8192,
+    "targetFaces": 1000000
+  },
+  "plannedCost": {
+    "gpuMicroUsd": 4000000,
+    "astraMicroUsd": 800000,
+    "absoluteInvoiceCap": false
+  },
+  "image": null,
+  "imageSourceCommit": null,
+  "imageBuildRunId": null,
+  "publicationApprovedByOwner": true,
+  "printReady": false,
+  "supplierAccepted": false
+}
