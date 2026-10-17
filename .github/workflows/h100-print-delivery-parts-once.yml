@@ -1,0 +1,55 @@
+name: Recover the completed H100 sealed delivery in bounded artifacts
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/h100-print-delivery-parts-once.yml'
+      - 'tools/runpod_h100_print/repack_delivery.py'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/h100-print-delivery-parts-once.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: worldifact-h100-delivery-repack-39069183817
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - run: python -m py_compile tools/runpod_h100_print/repack_delivery.py
+  recover:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - name: Download only the completed sealed GitHub artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/teslaeco/WORLDIFACT/actions/runs/39069183817 > "$RUNNER_TEMP/h100-delivery-run.json"
+          gh api repos/teslaeco/WORLDIFACT/actions/artifacts/12115291622 > "$RUNNER_TEMP/h100-delivery-artifact.json"
+          gh api repos/teslaeco/WORLDIFACT/actions/artifacts/12115291622/zip > "$RUNNER_TEMP/h100-sealed-archive.zip"
+      - name: Verify original archive and copy unchanged encrypted parts into two groups
+        run: python tools/runpod_h100_print/repack_delivery.py --work "$RUNNER_TEMP" --output h100-sealed-groups
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h100-print-sealed-39069183817-part-a
+          path: h100-sealed-groups/a/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h100-print-sealed-39069183817-part-b
+          path: h100-sealed-groups/b/
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
