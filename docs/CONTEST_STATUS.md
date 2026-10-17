@@ -11,7 +11,7 @@ were visually reviewed with the complete helmet, hands/fingers and feet retained
 Exact source metadata and this reference-selection assumption are recorded in
 `ops/RUNPOD_H100_PRINT_20261017.json`; source image bytes remain private.
 
-**IMPLEMENTED LOCALLY, REAL GPU STILL PENDING:** a separate H100 print contract,
+**IMPLEMENTED IN [PR #344](https://github.com/teslaeco/WORLDIFACT/pull/344), REAL GPU STILL PENDING:** a separate H100 print contract,
 SM90 compilation target, bounded 8192 UV bake capability, actual embedded-texture
 pixel verification, a tested single V-convention correction, independent GAME and
 MAKE exports, millimeter STL/3MF, measured topology and bounded copy-only gap
@@ -31,6 +31,18 @@ the two native-browser tests could not start because Chromium/Chrome is absent.
 This existing browser limitation was preserved. HTTP smoke tests, the production
 build and `npm run deploy:check` passed. The existing GitHub CI remains the gate
 for the complete application suite in its supported browser environment.
+That gate now passed: [CI run 39057835110](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057835110)
+reports **2,356/2,356 tests**, both actual native-browser regressions, the HTTP
+smoke tests, foundation assembly and deployment dry run on commit
+`c892aef4756bfa8fa0cf06c464e2b92e1ef82379`. This does not certify the new
+experiment viewer visually; the recorded browser/device preview block remains.
+
+The [private source-transfer run 39057832739](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832739)
+passed. The three exact PNGs each returned HTTP 200 for their create-only upload;
+all local byte counts, complete PNG decodes and SHA-256 values were rechecked
+before upload. The source manifest remains unchanged. The private H100 image
+is compiling in [run 39057832883](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832883);
+no GPU qualification is inferred from this CPU build.
 
 **NOT YET EXECUTED:** no paid Astra request, H100 allocation, new model generation
 or publication has been performed by this experiment at this checkpoint. The
