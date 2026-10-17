@@ -4,16 +4,19 @@ on:
     paths:
       - '.github/workflows/h100-print-publish-once.yml'
       - 'tools/runpod_h100_print/publish.py'
+      - 'tools/runpod_h100_print/make_revision.py'
       - 'tools/runpod_h100_print/collect.py'
       - 'tools/runpod_h100_print/resume_planner.py'
       - 'tools/runpod_h100_print/resume_gpu.py'
       - 'tests/test_h100_print_publish.py'
+      - 'tests/test_h100_print_make_revision.py'
       - 'public/h100-print-experiment/**'
       - 'tests/h100-experiment-viewer.test.mjs'
       - 'src/pages/OwnerModelsPage.tsx'
       - 'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
       - 'ops/RUNPOD_H100_PRINT_PLANNER_RESUME_20261017.json'
       - 'ops/RUNPOD_H100_PRINT_GPU_RESUME_20261017.json'
+      - 'ops/RUNPOD_H100_PRINT_MAKE_REVISION_20261017.json'
       - 'ops/RUNPOD_H100_PRINT_PUBLISH_20261017.json'
   push:
     branches: [main]
@@ -39,8 +42,9 @@ jobs:
       - name: Verify private-source exclusions, exact file transport and manifest compatibility
         run: |
           python -m unittest discover -s tests -p test_h100_print_publish.py -v
+          python -m unittest discover -s tests -p test_h100_print_make_revision.py -v
           node tests/h100-experiment-viewer.test.mjs
-          python -m py_compile tools/runpod_h100_print/publish.py
+          python -m py_compile tools/runpod_h100_print/publish.py tools/runpod_h100_print/make_revision.py
   publish:
     needs: review
     if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
