@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2f1eb">
+  <meta name="description" content="Explore the WORLDIFACT robot experiment: a textured digital model, authentic rendered views, and a separately assessed print candidate.">
+  <meta name="referrer" content="no-referrer">
+  <title>Robot print experiment — WORLDIFACT</title>
+  <link rel="stylesheet" href="./experiment-viewer.css">
+  <script type="importmap">{"imports":{"three":"/apps/iss/vendor/build/three.module.js"}}</script>
+  <script type="module" src="./experiment-viewer.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#experiment">Skip to experiment</a>
+  <header class="site-header page-width">
+    <a class="wordmark" href="/" aria-label="WORLDIFACT home"><span class="brand-symbol" aria-hidden="true">W</span>WORLDIFACT</a>
+    <a class="gallery-link" href="/models/">Model gallery <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="experiment" class="page-width">
+    <section class="introduction" aria-labelledby="experiment-title">
+      <div>
+        <p class="eyebrow"><span class="experiment-tag">EXPERIMENT</span><span>Digital form / physical study</span></p>
+        <h1 id="experiment-title">Robot print experiment.</h1>
+        <p id="experiment-summary" class="lede">Inspect the published geometry and materials, then explore its separately assessed print candidate.</p>
+      </div>
+      <div class="edition"><span>WORLDIFACT LAB</span><time id="published-date">Publication pending</time></div>
+    </section>
+
+    <div id="publication-notice" class="publication-notice" role="status" aria-live="polite">Loading the experiment’s publication record…</div>
+
+    <section class="workspace" aria-label="Model viewer and experiment details">
+      <div class="viewer-column">
+        <div class="model-switch" role="group" aria-label="Choose model version">
+          <button id="game-mode" class="model-choice selected" type="button" aria-pressed="true" disabled><strong>GAME</strong><span>Textured digital model</span></button>
+          <button id="make-mode" class="model-choice" type="button" aria-pressed="false" disabled><strong>MAKE</strong><span>Print candidate</span></button>
+        </div>
+
+        <div class="stage-shell">
+          <div class="stage-heading"><span id="stage-label">Publication pending</span><span id="stage-view">—</span></div>
+          <div id="model-stage" class="model-stage">
+            <img id="model-poster" class="model-poster" alt="" hidden>
+            <div id="canvas-host" class="canvas-host" hidden></div>
+            <div id="stage-placeholder" class="stage-placeholder"><span class="placeholder-rule" aria-hidden="true"></span><p>The published model will appear here.</p></div>
+            <div id="load-panel" class="load-panel" hidden>
+              <button id="load-model" class="button button-accent" type="button" disabled><span aria-hidden="true">◇</span> Open interactive 3D</button>
+              <span id="model-load-size"></span>
+            </div>
+            <div id="loading-panel" class="loading-panel" hidden>
+              <span id="load-phase">Loading model…</span>
+              <progress id="model-progress" max="100" value="0" aria-label="Model download progress"></progress>
+              <span id="load-percent" aria-hidden="true">0%</span>
+              <button id="cancel-load" class="text-button" type="button">Cancel</button>
+            </div>
+          </div>
+          <div class="stage-footer"><span class="status-dot" aria-hidden="true"></span><p id="viewer-status" role="status" aria-live="polite">Waiting for published assets.</p></div>
+        </div>
+
+        <div class="viewer-toolbar" aria-label="Interactive model controls">
+          <div class="camera-presets" role="group" aria-label="Camera view">
+            <button type="button" data-camera="three_quarter" aria-label="Three-quarter model view" disabled>3/4</button>
+            <button type="button" data-camera="front" disabled>Front</button>
+            <button type="button" data-camera="side" disabled>Side</button>
+            <button type="button" data-camera="back" disabled>Back</button>
+          </div>
+          <div class="orbit-actions" role="group" aria-label="Rotate and zoom">
+            <button type="button" data-action="rotate-left" aria-label="Rotate model left" disabled>↶</button>
+            <button type="button" data-action="rotate-right" aria-label="Rotate model right" disabled>↷</button>
+            <button type="button" data-action="zoom-out" aria-label="Zoom out" disabled>−</button>
+            <button type="button" data-action="zoom-in" aria-label="Zoom in" disabled>+</button>
+            <button type="button" data-action="reset" disabled>Reset</button>
+            <button id="auto-rotate" type="button" data-action="auto-rotate" aria-pressed="false" disabled>Auto rotate</button>
+          </div>
+        </div>
+        <p id="interaction-help" class="interaction-help">Interactive 3D: drag to rotate, pinch or scroll to zoom. Keyboard: arrows to rotate, + / − to zoom, 0 to reset. Requires WebGL 2; large models also need sufficient device memory.</p>
+        <p id="device-note" class="device-note" hidden></p>
+      </div>
+
+      <aside class="details-column" aria-labelledby="result-title">
+        <section class="result-card">
+          <p class="eyebrow compact">CURRENT VERSION</p>
+          <h2 id="result-title">GAME / digital finish</h2>
+          <p id="version-description" class="muted">A textured model for inspecting shape and surface appearance.</p>
+          <dl class="model-facts">
+            <div><dt>Pilot target height</dt><dd id="height-value">200 <small>mm</small></dd></div>
+            <div><dt>Triangles</dt><dd id="triangle-value">Pending</dd></div>
+            <div><dt>Texture atlas</dt><dd id="texture-value">Unverified</dd></div>
+            <div><dt>Dimensions <small>W × H × D</small></dt><dd id="dimensions-value">Pending</dd></div>
+          </dl>
+          <p id="texture-origin" class="fine-print">Texture dimensions and detail origin will be stated from published evidence.</p>
+        </section>
+
+        <section class="review-card" aria-labelledby="review-title">
+          <div class="section-heading"><h2 id="review-title">Print assessment</h2><span class="review-symbol" aria-hidden="true">↗</span></div>
+          <div class="assessment-row"><span>Mesh topology</span><span id="topology-badge" class="badge badge-neutral">Not assessed</span></div>
+          <p id="topology-detail" class="fine-print">A closed mesh is one part of manufacturing review.</p>
+          <div class="assessment-row"><span>Print approval</span><span class="badge badge-caution">Not approved</span></div>
+          <p id="make-state" class="review-message">Wall thickness, slicing and supplier review are required before manufacture.</p>
+          <p id="thickness-note" class="fine-print" hidden></p>
+          <div class="process-note"><strong>FDM / PLA pilot</strong><span>200 mm target · supplier acceptance pending</span></div>
+        </section>
+
+        <section class="download-card" aria-labelledby="download-title">
+          <h2 id="download-title">Published files</h2>
+          <div id="downloads" class="downloads"><p class="muted">Downloads appear after publication.</p></div>
+          <p id="download-status" class="fine-print" role="status" aria-live="polite"></p>
+          <p class="fine-print">GAME and MAKE are separate derivatives. These files are an experiment and carry no manufacturing approval.</p>
+        </section>
+      </aside>
+    </section>
+
+    <section class="render-section" aria-labelledby="renders-title">
+      <div class="render-section-heading"><div><p class="eyebrow compact">SAVED VIEWS</p><h2 id="renders-title">Rendered from the model.</h2></div>
+        <div id="render-style" class="segmented" role="group" aria-label="Saved render material"><button type="button" data-style="pbr" aria-pressed="true" disabled>Textured</button><button type="button" data-style="clay" aria-pressed="false" disabled>Clay</button></div>
+      </div>
+      <p class="muted render-explanation">Four authentic views of the published GAME geometry. Clay views reveal shape without the color texture.</p>
+      <div id="render-grid" class="render-grid" aria-live="polite"><p class="render-empty">Rendered views will be available with the published model.</p></div>
+    </section>
+
+    <section id="experiment-notes" class="notes-section" aria-labelledby="notes-title" hidden>
+      <h2 id="notes-title">About this result</h2><ul id="notes-list"></ul>
+    </section>
+    <noscript><p class="publication-notice">JavaScript is required to load the experiment’s publication record and interactive model. You can still visit the <a href="/models/">model gallery</a>.</p></noscript>
+  </main>
+
+  <footer class="site-footer page-width"><span>WORLDIFACT / Experimental objects</span><a href="/models/">Explore the model gallery <span aria-hidden="true">↗</span></a></footer>
+</body>
+</html>

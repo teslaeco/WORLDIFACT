@@ -1,4 +1,101 @@
-# WORLDIFACT — actual owner V3 recovery, 17 October 2026
+# WORLDIFACT — H100 print experiment and retained V3 recovery evidence
+
+## New owner request: H100 and 8192 PBR experiment, 17 October 2026
+
+The owner explicitly authorized a new paid H100 test, a paid Astra review, a PR,
+implementation and publication of the new robot as a WORLDIFACT experiment. This
+is a fresh task identity, not a reset of either consumed V3 job. The newest
+four-view half-armored robot reference was recovered from the current owner's
+recent files and identified in the chat. Its full frontal crop and foreground mask
+were visually reviewed with the complete helmet, hands/fingers and feet retained.
+The original source metadata and selection assumption remain frozen in
+`ops/RUNPOD_H100_PRINT_20261017.json`; source image bytes remain private.
+The owner then explicitly attached the intended reference during continuation.
+Exact comparison of the decoded 1448×1086 RGBA arrays found zero differing
+channels: the attached RGBA PNG and previously recovered RGB PNG have identical
+visible pixels, with an entirely opaque alpha channel. The attached file hash is
+`b52beedf50e56235e0728ef48c5e3a032fc7914d117f09a7f416fffb89985d77`.
+The separately bound `ops/RUNPOD_H100_PRINT_REVIEW_20261017.json` records this
+owner confirmation and stricter manufacturing targets. Uploaded source bytes,
+the job identity and earlier transfer evidence remain unchanged.
+
+**IMPLEMENTED IN [PR #344](https://github.com/teslaeco/WORLDIFACT/pull/344), REAL GPU STILL PENDING:** a separate H100 print contract,
+SM90 compilation target, bounded 8192 UV bake capability, actual embedded-texture
+pixel verification, a tested single V-convention correction, independent GAME and
+MAKE exports, millimeter STL/3MF, measured topology and bounded copy-only gap
+closure/component fusion with complete source-part accounting. Reports distinguish
+topology from wall thickness, slicer checks, physical printing and supplier approval.
+
+**OFFLINE EVIDENCE:** existing worker, bundle and owner regressions pass. Actual
+Blender 4.3 CPU fixtures verified targeted hole closure, deliberate fusion,
+discarded-part refusal, original preservation and physical export units. A
+1,000,000-triangle topology fixture completed in 1.545 seconds with approximately
+381 MiB process peak RSS. These are fixture results, not the new robot or H100
+generation evidence. Real Blender export fixtures also confirmed all four MAKE
+formats, eight distinct render views, one V correction and original preservation;
+the split-UV fixture produced a closed, shared-index 3MF without moving vertices.
+Local application verification passed lint/type checking and 2,354 of 2,356 tests;
+the two native-browser tests could not start because Chromium/Chrome is absent.
+This existing browser limitation was preserved. HTTP smoke tests, the production
+build and `npm run deploy:check` passed. The existing GitHub CI remains the gate
+for the complete application suite in its supported browser environment.
+That gate now passed: [CI run 39057835110](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057835110)
+reports **2,356/2,356 tests**, both actual native-browser regressions, the HTTP
+smoke tests, foundation assembly and deployment dry run on commit
+`c892aef4756bfa8fa0cf06c464e2b92e1ef82379`. This does not certify the new
+experiment viewer visually; the recorded browser/device preview block remains.
+The subsequent application [CI run 39061692951](https://github.com/teslaeco/WORLDIFACT/actions/runs/39061692951)
+passed **2,371/2,371 tests** on `83ac8aca06510b889695dc1eeba16a94df7dc907`,
+including the new experiment viewer contract and gallery link. The H100-specific
+integration suite passed 107 local tests before the final five image-refresh
+regressions; those five and the preceding execution tests also passed. The
+production package and deployment dry run passed after the gallery addition.
+No new browser visual pass is inferred; sandbox loopback restrictions prevent a
+complete local HTTP suite, so the successful GitHub run supplies that gate.
+
+The [private source-transfer run 39057832739](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832739)
+passed. The three exact PNGs each returned HTTP 200 for their create-only upload;
+all local byte counts, complete PNG decodes and SHA-256 values were rechecked
+before upload. The source manifest remains unchanged. The first private H100 image
+passed [run 39057832883](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832883),
+including actual CPU Blender fixture exports, complete weight hashes and baked
+source checks. Its immutable digest is
+`sha256:a237e31a1cf139df64e158e49cc5c16ab6ddc503fd203232755bfa734c1c57e1`;
+the final image-receipt SHA256 is
+`53709e7f628d7d5bab8f37cf3373f120f42458ac2c25e3c41521506abd122bb2`.
+The final build copied exactly three diagnostic worker files over that image;
+`ops/RUNPOD_H100_PRINT_IMAGE_REFRESH_20261017.json` binds the base proof and the
+refresh recipe. Native libraries, Blender, model weights and the original cache
+remain unchanged. [Final image run 39062301812](https://github.com/teslaeco/WORLDIFACT/actions/runs/39062301812)
+passed on `18c535b8dc44e77982a7f1e48c9b8e1187305f10`. Its private immutable image
+is `ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc`,
+with final image-receipt SHA256
+`9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7`.
+The local operator verified that receipt against all current source bytes and
+the effective reviewed profile. No GPU qualification is inferred from either CPU build.
+
+**NOT YET EXECUTED:** no paid Astra request, H100 allocation, new model generation
+or publication has been performed by this experiment at this checkpoint. The
+image build is CPU-only and cannot confer H100 qualification. The separate RUN
+activation now binds the successful final image, source and review manifests.
+Adding it to main through the authorized PR triggers the single live experiment.
+The modeled admission limits are $4 GPU and $0.80 Astra;
+provider billing reconciliation is separate from these estimates.
+
+The effective profile is 200 mm, FDM/PLA, 0.4 mm nozzle, 0.45 mm line and 0.2 mm
+layers, with target walls/protruding features of 2.5/1.6 mm and 0.5 mm intentional
+clearance. It supersedes the initial 1.8/1.2/0.3 mm pilot. The targets follow the
+[JLC3DP design guide](https://jlc3dp.com/help/article/3d-printing-design-guideline)
+(updated 2026-08-24, checked 2026-10-17): FDM 200 mm wall guidance is 2.5 mm,
+protrusions exceed 1.5 mm, and minimum simple FDM assembly clearance is 0.5 mm.
+The 1.6 mm protrusion value is a conservative project choice. No specific model
+or printer/material setup has been supplier-approved. Keep `printReady=false` and
+`supplierAccepted=false` until separate corresponding evidence exists. The
+customer Oracle route is not switched by this worker experiment. Execution brief:
+[CODEX_H100_PRINT_EXPERIMENT_20261017.md](CODEX_H100_PRINT_EXPERIMENT_20261017.md).
+
+The prior V3 recovery record follows unchanged; its statements describe that
+earlier task and do not stand in for measurements of the new robot.
 
 ## Current task and correction of the earlier record
 

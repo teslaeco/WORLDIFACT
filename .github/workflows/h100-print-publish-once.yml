@@ -1,0 +1,266 @@
+name: Publish one inspected H100 experiment on the preserved application
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/h100-print-publish-once.yml'
+      - 'tools/runpod_h100_print/publish.py'
+      - 'tools/runpod_h100_print/collect.py'
+      - 'tests/test_h100_print_publish.py'
+      - 'public/h100-print-experiment/**'
+      - 'tests/h100-experiment-viewer.test.mjs'
+      - 'src/pages/OwnerModelsPage.tsx'
+      - 'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
+      - 'ops/RUNPOD_H100_PRINT_PUBLISH_20261017.json'
+  push:
+    branches: [main]
+    paths: ['ops/RUNPOD_H100_PRINT_PUBLISH_20261017.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-production
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Install CPU validation dependencies without cloud credentials
+        run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Verify private-source exclusions, exact file transport and manifest compatibility
+        run: |
+          python -m unittest discover -s tests -p test_h100_print_publish.py -v
+          node tests/h100-experiment-viewer.test.mjs
+          python -m py_compile tools/runpod_h100_print/publish.py
+  publish:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment:
+      name: Production
+      url: ${{ steps.live.outputs.url }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+      packages: read
+    steps:
+      - name: Read the reviewed publication code and final activation
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {path: reviewed, fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Install CPU readers; publication cannot call Astra or Runpod
+        working-directory: reviewed
+        run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Require the sole newly added marker and actual visual publication review
+        id: activation
+        working-directory: reviewed
+        run: python tools/runpod_h100_print/publish.py gate
+      - name: Read the pinned image-build and execution run records
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE_BUILD_RUN: ${{ steps.activation.outputs.imageBuildRunId }}
+          EXECUTION_RUN: ${{ steps.activation.outputs.executionRunId }}
+        run: |
+          set -euo pipefail
+          mkdir -m 700 "$RUNNER_TEMP/h100-publication"
+          gh api "repos/teslaeco/WORLDIFACT/actions/runs/$IMAGE_BUILD_RUN" > "$RUNNER_TEMP/h100-publication/image-run.json"
+          gh api "repos/teslaeco/WORLDIFACT/actions/runs/$EXECUTION_RUN" > "$RUNNER_TEMP/h100-publication/execution-run.json"
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ steps.activation.outputs.imageArtifact }}
+          run-id: ${{ steps.activation.outputs.imageBuildRunId }}
+          repository: teslaeco/WORLDIFACT
+          github-token: ${{ github.token }}
+          path: reviewed/h100-print-image-proof
+      - name: Verify successful execution, immutable image digest and actual baked source bytes
+        working-directory: reviewed
+        run: |
+          python tools/runpod_h100_print/publish.py runs \
+            --image-run "$RUNNER_TEMP/h100-publication/image-run.json" \
+            --execution-run "$RUNNER_TEMP/h100-publication/execution-run.json"
+      - name: Read only selected private derivatives and package their exact reviewed bytes
+        working-directory: reviewed
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+        run: |
+          python tools/runpod_h100_print/publish.py package \
+            --package "$RUNNER_TEMP/h100-publication/public" \
+            --output "$RUNNER_TEMP/h100-publication/package-receipt.json"
+      # This is the exact composed application last verified by the successful
+      # owner mobile release. Current main's other application changes are not
+      # part of this finite publication envelope.
+      - name: Start from the last verified application source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 50825a0632979e6e14bd74ff1ba0204eb977226b
+          path: release
+          persist-credentials: false
+      - name: Read the exact existing owner gallery overlay
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 34b0a0fe616436e8bd9e436837ba41ba5fd73767
+          path: owner-overlay
+          persist-credentials: false
+      - name: Compose the pinned owner overlay, exact gallery link and new experiment directory
+        run: |
+          python reviewed/tools/runpod_h100_print/publish.py compose \
+            --release release --overlay owner-overlay \
+            --package "$RUNNER_TEMP/h100-publication/public" \
+            --receipt "$RUNNER_TEMP/h100-publication/package-receipt.json" \
+            --output "$RUNNER_TEMP/h100-publication/preserved-source-before.json"
+      - name: Install the preserved application's locked dependencies
+        working-directory: release
+        run: npm ci
+      - name: Verify the preserved application
+        working-directory: release
+        run: npm run verify
+      # The established foundations composite assumes the workspace root.
+      # These identical pinned steps use the isolated release checkout instead.
+      - name: Resolve the preserved foundation revisions
+        id: foundations
+        working-directory: release
+        run: |
+          node --input-type=module <<'JS' >> "$GITHUB_OUTPUT"
+          import { readFileSync } from 'node:fs'
+          const pins = JSON.parse(readFileSync('config/foundation-sources.json', 'utf8'))
+          for (const name of ['chess', 'terra']) {
+            const value = pins[name]?.commit
+            if (!/^[0-9a-f]{40}$/.test(value || '')) throw new Error('Invalid foundation revision')
+            console.log(`${name}=${value}`)
+          }
+          JS
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: teslaeco/Cube-Chess-512-AI-Open-Source-3D-Chess-Engine-Autonomous-AI-Game-Developer
+          ref: ${{ steps.foundations.outputs.chess }}
+          path: release/.upstream/chess
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: Terraforming-Planet/Polar-Sun-Moon-Analysis
+          ref: ${{ steps.foundations.outputs.terra }}
+          path: release/.upstream/terra
+          persist-credentials: false
+          sparse-checkout: |
+            web
+            config
+            published
+      - name: Assemble the original pinned applications
+        working-directory: release
+        run: npm run foundations:build
+      - name: Verify the previous public models, preserved source and new built assets
+        run: |
+          (cd release && node scripts/verify-owner-showcase.mjs)
+          python reviewed/tools/runpod_h100_print/publish.py verify \
+            --release release --overlay owner-overlay --package release/dist/h100-print-experiment \
+            --receipt "$RUNNER_TEMP/h100-publication/package-receipt.json" \
+            --output "$RUNNER_TEMP/h100-publication/preserved-source-after.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'h100-publication'
+          before=json.loads((root/'preserved-source-before.json').read_text())
+          after=json.loads((root/'preserved-source-after.json').read_text())
+          assert all(after[key]==value for key,value in before.items())
+          print('Every preserved tracked source hash matches the composed application.')
+          PY
+      - name: Prepare the existing preserving deployment configuration
+        working-directory: release
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile, writeFile } from 'node:fs/promises'
+          import { buildAiShopUiConfig } from './scripts/build-compatible-mcc-config.mjs'
+          const base = JSON.parse(await readFile('wrangler.jsonc', 'utf8'))
+          const config = buildAiShopUiConfig(base, { aiShopUi: true, preserveBilling: true, preserveRemoteVars: true, preserveSecrets: true })
+          await writeFile('.h100-experiment.wrangler.json', JSON.stringify(config, null, 2) + '\n', { mode: 0o600 })
+          JS
+      - name: Validate the same preserving deployment before credentials are exposed
+        working-directory: release
+        run: |
+          npm run deploy:check
+          npx wrangler deploy --dry-run --config .h100-experiment.wrangler.json --outdir .wrangler/preview
+      - name: Publish the reviewed composition with remote variables and secrets preserved
+        working-directory: release
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/h100-publication/deployment.ndjson
+        run: |
+          set -euo pipefail
+          node scripts/release-check.ts credentials
+          if WRANGLER_LOG=none WRANGLER_WRITE_LOGS=false WRANGLER_SEND_METRICS=false WRANGLER_SEND_ERROR_REPORTS=false \
+            npx wrangler deploy --config .h100-experiment.wrangler.json --keep-vars >/dev/null 2>&1; then
+            echo 'Publication submitted; verifying the actual deployed page and all static bytes.'
+          else
+            echo '::error::Publication failed; private CLI output suppressed.'
+            exit 1
+          fi
+      - name: Verify all existing public routes, foundation assets and original owner models by GET
+        working-directory: release
+        env:
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/h100-publication/deployment.ndjson
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict'
+          import { readFile, writeFile } from 'node:fs/promises'
+          import { readDeployment } from './scripts/release-check.ts'
+          import { checkCompatibleMccRelease } from './scripts/check-compatible-mcc-release.mjs'
+          import { OWNER_MODELS, readOwnerModel } from './src/lib/ownerShowcase.ts'
+          const deployment = readDeployment(await readFile(process.env.WRANGLER_OUTPUT_FILE_PATH, 'utf8'))
+          assert.equal(deployment.origin, 'https://worldifact.xodobrox.workers.dev')
+          const release = await checkCompatibleMccRelease(deployment)
+          const response = await fetch(release.origin + '/models/', { redirect: 'error', credentials: 'omit', signal: AbortSignal.timeout(30000) })
+          assert.equal(response.status, 200)
+          assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile('dist/models/index.html'))
+          for (const model of OWNER_MODELS) await readOwnerModel(model, new AbortController().signal, (path, options) => fetch(release.origin + path, options))
+          await writeFile(process.env.RUNNER_TEMP + '/h100-publication/existing-release.json', JSON.stringify(release) + '\n', { mode: 0o600 })
+          JS
+      - name: Verify the new public parts and reassembled full model hashes by actual GET
+        id: live
+        run: |
+          python reviewed/tools/runpod_h100_print/publish.py live \
+            --package release/dist/h100-print-experiment \
+            --receipt "$RUNNER_TEMP/h100-publication/package-receipt.json" \
+            --output "$RUNNER_TEMP/h100-publication/experiment-live.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'h100-publication'
+          load=lambda name:json.loads((root/name).read_text())
+          report={**load('experiment-live.json'),**load('existing-release.json'),
+            **load('preserved-source-before.json'),'publicationCommit':os.environ['GITHUB_SHA'],
+            'image':load('package-receipt.json')['image'],
+            'reviewManifestSha256':load('package-receipt.json')['reviewManifestSha256'],
+            'imageBuildRunId':load('package-receipt.json')['imageBuildRunId'],
+            'executionRunId':load('package-receipt.json')['executionRunId'],
+            'publicationMarkerSha256':load('package-receipt.json')['publicationMarkerSha256'],
+            'visualBrowserCheck':'PENDING','referenceImagesPublic':False}
+          (root/'publication-live-receipt.json').write_text(json.dumps(report,indent=2)+'\n')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as stream:stream.write('url='+report['page']+'\n')
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as stream:
+            stream.write('## Inspected H100 experiment published\n\n```json\n'+json.dumps(report,indent=2)+'\n```\n')
+          print(json.dumps(report))
+          PY
+      - name: Save only curated nonsecret publication receipts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h100-print-publication-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/h100-publication/package-receipt.json
+            ${{ runner.temp }}/h100-publication/preserved-source-before.json
+            ${{ runner.temp }}/h100-publication/publication-live-receipt.json
+          retention-days: 7
+          if-no-files-found: error

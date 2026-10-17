@@ -1,0 +1,63 @@
+name: Prepare private H100 reference uploads (no GPU or Astra)
+on:
+  pull_request:
+    paths:
+      - 'ops/RUNPOD_H100_PRINT_20261017.json'
+      - 'tools/runpod_h100_print/transfer.py'
+      - 'tests/test_h100_print_transfer.py'
+      - '.github/workflows/h100-print-reference-transfer.yml'
+  push:
+    branches: [codex/h100-print-experiment-v1]
+    paths:
+      - 'ops/RUNPOD_H100_PRINT_20261017.json'
+      - 'tools/runpod_h100_print/transfer.py'
+      - '.github/workflows/h100-print-reference-transfer.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-print-reference-transfer-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - run: python -m pip install cryptography==50.0.2
+      - run: python -m unittest discover -s tests -p test_h100_print_transfer.py -v
+      - run: python -m py_compile tools/runpod_h100_print/transfer.py
+      - run: git diff --check
+  prepare:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/codex/h100-print-experiment-v1' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - run: python -m pip install boto3==1.43.66 cryptography==50.0.2
+      - name: Require reviewed source identity and recipient before storage credentials
+        run: |
+          # This source-transfer review precedes immutable image qualification.
+          test "$(git hash-object ops/RUNPOD_H100_PRINT_20261017.json)" = "7ed78f32623e72cc82cbc4af60151a74d16eebae"
+          python tools/runpod_h100_print/transfer.py validate
+      - name: Seal three short-lived create-only uploads to the private R2 job prefix
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+        run: python tools/runpod_h100_print/transfer.py prepare_uploads
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: h100-print-reference-upload-${{ github.run_id }}
+          path: h100-print-reference-upload.sealed.json
+          retention-days: 1
+          if-no-files-found: error

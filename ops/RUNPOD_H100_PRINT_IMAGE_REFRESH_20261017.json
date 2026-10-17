@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "baseImage": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:a237e31a1cf139df64e158e49cc5c16ab6ddc503fd203232755bfa734c1c57e1",
+  "baseImageSourceCommit": "c892aef4756bfa8fa0cf06c464e2b92e1ef82379",
+  "baseImageBuildRunId": "39057832883",
+  "baseImageReceiptSha256": "53709e7f628d7d5bab8f37cf3373f120f42458ac2c25e3c41521506abd122bb2",
+  "refreshDockerfileSha256": "792896b3e7bff11a46606dea004e6d7d6cb999969d8159ea1429d7dd9eb38926",
+  "refreshDockerignoreSha256": "9869648e36830153187e3a38bb7eeb71f16e548baaa9cbc7a3e010d92e7714a8",
+  "allowedWorkerChanges": [
+    "tools/runpod_worker/engine.py",
+    "tools/runpod_worker/handler.py",
+    "tools/runpod_worker/blender_print_export.py"
+  ]
+}

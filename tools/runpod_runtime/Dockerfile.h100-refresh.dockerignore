@@ -1,0 +1,6 @@
+**
+!tools/
+!tools/runpod_worker/
+!tools/runpod_worker/engine.py
+!tools/runpod_worker/handler.py
+!tools/runpod_worker/blender_print_export.py

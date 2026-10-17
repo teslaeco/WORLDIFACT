@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib, io, json, os, tempfile, time
 from contextlib import contextmanager
 from pathlib import Path
-from contracts import Rejected,validate_job,fingerprint
+from contracts import Rejected,validate_job,fingerprint,H100_PRINT_REVISION
 from storage import S3Store,validate_glb
 
 @contextmanager
@@ -35,7 +35,15 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
     if not enabled:raise Rejected('GPU_WORKER_DISABLED')
     if type(envelope) is not dict or 'input' not in envelope:raise Rejected('INVALID_RUNPOD_ENVELOPE')
     j=validate_job(envelope['input'],now_ms);fp=fingerprint(j)
-    durable_exports=j['revision']=='astra-runpod-blender-v3'
+    h100_print=j['revision']==H100_PRINT_REVISION
+    if h100_print and (os.environ.get('ENABLE_H100_PRINT_EXPERIMENT')!='true'
+            or os.environ.get('WORLDIFACT_H100_PRINT_JOB_ID')!=j['jobId']
+            or os.environ.get('WORLDIFACT_H100_PRINT_SCOPE')!=j['scope']):
+        raise Rejected('H100_PRINT_EXPERIMENT_NOT_BOUND')
+    if h100_print:
+        from engine import require_h100_context
+        require_h100_context(j)
+    durable_exports=j['revision'] in ('astra-runpod-blender-v3',H100_PRINT_REVISION)
     prefix=f"jobs/{j['scope']}/{j['jobId']}/";result_key=prefix+'result.json'
     # CAS survives scale-to-zero and RunPod redelivery; no process-local lock illusion.
     created=store.create_json(prefix+'claim.json',{'fingerprint':fp,'revision':j['revision']})
@@ -71,6 +79,7 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
             stage='RECONSTRUCTION';progress(stage)
             saved=set()
             raw_types={'decoder.npz':'application/octet-stream','original.glb':'model/gltf-binary','engine.json':'application/json'}
+            if h100_print:raw_types['texture-evidence.json']='application/json'
             def preserve(path):
                 if path.name not in raw_types or path.resolve().parent != (root/'neural').resolve() or path.name in saved:
                     raise Rejected('INVALID_CHECKPOINT_PATH')
@@ -81,6 +90,16 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
             # The native engine checkpoints shape+PBR BEFORE costly export.
             if raw.get('geometryEngine')!='microsoft/TRELLIS.2-4B':raise Rejected('UNAPPROVED_GEOMETRY_ENGINE')
             if saved != set(raw_types):raise Rejected('RAW_OUTPUT_MISSING')
+            if h100_print:
+                gpu=raw.get('gpu');texture=raw.get('textureEvidence')
+                if (type(gpu) is not dict or gpu.get('computeCapability')!=[9,0]
+                        or type(gpu.get('vramBytes')) is not int or gpu['vramBytes']<75_000_000_000
+                        or gpu.get('kernelPreflight',{}).get('status')!='PASS'
+                        or gpu.get('configuredImage')!=os.environ['WORLDIFACT_H100_PRINT_IMAGE']):
+                    raise Rejected('H100_RUNTIME_EVIDENCE_MISSING')
+                if (type(texture) is not dict or texture.get('status')!='VERIFIED_EXPORTED_TEXTURE_DIMENSIONS'
+                        or texture!=json.loads((root/'neural'/'texture-evidence.json').read_text())):
+                    raise Rejected('H100_TEXTURE_EVIDENCE_MISSING')
             stage='BLENDER';progress(stage)
             remaining=max(1,j['budget']['executionSeconds']-int(time.monotonic()-started))
             export_dir=root/'exports'
@@ -88,15 +107,22 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
             if durable_exports:
                 required['qa.initial.json']='application/json'
                 required['scene-report.json']='application/json'
+            make_types={'make.glb':'model/gltf-binary','make.stl':'model/stl',
+                'make.3mf':'model/3mf','make.blend':'application/octet-stream'} if h100_print else {}
+            if h100_print:required['print-qa.json']='application/json'
             for view in ('front','three_quarter','side','back'):
                 for kind in ('clay','pbr'):required[f'{kind}_{view}.png']='image/png'
-            exported=set()
+            exported=set();game_texture=None
             def preserve_export(path):
-                if (path.name not in required or path.is_symlink()
+                nonlocal game_texture
+                if (path.name not in (required | make_types) or path.is_symlink()
                         or path.resolve().parent!=export_dir.resolve() or path.name in exported
                         or not path.is_file()):
                     raise Rejected('INVALID_EXPORT_CHECKPOINT_PATH')
                 if path.suffix=='.glb':validate_glb(path)
+                if h100_print and path.name=='game.glb':
+                    from engine import inspect_glb_textures
+                    game_texture=inspect_glb_textures(path,expected_size=8192)
                 if path.suffix=='.json':
                     if path.stat().st_size>262144:raise Rejected('QA_REPORT_TOO_LARGE')
                     report=json.loads(path.read_text())
@@ -104,9 +130,20 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                         raise Rejected('FALSE_APPROVAL')
                     if durable_exports and report.get('supplierAccepted') is not False:
                         raise Rejected('FALSE_SUPPLIER_APPROVAL')
-                checkpoint('outputs/'+path.name,path,required[path.name])
+                checkpoint('outputs/'+path.name,path,(required | make_types)[path.name])
                 exported.add(path.name)
-            if durable_exports:
+            if h100_print:
+                postprocess(root/'neural'/'original.glb',export_dir,remaining,
+                    preserve=preserve_export,profile='h100_print',print_profile=j['printProfile'])
+                print_qa=json.loads((export_dir/'print-qa.json').read_text())
+                from print_artifacts import print_export_set
+                try:
+                    print_export_set(print_qa,exported)
+                    print_export_set(print_qa,{p.name for p in export_dir.iterdir() if p.is_file()})
+                except ValueError as error:raise Rejected(str(error)) from None
+                if print_qa['makeArtifactsExported']:
+                    required.update(make_types)
+            elif durable_exports:
                 # The native Blender wrapper acknowledges each completed file
                 # only AFTER this callback has durably saved it and its receipt.
                 profiles={'person':'halloween','robot':'robot'}
@@ -129,11 +166,20 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                 'planReviewCriteria':j['plan'],'visualAccepted':False,'printReady':False,'supplierAccepted':False,
                 'inferenceAttempts':1,'elapsedMs':round((time.monotonic()-started)*1000),
                 'actualBilledMicroUsd':None,'costState':'PROVIDER_INVOICE_NOT_RECONCILED'}
-    except Exception:
+            if h100_print:
+                receipt.update({'experiment':'H100_PRINT_V1','printProfile':j['printProfile'],
+                    'makeStatus':print_qa['status'],'makeArtifactsExported':print_qa['makeArtifactsExported'],
+                    'textureEvidence':raw.get('textureEvidence'), 'gpuEvidence':raw.get('gpu'),
+                    'gameTextureEvidence':game_texture,
+                    'slicerVerified':False,'physicalPrintVerified':False})
+    except Exception as error:
         # Store partial originals and a safe phase, never exception text, tokens or URLs.
         receipt={'revision':j['revision'],'jobId':j['jobId'],'fingerprint':fp,'state':'FAILED_RECONCILE',
             'failedStage':stage,'artifacts':artifacts,'visualAccepted':False,'printReady':False,
             'actualBilledMicroUsd':None,'automaticRetryAllowed':False}
+        if h100_print:
+            from engine import h100_failure_fields
+            receipt.update(h100_failure_fields(error,stage))
     if durable_exports:receipt['checkpointProtocol']='immutable-artifact-receipts-v1'
     if not store.create_json(result_key,receipt):raise Rejected('RESULT_COMMIT_CONFLICT')
     return receipt
