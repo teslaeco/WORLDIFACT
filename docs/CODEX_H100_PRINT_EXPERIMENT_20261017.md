@@ -46,10 +46,16 @@ extract Production secrets to a local machine or expose signed storage URLs.
    ended with the recorded terminal `incomplete/max_output_tokens` response in
    run 39063719869. Never relabel that response complete or reuse its partial JSON.
    The separately activated `resume_planner.py` may perform one compact completion
-   using `astra_repair_prompt.txt`, the exact four-view source and the remaining
-   combined allowance. It must verify both original byte hashes, aggregate actual
+   using `astra_repair_prompt.txt`, the exact four-view source and the separately
+   authorized speed policy of 2026-10-17T20:25:49Z. Request `service_tier: ultrafast`,
+   high reasoning, at most 12,000 output tokens and a 600-second response timeout.
+   Count the entire request and retain a 128-token input margin. Bind this exact
+   policy to the new marker, immutable claim and both-attempt receipt chain.
+   It must verify both original byte hashes, aggregate actual
    usage and the absence of every GPU claim before making its new create-only
-   claim. Retain both real response IDs and token usage. A further incomplete or
+   claim. Retain both real response IDs and token usage. Record the requested and
+   observed service tiers separately; never infer Ultrafast from the request alone.
+   A further incomplete or
    ambiguous response stops before GPU. The successful plan remains review data;
    do not execute model-produced code or pretend it directly conditions TRELLIS.
 4. Run one image-conditioned TRELLIS.2 reconstruction at requested geometry
@@ -128,10 +134,17 @@ Use one new H100 queue endpoint, one GPU, worker minimum zero and maximum one,
 five-second idle timeout, ephemeral disk and no new network volume. Set execution
 timeout to at most 1800 seconds, allow 600 seconds modeled cold-start exposure and
 use a 2400-second queue TTL. Read the current account-specific H100 rate and
-availability before dispatch. The modeled GPU reservation is at most $4.00 and
-the Astra reservation at most $0.80. These are conservative admission estimates,
-not an absolute provider invoice cap. Record measured execution and actual invoice
-reconciliation separately.
+availability before dispatch. The modeled GPU reservation is at most $4.00.
+Following the owner's explicit speed authorization, the combined modeled Astra
+allowance is $5.00, including the already-consumed 535,680 micro-USD at the first
+attempt's original 20/75 rates. The Ultrafast completion reserves input/output at
+75/300 micro-USD per token, allowing for input cache writes. Its compact request
+must fit the 4,096-token count limit plus the separately reserved 128-token
+margin. The 65-minute CI job allowance accommodates preparation, Astra and the
+existing GPU step without changing the baked H100 execution contract. These are
+conservative admission estimates, not absolute provider invoice caps. Record
+measured execution, actual returned service tier and invoice reconciliation
+separately.
 
 Never retry a paid POST after an ambiguous outcome. Inspect durable claims,
 provider IDs, partial artifacts and checkpoint receipts. Reconcile storage and
@@ -159,6 +172,8 @@ route or change that route's provider.
 
 - [NVIDIA CUDA GPU capability table](https://developer.nvidia.com/cuda/gpus)
 - [OpenAI GPT-6 Astra model and pricing](https://developers.openai.com/api/docs/models/gpt-6-astra)
+- [OpenAI Ultrafast mode](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+- [OpenAI current service-tier pricing](https://developers.openai.com/api/docs/pricing)
 - [RunPod current pricing](https://www.runpod.io/pricing)
 - [Prusa modeling for 3D printing](https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135)
 - [Prusa layers and perimeters](https://help.prusa3d.com/article/layers-and-perimeters_1748)

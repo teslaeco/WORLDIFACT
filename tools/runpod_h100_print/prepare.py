@@ -73,15 +73,17 @@ def prompt_text():
 def prefix():return f'jobs/{SCOPE}/{JOB_ID}/'
 
 
-def openai(path,body):
+def openai(path,body,*,response_timeout_seconds=300):
     """One bounded POST, no redirects or retries, no request/error-body logging."""
     require(path in ('/responses/input_tokens','/responses') and type(body) is dict,'UNAPPROVED_ASTRA_OPERATION')
+    require(integer(response_timeout_seconds,1,600),'ASTRA_RESPONSE_TIMEOUT_LIMIT')
     key=os.environ.get('OPENAI_API_KEY','')
     require(len(key)>=12 and not re.search(r'\s',key),'ASTRA_SECRET_MISSING')
     request=urllib.request.Request('https://api.openai.com/v1'+path,method='POST',
         data=json.dumps(body).encode(),headers={'Content-Type':'application/json','Authorization':'Bearer '+key})
     try:
-        with urllib.request.build_opener(NoRedirect()).open(request,timeout=300 if path=='/responses' else 60) as response:
+        with urllib.request.build_opener(NoRedirect()).open(request,
+                timeout=response_timeout_seconds if path=='/responses' else 60) as response:
             raw=response.read(262145)
             require(len(raw)<=262144,'ASTRA_RESPONSE_TOO_LARGE')
             return json.loads(raw)

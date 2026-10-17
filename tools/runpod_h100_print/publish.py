@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from tools.runpod_h100_print import collect
 from tools.runpod_h100_print.prepare import config, verify_image_proof
-from tools.runpod_h100_print.resume_planner import resume_config, validate_resume_receipts
+from tools.runpod_h100_print.resume_planner import SERVICE_TIERS, resume_config, validate_resume_receipts
 from tools.runpod_h100_print.transfer import (
     EXPERIMENT_ID, FIXED_SCOPE, FIXED_JOB_ID, configured_client, STORAGE_BUCKET,
 )
@@ -45,7 +45,7 @@ PRIOR_EXECUTION_SOURCE = '6a1d2b48aae6318c40a8c8f2946641e3f38b8119'
 PRIOR_DISPATCH_SHA256 = 'efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4'
 PRIOR_RESPONSE_SHA256 = '311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2'
 PRIOR_ASTRA_MICRO_USD = 535680
-MAX_COMBINED_ASTRA_MICRO_USD = 800000
+MAX_COMBINED_ASTRA_MICRO_USD = 5000000
 PLANNER_RECEIPTS = ('astra-dispatch-claim.json', 'astra-response.json',
                     'astra-repair-dispatch-claim.json', 'astra-repair-response.json',
                     'astra-review-receipt.json')
@@ -54,7 +54,8 @@ PLANNER_RESUME_FIELDS = (
     'priorDispatchClaimSha256', 'priorResponseSha256', 'priorResponseId', 'priorConservativeMicroUsd',
     'repairDispatchClaimSha256', 'repairResponseSha256', 'repairResponseId', 'repairStatus',
     'repairPromptSha256', 'repairConservativeMicroUsd', 'combinedConservativeMicroUsd',
-    'combinedModeledMaximumMicroUsd', 'attempts',
+    'combinedModeledMaximumMicroUsd', 'attempts', 'astraSpeedPolicy',
+    'requestedServiceTier', 'observedServiceTier', 'ultrafastObserved',
 )
 MIB = 1024 * 1024
 PART_BYTES = 20 * MIB  # Below the host's 25 MiB individual static-asset limit.
@@ -248,6 +249,15 @@ def validate_planner_resume(marker, root, cfg=None):
                              review_path=Path(root) / REVIEW, allow_expired=True))
     cfg['imageReceiptSha256'] = marker['imageReceiptSha256']
     activation = resume_config(cfg, root=Path(root))
+    require(type(value['astraSpeedPolicy']) is dict
+            and value['astraSpeedPolicy'] == activation['astraSpeedPolicy']
+            and value['requestedServiceTier'] == activation['astraSpeedPolicy']['serviceTier'] == 'ultrafast',
+            'PUBLICATION_ASTRA_SPEED_POLICY_CHANGED')
+    require(type(value['observedServiceTier']) is str
+            and value['observedServiceTier'] in SERVICE_TIERS | {'unknown'}
+            and type(value['ultrafastObserved']) is bool
+            and value['ultrafastObserved'] is (value['observedServiceTier'] == 'ultrafast'),
+            'PUBLICATION_ASTRA_OBSERVED_TIER_CHANGED')
     for key in ('activationSha256', 'priorDispatchClaimSha256', 'priorResponseSha256',
                 'repairDispatchClaimSha256', 'repairResponseSha256', 'repairPromptSha256'):
         require(type(value[key]) is str and SHA.fullmatch(value[key]), 'PUBLICATION_PLANNER_HASH_INVALID')
@@ -286,6 +296,8 @@ def resumed_planner_evidence(records, cfg, root):
     review = collect.parse_json(records['astra-review-receipt.json'])
     require(type(chain) is dict and chain.get('repairStatus') == 'completed'
             and review.get('plannerResume') == chain and review.get('responseId') == chain.get('repairResponseId')
+            and all(review.get(key) == chain.get(key) for key in (
+                'astraSpeedPolicy', 'requestedServiceTier', 'observedServiceTier', 'ultrafastObserved'))
             and review.get('status') == 'REVIEW_PLAN_PREPARED', 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED')
     return chain
 

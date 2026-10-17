@@ -334,7 +334,11 @@ class H100PrintPublishTests(unittest.TestCase):
             'priorDispatchClaimSha256': publication.PRIOR_DISPATCH_SHA256,
             'priorResponseSha256': publication.PRIOR_RESPONSE_SHA256,
             'priorResponseId': planner_resume.PRIOR_RESPONSE_ID,
-            'repairPromptSha256': publication.file_digest(root / planner_resume.PROMPT)}
+            'repairPromptSha256': publication.file_digest(root / planner_resume.PROMPT),
+            'astraSpeedPolicy': {'serviceTier': 'ultrafast', 'maxOutputTokens': 12000,
+                'responseTimeoutSeconds': 600, 'totalModeledMicroUsd': 5000000,
+                'inputMicroUsdPerToken': 75, 'outputMicroUsdPerToken': 300,
+                'approvedAt': '2026-10-17T20:25:49Z'}}
         raw = encode(activation)
         (root / publication.RESUME).write_bytes(raw)
         chain = {'activationSha256': publication.digest(raw),
@@ -345,8 +349,10 @@ class H100PrintPublishTests(unittest.TestCase):
             'priorResponseId': planner_resume.PRIOR_RESPONSE_ID, 'priorConservativeMicroUsd': 535680,
             'repairDispatchClaimSha256': 'f' * 64, 'repairResponseSha256': 'a' * 64,
             'repairResponseId': 'resp_offline_repair_fixture', 'repairStatus': 'completed',
-            'repairPromptSha256': activation['repairPromptSha256'], 'repairConservativeMicroUsd': 95000,
-            'combinedConservativeMicroUsd': 630680, 'combinedModeledMaximumMicroUsd': 799965,
+            'repairPromptSha256': activation['repairPromptSha256'], 'repairConservativeMicroUsd': 510000,
+            'combinedConservativeMicroUsd': 1045680, 'combinedModeledMaximumMicroUsd': 4295280,
+            'astraSpeedPolicy': copy.deepcopy(activation['astraSpeedPolicy']),
+            'requestedServiceTier': 'ultrafast', 'observedServiceTier': 'ultrafast', 'ultrafastObserved': True,
             'attempts': [{'ordinal': 1, 'fixtureOnly': True}, {'ordinal': 2, 'fixtureOnly': True}]}
         marker = {'plannerResume': chain, 'imageReceiptSha256': planner_resume.FIXED_IMAGE_PROOF,
                   'executionRunId': '45678', 'executionSourceCommit': 'e' * 40}
@@ -364,11 +370,21 @@ class H100PrintPublishTests(unittest.TestCase):
                 ('priorResponseSha256', '0' * 64, 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
                 ('priorConservativeMicroUsd', 0, 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
                 ('repairStatus', 'incomplete', 'PUBLICATION_PLANNER_RESUME_BINDING_CHANGED'),
-                ('combinedConservativeMicroUsd', 95000, 'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED'),
-                ('combinedModeledMaximumMicroUsd', 800001, 'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED'),
+                ('combinedConservativeMicroUsd', 510000, 'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED'),
+                ('combinedModeledMaximumMicroUsd', 5000001, 'PUBLICATION_COMBINED_ASTRA_ALLOWANCE_CHANGED'),
+                ('astraSpeedPolicy', {**chain['astraSpeedPolicy'], 'totalModeledMicroUsd': 9000000},
+                 'PUBLICATION_ASTRA_SPEED_POLICY_CHANGED'),
+                ('requestedServiceTier', 'default', 'PUBLICATION_ASTRA_SPEED_POLICY_CHANGED'),
+                ('observedServiceTier', 'unrecognized-value', 'PUBLICATION_ASTRA_OBSERVED_TIER_CHANGED'),
+                ('ultrafastObserved', False, 'PUBLICATION_ASTRA_OBSERVED_TIER_CHANGED'),
             ):
                 with self.subTest(field=field), self.assertRaisesRegex(ValueError, error):
                     publication.validate_planner_resume({**marker, 'plannerResume': {**chain, field: invalid}}, root, cfg)
+            for observed in ('default', 'unknown'):
+                with self.subTest(observed=observed):
+                    downgraded = {**chain, 'observedServiceTier': observed, 'ultrafastObserved': False}
+                    self.assertEqual(publication.validate_planner_resume(
+                        {**marker, 'plannerResume': downgraded}, root, cfg), downgraded)
             with self.assertRaisesRegex(ValueError, 'FAILED_PRIOR_RUN_CANNOT_BE_PUBLICATION_EXECUTION'):
                 publication.validate_planner_resume({**marker, 'executionRunId': publication.PRIOR_EXECUTION_RUN}, root, cfg)
             (root / planner_resume.PROMPT).write_text('changed compact prompt')
@@ -455,15 +471,22 @@ class H100PrintPublishTests(unittest.TestCase):
         # hashes only inside its context. Publication runs the real receipt and
         # cost validators; no network, paid API, or customer output is involved.
         with PlannerResumeFixture() as fixture:
+            fixture.mutate = lambda response: response.update(service_tier='default')
             fixture.complete()
             records = {name: fixture.store.values[publication.collect.PREFIX + name]
                        for name in publication.PLANNER_RECEIPTS}
             chain = publication.resumed_planner_evidence(records, fixture.cfg, fixture.root)
             self.assertEqual(chain, fixture.chain())
             self.assertEqual(chain['priorConservativeMicroUsd'], 535680)
-            self.assertEqual(chain['repairConservativeMicroUsd'], 130000)
-            self.assertEqual(chain['combinedConservativeMicroUsd'], 665680)
-            self.assertEqual(chain['combinedModeledMaximumMicroUsd'], 799940)
+            self.assertEqual(chain['repairConservativeMicroUsd'], 510000)
+            self.assertEqual(chain['combinedConservativeMicroUsd'], 1045680)
+            self.assertEqual(chain['combinedModeledMaximumMicroUsd'], 4295280)
+            self.assertEqual(chain['requestedServiceTier'], 'ultrafast')
+            self.assertEqual(chain['observedServiceTier'], 'default')
+            self.assertFalse(chain['ultrafastObserved'])
+            self.assertEqual(chain['astraSpeedPolicy']['maxOutputTokens'], 12000)
+            self.assertEqual(chain['astraSpeedPolicy']['responseTimeoutSeconds'], 600)
+            self.assertEqual(chain['astraSpeedPolicy']['totalModeledMicroUsd'], 5000000)
             self.assertEqual([attempt['status'] for attempt in chain['attempts']], ['incomplete', 'completed'])
             self.assertEqual(len(fixture.calls), 2)
 
@@ -475,14 +498,19 @@ class H100PrintPublishTests(unittest.TestCase):
                 publication.resumed_planner_evidence(altered, fixture.cfg, fixture.root)
 
             response = json.loads(records['astra-repair-response.json'])
-            response['usage']['output_tokens'] = 6000
-            response['usage']['total_tokens'] = response['usage']['input_tokens'] + 6000
+            response['usage']['output_tokens'] = 12001
+            response['usage']['total_tokens'] = response['usage']['input_tokens'] + 12001
             with self.assertRaisesRegex(planner_resume.Refused, 'ASTRA_RESUME_PROVIDER_USAGE_INVALID'):
                 publication.resumed_planner_evidence(
                     {**records, 'astra-repair-response.json': encode(response)}, fixture.cfg, fixture.root)
 
             review = json.loads(records['astra-review-receipt.json'])
-            review['plannerResume'] = {**chain, 'combinedConservativeMicroUsd': 130000}
+            review['plannerResume'] = {**chain, 'combinedConservativeMicroUsd': 510000}
+            with self.assertRaisesRegex(ValueError, 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED'):
+                publication.resumed_planner_evidence(
+                    {**records, 'astra-review-receipt.json': encode(review)}, fixture.cfg, fixture.root)
+            review = json.loads(records['astra-review-receipt.json'])
+            review['ultrafastObserved'] = True
             with self.assertRaisesRegex(ValueError, 'COMPLETED_PLANNER_RESUME_REVIEW_REQUIRED'):
                 publication.resumed_planner_evidence(
                     {**records, 'astra-review-receipt.json': encode(review)}, fixture.cfg, fixture.root)

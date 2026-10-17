@@ -11,5 +11,14 @@
   "priorDispatchClaimSha256": "efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4",
   "priorResponseSha256": "311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2",
   "priorResponseId": "resp_066eab3560133f1d016ad3d0220a5487d281fa303f400a0f66",
-  "repairPromptSha256": "fa0c8f0ad1e9570829816d1504c7aafd51ad6fe66e5b7a30aeae0940d9268ca3"
+  "repairPromptSha256": "fa0c8f0ad1e9570829816d1504c7aafd51ad6fe66e5b7a30aeae0940d9268ca3",
+  "astraSpeedPolicy": {
+    "serviceTier": "ultrafast",
+    "maxOutputTokens": 12000,
+    "responseTimeoutSeconds": 600,
+    "totalModeledMicroUsd": 5000000,
+    "inputMicroUsdPerToken": 75,
+    "outputMicroUsdPerToken": 300,
+    "approvedAt": "2026-10-17T20:25:49Z"
+  }
 }

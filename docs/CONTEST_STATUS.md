@@ -84,8 +84,8 @@ high-reasoning request. Its saved response is `incomplete`, with
 `incomplete_details.reason=max_output_tokens`; the JSON is truncated and was
 correctly refused as `PLANNER_FAILED_NO_RETRY`. Actual provider usage records
 4,284 input and 6,000 output tokens. At the operator's conservative 20/75
-micro-USD rates, this accounts for 535,680 micro-USD of the 800,000 micro-USD
-Astra allowance. This is a modeled cost, not an invoice.
+micro-USD rates, this accounts for 535,680 micro-USD of the original 800,000
+micro-USD Astra allowance. This is a modeled cost, not an invoice.
 
 The original dispatch claim (SHA256
 `efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4`)
@@ -96,13 +96,33 @@ storage. Independent cleanup reports `NOTHING_CREATED_NO_PROVIDER_MUTATION`,
 with no owned endpoint and no creation claim. The GPU dispatch step was skipped;
 no new H100 model or publication resulted from this attempt.
 
-A separately identified planner completion is implemented against that
-specific terminal response. The integrated CPU suite passed 131 tests and
-207 subtests after this change, including both original and recovery paths. Its compact schema prevents the observed oversized
-preserve list, and its new create-only claim accounts for the remaining
-264,320 micro-USD at the same conservative rates. The combined Astra allowance
-remains 800,000 micro-USD; the unchanged GPU job remains limited to one dispatch
-and its 4,000,000 micro-USD modeled exposure. The original failed response is
+A separately identified planner completion is implemented in
+[PR #345](https://github.com/teslaeco/WORLDIFACT/pull/345) against that specific
+terminal response. Its initial integrated CPU suite passed 131 tests and 207
+subtests, including both original and recovery paths. All nine GitHub workflows
+passed on its initial head `27d4a4e9b3606c90fbb4ed98e9a9a8812f146c12`.
+
+At 2026-10-17T20:25:49Z the owner explicitly authorized greater speed and cost
+allowance. The pending completion now requests `service_tier: ultrafast`, high
+reasoning, up to 12,000 output tokens and a 600-second response timeout. The
+exact `astraSpeedPolicy` in the new activation marker allows 5,000,000 micro-USD
+across both Astra attempts, preserving the first attempt's 535,680 micro-USD
+at its original 20/75 rates. The new attempt uses conservative 75/300 micro-USD
+input/output rates, including the published input-cache-write premium. It counts
+the complete new request and reserves an additional 128 input tokens before a
+separate create-only claim. The compact schema limits the preservation list to
+four short entries. The requested tier and the actual response tier are recorded
+separately; only a literal returned `ultrafast` establishes that mode was used.
+These settings follow the [OpenAI Ultrafast guide](https://developers.openai.com/api/docs/guides/ultrafast-mode)
+and [pricing](https://developers.openai.com/api/docs/pricing), checked 2026-10-17.
+The updated integrated H100 CPU suite passed **134 tests and 224 subtests** in
+25.15 seconds with this exact speed policy. Independent reviews found no blocker
+in the request, cost accounting, unchanged GPU contract or publication chain.
+
+The CI job has a 65-minute allowance for preparation, Astra and the existing GPU
+step. The unchanged GPU contract retains one H100 dispatch, 30-minute execution,
+10-minute cold-start allowance and 4,000,000 micro-USD modeled exposure. Neither
+allowance is an absolute provider invoice cap. The original failed response is
 never relabeled complete or overwritten. Ambiguous results still prohibit an
 automatic paid retry. No recovery success, actual H100 qualification, generated
 mesh, slicer approval or publication is claimed at this checkpoint.

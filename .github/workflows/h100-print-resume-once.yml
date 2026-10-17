@@ -1,4 +1,4 @@
-name: Complete the one truncated Astra plan before the first H100 attempt
+name: Complete the one truncated Astra plan with ultrafast before the first H100 attempt
 on:
   pull_request:
     paths:
@@ -44,8 +44,10 @@ jobs:
       contents: read
       actions: read
       packages: read
-    timeout-minutes: 55
+    timeout-minutes: 65
     env:
+      # Historical H100 admission identity. The newly authorized Astra amount
+      # and ultrafast tier are bound by astraSpeedPolicy in the resume marker.
       H100_PRINT_CONFIRMATION: H100-PRINT-ONE-MAX-4USD-GPU-0_8USD-ASTRA
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -95,7 +97,7 @@ jobs:
           path: h100-print-image-proof
       - name: Match all baked worker and runtime bytes without rebuilding the image
         run: python tools/runpod_h100_print/prepare.py --verify-image-proof
-      - name: Preserve the original incomplete response and complete the plan once within the remaining Astra allowance
+      - name: Complete the plan once with requested ultrafast and the authorized 5 USD combined modeled allowance
         env:
           ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
           ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}

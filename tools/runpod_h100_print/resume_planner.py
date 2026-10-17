@@ -38,8 +38,12 @@ RECORD_NAMES=('astra-dispatch-claim.json','astra-response.json',REPAIR_CLAIM,REP
 GPU_CLAIMS=('operator-run-claim.json','operator-endpoint.json','operator-dispatch-claim.json',
     'operator-provider-job.json','operator-execution.json','claim.json','result.json')
 MAX_REPAIR_INPUT=4096
-MAX_REPAIR_OUTPUT=3600
+MAX_REPAIR_OUTPUT=12000
 INPUT_MARGIN=128
+SPEED_POLICY={'serviceTier':'ultrafast','maxOutputTokens':12000,'responseTimeoutSeconds':600,
+    'totalModeledMicroUsd':5000000,'inputMicroUsdPerToken':75,'outputMicroUsdPerToken':300,
+    'approvedAt':'2026-10-17T20:25:49Z'}
+SERVICE_TIERS=frozenset(('ultrafast','default','fast','priority','flex','scale','auto'))
 COMPACT_SCHEMA=copy.deepcopy(prep.SCHEMA)
 COMPACT_SCHEMA['properties']['subject']['enum']=['robot']
 COMPACT_SCHEMA['properties']['description']['maxLength']=400
@@ -72,9 +76,14 @@ def resume_config(cfg,root=ROOT):
     marker,_=record({'marker':raw},'marker')
     fields={'schemaVersion','id','enabled','sourceManifestSha256','reviewManifestSha256','image',
         'imageReceiptSha256','priorExecutionRunId','priorExecutionSourceCommit','priorDispatchClaimSha256',
-        'priorResponseSha256','priorResponseId','repairPromptSha256'}
+        'priorResponseSha256','priorResponseId','repairPromptSha256','astraSpeedPolicy'}
     require(set(marker)==fields and type(marker['schemaVersion']) is int and marker['schemaVersion']==1
         and marker['id']==prep.BATCH and marker['enabled'] is True,'ASTRA_RESUME_MARKER_INVALID')
+    policy=marker['astraSpeedPolicy']
+    require(type(policy) is dict and policy==SPEED_POLICY
+        and all(type(policy.get(key)) is int for key in ('maxOutputTokens','responseTimeoutSeconds',
+            'totalModeledMicroUsd','inputMicroUsdPerToken','outputMicroUsdPerToken')),
+        'ASTRA_SPEED_POLICY_CHANGED')
     prep.checked_review_binding(cfg)
     require(marker['sourceManifestSha256']==cfg['sourceManifestSha256']
         and marker['reviewManifestSha256']==cfg['reviewManifestSha256']
@@ -121,7 +130,7 @@ def new_resume_push(environment,root=ROOT):
     require(changed=='A\t'+MARKER,'ASTRA_RESUME_ACTIVATION_MUST_BE_ADDED_ONCE')
 
 
-def usage_cost(response,input_cap,output_cap):
+def usage_cost(response,input_cap,output_cap,*,input_rate=prep.INPUT_MICRO_USD,output_rate=prep.OUTPUT_MICRO_USD):
     usage=response.get('usage')
     require(type(usage) is dict and prep.integer(usage.get('input_tokens'),1,input_cap)
         and prep.integer(usage.get('output_tokens'),0,output_cap)
@@ -129,7 +138,12 @@ def usage_cost(response,input_cap,output_cap):
         and usage['total_tokens']==usage['input_tokens']+usage['output_tokens'],
         'ASTRA_RESUME_PROVIDER_USAGE_INVALID')
     selected={key:usage[key] for key in ('input_tokens','output_tokens','total_tokens')}
-    return selected,usage['input_tokens']*prep.INPUT_MICRO_USD+usage['output_tokens']*prep.OUTPUT_MICRO_USD
+    return selected,usage['input_tokens']*input_rate+usage['output_tokens']*output_rate
+
+
+def observed_service_tier(response):
+    tier=response.get('service_tier') if type(response) is dict else None
+    return tier if type(tier) is str and tier in SERVICE_TIERS else 'unknown'
 
 
 def prior_receipts(records,cfg,marker):
@@ -163,16 +177,18 @@ def prior_receipts(records,cfg,marker):
 
 def repair_budget(tokens,prior_spent):
     require(prep.integer(tokens,1,MAX_REPAIR_INPUT),'ASTRA_REPAIR_INPUT_TOKEN_LIMIT')
-    reserved=min(MAX_REPAIR_INPUT,tokens+INPUT_MARGIN)
-    output=min(MAX_REPAIR_OUTPUT,(prep.MAX_ASTRA_MICRO_USD-prior_spent-reserved*prep.INPUT_MICRO_USD)//prep.OUTPUT_MICRO_USD)
-    maximum=reserved*prep.INPUT_MICRO_USD+output*prep.OUTPUT_MICRO_USD
-    require(1000<=output<=MAX_REPAIR_OUTPUT and prior_spent+maximum<=prep.MAX_ASTRA_MICRO_USD,
+    policy=SPEED_POLICY
+    require(prep.integer(prior_spent,1,policy['totalModeledMicroUsd']-1),'ASTRA_REPAIR_REMAINING_BUDGET_INSUFFICIENT')
+    reserved=tokens+INPUT_MARGIN
+    output=min(MAX_REPAIR_OUTPUT,(policy['totalModeledMicroUsd']-prior_spent-reserved*policy['inputMicroUsdPerToken'])//policy['outputMicroUsdPerToken'])
+    maximum=reserved*policy['inputMicroUsdPerToken']+output*policy['outputMicroUsdPerToken']
+    require(1000<=output<=MAX_REPAIR_OUTPUT and prior_spent+maximum<=policy['totalModeledMicroUsd'],
         'ASTRA_REPAIR_REMAINING_BUDGET_INSUFFICIENT')
     return {'inputTokens':tokens,'reservedInputTokens':reserved,'inputTokenMargin':reserved-tokens,
         'maxOutputTokens':output,'maxMicroUsd':maximum,'priorConservativeMicroUsd':prior_spent,
         'combinedModeledMaximumMicroUsd':prior_spent+maximum,
-        'modeledInputMicroUsdPerToken':prep.INPUT_MICRO_USD,
-        'modeledOutputMicroUsdPerToken':prep.OUTPUT_MICRO_USD}
+        'modeledInputMicroUsdPerToken':policy['inputMicroUsdPerToken'],
+        'modeledOutputMicroUsdPerToken':policy['outputMicroUsdPerToken']}
 
 
 def repair_binding(cfg,marker):
@@ -181,6 +197,9 @@ def repair_binding(cfg,marker):
         'sourceManifestSha256':cfg['sourceManifestSha256'],'reviewManifestSha256':cfg['reviewManifestSha256'],
         'printProfile':copy.deepcopy(cfg['printProfile']),'image':marker['image'],
         'imageReceiptSha256':marker['imageReceiptSha256'],'activationSha256':marker['activationSha256'],
+        'astraSpeedPolicy':copy.deepcopy(marker['astraSpeedPolicy']),
+        'requestedServiceTier':marker['astraSpeedPolicy']['serviceTier'],
+        'responseTimeoutSeconds':marker['astraSpeedPolicy']['responseTimeoutSeconds'],
         'priorExecutionRunId':marker['priorExecutionRunId'],'priorExecutionSourceCommit':marker['priorExecutionSourceCommit'],
         'priorDispatchClaimSha256':marker['priorDispatchClaimSha256'],'priorResponseSha256':marker['priorResponseSha256'],
         'priorResponseId':marker['priorResponseId'],'promptSha256':marker['repairPromptSha256'],
@@ -229,17 +248,28 @@ def validate_resume_receipts(records,cfg,*,root=ROOT,allow_incomplete=False):
         if response.get('usage') is None and status in ('failed','cancelled') and allow_incomplete:
             usage=None;spent=None
         else:
-            usage,spent=usage_cost(response,budget['reservedInputTokens'],budget['maxOutputTokens'])
-            require(prior_spent+spent<=prep.MAX_ASTRA_MICRO_USD,'ASTRA_REPAIR_COMBINED_COST_EXCEEDED')
+            usage,spent=usage_cost(response,budget['reservedInputTokens'],budget['maxOutputTokens'],
+                input_rate=marker['astraSpeedPolicy']['inputMicroUsdPerToken'],
+                output_rate=marker['astraSpeedPolicy']['outputMicroUsdPerToken'])
+            require(prior_spent+spent<=marker['astraSpeedPolicy']['totalModeledMicroUsd'],
+                'ASTRA_REPAIR_COMBINED_COST_EXCEEDED')
         if status=='completed':compact_plan(cfg,response)
         else:require(allow_incomplete,'ASTRA_REPAIR_NOT_COMPLETED_NO_RETRY')
     attempts=[{'ordinal':1,'claimName':'astra-dispatch-claim.json','claimSha256':marker['priorDispatchClaimSha256'],
         'responseName':'astra-response.json','responseSha256':marker['priorResponseSha256'],
-        'responseId':prior['id'],'status':'incomplete','usage':prior_usage,'conservativeMicroUsd':prior_spent},
+        'responseId':prior['id'],'status':'incomplete','usage':prior_usage,'conservativeMicroUsd':prior_spent,
+        'requestedServiceTier':'default','observedServiceTier':observed_service_tier(prior),
+        'modeledInputMicroUsdPerToken':prep.INPUT_MICRO_USD,'modeledOutputMicroUsdPerToken':prep.OUTPUT_MICRO_USD},
         {'ordinal':2,'claimName':REPAIR_CLAIM,'claimSha256':digest(claim_raw),'responseName':REPAIR_RESPONSE,
         'responseSha256':digest(response_raw) if response_raw is not None else None,'responseId':response_id,
-        'status':status,'usage':usage,'conservativeMicroUsd':spent}]
+        'status':status,'usage':usage,'conservativeMicroUsd':spent,
+        'requestedServiceTier':marker['astraSpeedPolicy']['serviceTier'],'observedServiceTier':observed_service_tier(response),
+        'modeledInputMicroUsdPerToken':marker['astraSpeedPolicy']['inputMicroUsdPerToken'],
+        'modeledOutputMicroUsdPerToken':marker['astraSpeedPolicy']['outputMicroUsdPerToken']}]
     return {'activationSha256':marker['activationSha256'],'priorExecutionRunId':marker['priorExecutionRunId'],
+        'astraSpeedPolicy':copy.deepcopy(marker['astraSpeedPolicy']),
+        'requestedServiceTier':marker['astraSpeedPolicy']['serviceTier'],
+        'observedServiceTier':observed_service_tier(response),'ultrafastObserved':observed_service_tier(response)=='ultrafast',
         'priorExecutionSourceCommit':marker['priorExecutionSourceCommit'],
         'priorDispatchClaimSha256':marker['priorDispatchClaimSha256'],'priorResponseSha256':marker['priorResponseSha256'],
         'priorResponseId':marker['priorResponseId'],'priorConservativeMicroUsd':prior_spent,
@@ -283,7 +313,8 @@ def prepare_resume(store,cfg,environment,*,root=ROOT,wall=time.time,api=None):
             'model':'gpt-6-astra','reasoningEffort':'high','providerInvoiceCapAbsolute':False,'automaticRetryAllowed':False}
         require(store.create_json(prep.prefix()+REPAIR_CLAIM,claim),'ASTRA_REPAIR_ALREADY_CLAIMED')
         response=api('/responses',{**request,'store':False,'reasoning':{'effort':'high'},
-            'max_output_tokens':budget['maxOutputTokens'],'service_tier':'default'})
+            'max_output_tokens':budget['maxOutputTokens'],'service_tier':marker['astraSpeedPolicy']['serviceTier']},
+            response_timeout_seconds=marker['astraSpeedPolicy']['responseTimeoutSeconds'])
         require(store.create_json(prep.prefix()+REPAIR_RESPONSE,response),'ASTRA_REPAIR_RESPONSE_COMMIT_CONFLICT')
         records=read_records(store)
     chain=validate_resume_receipts(records,cfg,root=root)
@@ -292,6 +323,7 @@ def prepare_resume(store,cfg,environment,*,root=ROOT,wall=time.time,api=None):
     review={**repair_binding(cfg,marker),'githubRunId':claim['githubRunId'],
         'model':'gpt-6-astra','responseId':response['id'],'reasoningEffort':'high',
         'status':'REVIEW_PLAN_PREPARED','inputTokens':claim['inputTokens'],'maxOutputTokens':claim['maxOutputTokens'],
+        'observedServiceTier':chain['observedServiceTier'],'ultrafastObserved':chain['ultrafastObserved'],
         'maxMicroUsd':chain['combinedModeledMaximumMicroUsd'],'providerUsage':chain['attempts'][1]['usage'],
         'plannerResume':chain,'providerInvoiceCapAbsolute':False,'printReady':False,'supplierAccepted':False}
     if existing_review is None:

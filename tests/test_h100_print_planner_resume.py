@@ -6,13 +6,15 @@ The real fixed hashes are replaced only inside each isolated synthetic test.
 from contextlib import ExitStack
 import copy
 import hashlib
+import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tests'))
@@ -27,7 +29,7 @@ class PlannerResumeFixture:
         self.stack=ExitStack();self.root=Path(self.stack.enter_context(tempfile.TemporaryDirectory()))
         self.cfg,self.store=configuration()
         self.cfg.update(image=resume.FIXED_IMAGE,imageReceiptSha256=resume.FIXED_IMAGE_PROOF)
-        self.environment=dict(ENV);self.calls=[];self.tokens=2000;self.output_tokens=1200
+        self.environment=dict(ENV);self.calls=[];self.response_timeouts=[];self.tokens=2000;self.output_tokens=1200
         self.ambiguous=False;self.status='completed';self.mutate=None
         self.plan={'subject':'robot','description':'OFFLINE armored robot fixture.',
             'preserve':['OFFLINE asymmetric armor','OFFLINE closed structural joints'],
@@ -59,12 +61,13 @@ class PlannerResumeFixture:
     def __exit__(self,*args):return self.stack.__exit__(*args)
     def close(self):self.stack.close()
     def records(self):return resume.read_records(self.store)
-    def api(self,path,body):
+    def api(self,path,body,*,response_timeout_seconds=300):
         self.calls.append((path,copy.deepcopy(body)))
         if path.endswith('input_tokens'):return {'input_tokens':self.tokens}
+        self.response_timeouts.append(response_timeout_seconds)
         if self.ambiguous:raise OSError('OFFLINE_AMBIGUOUS_NO_SECRET_EXPOSURE')
         value={'id':'resp_OFFLINE_REPAIR_COMPLETION','model':'gpt-6-astra','status':self.status,
-            'max_output_tokens':body['max_output_tokens'],
+            'max_output_tokens':body['max_output_tokens'],'service_tier':'ultrafast',
             'usage':{'input_tokens':self.tokens,'output_tokens':self.output_tokens,'total_tokens':self.tokens+self.output_tokens},
             'output':[{'type':'message','status':self.status,'content':[{'type':'output_text','text':json.dumps(self.plan)}]}]}
         if self.status=='incomplete':value['incomplete_details']={'reason':'max_output_tokens'}
@@ -89,16 +92,22 @@ class PlannerResumeTests(unittest.TestCase):
         content=paid['input'][0]['content']
         self.assertEqual([item['type'] for item in content],['input_text','input_image'])
         self.assertEqual(paid['reasoning'],{'effort':'high'});self.assertFalse(paid['store'])
+        self.assertEqual(paid['service_tier'],'ultrafast');self.assertEqual(self.f.response_timeouts,[600])
         self.assertNotIn('previous_response_id',paid)
         self.assertNotIn('OFFLINE_NEVER_RESUBMIT_SENTINEL',json.dumps(paid))
         self.assertNotIn('OFFLINE_TRUNCATED',json.dumps(paid))
         self.assertEqual(paid['text']['format']['schema']['properties']['preserve']['maxItems'],4)
         self.assertEqual(paid['text']['format']['schema']['properties']['preserve']['items']['maxLength'],120)
-        self.assertEqual(paid['max_output_tokens'],2956)
+        self.assertEqual(paid['max_output_tokens'],12000)
         chain=self.f.chain();self.assertEqual(chain['priorConservativeMicroUsd'],535680)
-        self.assertEqual(chain['combinedConservativeMicroUsd'],665680)
-        self.assertEqual(chain['combinedModeledMaximumMicroUsd'],799940)
+        self.assertEqual(chain['combinedConservativeMicroUsd'],1045680)
+        self.assertEqual(chain['combinedModeledMaximumMicroUsd'],4295280)
+        self.assertEqual(chain['astraSpeedPolicy'],resume.SPEED_POLICY)
+        self.assertEqual(chain['requestedServiceTier'],'ultrafast')
+        self.assertEqual(chain['observedServiceTier'],'ultrafast');self.assertTrue(chain['ultrafastObserved'])
         self.assertEqual(len(chain['attempts']),2)
+        self.assertEqual([item['modeledInputMicroUsdPerToken'] for item in chain['attempts']],[20,75])
+        self.assertEqual([item['modeledOutputMicroUsdPerToken'] for item in chain['attempts']],[75,300])
         self.assertEqual(job['planner']['responseId'],chain['repairResponseId'])
         self.assertEqual(set(job),{'revision','jobId','scope','reference','mask','planner','plan','settings','budget','printProfile'})
         self.assertEqual(set(job['planner']),{'model','responseId','referenceSha256'})
@@ -160,10 +169,50 @@ class PlannerResumeTests(unittest.TestCase):
                 self.f.complete()
         self.assertTrue(all(path.endswith('input_tokens') for path,_ in self.f.calls))
         self.assertNotIn(prep.prefix()+resume.REPAIR_CLAIM,self.f.store.values)
-        self.assertEqual(resume.repair_budget(4096,535680)['maxOutputTokens'],2432)
-        self.assertEqual(resume.repair_budget(4096,535680)['combinedModeledMaximumMicroUsd'],800000)
+        self.assertEqual(resume.repair_budget(4096,535680)['maxOutputTokens'],12000)
+        self.assertEqual(resume.repair_budget(4096,535680)['reservedInputTokens'],4224)
+        self.assertEqual(resume.repair_budget(4096,535680)['combinedModeledMaximumMicroUsd'],4452480)
         with self.assertRaisesRegex(prep.Refused,'ASTRA_REPAIR_REMAINING_BUDGET_INSUFFICIENT'):
-            resume.repair_budget(4096,799999)
+            resume.repair_budget(4096,4999999)
+    def test_speed_policy_and_claim_cannot_silently_change_price_or_authorization(self):
+        path=self.f.root/resume.MARKER;raw=path.read_bytes()
+        for key,value in (('serviceTier','default'),('maxOutputTokens',12001),('totalModeledMicroUsd',5000001),
+                ('inputMicroUsdPerToken',20),('outputMicroUsdPerToken',75),('responseTimeoutSeconds',601),
+                ('approvedAt','2026-10-17T00:00:00Z')):
+            marker=json.loads(raw);marker['astraSpeedPolicy'][key]=value;path.write_text(json.dumps(marker))
+            with self.subTest(key=key),self.assertRaisesRegex(prep.Refused,'ASTRA_SPEED_POLICY_CHANGED'):
+                self.f.complete()
+        self.assertEqual(self.f.calls,[]);path.write_bytes(raw)
+        self.f.complete();key=prep.prefix()+resume.REPAIR_CLAIM
+        claim=json.loads(self.f.store.values[key]);claim['requestedServiceTier']='default'
+        self.f.store.values[key]=json.dumps(claim).encode()
+        with self.assertRaisesRegex(prep.Refused,'ASTRA_REPAIR_CLAIM_BINDING_CHANGED'):self.f.chain()
+    def test_observed_downgrade_or_missing_tier_is_recorded_without_false_ultrafast_claim(self):
+        self.f.complete();key=prep.prefix()+resume.REPAIR_RESPONSE;raw=self.f.store.values[key]
+        for observed in ('default','priority',None,'UNRECOGNIZED_PROVIDER_VALUE'):
+            response=json.loads(raw)
+            if observed is None:response.pop('service_tier')
+            else:response['service_tier']=observed
+            self.f.store.values[key]=json.dumps(response).encode()
+            chain=self.f.chain()
+            self.assertEqual(chain['requestedServiceTier'],'ultrafast')
+            self.assertEqual(chain['observedServiceTier'],observed if observed in resume.SERVICE_TIERS else 'unknown')
+            self.assertFalse(chain['ultrafastObserved'])
+            self.assertEqual(chain['combinedConservativeMicroUsd'],1045680)
+        self.f.store.values[key]=raw
+    def test_http_response_timeout_is_opt_in_bounded_and_does_not_change_token_counter(self):
+        opener=Mock()
+        opener.open.side_effect=lambda request,timeout:io.BytesIO(b'{"offline":true}')
+        with patch.dict(os.environ,{'OPENAI_API_KEY':'OFFLINE_TEST_NOT_A_CREDENTIAL'}),\
+                patch.object(prep.urllib.request,'build_opener',return_value=opener):
+            prep.openai('/responses',{})
+            prep.openai('/responses',{},response_timeout_seconds=600)
+            prep.openai('/responses/input_tokens',{},response_timeout_seconds=600)
+            self.assertEqual([call.kwargs['timeout'] for call in opener.open.call_args_list],[300,600,60])
+            for timeout in (0,601,True,600.0):
+                with self.subTest(timeout=timeout),self.assertRaisesRegex(prep.Refused,'ASTRA_RESPONSE_TIMEOUT_LIMIT'):
+                    prep.openai('/responses',{},response_timeout_seconds=timeout)
+            self.assertEqual(opener.open.call_count,3)
     def test_actual_usage_above_reserved_input_cannot_reach_gpu(self):
         self.f.mutate=lambda value:value.update(usage={'input_tokens':2129,'output_tokens':1200,'total_tokens':3329})
         for _ in range(2):
