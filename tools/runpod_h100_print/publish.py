@@ -24,8 +24,8 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
-from tools.runpod_h100_print import collect
-from tools.runpod_h100_print.prepare import config, verify_image_proof
+from tools.runpod_h100_print import collect, make_revision
+from tools.runpod_h100_print.prepare import config, verify_image_proof, REVIEWED_PRINT_PROFILE
 from tools.runpod_h100_print.resume_planner import SERVICE_TIERS, resume_config, validate_resume_receipts
 from tools.runpod_h100_print.resume_gpu import gpu_resume_config, validate_gpu_resume_receipts
 from tools.runpod_h100_print.transfer import (
@@ -195,12 +195,16 @@ def specs(values, allowed, *, exact=True):
 
 
 def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
+    require(type(marker) is dict and type(marker.get('schemaVersion')) is int
+            and marker['schemaVersion'] in (1, 2), 'PUBLICATION_SCHEMA_INVALID')
+    extra_fields = ('makeRevision',) if marker['schemaVersion'] == 2 else ()
     keys(marker, ('schemaVersion', 'id', 'enabled', 'scope', 'jobId', 'reviewedCodeCommit',
         'sourceManifestSha256', 'reviewManifestSha256', 'runActivationSha256', 'image', 'imageSourceCommit', 'imageBuildRunId',
         'imageReceiptSha256', 'executionRunId', 'executionSourceCommit', 'resultSha256', 'evidenceFiles',
-        'assets', 'viewerFiles', 'galleryEntry', 'publicationReview', 'display', 'qa', 'plannerResume', 'gpuResume'),
+        'assets', 'viewerFiles', 'galleryEntry', 'publicationReview', 'display', 'qa', 'plannerResume', 'gpuResume',
+        *extra_fields),
         'PUBLICATION_MARKER_FIELDS_INVALID')
-    require(marker['schemaVersion'] == 1 and marker['enabled'] is True and marker['id'] == EXPERIMENT_ID
+    require(marker['enabled'] is True and marker['id'] == EXPERIMENT_ID
             and marker['scope'] == FIXED_SCOPE and marker['jobId'] == FIXED_JOB_ID, 'PUBLICATION_IDENTITY_CHANGED')
     for key in ('reviewedCodeCommit', 'imageSourceCommit', 'executionSourceCommit'):
         require(type(marker[key]) is str and COMMIT.fullmatch(marker[key]), 'PUBLICATION_COMMIT_INVALID')
@@ -220,8 +224,11 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
             and activation.get('enabled') is True, 'PUBLICATION_IMAGE_BINDING_CHANGED')
     validate_planner_resume(marker, viewer_root)
     validate_gpu_resume(marker, viewer_root)
+    local_revision, _ = load_make_revision(marker, viewer_root)
     selected = specs(marker['assets'], PUBLIC_BASE | PUBLIC_MAKE, exact=False)
     require(set(selected) in (PUBLIC_BASE, PUBLIC_BASE | PUBLIC_MAKE), 'PUBLIC_DERIVATIVE_SET_INCOMPLETE')
+    require(local_revision is None or set(selected) == PUBLIC_BASE | PUBLIC_MAKE,
+            'LOCAL_MAKE_REQUIRES_FOUR_PUBLIC_FORMATS')
     specs(marker['evidenceFiles'], EVIDENCE_NAMES)
     viewer_specs = specs(marker['viewerFiles'], frozenset(VIEWER_FILES))
     for name, item in viewer_specs.items():
@@ -247,6 +254,35 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
     keys(marker['qa'], ('game', 'make'), 'SELECTED_QA_REQUIRED')
     collect.unapproved_flags(marker['qa'])
     return selected
+
+
+def load_make_revision(marker, root, cfg=None):
+    """Bind a separately reviewed local derivative; never reinterpret worker MAKE."""
+    binding = marker.get('makeRevision')
+    if marker.get('schemaVersion') == 1:
+        require('makeRevision' not in marker, 'LOCAL_MAKE_REQUIRES_EXPLICIT_SCHEMA')
+        return None, None
+    require(marker.get('schemaVersion') == 2, 'LOCAL_MAKE_REQUIRES_EXPLICIT_SCHEMA')
+    keys(binding, ('revisionId', 'origin', 'receiptBytes', 'receiptSha256'), 'MAKE_REVISION_BINDING_FIELDS_INVALID')
+    require(binding['revisionId'] == make_revision.REVISION_ID and binding['origin'] == make_revision.ORIGIN
+            and type(binding['receiptBytes']) is int and 1 <= binding['receiptBytes'] <= make_revision.MAX_JSON
+            and type(binding['receiptSha256']) is str and SHA.fullmatch(binding['receiptSha256']),
+            'MAKE_REVISION_BINDING_INVALID')
+    path = regular(Path(root) / make_revision.RECEIPT_PATH)
+    require(path.stat().st_size == binding['receiptBytes'] and file_digest(path) == binding['receiptSha256'],
+            'REVIEWED_LOCAL_MAKE_RECEIPT_CHANGED')
+    raw = path.read_bytes()
+    cfg = cfg or {**{key: marker[key] for key in ('id', 'scope', 'jobId', 'image',
+        'sourceManifestSha256', 'reviewManifestSha256')}, 'printProfile': REVIEWED_PRINT_PROFILE}
+    value = make_revision.validate_revision_receipt(raw, cfg)
+    require(marker['executionRunId'] == value['parent']['executionRunId']
+            and marker['executionSourceCommit'] == value['parent']['executionSourceCommit']
+            and marker['resultSha256'] == value['parent']['resultSha256']
+            and marker.get('gpuResume') is not None and marker.get('plannerResume') is not None,
+            'LOCAL_MAKE_PARENT_PUBLICATION_CHANGED')
+    require(timestamp(value['manualReview']['reviewedAt']) <= timestamp(marker['publicationReview']['reviewedAt']),
+            'LOCAL_MAKE_REVIEW_MUST_PRECEDE_PUBLICATION_REVIEW')
+    return value, raw
 
 
 def validate_planner_resume(marker, root, cfg=None):
@@ -570,10 +606,20 @@ def verify_receipts(client, marker, cfg, *, root=ROOT):
     require(type(exported) is bool and final.get('makeStatus') == ('REVIEW_REQUIRED' if exported else 'REFUSED')
             and set(by_name) == (collect.BASE | collect.MAKE if exported else collect.BASE),
             'FINAL_DERIVATIVES_INCOMPLETE')
-    require(set(item['name'] for item in marker['assets']) == (PUBLIC_BASE | PUBLIC_MAKE if exported else PUBLIC_BASE),
+    local_revision, _ = load_make_revision(marker, root, cfg)
+    if local_revision is not None:
+        make_revision.validate_parent(local_revision, raw['result.json'], final, by_name, marker)
+    selected_make = exported or local_revision is not None
+    require(set(item['name'] for item in marker['assets']) == (PUBLIC_BASE | PUBLIC_MAKE if selected_make else PUBLIC_BASE),
             'PUBLIC_SELECTION_DISAGREES_WITH_MAKE_STATUS')
+    local_files = {f"outputs/{item['name']}": item for item in local_revision['files']
+                   if item['name'] in make_revision.MAKE_NAMES} if local_revision is not None else {}
     for item in marker['assets'] + marker['evidenceFiles']:
-        require(by_name[item['name']] == metadata_spec(item['name'], item), 'REVIEWED_PUBLIC_FILE_CHANGED')
+        if item['name'] in local_files:
+            require(all(item[key] == local_files[item['name']][key] for key in ('bytes', 'sha256')),
+                    'REVIEWED_LOCAL_MAKE_FILE_CHANGED')
+        else:
+            require(by_name[item['name']] == metadata_spec(item['name'], item), 'REVIEWED_PUBLIC_FILE_CHANGED')
     native = final.get('textureEvidence', {})
     require(native.get('status') == 'VERIFIED_EXPORTED_TEXTURE_DIMENSIONS'
             and native.get('expectedWidth') == 8192 and native.get('expectedHeight') == 8192
@@ -734,13 +780,20 @@ def manifest_from(marker, assets, actual_qa):
             'stl': assets['outputs/make.stl'], 'threeMf': assets['outputs/make.3mf'], 'blend': assets['outputs/make.blend']})
     else:
         make.update(asset=None, downloads=None)
+    notes = FIXED_NOTES
+    if marker.get('makeRevision') is not None:
+        notes = (FIXED_NOTES[0],
+            'GAME is the original H100 result. MAKE is local CPU repair make-v1 after the worker refused structural export. '
+            'Its reviewed receipt SHA-256 is ' + marker['makeRevision']['receiptSha256'] + '.',
+            'Pilot targets: 2.5 mm walls, 1.6 mm features, 0.5 mm clearance. MAKE was sliced for assessment; '
+            'physical print, exhaustive thickness and supplier acceptance remain unverified. The displayed PBR/clay renders show GAME.')
     return {'schemaVersion': 1, 'id': EXPERIMENT_ID, 'title': marker['display']['title'],
         'summary': marker['display']['summary'], 'publishedAt': marker['publicationReview']['reviewedAt'],
         'profile': {'process': 'FDM', 'material': 'PLA', 'heightMm': 200},
         'approvals': {flag: False for flag in collect.APPROVALS}, 'models': {'game': game, 'make': make},
         'renders': [{'view': view, 'pbr': assets[f'outputs/pbr_{view}.png'],
                      'clay': assets[f'outputs/clay_{view}.png']} for view in VIEWS],
-        'notes': [*FIXED_NOTES, *marker['display']['notes']]}
+        'notes': [*notes, *marker['display']['notes']]}
 
 
 def validate_viewer_manifest(root):
@@ -779,6 +832,7 @@ def build_package(client, marker, cfg, destination, viewer_root=ROOT):
     destination = Path(destination)
     require(not destination.exists() and not destination.is_symlink(), 'PUBLIC_PACKAGE_ALREADY_EXISTS')
     final, artifacts = verify_receipts(client, marker, cfg, root=viewer_root)
+    local_revision, local_raw = load_make_revision(marker, viewer_root, cfg)
     selected = specs(marker['assets'], PUBLIC_BASE | PUBLIC_MAKE, exact=False)
     private_evidence = specs(marker['evidenceFiles'], EVIDENCE_NAMES)
     try:
@@ -787,13 +841,30 @@ def build_package(client, marker, cfg, destination, viewer_root=ROOT):
             paths, evidence = {}, {}
             # This exact allowlist never contains source images, native NPZ/GLB,
             # source.blend, planner output or provider response bodies.
-            for name in sorted(set(selected) | set(private_evidence)):
+            original_selected = set(selected) - (PUBLIC_MAKE if local_revision is not None else frozenset())
+            for name in sorted(original_selected | set(private_evidence)):
                 path = private / name
                 path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
                 collect.download(client, STORAGE_BUCKET, artifacts[name], path)
                 evidence[name] = collect.validate_file(path, name, cfg)
                 paths[name] = path
             actual_qa = selected_qa(paths, evidence, final, cfg, artifacts)
+            local_proof = None
+            if local_revision is not None:
+                local_root = private / 'local-make'
+                local_root.mkdir(mode=0o700)
+                receipt_path = local_root / make_revision.RECEIPT_NAME
+                collect.download(client, STORAGE_BUCKET, {'key': make_revision.PREFIX + make_revision.RECEIPT_NAME,
+                    'bytes': len(local_raw), 'sha256': digest(local_raw), 'mime': 'application/json'}, receipt_path)
+                require(receipt_path.read_bytes() == local_raw, 'PRIVATE_AND_REVIEWED_MAKE_RECEIPT_DIFFER')
+                local_paths = {}
+                for item in local_revision['files']:
+                    path = local_root / item['name']
+                    collect.download(client, STORAGE_BUCKET, make_revision.storage_spec(item), path)
+                    local_paths[item['name']] = path
+                local_proof = make_revision.inspect_revision_files(local_revision, local_paths, cfg)
+                actual_qa['make'] = local_proof['make']
+                paths.update({f'outputs/{name}': local_paths[name] for name in make_revision.MAKE_NAMES})
             require(actual_qa == marker['qa'], 'REVIEWED_QA_VALUES_CHANGED')
             destination.mkdir(mode=0o755)
             (destination / 'assets').mkdir(mode=0o755)
@@ -805,7 +876,7 @@ def build_package(client, marker, cfg, destination, viewer_root=ROOT):
             validate_viewer_manifest(destination)
             inventory = public_inventory(destination)
             verify_package(destination, inventory)
-        return {'schemaVersion': 1, 'result': 'PUBLIC_DERIVATIVES_PACKAGED', 'id': EXPERIMENT_ID,
+        receipt = {'schemaVersion': 1, 'result': 'PUBLIC_DERIVATIVES_PACKAGED', 'id': EXPERIMENT_ID,
             'publicationMarkerSha256': file_digest(Path(viewer_root) / MARKER),
             'reviewedCodeCommit': marker['reviewedCodeCommit'], 'image': marker['image'],
             'reviewManifestSha256': marker['reviewManifestSha256'],
@@ -814,6 +885,10 @@ def build_package(client, marker, cfg, destination, viewer_root=ROOT):
             'applicationBase': BASE_COMMIT, 'ownerOverlay': OVERLAY_COMMIT,
             'files': inventory, 'privateSourcesPublished': False, 'paidGenerationCalls': 0,
             **{flag: False for flag in collect.APPROVALS}}
+        if local_revision is not None:
+            receipt.update(makeRevision=marker['makeRevision'], parentWorkerMakeStatus=final['makeStatus'],
+                localMakeOrigin=make_revision.ORIGIN, localMakeEvidence=local_proof)
+        return receipt
     except Exception:
         if destination.is_dir() and not destination.is_symlink():
             shutil.rmtree(destination)
@@ -957,7 +1032,7 @@ def verify_live(root, expected, *, opener=None):
         **{flag: False for flag in collect.APPROVALS}}
 
 
-def derive_local(private_root, cfg, *, root=ROOT):
+def derive_local(private_root, cfg, *, root=ROOT, make_root=None):
     """Produce review data from recovered bytes; never manufacture acceptance."""
     private_root = Path(private_root)
     final_path = private_root / 'receipts/result.json'
@@ -988,11 +1063,31 @@ def derive_local(private_root, cfg, *, root=ROOT):
         paths[name] = path
         evidence[name] = collect.validate_file(path, name, cfg)
     metadata = lambda names: [{'name': name, 'bytes': artifacts[name]['bytes'], 'sha256': artifacts[name]['sha256']} for name in sorted(names)]
-    return {'resultSha256': file_digest(final_path), 'assets': metadata(selected),
+    result = {'resultSha256': file_digest(final_path), 'assets': metadata(selected),
         'plannerResume': planner_resume, 'gpuResume': gpu_resume,
         'evidenceFiles': metadata(EVIDENCE_NAMES), 'qa': selected_qa(paths, evidence, final, cfg, artifacts),
         'publicationReview': {'accepted': False, 'reviewedAt': None, 'reviewedBy': None,
                              'reviewedAssetSha256': [artifacts[name]['sha256'] for name in sorted(selected)]}}
+    if make_root is not None:
+        make_root = Path(make_root)
+        path = regular(make_root / make_revision.RECEIPT_NAME)
+        require(1 <= path.stat().st_size <= make_revision.MAX_JSON, 'LOCAL_MAKE_RECEIPT_SIZE_INVALID')
+        raw = path.read_bytes()
+        local = make_revision.validate_revision_receipt(raw, cfg)
+        parent_marker = {**result, 'executionRunId': local['parent']['executionRunId'],
+                         'executionSourceCommit': local['parent']['executionSourceCommit']}
+        make_revision.validate_parent(local, final_path.read_bytes(), final, artifacts, parent_marker)
+        proof = make_revision.inspect_revision_files(local,
+            {name: make_root/name for name in make_revision.FILE_TYPES}, cfg)
+        result['qa']['make'] = proof['make']
+        result['schemaVersion'] = 2
+        result['makeRevision'] = {'revisionId': make_revision.REVISION_ID, 'origin': make_revision.ORIGIN,
+                                  'receiptBytes': len(raw), 'receiptSha256': digest(raw)}
+        result['assets'] = metadata(PUBLIC_BASE) + [{'name': 'outputs/' + item['name'],
+            'bytes': item['bytes'], 'sha256': item['sha256']} for item in local['files']
+            if item['name'] in make_revision.MAKE_NAMES]
+        result['publicationReview']['reviewedAssetSha256'] = [item['sha256'] for item in result['assets']]
+    return result
 
 
 def main():
@@ -1009,6 +1104,7 @@ def main():
     parser.add_argument('--prior-run', type=Path)
     parser.add_argument('--prior-gpu-run', type=Path)
     parser.add_argument('--private-root', type=Path)
+    parser.add_argument('--make-root', type=Path)
     args = parser.parse_args()
     try:
         root = args.root.resolve()
@@ -1037,12 +1133,17 @@ def main():
                 require(args.prior_run is not None, 'PRIOR_FAILED_WORKFLOW_RECEIPT_REQUIRED')
                 validate_prior_execution_run(json_file(args.prior_run), marker, prior_gpu_run or execution_run)
             cfg = config(root / SOURCE, root / RUN, review_path=root / REVIEW, allow_expired=True)
+            local_revision, _ = load_make_revision(marker, root, cfg)
+            if local_revision is not None:
+                require(timestamp(execution_run.get('updated_at'))
+                        <= timestamp(local_revision['manualReview']['reviewedAt']),
+                        'LOCAL_MAKE_REVIEW_MUST_FOLLOW_PARENT_COMPLETION')
             require(verify_image_proof(cfg, root / 'h100-print-image-proof/image-receipt.json', root)
                     == marker['imageReceiptSha256'], 'REVIEWED_IMAGE_RECEIPT_CHANGED')
             result = {'result': 'GENERATION_RUNS_AND_IMAGE_VERIFIED', 'gpuProvisionedByPublication': False}
         elif args.command == 'derive':
             result = derive_local(args.private_root, config(root / SOURCE, root / RUN,
-                                  review_path=root / REVIEW, allow_expired=True), root=root)
+                                  review_path=root / REVIEW, allow_expired=True), root=root, make_root=args.make_root)
         elif args.command == 'package':
             marker = activation_gate(os.environ, root)
             cfg = config(root / SOURCE, root / RUN, review_path=root / REVIEW, allow_expired=True)

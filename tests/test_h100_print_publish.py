@@ -25,6 +25,7 @@ from tools.runpod_h100_print import resume_gpu as gpu_resume
 import test_h100_print_collect as recovery_fixtures
 from test_h100_print_planner_resume import PlannerResumeFixture
 from test_h100_print_gpu_resume import GPUResumeFixture
+from test_h100_print_make_revision import MakeRevisionFixture
 
 
 def encode(value):
@@ -667,6 +668,101 @@ class H100PrintPublishTests(unittest.TestCase):
             event.write_bytes(encode({'before': before, 'after': altered_after}))
             with self.assertRaisesRegex(ValueError, 'PUBLICATION_MUST_ONLY_ADD_ITS_NEW_MARKER'):
                 publication.activation_gate({**environment, 'GITHUB_SHA': altered_after}, root)
+
+    def test_local_make_package_keeps_h100_parent_refused_and_private_review_files_private(self):
+        revision = publication.make_revision
+        with tempfile.TemporaryDirectory() as folder, GPUResumeFixture() as gpu_fixture, MakeRevisionFixture() as local:
+            root = Path(folder)
+            _, client, marker, *_ = self.fixture(root)
+            cfg = gpu_fixture.cfg
+            planner, gpu = gpu_fixture.planner_chain(), gpu_fixture.chain()
+            marker.update(sourceManifestSha256=cfg['sourceManifestSha256'], reviewManifestSha256=cfg['reviewManifestSha256'],
+                image=cfg['image'], imageReceiptSha256=cfg['imageReceiptSha256'], plannerResume=planner, gpuResume=gpu,
+                executionRunId=gpu_fixture.environment['GITHUB_RUN_ID'], executionSourceCommit=gpu_fixture.after)
+            final = json.loads(client.objects['result.json'][0])
+            final['referenceSha256'] = next(item['sha256'] for item in cfg['images'] if item['name'] == 'reference.png')
+            final['textureEvidence']['sourceSha256'] = final['referenceSha256']
+            final['planner'] = json.loads(gpu_fixture.records()['prepared-job.json'])['planner']
+            final['gpuEvidence']['configuredImage'] = cfg['image']
+            raw_final = encode(final)
+            client.objects['result.json'] = (raw_final, 'application/json', {})
+            marker['resultSha256'] = publication.digest(raw_final)
+            for name in ('operator-run-claim.json', 'operator-execution.json'):
+                proof = json.loads(client.objects[name][0])
+                proof.update(sourceManifestSha256=cfg['sourceManifestSha256'], reviewManifestSha256=cfg['reviewManifestSha256'],
+                    printProfile=cfg['printProfile'], image=cfg['image'], imageReceiptSha256=cfg['imageReceiptSha256'],
+                    githubRunId=marker['executionRunId'], plannerResume=planner, gpuResume=gpu)
+                if name == 'operator-execution.json':
+                    proof.update({key: copy.deepcopy(final[key]) for key in ('gpuEvidence', 'textureEvidence', 'gameTextureEvidence')})
+                client.objects[name] = (encode(proof), 'application/json', {})
+            cleanup = json.loads(client.objects['operator-cleanup.json'][0])
+            cleanup['identity'].update(githubRunId=marker['executionRunId'], image=cfg['image'])
+            client.objects['operator-cleanup.json'] = (encode(cleanup), 'application/json', {})
+            for name, raw in gpu_fixture.records().items():
+                client.objects[name] = (raw, 'application/json', {})
+            artifact_map = {publication.collect.check_artifact(item): item for item in final['artifacts']}
+            local.receipt.update({key: cfg[key] for key in
+                ('id', 'scope', 'jobId', 'image', 'sourceManifestSha256', 'reviewManifestSha256', 'printProfile')})
+            local.receipt['parent'].update(executionRunId=marker['executionRunId'], executionSourceCommit=marker['executionSourceCommit'],
+                resultSha256=marker['resultSha256'], fingerprint=final['fingerprint'],
+                gameSha256=artifact_map['outputs/game.glb']['sha256'], gameBytes=artifact_map['outputs/game.glb']['bytes'],
+                printQaSha256=artifact_map['outputs/print-qa.json']['sha256'], printQaBytes=artifact_map['outputs/print-qa.json']['bytes'])
+            local.qa['sourceGameSha256'] = local.receipt['parent']['gameSha256']
+            local.qa['printProfile'] = cfg['printProfile']
+            (local.root/'make-qa.json').write_bytes(encode(local.qa))
+            local.refresh()
+            marker.update(schemaVersion=2, makeRevision={'revisionId': 'make-v1', 'origin': 'LOCAL_CPU_REPAIR',
+                'receiptBytes': len(local.rawreceipt), 'receiptSha256': publication.digest(local.rawreceipt)})
+            marker['assets'] += [{'name': 'outputs/' + item['name'], 'bytes': item['bytes'], 'sha256': item['sha256']}
+                for item in local.receipt['files'] if item['name'] in revision.MAKE_NAMES]
+            marker['publicationReview']['reviewedAssetSha256'] = [item['sha256'] for item in marker['assets']]
+            marker['qa']['make'] = revision.inspect_revision_files(local.receipt, local.paths, cfg)['make']
+            (gpu_fixture.root/revision.RECEIPT_PATH).write_bytes(local.rawreceipt)
+            (gpu_fixture.root/publication.MARKER).write_bytes(encode(marker))
+            for name in publication.VIEWER_FILES:
+                path = gpu_fixture.root/publication.PUBLIC_PATH/name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(ROOT/publication.PUBLIC_PATH/name, path)
+            local_prefix = revision.PREFIX[len(publication.collect.PREFIX):]
+            for item in local.receipt['files']:
+                client.objects[local_prefix+item['name']] = ((local.root/item['name']).read_bytes(),
+                    item['mime'], {'sha256': item['sha256']})
+            client.objects[local_prefix+revision.RECEIPT_NAME] = (local.rawreceipt, 'application/json',
+                {'sha256': publication.digest(local.rawreceipt)})
+            # The fixture has real synthetic local Git ancestry; patch only the
+            # fixed parent IDs, never raw chain/cost/image/geometry validation.
+            with patch.object(revision, 'PARENT_RUN', marker['executionRunId']), \
+                    patch.object(revision, 'PARENT_SOURCE', marker['executionSourceCommit']), \
+                    patch.object(gpu_resume.prep, 'openai', side_effect=AssertionError('Publication called OpenAI')):
+                out = root/'local-public-package'
+                receipt = publication.build_package(client, marker, cfg, out, gpu_fixture.root)
+                manifest = publication.verify_package(out, receipt['files'])
+                self.assertEqual(manifest['models']['make']['status'], 'REVIEW_REQUIRED')
+                self.assertIn('Local CPU repair make-v1', manifest['models']['make']['reason'])
+                self.assertEqual(manifest['models']['game']['texture']['width'], 8192)
+                self.assertEqual(receipt['parentWorkerMakeStatus'], 'REFUSED')
+                self.assertEqual(client.objects['result.json'][0], raw_final)
+                self.assertEqual(len(final['artifacts']), 18)
+                self.assertEqual(gpu_fixture.records(), gpu_fixture.original)
+                self.assertTrue(all(value is False for value in manifest['approvals'].values()))
+                public_names = [item['path'] for item in receipt['files']]
+                self.assertFalse(any('review_' in name or 'gcode' in name or 'assessment' in name or 'qa.json' in name
+                                     or 'source' in name for name in public_names))
+                original = client.objects[local_prefix+'make.stl']
+                client.objects[local_prefix+'make.stl'] = (original[0]+b'x', original[1], original[2])
+                with self.assertRaises(ValueError):
+                    publication.build_package(client, marker, cfg, root/'changed-local-package', gpu_fixture.root)
+                self.assertFalse((root/'changed-local-package').exists())
+                with self.assertRaisesRegex(ValueError, 'LOCAL_MAKE_REQUIRES_EXPLICIT_SCHEMA'):
+                    publication.load_make_revision({**marker, 'schemaVersion': 1}, gpu_fixture.root, cfg)
+                changed = copy.deepcopy(marker)
+                changed['makeRevision']['receiptSha256'] = '0' * 64
+                with self.assertRaisesRegex(ValueError, 'REVIEWED_LOCAL_MAKE_RECEIPT_CHANGED'):
+                    publication.load_make_revision(changed, gpu_fixture.root, cfg)
+                cleanup['cleanup']['deleted'] = False
+                client.objects['operator-cleanup.json'] = (encode(cleanup), 'application/json', {})
+                with self.assertRaisesRegex(ValueError, 'H100_ENDPOINT_CLEANUP_NOT_CONFIRMED'):
+                    publication.verify_receipts(client, marker, cfg, root=gpu_fixture.root)
 
     def test_composed_application_preserves_backend_and_old_overlay_bytes(self):
         with tempfile.TemporaryDirectory() as folder:
