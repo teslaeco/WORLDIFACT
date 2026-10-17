@@ -41,6 +41,7 @@ MAX_TOTAL = 2 * 1024**3
 MAX_PART = 80 * MIB
 PART_PLAINTEXT = MAX_PART - 16384
 FORMAT = 'WORLDIFACT_H100_PRIVATE_ZIP_CHUNK_V1'
+GPU_RESUME_MANIFEST = 'ops/RUNPOD_H100_PRINT_GPU_RESUME_20261017.json'
 OUT = Path('h100-print-delivery')
 SHA = re.compile(r'[a-f0-9]{64}')
 CODE = re.compile(r'[A-Z0-9_]{1,100}')
@@ -187,6 +188,28 @@ def inspect_receipts(client, bucket, cfg, *, root=ROOT):
             planner_resume = validate_resume_receipts(raw_records, cfg, root=root, allow_incomplete=True)
         except PreparationRefused as error:
             raise CollectionError(safe_error(error)) from None
+    gpu_resume = None
+    gpu_proofs = [receipts[name] for name in ('operator-run-claim.json', 'operator-execution.json') if name in receipts]
+    if (any(proof.get('gpuResume') is not None for proof in gpu_proofs)
+            or ((Path(root) / GPU_RESUME_MANIFEST).exists() and 'astra-repair-response.json' in receipts)):
+        from tools.runpod_h100_print.resume_gpu import validate_gpu_resume_receipts
+        raw_records = {name: private['receipts/' + name] for name in receipts}
+        try:
+            gpu_resume = validate_gpu_resume_receipts(raw_records, cfg, root=root)
+        except PreparationRefused as error:
+            raise CollectionError(safe_error(error)) from None
+        require(type(planner_resume) is dict and planner_resume.get('repairStatus') == 'completed'
+                and gpu_resume.get('plannerResponseId') == planner_resume.get('repairResponseId')
+                and gpu_resume.get('plannerResumeActivationSha256') == planner_resume.get('activationSha256')
+                and gpu_resume.get('astraCallsAdded') == 0, 'GPU_RESUME_PLANNER_PROVENANCE_CHANGED')
+        for proof in gpu_proofs:
+            require(proof.get('gpuResume') == gpu_resume and proof.get('plannerResume') == planner_resume,
+                    'GPU_RESUME_OPERATOR_PROVENANCE_CHANGED')
+            require(type(proof.get('githubRunId')) is str
+                    and re.fullmatch(r'[1-9][0-9]{0,24}', proof['githubRunId'])
+                    and proof['githubRunId'] != gpu_resume['priorExecutionRunId'], 'GPU_RESUME_OPERATOR_RUN_CHANGED')
+        if len(gpu_proofs) == 2:
+            require(gpu_proofs[0]['githubRunId'] == gpu_proofs[1]['githubRunId'], 'GPU_RESUME_OPERATOR_RUN_CHANGED')
     dispatch = receipts.get('operator-dispatch-claim.json')
     fp, job = None, None
     if dispatch is not None:
@@ -207,6 +230,13 @@ def inspect_receipts(client, bucket, cfg, *, root=ROOT):
                 and dispatch.get('sourceManifestSha256') == cfg['sourceManifestSha256']
                 and dispatch.get('reviewManifestSha256') == cfg['reviewManifestSha256']
                 and dispatch.get('fingerprint') == fp, 'DISPATCH_SOURCE_BINDING_CHANGED')
+        if gpu_resume is not None:
+            # A failed worker may leave only checkpoints. Bind that dispatch to
+            # the preserved plan too, before a successful final result exists.
+            prepared = receipts['prepared-job.json']
+            require({key: value for key, value in job.items() if key != 'budget'} ==
+                    {key: value for key, value in prepared.items() if key != 'budget'},
+                    'GPU_RESUME_DISPATCH_JOB_CHANGED')
     worker = receipts.get('claim.json')
     require(worker is None or (fp is not None and worker.get('revision') == H100_PRINT_REVISION
             and worker.get('fingerprint') == fp), 'WORKER_CLAIM_IDENTITY_CHANGED')
@@ -276,7 +306,7 @@ def inspect_receipts(client, bucket, cfg, *, root=ROOT):
         issues.append('SUCCESS_CHECKPOINT_SET_MISMATCH')
     return {'state': state, 'fingerprint': fp, 'job': job, 'receipts': receipts,
             'artifacts': artifacts, 'privateReceipts': private, 'issues': issues,
-            'checkpointCount': len(checkpoint_names), 'plannerResume': planner_resume}
+            'checkpointCount': len(checkpoint_names), 'plannerResume': planner_resume, 'gpuResume': gpu_resume}
 
 
 def download(client, bucket, spec, target):
@@ -795,10 +825,10 @@ def seal_archive(archive, public_key, destination, *, part_size=PART_PLAINTEXT):
             'archive': {'format': 'ZIP', 'bytes': size, 'sha256': archive_sha}, 'chunks': files}
 
 
-def collect(client, bucket, cfg, destination=OUT):
+def collect(client, bucket, cfg, destination=OUT, *, root=ROOT):
     public_key, sources = validate_identity(cfg)
     require(bucket == STORAGE_BUCKET, 'STORAGE_BUCKET_CHANGED')
-    inspection = inspect_receipts(client, bucket, cfg)
+    inspection = inspect_receipts(client, bucket, cfg, root=root)
     specs = dict(inspection['artifacts'])
     for source in sources:
         specs['source/' + source['name']] = {
@@ -849,6 +879,8 @@ def collect(client, bucket, cfg, destination=OUT):
         }
         if inspection['plannerResume'] is not None:
             report['plannerResume'] = inspection['plannerResume']
+        if inspection['gpuResume'] is not None:
+            report['gpuResume'] = inspection['gpuResume']
         for name, raw in inspection['privateReceipts'].items():
             target = private / name
             target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)

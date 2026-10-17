@@ -30,7 +30,9 @@ from tools.runpod_h100_print.prepare import (
     config,checked_config,trusted_context,prefix,read_json,image_bytes,budget,
     job_from_plan,job_from_response,verify_image_proof,prompt_text,select_planner_response)
 
-H100_POOL='HOPPER_80'
+# Runpod's provider pool ID is distinct from the H100's Hopper/SM90 architecture.
+# https://docs.runpod.io/flash/configuration/gpu-types
+H100_POOL='ADA_80_PRO'
 ENDPOINT_NAME='WORLDIFACT-H100-PRINT-V1'
 WALL_SECONDS=2400
 MODELED_SECONDS=2405
@@ -237,24 +239,32 @@ def verify_result(store,cfg,job,output):
         'largeArtifactBytesVerified':False,'postCleanupCollectionRequired':True}
 
 
-def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,sleep=time.sleep,state_path=STATE_PATH):
+def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,sleep=time.sleep,state_path=STATE_PATH,
+        gpu_resume_prior_run=None,root=ROOT):
     run_id=trusted_context(environment);checked_config(cfg,wall());p=prefix()
     require(type(cfg.get('imageReceiptSha256')) is str and SHA.fullmatch(cfg['imageReceiptSha256']) is not None,
         'VERIFIED_H100_IMAGE_RECEIPT_REQUIRED')
     prepared=read_json(store,p+'prepared-job.json')
     require(type(prepared) is dict,'PREPARED_JOB_REQUIRED')
-    selection=select_planner_response(store,cfg)
+    gpu_resume=None
+    if gpu_resume_prior_run is not None:
+        from tools.runpod_h100_print import resume_gpu
+        gpu_resume=resume_gpu.authorize_gpu_resume(store,cfg,environment,gpu_resume_prior_run,root=root,wall=wall)
+        require(gpu_resume['gpuPool']==H100_POOL,'GPU_RESUME_POOL_CHANGED')
+        selection=select_planner_response(store,cfg,root=root)
+    else:selection=select_planner_response(store,cfg)
     expected=job_from_response(cfg,selection['response'],int(wall()*1000))
     require({k:v for k,v in prepared.items() if k!='budget'}=={k:v for k,v in expected.items() if k!='budget'},
         'PREPARED_JOB_SOURCE_OR_PROFILE_CHANGED')
     astra_claim=selection['claim'];planner_resume=selection['plannerResume']
     if planner_resume is not None:
-        require(astra_claim.get('githubRunId')==run_id,'ASTRA_REPAIR_WORKFLOW_RUN_CHANGED')
+        require(astra_claim.get('githubRunId')==(gpu_resume['priorExecutionRunId'] if gpu_resume else run_id),
+            'ASTRA_REPAIR_WORKFLOW_RUN_CHANGED')
         review=read_json(store,p+'astra-review-receipt.json')
         require(type(review) is dict and review.get('responseId')==selection['response']['id']
             and review.get('plannerResume')==planner_resume,'ASTRA_REPAIR_REVIEW_RECEIPT_CHANGED')
-    for key in ('operator-run-claim.json','operator-dispatch-claim.json','claim.json','result.json'):
-        require(read_json(store,p+key) is None,'H100_JOB_ALREADY_CONSUMED_RECONCILE_ONLY')
+    from tools.runpod_h100_print.resume_gpu import require_unclaimed_gpu
+    require_unclaimed_gpu(store)
     for name in IMAGE_NAMES:image_bytes(store,cfg,name)
     account=inspect(api);gpu=gpu_price(api)
     job=copy.deepcopy(prepared);job['budget']=budget(int(wall()*1000),gpu['rateMicroUsdPerSecond'])
@@ -264,7 +274,8 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
         'image':cfg['image'],'imageReceiptSha256':cfg['imageReceiptSha256'],'sourceManifestSha256':cfg['sourceManifestSha256'],
         'reviewManifestSha256':cfg['reviewManifestSha256'],'printProfile':copy.deepcopy(job['printProfile']),
         'name':ENDPOINT_NAME,'githubRunId':run_id,'fingerprint':fp,
-        **({'plannerResume':planner_resume} if planner_resume is not None else {})}),'H100_RUN_ALREADY_CLAIMED')
+        **({'plannerResume':planner_resume} if planner_resume is not None else {}),
+        **({'gpuResume':gpu_resume} if gpu_resume is not None else {})}),'H100_RUN_ALREADY_CLAIMED')
     path=Path(state_path)
     proof={'batch':BATCH,'jobId':JOB_ID,'scope':SCOPE,'githubRunId':run_id,'image':cfg['image'],
         'sourceManifestSha256':cfg['sourceManifestSha256'],'reviewManifestSha256':cfg['reviewManifestSha256'],
@@ -274,6 +285,7 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
         'astraPromptSha256':astra_claim['promptSha256'],
         'customerRoutingChanged':False,'automaticRetryAllowed':False,'startedAtUnixMs':int(wall()*1000)}
     if planner_resume is not None:proof['plannerResume']=planner_resume
+    if gpu_resume is not None:proof['gpuResume']=gpu_resume
     state=None;create_started=False;end=clock()+WALL_SECONDS;phase='ENDPOINT_SETUP'
     try:
         create_started=True
@@ -379,13 +391,20 @@ def cleanup_only(store,cfg,api,environment,*,state_path=STATE_PATH,clock=time.mo
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--cleanup',action='store_true')
+    parser.add_argument('--gpu-resume-prior-run',type=Path);args=parser.parse_args()
     try:
         trusted_context(os.environ,cleanup=args.cleanup)
         cfg=config(allow_expired=args.cleanup)
         if not args.cleanup:cfg['imageReceiptSha256']=verify_image_proof(cfg)
+        prior=None
+        if args.gpu_resume_prior_run is not None:
+            require(not args.cleanup,'GPU_RESUME_CLEANUP_ARGUMENT_CONFLICT')
+            from tools.runpod_h100_print.resume_gpu import read_prior_run
+            prior=read_prior_run(args.gpu_resume_prior_run)
         api=Provider(os.environ.get('RUNPOD_API_KEY'));store=S3Store.from_env()
-        result=cleanup_only(store,cfg,api,os.environ) if args.cleanup else execute(store,cfg,api,os.environ)
+        result=cleanup_only(store,cfg,api,os.environ) if args.cleanup else execute(store,cfg,api,os.environ,
+            gpu_resume_prior_run=prior)
         print(json.dumps(result))
         return 0 if (result.get('deleted') is True if args.cleanup else result.get('status')=='EXPORTED_REVIEW_REQUIRED') else 2
     except Exception as error:

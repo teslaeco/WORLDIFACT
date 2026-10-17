@@ -103,7 +103,7 @@ subtests, including both original and recovery paths. All nine GitHub workflows
 passed on its initial head `27d4a4e9b3606c90fbb4ed98e9a9a8812f146c12`.
 
 At 2026-10-17T20:25:49Z the owner explicitly authorized greater speed and cost
-allowance. The pending completion now requests `service_tier: ultrafast`, high
+allowance. The compact completion requests `service_tier: ultrafast`, high
 reasoning, up to 12,000 output tokens and a 600-second response timeout. The
 exact `astraSpeedPolicy` in the new activation marker allows 5,000,000 micro-USD
 across both Astra attempts, preserving the first attempt's 535,680 micro-USD
@@ -124,8 +124,44 @@ step. The unchanged GPU contract retains one H100 dispatch, 30-minute execution,
 10-minute cold-start allowance and 4,000,000 micro-USD modeled exposure. Neither
 allowance is an absolute provider invoice cap. The original failed response is
 never relabeled complete or overwritten. Ambiguous results still prohibit an
-automatic paid retry. No recovery success, actual H100 qualification, generated
-mesh, slicer approval or publication is claimed at this checkpoint.
+automatic paid retry.
+
+**LIVE ASTRA COMPLETED; GPU CATALOG BLOCK RECONCILED:** PR #345 merged as
+`4f2f9781994b319a3284f40695001a546fad381f` after all nine checks passed on
+`af692e1062e9ee486a35973b87e1b9220c1492fe`. [CI 39067446958](https://github.com/teslaeco/WORLDIFACT/actions/runs/39067446958)
+passed **2,371/2,371 tests**, foundation assembly and the deployment dry run.
+[Execution 39067658200](https://github.com/teslaeco/WORLDIFACT/actions/runs/39067658200)
+completed the compact Astra step from 20:41:24 to 20:41:41 UTC (17 seconds,
+including step overhead). The actual response is `completed` and explicitly
+returns `service_tier: ultrafast`, with 2,482 input and 1,119 output tokens.
+Its SHA256 is `522e12d1c28ac88c83e123d7e4719bbbfe720ad9213217015f523c7b94984a5d`.
+Both real attempts total **1,057,530 micro-USD** under their separate conservative
+rates; invoice reconciliation remains separate. The complete plan, immutable
+claims, actual service tier and usage were recovered from the sealed delivery.
+
+The following GPU step refused at 20:41:47 UTC with
+`H100_80GB_POOL_PRICE_OR_AVAILABILITY_NOT_CONFIRMED`, before any GPU claim or
+endpoint creation. Independent cleanup confirmed
+`NOTHING_CREATED_NO_PROVIDER_MUTATION`, `noOwnedEndpoint=true` and
+`noCreationClaim=true`; collection succeeded. The concrete configuration defect
+is the nonexistent `HOPPER_80` pool. Runpod's current
+[GPU pool table](https://docs.runpod.io/flash/configuration/gpu-types) names
+**`ADA_80_PRO` for H100 80 GB HBM3** (checked 2026-10-17). The completed plan
+must be reused without any further Astra POST. A distinct GPU-only continuation
+binds the exact failed run, successful planner receipts and still-absent GPU
+claims; it reads a fresh authenticated catalog before the first GPU mutation.
+The fixed worker image, source, physical profile and actual H100 runtime probe
+remain required. No generated mesh, H100 runtime qualification, slicing or
+publication success is claimed at this checkpoint.
+
+**GPU-only continuation validation:** the integrated local H100 operator,
+planner, collector and publisher suite passed **153 tests in 25.126 seconds**.
+The saved-plan validator also accepted all six actual recovered planner receipts
+without changing any bytes. Independent review confirmed the new workflow's
+first-push marker, prior-run metadata, exact image proof, CLI and credential
+boundaries. The GPU workflow contains no OpenAI key or new planner request.
+All four changed Python modules parse successfully. The new GPU activation
+marker is SHA256 `cedaf22666ec9135035134752c430b412e5abc615db964b24b7647b834c1d281`.
 
 The effective profile is 200 mm, FDM/PLA, 0.4 mm nozzle, 0.45 mm line and 0.2 mm
 layers, with target walls/protruding features of 2.5/1.6 mm and 0.5 mm intentional

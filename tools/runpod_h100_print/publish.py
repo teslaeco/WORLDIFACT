@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from tools.runpod_h100_print import collect
 from tools.runpod_h100_print.prepare import config, verify_image_proof
 from tools.runpod_h100_print.resume_planner import SERVICE_TIERS, resume_config, validate_resume_receipts
+from tools.runpod_h100_print.resume_gpu import gpu_resume_config, validate_gpu_resume_receipts
 from tools.runpod_h100_print.transfer import (
     EXPERIMENT_ID, FIXED_SCOPE, FIXED_JOB_ID, configured_client, STORAGE_BUCKET,
 )
@@ -40,15 +41,25 @@ SOURCE = 'ops/RUNPOD_H100_PRINT_20261017.json'
 REVIEW = 'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
 RUN = 'ops/RUNPOD_H100_PRINT_RUN_20261017.json'
 RESUME = 'ops/RUNPOD_H100_PRINT_PLANNER_RESUME_20261017.json'
+GPU_RESUME = 'ops/RUNPOD_H100_PRINT_GPU_RESUME_20261017.json'
 PRIOR_EXECUTION_RUN = '39063719869'
 PRIOR_EXECUTION_SOURCE = '6a1d2b48aae6318c40a8c8f2946641e3f38b8119'
 PRIOR_DISPATCH_SHA256 = 'efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4'
 PRIOR_RESPONSE_SHA256 = '311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2'
 PRIOR_ASTRA_MICRO_USD = 535680
+PRIOR_GPU_EXECUTION_RUN = '39067658200'
+PRIOR_GPU_EXECUTION_SOURCE = '4f2f9781994b319a3284f40695001a546fad381f'
 MAX_COMBINED_ASTRA_MICRO_USD = 5000000
 PLANNER_RECEIPTS = ('astra-dispatch-claim.json', 'astra-response.json',
                     'astra-repair-dispatch-claim.json', 'astra-repair-response.json',
                     'astra-review-receipt.json')
+GPU_RESUME_RECEIPTS = (*PLANNER_RECEIPTS, 'prepared-job.json')
+GPU_RESUME_FIELDS = (
+    'activationSha256', 'sourceManifestSha256', 'reviewManifestSha256', 'image', 'imageReceiptSha256',
+    'plannerResumeActivationSha256', 'priorExecutionRunId', 'priorExecutionSourceCommit',
+    'priorRepairDispatchClaimSha256', 'priorRepairResponseSha256', 'priorAstraReviewSha256',
+    'priorPreparedJobSha256', 'gpuPool', 'plannerResponseId', 'astraCallsAdded',
+)
 PLANNER_RESUME_FIELDS = (
     'activationSha256', 'priorExecutionRunId', 'priorExecutionSourceCommit',
     'priorDispatchClaimSha256', 'priorResponseSha256', 'priorResponseId', 'priorConservativeMicroUsd',
@@ -187,7 +198,7 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
     keys(marker, ('schemaVersion', 'id', 'enabled', 'scope', 'jobId', 'reviewedCodeCommit',
         'sourceManifestSha256', 'reviewManifestSha256', 'runActivationSha256', 'image', 'imageSourceCommit', 'imageBuildRunId',
         'imageReceiptSha256', 'executionRunId', 'executionSourceCommit', 'resultSha256', 'evidenceFiles',
-        'assets', 'viewerFiles', 'galleryEntry', 'publicationReview', 'display', 'qa', 'plannerResume'),
+        'assets', 'viewerFiles', 'galleryEntry', 'publicationReview', 'display', 'qa', 'plannerResume', 'gpuResume'),
         'PUBLICATION_MARKER_FIELDS_INVALID')
     require(marker['schemaVersion'] == 1 and marker['enabled'] is True and marker['id'] == EXPERIMENT_ID
             and marker['scope'] == FIXED_SCOPE and marker['jobId'] == FIXED_JOB_ID, 'PUBLICATION_IDENTITY_CHANGED')
@@ -208,6 +219,7 @@ def validate_marker(marker, source_raw, run_raw, viewer_root, *, now=None):
                 ('id', 'sourceManifestSha256', 'reviewManifestSha256', 'image', 'imageSourceCommit', 'imageBuildRunId'))
             and activation.get('enabled') is True, 'PUBLICATION_IMAGE_BINDING_CHANGED')
     validate_planner_resume(marker, viewer_root)
+    validate_gpu_resume(marker, viewer_root)
     selected = specs(marker['assets'], PUBLIC_BASE | PUBLIC_MAKE, exact=False)
     require(set(selected) in (PUBLIC_BASE, PUBLIC_BASE | PUBLIC_MAKE), 'PUBLIC_DERIVATIVE_SET_INCOMPLETE')
     specs(marker['evidenceFiles'], EVIDENCE_NAMES)
@@ -302,6 +314,43 @@ def resumed_planner_evidence(records, cfg, root):
     return chain
 
 
+def validate_gpu_resume(marker, root, cfg=None):
+    """Bind the first GPU execution to the exact already completed planner."""
+    value = marker['gpuResume']
+    if value is None:
+        require(not (Path(root) / GPU_RESUME).exists(), 'ACTIVATED_GPU_RESUME_PROVENANCE_REQUIRED')
+        return None
+    keys(value, GPU_RESUME_FIELDS, 'PUBLICATION_GPU_RESUME_FIELDS_INVALID')
+    planner = marker.get('plannerResume')
+    require(type(planner) is dict, 'GPU_RESUME_REQUIRES_BOTH_PLANNER_ATTEMPTS')
+    cfg = dict(cfg or config(Path(root) / SOURCE, Path(root) / RUN,
+                             review_path=Path(root) / REVIEW, allow_expired=True))
+    cfg['imageReceiptSha256'] = marker['imageReceiptSha256']
+    activation = gpu_resume_config(cfg, root=Path(root))
+    expected = {name: activation[name] for name in GPU_RESUME_FIELDS
+                if name not in ('plannerResponseId', 'astraCallsAdded')}
+    expected.update(plannerResponseId=planner.get('repairResponseId'), astraCallsAdded=0)
+    require(value == expected and type(value['astraCallsAdded']) is int,
+            'PUBLICATION_GPU_RESUME_BINDING_CHANGED')
+    require(value['priorExecutionRunId'] == PRIOR_GPU_EXECUTION_RUN
+            and value['priorExecutionSourceCommit'] == PRIOR_GPU_EXECUTION_SOURCE
+            and value['plannerResumeActivationSha256'] == planner.get('activationSha256')
+            and value['priorRepairDispatchClaimSha256'] == planner.get('repairDispatchClaimSha256')
+            and value['priorRepairResponseSha256'] == planner.get('repairResponseSha256'),
+            'GPU_RESUME_PLANNER_CHAIN_CHANGED')
+    require(marker['executionRunId'] not in (PRIOR_EXECUTION_RUN, PRIOR_GPU_EXECUTION_RUN)
+            and marker['executionSourceCommit'] not in (PRIOR_EXECUTION_SOURCE, PRIOR_GPU_EXECUTION_SOURCE),
+            'FAILED_PRIOR_RUN_CANNOT_BE_PUBLICATION_EXECUTION')
+    return value
+
+
+def gpu_continuation_evidence(records, cfg, root):
+    """Reuse all six private planner receipts without any new Astra request."""
+    require(all(type(records.get(name)) is bytes for name in GPU_RESUME_RECEIPTS),
+            'DURABLE_GPU_RESUME_PROVENANCE_MISSING')
+    return validate_gpu_resume_receipts(records, cfg, root=Path(root))
+
+
 def verify_gallery_entry(reviewed_root, marker, overlay=None):
     """The only new application-source change is this discoverability anchor."""
     item = marker.get('galleryEntry')
@@ -355,9 +404,15 @@ def activation_gate(environment, root=ROOT):
         require(result.returncode == 0, 'GENERATION_SOURCE_NOT_IN_REVIEWED_HISTORY')
     if marker['plannerResume'] is not None:
         result = subprocess.run(['git', 'merge-base', '--is-ancestor', PRIOR_EXECUTION_SOURCE,
-                                 marker['executionSourceCommit']], cwd=root,
+                                 PRIOR_GPU_EXECUTION_SOURCE if marker['gpuResume'] is not None
+                                 else marker['executionSourceCommit']], cwd=root,
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         require(result.returncode == 0, 'PRIOR_FAILURE_NOT_IN_RESUME_HISTORY')
+    if marker['gpuResume'] is not None:
+        result = subprocess.run(['git', 'merge-base', '--is-ancestor', PRIOR_GPU_EXECUTION_SOURCE,
+                                 marker['executionSourceCommit']], cwd=root,
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        require(result.returncode == 0, 'PRIOR_GPU_ADMISSION_FAILURE_NOT_IN_HISTORY')
     return marker
 
 
@@ -367,8 +422,9 @@ def validate_workflow_run(value, marker, kind):
     run_id = marker['imageBuildRunId' if image else 'executionRunId']
     source = marker['imageSourceCommit' if image else 'executionSourceCommit']
     path = '.github/workflows/h100-print-image.yml' if image else (
-        '.github/workflows/h100-print-resume-once.yml' if marker.get('plannerResume') is not None
-        else '.github/workflows/h100-print-execute-once.yml')
+        '.github/workflows/h100-print-gpu-resume-once.yml' if marker.get('gpuResume') is not None else (
+            '.github/workflows/h100-print-resume-once.yml' if marker.get('plannerResume') is not None
+            else '.github/workflows/h100-print-execute-once.yml'))
     require(type(value) is dict and str(value.get('id')) == run_id
             and value.get('repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
             and value.get('head_repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
@@ -400,6 +456,27 @@ def validate_prior_execution_run(value, marker, resumed_run):
             and value.get('conclusion') == 'failure', 'EXACT_PRIOR_FAILED_WORKFLOW_REQUIRED')
     require(timestamp(value.get('updated_at')) <= timestamp(resumed_run.get('created_at'))
             <= timestamp(marker['publicationReview']['reviewedAt']), 'PRIOR_FAILURE_MUST_PRECEDE_RESUME_AND_REVIEW')
+
+
+def validate_prior_gpu_execution_run(value, marker, resumed_run):
+    """Preserve the failed GPU admission separately from successful generation."""
+    chain = marker.get('gpuResume')
+    require(type(chain) is dict, 'PUBLICATION_GPU_RESUME_REQUIRED')
+    require(type(value) is dict and str(value.get('id')) == PRIOR_GPU_EXECUTION_RUN
+            and chain.get('priorExecutionRunId') == PRIOR_GPU_EXECUTION_RUN
+            and chain.get('priorExecutionSourceCommit') == PRIOR_GPU_EXECUTION_SOURCE
+            and value.get('repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
+            and value.get('head_repository', {}).get('full_name') == 'teslaeco/WORLDIFACT'
+            and value.get('head_sha') == PRIOR_GPU_EXECUTION_SOURCE
+            and type(value.get('path')) is str
+            and value['path'].split('@', 1)[0] == '.github/workflows/h100-print-resume-once.yml'
+            and value.get('head_branch') == 'main' and value.get('event') == 'push'
+            and type(value.get('run_attempt')) is int and value['run_attempt'] == 1
+            and value.get('status') == 'completed' and value.get('conclusion') == 'failure',
+            'EXACT_PRIOR_GPU_ADMISSION_FAILURE_REQUIRED')
+    require(timestamp(value.get('updated_at')) <= timestamp(resumed_run.get('created_at'))
+            <= timestamp(marker['publicationReview']['reviewedAt']),
+            'GPU_ADMISSION_FAILURE_MUST_PRECEDE_EXECUTION_AND_REVIEW')
 
 
 def metadata_spec(relative, item):
@@ -436,22 +513,38 @@ def verify_receipts(client, marker, cfg, *, root=ROOT):
             and claim.get('sourceManifestSha256') == marker['sourceManifestSha256']
             and claim.get('imageReceiptSha256') == marker['imageReceiptSha256']
             and execution.get('status') == 'EXPORTED_REVIEW_REQUIRED', 'COMPLETED_OPERATOR_EXECUTION_REQUIRED')
+    require(marker.get('gpuResume') is None or type(marker.get('plannerResume')) is dict,
+            'GPU_RESUME_REQUIRES_BOTH_PLANNER_ATTEMPTS')
     if marker.get('plannerResume') is not None:
         planner_raw = {}
-        for name in PLANNER_RECEIPTS:
+        for name in (GPU_RESUME_RECEIPTS if marker.get('gpuResume') is not None else PLANNER_RECEIPTS):
             value, raw_value = collect.get_json(client, STORAGE_BUCKET, name)
             require(value is not None, 'DURABLE_PLANNER_RESUME_PROVENANCE_MISSING')
             planner_raw[name] = raw_value
         chain = resumed_planner_evidence(planner_raw, cfg, root)
         require(chain == marker['plannerResume'] and claim.get('plannerResume') == chain
                 and execution.get('plannerResume') == chain, 'OPERATOR_AND_PUBLICATION_PLANNER_RESUME_DIFFER')
+        planner_run = marker['executionRunId']
+        if marker.get('gpuResume') is not None:
+            gpu_resume = gpu_continuation_evidence(planner_raw, cfg, root)
+            require(gpu_resume == marker['gpuResume'] and claim.get('gpuResume') == gpu_resume
+                    and execution.get('gpuResume') == gpu_resume,
+                    'OPERATOR_AND_PUBLICATION_GPU_RESUME_DIFFER')
+            prepared = collect.parse_json(planner_raw['prepared-job.json'])
+            require(final.get('planner') == prepared.get('planner')
+                    and final.get('planner', {}).get('responseId') == gpu_resume['plannerResponseId'],
+                    'GPU_RESUME_FINAL_PLANNER_CHANGED')
+            planner_run = gpu_resume['priorExecutionRunId']
         for name in ('astra-repair-dispatch-claim.json', 'astra-review-receipt.json'):
             planner_receipt = collect.parse_json(planner_raw[name])
-            require(planner_receipt.get('githubRunId') == marker['executionRunId'],
+            require(planner_receipt.get('githubRunId') == planner_run,
                     'PLANNER_RESUME_EXECUTION_RUN_CHANGED')
     else:
         require(claim.get('plannerResume') is None and execution.get('plannerResume') is None,
                 'RESUMED_EXECUTION_REQUIRES_EXPLICIT_PUBLICATION_PROVENANCE')
+    if marker.get('gpuResume') is None:
+        require(claim.get('gpuResume') is None and execution.get('gpuResume') is None,
+                'GPU_RESUMED_EXECUTION_REQUIRES_EXPLICIT_PUBLICATION_PROVENANCE')
     require(all(execution.get(key) == final.get(key) for key in ('gpuEvidence', 'textureEvidence', 'gameTextureEvidence')),
             'EXECUTION_AND_FINAL_GPU_OR_TEXTURE_EVIDENCE_DIFFER')
     identity, deleted = cleanup.get('identity', {}), cleanup.get('cleanup', {})
@@ -717,7 +810,7 @@ def build_package(client, marker, cfg, destination, viewer_root=ROOT):
             'reviewedCodeCommit': marker['reviewedCodeCommit'], 'image': marker['image'],
             'reviewManifestSha256': marker['reviewManifestSha256'],
             'imageBuildRunId': marker['imageBuildRunId'], 'executionRunId': marker['executionRunId'],
-            'plannerResume': marker['plannerResume'],
+            'plannerResume': marker['plannerResume'], 'gpuResume': marker['gpuResume'],
             'applicationBase': BASE_COMMIT, 'ownerOverlay': OVERLAY_COMMIT,
             'files': inventory, 'privateSourcesPublished': False, 'paidGenerationCalls': 0,
             **{flag: False for flag in collect.APPROVALS}}
@@ -871,13 +964,20 @@ def derive_local(private_root, cfg, *, root=ROOT):
     final = json_file(final_path)
     require(final.get('state') == 'REVIEW_REQUIRED', 'SUCCESSFUL_RECOVERED_RESULT_REQUIRED')
     planner_resume = None
+    gpu_resume = None
+    raw_receipts = {}
     if (Path(root) / RESUME).exists():
-        raw_receipts = {}
         for name in PLANNER_RECEIPTS:
             path = regular(private_root / 'receipts' / name)
             require(1 <= path.stat().st_size <= 262144, 'JSON_SIZE_LIMIT')
             raw_receipts[name] = path.read_bytes()
         planner_resume = resumed_planner_evidence(raw_receipts, cfg, root)
+    if (Path(root) / GPU_RESUME).exists():
+        require(planner_resume is not None, 'GPU_RESUME_REQUIRES_BOTH_PLANNER_ATTEMPTS')
+        path = regular(private_root / 'receipts/prepared-job.json')
+        require(1 <= path.stat().st_size <= 262144, 'JSON_SIZE_LIMIT')
+        raw_receipts['prepared-job.json'] = path.read_bytes()
+        gpu_resume = gpu_continuation_evidence(raw_receipts, cfg, root)
     artifacts = {collect.check_artifact(item): item for item in final['artifacts']}
     selected = PUBLIC_BASE | (PUBLIC_MAKE if final.get('makeArtifactsExported') else frozenset())
     paths, evidence = {}, {}
@@ -888,7 +988,8 @@ def derive_local(private_root, cfg, *, root=ROOT):
         paths[name] = path
         evidence[name] = collect.validate_file(path, name, cfg)
     metadata = lambda names: [{'name': name, 'bytes': artifacts[name]['bytes'], 'sha256': artifacts[name]['sha256']} for name in sorted(names)]
-    return {'resultSha256': file_digest(final_path), 'assets': metadata(selected), 'plannerResume': planner_resume,
+    return {'resultSha256': file_digest(final_path), 'assets': metadata(selected),
+        'plannerResume': planner_resume, 'gpuResume': gpu_resume,
         'evidenceFiles': metadata(EVIDENCE_NAMES), 'qa': selected_qa(paths, evidence, final, cfg, artifacts),
         'publicationReview': {'accepted': False, 'reviewedAt': None, 'reviewedBy': None,
                              'reviewedAssetSha256': [artifacts[name]['sha256'] for name in sorted(selected)]}}
@@ -906,6 +1007,7 @@ def main():
     parser.add_argument('--image-run', type=Path)
     parser.add_argument('--execution-run', type=Path)
     parser.add_argument('--prior-run', type=Path)
+    parser.add_argument('--prior-gpu-run', type=Path)
     parser.add_argument('--private-root', type=Path)
     args = parser.parse_args()
     try:
@@ -918,6 +1020,7 @@ def main():
                     for key in ('imageBuildRunId', 'executionRunId'):
                         stream.write(key + '=' + marker[key] + '\n')
                     stream.write('priorExecutionRunId=' + (PRIOR_EXECUTION_RUN if marker['plannerResume'] is not None else '') + '\n')
+                    stream.write('priorGpuExecutionRunId=' + (PRIOR_GPU_EXECUTION_RUN if marker['gpuResume'] is not None else '') + '\n')
                     stream.write('imageArtifact=h100-print-image-proof-' + marker['imageSourceCommit'] + '\n')
             result = {'result': 'NEW_REVIEWED_PUBLICATION_ACTIVATION', 'id': EXPERIMENT_ID}
         elif args.command == 'runs':
@@ -925,9 +1028,14 @@ def main():
             validate_workflow_run(json_file(args.image_run), marker, 'image')
             execution_run = json_file(args.execution_run)
             validate_workflow_run(execution_run, marker, 'execution')
+            prior_gpu_run = None
+            if marker['gpuResume'] is not None:
+                require(args.prior_gpu_run is not None, 'PRIOR_GPU_ADMISSION_WORKFLOW_RECEIPT_REQUIRED')
+                prior_gpu_run = json_file(args.prior_gpu_run)
+                validate_prior_gpu_execution_run(prior_gpu_run, marker, execution_run)
             if marker['plannerResume'] is not None:
                 require(args.prior_run is not None, 'PRIOR_FAILED_WORKFLOW_RECEIPT_REQUIRED')
-                validate_prior_execution_run(json_file(args.prior_run), marker, execution_run)
+                validate_prior_execution_run(json_file(args.prior_run), marker, prior_gpu_run or execution_run)
             cfg = config(root / SOURCE, root / RUN, review_path=root / REVIEW, allow_expired=True)
             require(verify_image_proof(cfg, root / 'h100-print-image-proof/image-receipt.json', root)
                     == marker['imageReceiptSha256'], 'REVIEWED_IMAGE_RECEIPT_CHANGED')

@@ -571,5 +571,159 @@ class H100PrintCollectTests(unittest.TestCase):
                     recovery.get_json(client, recovery.STORAGE_BUCKET, 'result.json')
 
 
+class GPUResumeCollectionTests(unittest.TestCase):
+    """Real local receipt validators and encryption; no provider API or GPU."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.key = rsa.generate_private_key(public_exponent=65537, key_size=3072)
+
+    def setUp(self):
+        # Lazy import avoids the existing shared ReadOnlyClient fixture cycle.
+        from test_h100_print_gpu_resume import GPUResumeFixture
+        self.f = GPUResumeFixture()
+        self.addCleanup(self.f.close)
+        self.f.cfg['publicKeyPem'] = self.key.public_key().public_bytes(
+            serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
+
+    decrypt_part = H100PrintCollectTests.decrypt_part
+    recovered_zip = H100PrintCollectTests.recovered_zip
+    update_receipt = H100PrintCollectTests.update_receipt
+
+    def client(self):
+        return ReadOnlyClient({key[len(recovery.PREFIX):]: (
+            raw, 'image/png' if key.endswith('.png') else 'application/json',
+            {'sha256': hashlib.sha256(raw).hexdigest()})
+            for key, raw in self.f.store.values.items()})
+
+    def operator_proof(self):
+        return {**{key: copy.deepcopy(self.f.cfg[key]) for key in
+                   ('sourceManifestSha256', 'reviewManifestSha256', 'printProfile')},
+                'githubRunId': self.f.env['GITHUB_RUN_ID'],
+                'gpuResume': self.f.chain(), 'plannerResume': self.f.planner_chain()}
+
+    def dispatch(self, client):
+        job = json.loads(self.f.original['prepared-job.json'])
+        # Dispatch is allowed to refresh the expired execution allowance only.
+        job['budget']['expiresAt'] += 3600000
+        fp = fingerprint(job)
+        value = {**self.operator_proof(), 'job': job, 'fingerprint': fp}
+        self.update_receipt(client, 'operator-dispatch-claim.json', value)
+        self.update_receipt(client, 'claim.json', {
+            'revision': H100_PRINT_REVISION, 'jobId': recovery.FIXED_JOB_ID, 'fingerprint': fp})
+        return value
+
+    def test_gpu_activation_before_dispatch_seals_all_six_unchanged_planner_receipts(self):
+        client = self.client()
+        before = copy.deepcopy(self.f.store.values)
+        report = recovery.collect(client, recovery.STORAGE_BUCKET, self.f.cfg,
+                                  self.f.root / 'sealed', root=self.f.root)
+        self.assertEqual(report['workerState'], 'NOT_DISPATCHED')
+        self.assertFalse(report['completeArtifactSet'])
+        self.assertEqual(report['artifactCount'], 0)
+        self.assertEqual(report['gpuResume'], self.f.chain())
+        self.assertEqual(report['plannerResume'], self.f.planner_chain())
+        self.assertEqual(report['gpuResume']['astraCallsAdded'], 0)
+        self.assertEqual(len(report['plannerResume']['attempts']), 2)
+        self.assertEqual(report['recoveredSourceImageCount'], 3)
+        self.assertEqual((report['gpuRequests'], report['astraRequests'], report['storageWrites']), (0, 0, 0))
+        self.assertEqual(self.f.store.values, before)
+        self.assertEqual(len(self.f.planner.calls), 2)
+        with self.recovered_zip(self.f.root / 'sealed', report) as archive:
+            for name, raw in self.f.original.items():
+                self.assertEqual(archive.read('receipts/' + name), raw)
+            self.assertEqual(json.loads(archive.read('delivery-report.json'))['gpuResume'], self.f.chain())
+        outside = (self.f.root / 'sealed/manifest.json').read_text()
+        self.assertNotIn('OFFLINE_NEVER_RESUBMIT_SENTINEL', outside)
+        self.assertNotIn('OFFLINE armored robot fixture.', outside)
+        self.assertNotIn('https://', outside)
+        self.assertEqual({key: report[key] for key in recovery.APPROVALS}, dict.fromkeys(recovery.APPROVALS, False))
+
+    def test_gpu_failure_preserves_checkpoint_bytes_and_both_chains_without_success(self):
+        client = self.client()
+        proof = self.operator_proof()
+        self.update_receipt(client, 'operator-run-claim.json', proof)
+        self.update_receipt(client, 'operator-execution.json', {**proof, 'status': 'FAILED_RECONCILE'})
+        dispatch = self.dispatch(client)
+        buffer = io.BytesIO()
+        np.savez_compressed(buffer, vertices=np.zeros((4, 3), dtype=np.float32),
+                            faces=np.array([[0, 1, 2], [0, 3, 1]], dtype=np.int32),
+                            coords=np.zeros((4, 3), dtype=np.int32), attrs=np.zeros((4, 6), dtype=np.float32))
+        raw = buffer.getvalue()
+        artifact = {'key': recovery.PREFIX + 'raw/decoder.npz', 'bytes': len(raw),
+                    'sha256': hashlib.sha256(raw).hexdigest(), 'mime': 'application/octet-stream'}
+        client.objects['raw/decoder.npz'] = (raw, artifact['mime'], {'sha256': artifact['sha256']})
+        identity = {'revision': H100_PRINT_REVISION, 'jobId': recovery.FIXED_JOB_ID,
+                    'fingerprint': dispatch['fingerprint']}
+        self.update_receipt(client, 'checkpoints/raw/decoder.npz.json', {
+            **identity, 'state': 'ARTIFACT_DURABLE', 'artifact': artifact})
+        for final_exists in (False, True):
+            if final_exists:
+                self.update_receipt(client, 'result.json', {**identity, 'state': 'FAILED_RECONCILE',
+                    'artifacts': [], 'printReady': False, 'visualAccepted': False})
+            output = self.f.root / ('with-final' if final_exists else 'without-final')
+            with self.subTest(final=final_exists):
+                report = recovery.collect(client, recovery.STORAGE_BUCKET, self.f.cfg, output, root=self.f.root)
+                self.assertEqual(report['workerState'], 'FAILED_RECONCILE' if final_exists else 'INCOMPLETE_CHECKPOINTS')
+                self.assertEqual(report['artifactCount'], 1)
+                self.assertEqual(report['checkpointCount'], 1)
+                self.assertFalse(report['completeArtifactSet'])
+                self.assertTrue(report['recoveredNativeDecoder'])
+                self.assertEqual(report['gpuResume'], proof['gpuResume'])
+                self.assertEqual(report['plannerResume'], proof['plannerResume'])
+                with self.recovered_zip(output, report) as archive:
+                    self.assertEqual(archive.read('raw/decoder.npz'), raw)
+                    for name, prior in self.f.original.items():
+                        self.assertEqual(archive.read('receipts/' + name), prior)
+
+    def test_gpu_resume_rejects_changes_to_each_of_the_six_frozen_raw_receipts(self):
+        client = self.client()
+        for name in self.f.original:
+            record = client.objects[name]
+            client.objects[name] = (record[0] + b' ', record[1], record[2])
+            with self.subTest(receipt=name), self.assertRaises(recovery.CollectionError):
+                recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, self.f.cfg, root=self.f.root)
+            client.objects[name] = record
+        proof = self.operator_proof()
+        self.update_receipt(client, 'operator-run-claim.json', proof)
+        del client.objects['astra-repair-response.json']
+        with self.assertRaises(recovery.CollectionError):
+            recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, self.f.cfg, root=self.f.root)
+
+    def test_gpu_operator_chains_and_new_run_must_match_even_before_dispatch(self):
+        client = self.client()
+        proof = self.operator_proof()
+        names = ('operator-run-claim.json', 'operator-execution.json')
+        for name in names:
+            self.update_receipt(client, name, proof)
+        for name in names:
+            for field, value, error in (
+                ('gpuResume', None, 'GPU_RESUME_OPERATOR_PROVENANCE_CHANGED'),
+                ('plannerResume', None, 'GPU_RESUME_OPERATOR_PROVENANCE_CHANGED'),
+                ('githubRunId', proof['gpuResume']['priorExecutionRunId'], 'GPU_RESUME_OPERATOR_RUN_CHANGED'),
+                ('githubRunId', '999999999', 'GPU_RESUME_OPERATOR_RUN_CHANGED'),
+            ):
+                self.update_receipt(client, name, {**proof, field: value})
+                with self.subTest(receipt=name, field=field, value=value), self.assertRaisesRegex(
+                        recovery.CollectionError, '^' + error + '$'):
+                    recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, self.f.cfg, root=self.f.root)
+                self.update_receipt(client, name, proof)
+        inspection = recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, self.f.cfg, root=self.f.root)
+        self.assertEqual(inspection['state'], 'NOT_DISPATCHED')
+        self.assertEqual(inspection['gpuResume'], proof['gpuResume'])
+
+    def test_gpu_failed_dispatch_cannot_substitute_plan_even_with_a_matching_fingerprint(self):
+        client = self.client()
+        self.update_receipt(client, 'operator-run-claim.json', self.operator_proof())
+        dispatch = self.dispatch(client)
+        dispatch['job']['plan']['description'] = 'OFFLINE substituted design after the saved paid review'
+        dispatch['fingerprint'] = fingerprint(dispatch['job'])
+        self.update_receipt(client, 'operator-dispatch-claim.json', dispatch)
+        self.update_receipt(client, 'claim.json', {'revision': H100_PRINT_REVISION,
+                                                'fingerprint': dispatch['fingerprint']})
+        with self.assertRaisesRegex(recovery.CollectionError, '^GPU_RESUME_DISPATCH_JOB_CHANGED$'):
+            recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, self.f.cfg, root=self.f.root)
+
+
 if __name__ == '__main__':
     unittest.main()
