@@ -250,6 +250,8 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
     astra_claim=read_json(store,p+'astra-dispatch-claim.json')
     require(type(astra_claim) is dict and astra_claim.get('jobId')==JOB_ID
         and astra_claim.get('sourceManifestSha256')==cfg['sourceManifestSha256']
+        and astra_claim.get('reviewManifestSha256')==cfg['reviewManifestSha256']
+        and astra_claim.get('printProfile')==cfg['printProfile']
         and astra_claim.get('image')==cfg['image'] and astra_claim.get('imageReceiptSha256')==cfg['imageReceiptSha256']
         and astra_claim.get('promptSha256')==prompt_text()[1]
         and astra_claim.get('sourceSha256')==specs['reference.png']['sha256']
@@ -264,9 +266,12 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
     planned=endpoint_plan(cfg,gpu,environment,run_id)
     require(store.create_json(p+'operator-run-claim.json',{'batch':BATCH,'jobId':JOB_ID,'scope':SCOPE,
         'image':cfg['image'],'imageReceiptSha256':cfg['imageReceiptSha256'],'sourceManifestSha256':cfg['sourceManifestSha256'],
+        'reviewManifestSha256':cfg['reviewManifestSha256'],'printProfile':copy.deepcopy(job['printProfile']),
         'name':ENDPOINT_NAME,'githubRunId':run_id,'fingerprint':fp}),'H100_RUN_ALREADY_CLAIMED')
     path=Path(state_path)
     proof={'batch':BATCH,'jobId':JOB_ID,'scope':SCOPE,'githubRunId':run_id,'image':cfg['image'],
+        'sourceManifestSha256':cfg['sourceManifestSha256'],'reviewManifestSha256':cfg['reviewManifestSha256'],
+        'printProfile':copy.deepcopy(job['printProfile']),
         'status':'FAILED_RECONCILE','accountBefore':account,'gpu':gpu,'settings':job['settings'],
         'gpuReservedMicroUsd':MAX_GPU_MICRO_USD,'providerInvoiceCapAbsolute':False,
         'astraPromptSha256':astra_claim['promptSha256'],
@@ -282,6 +287,7 @@ def execute(store,cfg,api,environment,*,clock=time.monotonic,wall=time.time,slee
         require(end-clock()>1800,'INSUFFICIENT_REMAINING_EXECUTION_TIME')
         phase='DISPATCH'
         require(store.create_json(p+'operator-dispatch-claim.json',{'batch':BATCH,'jobId':JOB_ID,
+            'sourceManifestSha256':cfg['sourceManifestSha256'],'reviewManifestSha256':cfg['reviewManifestSha256'],
             'fingerprint':fp,'job':job,'endpointId':state['endpointId']}),'DISPATCH_ALREADY_CLAIMED_NO_RETRY')
         accepted=api.request(RUNTIME,'POST','/v2/'+state['endpointId']+'/run',
             {'input':job,'policy':{'executionTimeout':1800000,'ttl':2400000}})

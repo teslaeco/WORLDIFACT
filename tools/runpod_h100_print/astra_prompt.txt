@@ -41,10 +41,13 @@ silhouette and describe the uncertainty. Do not invent precision dimensions,
 mechanical function or supplier acceptance from an illustration.
 
 Geometry that supports a manufacturing derivative
-The operator's pilot is FDM/PLA at 200 mm total robot height, a 0.4 mm nozzle,
-0.45 mm extrusion line, 0.2 mm layers, 1.8 mm target minimum wall, 1.2 mm target
-minimum feature and 0.3 mm nominal clearance where separation is intended. These
-are explicit experimental screening requirements, not a qualified vendor profile.
+The reviewed experiment uses FDM/PLA at 200 mm total robot height, a 0.4 mm
+nozzle, 0.45 mm extrusion line, 0.2 mm layers, 2.5 mm target minimum wall,
+1.6 mm target minimum protruding feature and 0.5 mm nominal clearance where
+separation is intended. These conservative screening targets supersede the initial
+pilot. They follow the JLC3DP FDM 200 mm wall guidance and exceed its greater-than-
+1.5 mm protrusion guidance; its FDM assembly-clearance guidance is 0.5 mm. The
+manufacturer has not accepted this particular model, material or printer setup.
 Treat the neck, shoulders, wrists, individual fingers, exposed ribs/cables,
 hip-to-thigh connections, knees and ankles as critical inspection zones.
 

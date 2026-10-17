@@ -55,9 +55,9 @@ class Store:
 
 
 def configuration():
-    cfg=json.loads((ROOT/'ops/RUNPOD_H100_PRINT_20261017.json').read_text())
+    cfg=prep.effective_source_config()
     cfg.update(image='ghcr.io/teslaeco/worldifact-runpod3d@sha256:'+'a'*64,
-        imageSourceCommit='b'*40,imageBuildRunId='123456789',sourceManifestSha256='d'*64,
+        imageSourceCommit='b'*40,imageBuildRunId='123456789',
         imageReceiptSha256='e'*64)
     store=Store();four=io.BytesIO()
     with Image.new('RGB',(128,64),(11,99,201)) as im:im.save(four,format='PNG')
@@ -189,6 +189,8 @@ class PreparationTests(unittest.TestCase):
             self.assertEqual(body['max_output_tokens'],5866)
             self.assertEqual(claim['maxMicroUsd'],799950)
             self.assertEqual(claim['promptSha256'],prep.prompt_text()[1])
+            self.assertEqual(claim['reviewManifestSha256'],self.cfg['reviewManifestSha256'])
+            self.assertEqual(claim['printProfile'],prep.REVIEWED_PRINT_PROFILE)
             self.assertFalse(body['store']);self.assertEqual(body['service_tier'],'default')
             content=body['input'][0]['content'];images=[x for x in content if x['type']=='input_image']
             self.assertEqual(len(images),2)
@@ -202,6 +204,9 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(job['settings'],prep.SETTINGS);self.assertEqual(job['printProfile'],self.cfg['printProfile'])
         self.assertEqual(prep.prepare(self.store,self.cfg,ENV,wall=lambda:NOW,api=lambda *_:self.fail('Paid retry')),job)
         self.assertEqual(prep.read_json(self.store,prep.prefix()+'astra-review-receipt.json')['promptSha256'],prep.prompt_text()[1])
+        review=prep.read_json(self.store,prep.prefix()+'astra-review-receipt.json')
+        self.assertEqual(review['reviewManifestSha256'],self.cfg['reviewManifestSha256'])
+        self.assertEqual(review['printProfile'],prep.REVIEWED_PRINT_PROFILE)
     def test_all_source_bytes_are_checked_before_any_api_call(self):
         for name in prep.IMAGE_NAMES:
             cfg,store=configuration();store.values[prep.prefix()+name]+=b'changed'
@@ -230,7 +235,7 @@ class PreparationTests(unittest.TestCase):
         self.store.fail_suffix=None
         result=prep.prepare(self.store,self.cfg,ENV,wall=lambda:NOW,api=lambda *_:self.fail('Saved response repeated'))
         self.assertEqual(result['planner']['responseId'],'resp_OFFLINE_H100_NOT_LIVE')
-        for key in ('imageReceiptSha256','image'):
+        for key in ('imageReceiptSha256','image','reviewManifestSha256'):
             changed=copy.deepcopy(self.cfg);changed[key]=('f'*64 if key!='image' else
                 'ghcr.io/teslaeco/worldifact-runpod3d@sha256:'+'f'*64)
             with self.assertRaisesRegex(worker.Refused,'ASTRA_CLAIM_SOURCE_OR_IMAGE_CHANGED'):
@@ -238,6 +243,12 @@ class PreparationTests(unittest.TestCase):
         with patch.object(prep,'prompt_text',return_value=('OFFLINE_CHANGED_PROMPT','f'*64)):
             with self.assertRaisesRegex(worker.Refused,'ASTRA_CLAIM_SOURCE_OR_IMAGE_CHANGED'):
                 prep.prepare(self.store,self.cfg,ENV,wall=lambda:NOW,api=lambda *_:self.fail('Prompt changed'))
+    def test_initial_weaker_profile_cannot_reach_astra(self):
+        for field,value in (('minWallMm',1.8),('minFeatureMm',1.2),('clearanceMm',.3)):
+            cfg,store=configuration();cfg['printProfile'][field]=value
+            with self.subTest(field=field),self.assertRaisesRegex(worker.Refused,'H100_REVIEWED_PRINT_PROFILE_REQUIRED'):
+                prep.prepare(store,cfg,ENV,wall=lambda:NOW,api=lambda *_:self.fail('Weaker B2B profile'))
+            self.assertEqual(store.writes,[])
     def test_incomplete_response_is_saved_but_cannot_launch_or_be_repeated(self):
         def api(path,_):return {'input_tokens':1500} if path.endswith('input_tokens') else response(status='incomplete')
         with self.assertRaisesRegex(worker.Refused,'PLANNER_FAILED_NO_RETRY'):
@@ -258,17 +269,55 @@ class PreparationTests(unittest.TestCase):
 class ActivationTests(unittest.TestCase):
     def test_source_manifest_is_inert_and_activation_binds_exact_bytes(self):
         with tempfile.TemporaryDirectory() as temp:
-            source=Path(temp)/'source.json';run=Path(temp)/'run.json'
+            source=Path(temp)/'source.json';run=Path(temp)/'run.json';review=Path(temp)/'review.json'
             source.write_bytes(prep.CONFIG.read_bytes())
+            review.write_bytes(prep.REVIEW.read_bytes())
             with self.assertRaisesRegex(worker.Refused,'H100_RUN_ACTIVATION_REQUIRED'):
-                prep.config(source,run,now=NOW)
+                prep.config(source,run,review_path=review,now=NOW)
             activation={'id':prep.BATCH,'sourceManifestSha256':hashlib.sha256(source.read_bytes()).hexdigest(),
+                'reviewManifestSha256':hashlib.sha256(review.read_bytes()).hexdigest(),
                 'image':'ghcr.io/teslaeco/worldifact-runpod3d@sha256:'+'a'*64,
                 'imageSourceCommit':'b'*40,'imageBuildRunId':'123456789','enabled':True}
-            run.write_text(json.dumps(activation));self.assertEqual(prep.config(source,run,now=NOW)['jobId'],prep.JOB_ID)
+            run.write_text(json.dumps(activation))
+            cfg=prep.config(source,run,review_path=review,now=NOW)
+            self.assertEqual(cfg['jobId'],prep.JOB_ID)
+            self.assertEqual(cfg['printProfile'],prep.REVIEWED_PRINT_PROFILE)
+            self.assertEqual(json.loads(source.read_bytes())['printProfile']['minWallMm'],1.8)
+            self.assertEqual(hashlib.sha256(source.read_bytes()).hexdigest(),prep.FROZEN_SOURCE_SHA256)
+            self.assertIsNone(prep.effective_source_config(source,review)['image'])
+            review.write_bytes(review.read_bytes()+b'\n')
+            with self.assertRaisesRegex(worker.Refused,'ACTIVATION_REVIEW_MANIFEST_MISMATCH'):
+                prep.config(source,run,review_path=review,now=NOW)
+            review.write_bytes(prep.REVIEW.read_bytes())
             source.write_bytes(source.read_bytes()+b'\n')
-            with self.assertRaisesRegex(worker.Refused,'ACTIVATION_SOURCE_MANIFEST_MISMATCH'):
-                prep.config(source,run,now=NOW)
+            with self.assertRaisesRegex(worker.Refused,'FROZEN_SOURCE_MANIFEST_CHANGED'):
+                prep.config(source,run,review_path=review,now=NOW)
+    def test_review_cannot_substitute_reference_weaken_profile_or_assert_approval(self):
+        original=json.loads(prep.REVIEW.read_bytes())
+        mutations=(
+            ('sourceManifestSha256',None,'a'*64,'H100_REVIEW_SOURCE_BINDING_CHANGED'),
+            ('referenceConfirmation','canonicalSourceSha256','a'*64,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('referenceConfirmation','attachmentSha256','a'*64,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('referenceConfirmation','decodedRgbaSha256','a'*64,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('referenceConfirmation','width',1447,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('referenceConfirmation','decodedPixelsEqual',False,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('referenceConfirmation','allAlphaOpaque',False,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('referenceConfirmation','sourcePixelsModified',True,'H100_REFERENCE_CONFIRMATION_CHANGED'),
+            ('printProfile','minWallMm',1.8,'H100_REVIEWED_PRINT_PROFILE_REQUIRED'),
+            ('printProfile','minFeatureMm',1.2,'H100_REVIEWED_PRINT_PROFILE_REQUIRED'),
+            ('printProfile','clearanceMm',.3,'H100_REVIEWED_PRINT_PROFILE_REQUIRED'),
+            ('supplierAccepted',None,True,'H100_REVIEW_APPROVAL_FLAGS_INVALID'))
+        with tempfile.TemporaryDirectory() as temp:
+            review=Path(temp)/'review.json'
+            with self.assertRaisesRegex(worker.Refused,'H100_REVIEW_MANIFEST_REQUIRED'):
+                prep.effective_source_config(review_path=review)
+            for group,key,value,code in mutations:
+                changed=copy.deepcopy(original)
+                if key is None:changed[group]=value
+                else:changed[group][key]=value
+                review.write_text(json.dumps(changed))
+                with self.subTest(group=group,key=key),self.assertRaisesRegex(worker.Refused,code):
+                    prep.effective_source_config(review_path=review)
     def test_image_receipt_requires_sm90_private_image_and_current_source_hashes(self):
         cfg,_=configuration()
         with tempfile.TemporaryDirectory() as temp:
@@ -332,6 +381,13 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(self.api.created['env']['WORLDIFACT_H100_PRINT_IMAGE'],self.cfg['image'])
         self.assertNotIn('OPENAI_API_KEY',self.api.created['env']);self.assertNotIn('HF_TOKEN',self.api.created['env'])
         self.assertEqual(self.api.submission['policy'],{'executionTimeout':1800000,'ttl':2400000})
+        self.assertEqual(self.api.submission['input']['printProfile'],prep.REVIEWED_PRINT_PROFILE)
+        for proof in (result,prep.read_json(self.store,prep.prefix()+'operator-run-claim.json')):
+            self.assertEqual(proof['reviewManifestSha256'],self.cfg['reviewManifestSha256'])
+            self.assertEqual(proof['sourceManifestSha256'],prep.FROZEN_SOURCE_SHA256)
+            self.assertEqual(proof['printProfile'],prep.REVIEWED_PRINT_PROFILE)
+        dispatch=prep.read_json(self.store,prep.prefix()+'operator-dispatch-claim.json')
+        self.assertEqual(dispatch['reviewManifestSha256'],self.cfg['reviewManifestSha256'])
         self.assertLessEqual(result['gpu']['modeledExposureMicroUsd'],4000000)
         self.assertIn(prep.prefix()+'operator-cleanup.json',self.store.values)
         with self.assertRaisesRegex(worker.Refused,'H100_JOB_ALREADY_CONSUMED_RECONCILE_ONLY'):self.run_job()
@@ -354,6 +410,13 @@ class ExecutionTests(unittest.TestCase):
             with self.assertRaises(worker.Refused):self.run_job({**ENV,key:value})
         self.store.values[prep.prefix()+'original-fourview.png']+=b'changed'
         with self.assertRaisesRegex(worker.Refused,'SOURCE_BYTES_CHANGED'):self.run_job()
+        self.assertEqual(self.api.calls,[])
+    def test_changed_astra_review_binding_cannot_create_an_endpoint(self):
+        key=prep.prefix()+'astra-dispatch-claim.json'
+        claim=prep.read_json(self.store,key);claim['reviewManifestSha256']='f'*64
+        self.store.values[key]=json.dumps(claim).encode()
+        with self.assertRaisesRegex(worker.Refused,'ASTRA_SOURCE_BOUND_CLAIM_REQUIRED'):
+            self.run_job()
         self.assertEqual(self.api.calls,[])
     def test_endpoint_readback_must_confirm_h100_context_before_paid_dispatch(self):
         self.api.response_mutation=lambda endpoint:endpoint['env'].pop('WORLDIFACT_H100_PRINT_IMAGE')

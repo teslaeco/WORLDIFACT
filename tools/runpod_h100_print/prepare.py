@@ -29,6 +29,7 @@ from tools.runpod_owner_models.prepare import SCHEMA,NoRedirect
 from tools.runpod_owner_v3.execute import Refused,require,safe_error,local_json
 
 CONFIG=ROOT/'ops/RUNPOD_H100_PRINT_20261017.json'
+REVIEW=ROOT/'ops/RUNPOD_H100_PRINT_REVIEW_20261017.json'
 ACTIVATION=ROOT/'ops/RUNPOD_H100_PRINT_RUN_20261017.json'
 IMAGE_PROOF=ROOT/'h100-print-image-proof/image-receipt.json'
 BATCH='h100-print-20261017-v1'
@@ -37,6 +38,10 @@ JOB_ID='cd97df75-f4ad-4488-9a9d-551cd48691e5'
 CONFIRMATION='H100-PRINT-ONE-MAX-4USD-GPU-0_8USD-ASTRA'
 IMAGE_NAMES=('original-fourview.png','reference.png','mask.png')
 SETTINGS={'seed':42,'resolution':1536,'textureSize':8192,'targetFaces':1000000}
+FROZEN_SOURCE_SHA256='bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3'
+REVIEWED_PRINT_PROFILE={'process':'FDM','material':'PLA','units':'mm','heightMm':200,
+    'nozzleMm':.4,'lineWidthMm':.45,'layerHeightMm':.2,'minWallMm':2.5,
+    'minFeatureMm':1.6,'clearanceMm':.5,'supportPolicy':'REVIEW_REQUIRED','supplierAccepted':False}
 MAX_GPU_MICRO_USD=4000000
 MAX_ASTRA_MICRO_USD=800000
 MAX_INPUT_TOKENS=18000
@@ -133,6 +138,7 @@ def checked_source(cfg,now=None,allow_expired=False):
 
 def checked_config(cfg,now=None,allow_expired=False):
     checked_source(cfg,now,allow_expired)
+    checked_review_binding(cfg)
     require(type(cfg.get('image')) is str and IMAGE.fullmatch(cfg['image']) is not None
         and type(cfg.get('imageSourceCommit')) is str and COMMIT.fullmatch(cfg['imageSourceCommit']) is not None
         and type(cfg.get('imageBuildRunId')) is str and RUN_ID.fullmatch(cfg['imageBuildRunId']) is not None
@@ -141,23 +147,93 @@ def checked_config(cfg,now=None,allow_expired=False):
     return cfg
 
 
-def config(source_path=CONFIG,activation_path=ACTIVATION,*,now=None,allow_expired=False):
-    source_path=Path(source_path);activation_path=Path(activation_path)
-    require(not source_path.is_symlink() and source_path.is_file()
-        and not activation_path.is_symlink() and activation_path.is_file(),'H100_RUN_ACTIVATION_REQUIRED')
-    source_raw=source_path.read_bytes();run_raw=activation_path.read_bytes()
-    require(len(source_raw)<=65536 and len(run_raw)<=4096,'H100_CONFIGURATION_TOO_LARGE')
-    source=json.loads(source_raw);activation=json.loads(run_raw)
+def checked_review_binding(cfg):
+    """Effective profile admission, also used by read-only result recovery."""
+    require(type(cfg) is dict and cfg.get('sourceManifestSha256')==FROZEN_SOURCE_SHA256
+        and type(cfg.get('reviewManifestSha256')) is str
+        and SHA.fullmatch(cfg['reviewManifestSha256']) is not None,'H100_REVIEW_BINDING_REQUIRED')
+    validate_print_profile(cfg.get('printProfile'))
+    require(cfg['printProfile']==REVIEWED_PRINT_PROFILE,'H100_REVIEWED_PRINT_PROFILE_REQUIRED')
+    return cfg
+
+
+def validate_review(review,source,source_sha256):
+    require(type(review) is dict and set(review)=={'schemaVersion','id','sourceManifestSha256',
+        'reviewedAt','reviewedBy','referenceConfirmation','printProfile','manufacturingBasis',
+        'supersedesInitialPrintProfile','printReady','supplierAccepted','slicerValidated','physicalPrintValidated'}
+        and type(review.get('schemaVersion')) is int and review['schemaVersion']==1
+        and review.get('id')==BATCH and review.get('sourceManifestSha256')==source_sha256
+        and source_sha256==FROZEN_SOURCE_SHA256,'H100_REVIEW_SOURCE_BINDING_CHANGED')
+    require(review.get('supersedesInitialPrintProfile') is True
+        and all(review.get(name) is False for name in
+            ('printReady','supplierAccepted','slicerValidated','physicalPrintValidated')),
+        'H100_REVIEW_APPROVAL_FLAGS_INVALID')
+    try:
+        reviewed_at=datetime.fromisoformat(review['reviewedAt'].replace('Z','+00:00'))
+        require(reviewed_at.utcoffset() is not None,'H100_REVIEW_TIME_INVALID')
+    except Refused:raise
+    except Exception:raise Refused('H100_REVIEW_TIME_INVALID') from None
+    require(type(review['reviewedBy']) is str and 1<=len(review['reviewedBy'])<=1024,'H100_REVIEW_AUTHOR_INVALID')
+    confirmation=review.get('referenceConfirmation');canonical=source['images'][0]
+    require(type(confirmation) is dict and set(confirmation)=={'accepted','libraryFileId','uploadedName',
+        'attachmentSha256','attachmentBytes','canonicalSourceSha256','width','height','decodedRgbaSha256',
+        'decodedPixelsEqual','allAlphaOpaque','sourcePixelsModified','method'}
+        and all(confirmation.get(name) is True for name in ('accepted','decodedPixelsEqual','allAlphaOpaque'))
+        and confirmation.get('sourcePixelsModified') is False
+        and confirmation.get('canonicalSourceSha256')==canonical['sha256']
+        and confirmation.get('attachmentSha256')=='b52beedf50e56235e0728ef48c5e3a032fc7914d117f09a7f416fffb89985d77'
+        and type(confirmation.get('attachmentBytes')) is int and confirmation['attachmentBytes']==3306272
+        and confirmation.get('decodedRgbaSha256')=='dfd425808c568a6e7d3414f0cfd72a9d596e7610716c10d2224301fef561ec69'
+        and type(confirmation.get('width')) is int and type(confirmation.get('height')) is int
+        and (confirmation['width'],confirmation['height'])==(canonical['width'],canonical['height']),
+        'H100_REFERENCE_CONFIRMATION_CHANGED')
+    require(all(type(confirmation[name]) is str and 1<=len(confirmation[name])<=1024
+        for name in ('libraryFileId','uploadedName','method')),'H100_REFERENCE_CONFIRMATION_CHANGED')
+    validate_print_profile(review.get('printProfile'))
+    require(review['printProfile']==REVIEWED_PRINT_PROFILE,'H100_REVIEWED_PRINT_PROFILE_REQUIRED')
+    basis=review.get('manufacturingBasis')
+    require(type(basis) is dict and set(basis)=={'supplierCandidate','guideUrl','guideUpdatedAt','checkedAt',
+        'wallRule','featureRule','clearanceRule','scope'}
+        and basis.get('supplierCandidate')=='JLC3DP'
+        and basis.get('guideUrl')=='https://jlc3dp.com/help/article/3d-printing-design-guideline'
+        and all(type(value) is str and 1<=len(value)<=2048 for value in basis.values()),
+        'H100_MANUFACTURING_BASIS_REQUIRED')
+    return review
+
+
+def effective_source_config(source_path=CONFIG,review_path=REVIEW,*,now=None,allow_expired=True):
+    """Read-only source+review binding. It cannot activate an image or paid work."""
+    source_path=Path(source_path);review_path=Path(review_path)
+    require(source_path.is_file() and not source_path.is_symlink(),'FROZEN_SOURCE_MANIFEST_REQUIRED')
+    require(review_path.is_file() and not review_path.is_symlink(),'H100_REVIEW_MANIFEST_REQUIRED')
+    require(1<=source_path.stat().st_size<=65536 and 1<=review_path.stat().st_size<=16384,
+        'H100_CONFIGURATION_TOO_LARGE')
+    source_raw=source_path.read_bytes();review_raw=review_path.read_bytes()
+    source_sha256=hashlib.sha256(source_raw).hexdigest()
+    require(source_sha256==FROZEN_SOURCE_SHA256,'FROZEN_SOURCE_MANIFEST_CHANGED')
+    source=json.loads(source_raw);review=json.loads(review_raw)
     checked_source(source,now,allow_expired)
     require(all(source.get(key) is None for key in ('image','imageSourceCommit','imageBuildRunId')),
         'SOURCE_MANIFEST_MUST_REMAIN_INERT')
+    validate_review(review,source,source_sha256)
+    return {**source,'sourceManifestSha256':source_sha256,
+        'reviewManifestSha256':hashlib.sha256(review_raw).hexdigest(),
+        'printProfile':copy.deepcopy(review['printProfile'])}
+
+
+def config(source_path=CONFIG,activation_path=ACTIVATION,*,review_path=REVIEW,now=None,allow_expired=False):
+    activation_path=Path(activation_path)
+    require(not activation_path.is_symlink() and activation_path.is_file(),'H100_RUN_ACTIVATION_REQUIRED')
+    require(1<=activation_path.stat().st_size<=4096,'H100_CONFIGURATION_TOO_LARGE')
+    cfg=effective_source_config(source_path,review_path,now=now,allow_expired=allow_expired)
+    activation=json.loads(activation_path.read_bytes())
     require(type(activation) is dict and set(activation)=={
-        'id','sourceManifestSha256','image','imageSourceCommit','imageBuildRunId','enabled'}
+        'id','sourceManifestSha256','reviewManifestSha256','image','imageSourceCommit','imageBuildRunId','enabled'}
         and activation.get('enabled') is True and activation.get('id')==BATCH
-        and activation.get('sourceManifestSha256')==hashlib.sha256(source_raw).hexdigest(),
+        and activation.get('sourceManifestSha256')==cfg['sourceManifestSha256'],
         'ACTIVATION_SOURCE_MANIFEST_MISMATCH')
-    cfg={**source,**{key:activation[key] for key in
-        ('sourceManifestSha256','image','imageSourceCommit','imageBuildRunId')}}
+    require(activation['reviewManifestSha256']==cfg['reviewManifestSha256'],'ACTIVATION_REVIEW_MANIFEST_MISMATCH')
+    cfg.update({key:activation[key] for key in ('image','imageSourceCommit','imageBuildRunId')})
     return checked_config(cfg,now,allow_expired)
 
 
@@ -261,6 +337,7 @@ def prepare(store,cfg,environment,*,wall=time.time,api=None):
     prompt,prompt_sha256=prompt_text()
     images={name:image_bytes(store,cfg,name) for name in IMAGE_NAMES}
     binding={'batch':BATCH,'jobId':JOB_ID,'scope':SCOPE,'sourceManifestSha256':cfg['sourceManifestSha256'],
+        'reviewManifestSha256':cfg['reviewManifestSha256'],'printProfile':copy.deepcopy(cfg['printProfile']),
         'image':cfg['image'],'imageReceiptSha256':cfg['imageReceiptSha256'],
         'promptSha256':prompt_sha256,
         'sourceSha256':hashlib.sha256(images['reference.png']).hexdigest(),

@@ -8,8 +8,16 @@ is a fresh task identity, not a reset of either consumed V3 job. The newest
 four-view half-armored robot reference was recovered from the current owner's
 recent files and identified in the chat. Its full frontal crop and foreground mask
 were visually reviewed with the complete helmet, hands/fingers and feet retained.
-Exact source metadata and this reference-selection assumption are recorded in
+The original source metadata and selection assumption remain frozen in
 `ops/RUNPOD_H100_PRINT_20261017.json`; source image bytes remain private.
+The owner then explicitly attached the intended reference during continuation.
+Exact comparison of the decoded 1448×1086 RGBA arrays found zero differing
+channels: the attached RGBA PNG and previously recovered RGB PNG have identical
+visible pixels, with an entirely opaque alpha channel. The attached file hash is
+`b52beedf50e56235e0728ef48c5e3a032fc7914d117f09a7f416fffb89985d77`.
+The separately bound `ops/RUNPOD_H100_PRINT_REVIEW_20261017.json` records this
+owner confirmation and stricter manufacturing targets. Uploaded source bytes,
+the job identity and earlier transfer evidence remain unchanged.
 
 **IMPLEMENTED IN [PR #344](https://github.com/teslaeco/WORLDIFACT/pull/344), REAL GPU STILL PENDING:** a separate H100 print contract,
 SM90 compilation target, bounded 8192 UV bake capability, actual embedded-texture
@@ -36,6 +44,9 @@ reports **2,356/2,356 tests**, both actual native-browser regressions, the HTTP
 smoke tests, foundation assembly and deployment dry run on commit
 `c892aef4756bfa8fa0cf06c464e2b92e1ef82379`. This does not certify the new
 experiment viewer visually; the recorded browser/device preview block remains.
+The subsequent application [CI run 39058854087](https://github.com/teslaeco/WORLDIFACT/actions/runs/39058854087)
+also passed on `2d4ad5d67129cea9154cd1dbdc6b2366a3ae2e6f`, including the newly
+added experiment viewer contract. No new browser visual pass is inferred.
 
 The [private source-transfer run 39057832739](https://github.com/teslaeco/WORLDIFACT/actions/runs/39057832739)
 passed. The three exact PNGs each returned HTTP 200 for their create-only upload;
@@ -47,13 +58,18 @@ no GPU qualification is inferred from this CPU build.
 **NOT YET EXECUTED:** no paid Astra request, H100 allocation, new model generation
 or publication has been performed by this experiment at this checkpoint. The
 image build is CPU-only and cannot confer H100 qualification. The separate RUN
-activation will bind the reviewed image digest and exact source manifest after
+activation will bind the reviewed image digest, source and review manifests after
 build verification. The modeled admission limits are $4 GPU and $0.80 Astra;
 provider billing reconciliation is separate from these estimates.
 
-The selected print pilot is 200 mm, FDM/PLA, 0.4 mm nozzle, 0.45 mm line and 0.2 mm
-layers, with target walls/features of 1.8/1.2 mm. It is an operator-selected
-experiment, not a supplier-approved process. Keep `printReady=false` and
+The effective profile is 200 mm, FDM/PLA, 0.4 mm nozzle, 0.45 mm line and 0.2 mm
+layers, with target walls/protruding features of 2.5/1.6 mm and 0.5 mm intentional
+clearance. It supersedes the initial 1.8/1.2/0.3 mm pilot. The targets follow the
+[JLC3DP design guide](https://jlc3dp.com/help/article/3d-printing-design-guideline)
+(updated 2026-08-24, checked 2026-10-17): FDM 200 mm wall guidance is 2.5 mm,
+protrusions exceed 1.5 mm, and minimum simple FDM assembly clearance is 0.5 mm.
+The 1.6 mm protrusion value is a conservative project choice. No specific model
+or printer/material setup has been supplier-approved. Keep `printReady=false` and
 `supplierAccepted=false` until separate corresponding evidence exists. The
 customer Oracle route is not switched by this worker experiment. Execution brief:
 [CODEX_H100_PRINT_EXPERIMENT_20261017.md](CODEX_H100_PRINT_EXPERIMENT_20261017.md).

@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from tools.runpod_h100_print import collect as recovery
+from tools.runpod_h100_print import prepare as prep
 from contracts import fingerprint, H100_PRINT_REVISION
 from engine import inspect_glb_textures
 from print_artifacts import write_3mf, write_stl
@@ -112,10 +113,7 @@ class H100PrintCollectTests(unittest.TestCase):
         cls.atlas = atlas.getvalue()
         cls.source_bytes = {name: png((64, 96), shift=index * 41, mask=name == 'mask.png')
                             for index, name in enumerate(('original-fourview.png', 'reference.png', 'mask.png'))}
-        cls.profile = {'process': 'FDM', 'material': 'PLA', 'units': 'mm', 'heightMm': 200,
-            'nozzleMm': .4, 'lineWidthMm': .45, 'layerHeightMm': .2, 'minWallMm': 1.8,
-            'minFeatureMm': 1.2, 'clearanceMm': .3, 'supportPolicy': 'REVIEW_REQUIRED',
-            'supplierAccepted': False}
+        cls.profile = copy.deepcopy(prep.REVIEWED_PRINT_PROFILE)
         cls.native = glb(cls.atlas)
         cls.game = glb(cls.atlas, .2)
         cls.make_vertices_mm = np.array([[0, 0, 0], [200, 0, 0], [0, 200, 0], [0, 0, 200]], dtype=float)
@@ -145,6 +143,8 @@ class H100PrintCollectTests(unittest.TestCase):
 
     def fixture(self, make=False, make_vertices_mm=None):
         cfg = {'id': recovery.EXPERIMENT_ID, 'scope': recovery.FIXED_SCOPE,
+               'sourceManifestSha256': prep.FROZEN_SOURCE_SHA256,
+               'reviewManifestSha256': hashlib.sha256(prep.REVIEW.read_bytes()).hexdigest(),
                'jobId': recovery.FIXED_JOB_ID, 'sourceReview': {'accepted': True},
                'expiresBefore': '2026-10-18T17:30:00Z', 'publicKeyPem': self.pem,
                'images': [{'name': name, 'sha256': hashlib.sha256(raw).hexdigest(),
@@ -214,7 +214,11 @@ class H100PrintCollectTests(unittest.TestCase):
                  'geometryEngine': 'microsoft/TRELLIS.2-4B', 'gpuEvidence': gpu,
                  'textureEvidence': self.texture_evidence, 'gameTextureEvidence': self.game_texture_evidence,
                  'makeArtifactsExported': make, 'makeStatus': 'REVIEW_REQUIRED' if make else 'REFUSED'}
-        receipts = {'operator-dispatch-claim.json': {'job': job, 'fingerprint': fp},
+        binding = {name: copy.deepcopy(cfg[name]) for name in
+                   ('sourceManifestSha256', 'reviewManifestSha256', 'printProfile')}
+        receipts = {'operator-dispatch-claim.json': {**binding, 'job': job, 'fingerprint': fp},
+                    'astra-dispatch-claim.json': dict(binding), 'astra-review-receipt.json': dict(binding),
+                    'operator-run-claim.json': dict(binding), 'operator-execution.json': dict(binding),
                     'claim.json': {'revision': H100_PRINT_REVISION, 'fingerprint': fp},
                     'result.json': final, 'prepared-job.json': job,
                     'astra-response.json': {'id': 'resp_fixture', 'privateText': 'DO_NOT_PUBLISH_THIS_PLAN'}}
@@ -266,6 +270,9 @@ class H100PrintCollectTests(unittest.TestCase):
             output = Path(directory) / 'sealed'
             report = recovery.collect(client, recovery.STORAGE_BUCKET, cfg, output)
             self.assertTrue(report['completeArtifactSet'], report['failures'] + report['bindingIssues'])
+            self.assertEqual(report['reviewManifestSha256'], cfg['reviewManifestSha256'])
+            self.assertEqual(report['sourceManifestSha256'], prep.FROZEN_SOURCE_SHA256)
+            self.assertEqual(report['printProfile'], prep.REVIEWED_PRINT_PROFILE)
             self.assertEqual(report['artifactCount'], 18)
             self.assertEqual(report['recoveredSourceImageCount'], 3)
             self.assertTrue(report['recoveredNativeDecoder'])
@@ -412,6 +419,23 @@ class H100PrintCollectTests(unittest.TestCase):
                     self.update_receipt(client, 'result.json', receipts['result.json'])
                 with self.assertRaises(recovery.CollectionError):
                     recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, cfg)
+
+    def test_recovery_requires_effective_profile_and_matching_review_in_durable_claims(self):
+        for field, value in (('minWallMm', 1.8), ('minFeatureMm', 1.2), ('clearanceMm', .3)):
+            cfg, client, _, _ = self.fixture()
+            cfg['printProfile'][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(recovery.CollectionError,
+                    '^H100_REVIEWED_PRINT_PROFILE_REQUIRED$'):
+                recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, cfg)
+            self.assertEqual(client.reads, [])
+        for name in ('astra-dispatch-claim.json', 'astra-review-receipt.json',
+                     'operator-run-claim.json', 'operator-execution.json', 'operator-dispatch-claim.json'):
+            cfg, client, receipts, _ = self.fixture()
+            changed = copy.deepcopy(receipts[name]); changed['reviewManifestSha256'] = 'f' * 64
+            self.update_receipt(client, name, changed)
+            code = 'DISPATCH_SOURCE_BINDING_CHANGED' if name == 'operator-dispatch-claim.json' else 'RECEIPT_REVIEW_BINDING_CHANGED'
+            with self.subTest(receipt=name), self.assertRaisesRegex(recovery.CollectionError, '^' + code + '$'):
+                recovery.inspect_receipts(client, recovery.STORAGE_BUCKET, cfg)
 
     def test_conflicting_checkpoint_or_path_escape_is_not_collected(self):
         for change in ('hash', 'path'):

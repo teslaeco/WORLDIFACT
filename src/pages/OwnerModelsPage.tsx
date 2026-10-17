@@ -68,7 +68,7 @@ export default function OwnerModelsPage() {
     return () => window.removeEventListener('hashchange', change)
   }, [])
   return <main className="owner-showcase">
-    <header className="owner-showcase-nav"><a href="/world" className="owner-brand">WORLDIFACT<span>CREATION STUDIES</span></a><a href="/shop">Open AI Shop ↗</a></header>
+    <header className="owner-showcase-nav"><a href="/world" className="owner-brand">WORLDIFACT<span>CREATION STUDIES</span></a><a href="/h100-print-experiment/">H100 robot print experiment ↗</a><a href="/shop">Open AI Shop ↗</a></header>
     <div className="owner-showcase-intro"><span className="owner-eyebrow">TWO REAL 3D RESULTS</span><h1>Explore every angle.</h1><p>Explore the models in interactive 3D or saved rendered views, and download the same textured files.</p></div>
     <div className="owner-showcase-layout">
       <aside><nav className="owner-model-choice" aria-label="Choose a 3D model">{OWNER_MODELS.map((model, index) => <a key={model.id} href={`#${model.id}`} aria-current={selected.id === model.id ? 'true' : undefined}><span>0{index + 1} / {model.category}</span><strong>{model.name}</strong><small>{model.status}</small></a>)}</nav>

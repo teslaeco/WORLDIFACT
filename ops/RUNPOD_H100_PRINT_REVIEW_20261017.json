@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "h100-print-20261017-v1",
+  "sourceManifestSha256": "bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3",
+  "reviewedAt": "2026-10-17T19:06:53Z",
+  "reviewedBy": "Session operator; owner explicitly supplied the reference attachment",
+  "referenceConfirmation": {
+    "accepted": true,
+    "libraryFileId": "libfile_67d9e8ec4d3c81918fccda155f741f78",
+    "uploadedName": "ec301fa4-6599-4a0f-b63b-42ba59e720b1 (1).png",
+    "attachmentSha256": "b52beedf50e56235e0728ef48c5e3a032fc7914d117f09a7f416fffb89985d77",
+    "attachmentBytes": 3306272,
+    "canonicalSourceSha256": "5271a9c4387fa2b8ad0c1fbe18e0ae626fa1718528cf991629809b490131fdb2",
+    "width": 1448,
+    "height": 1086,
+    "decodedRgbaSha256": "dfd425808c568a6e7d3414f0cfd72a9d596e7610716c10d2224301fef561ec69",
+    "decodedPixelsEqual": true,
+    "allAlphaOpaque": true,
+    "sourcePixelsModified": false,
+    "method": "Exact decoded RGBA pixel comparison with the already reviewed canonical source; no resampling, repainting or geometry-reference substitution."
+  },
+  "printProfile": {
+    "process": "FDM",
+    "material": "PLA",
+    "units": "mm",
+    "heightMm": 200,
+    "nozzleMm": 0.4,
+    "lineWidthMm": 0.45,
+    "layerHeightMm": 0.2,
+    "minWallMm": 2.5,
+    "minFeatureMm": 1.6,
+    "clearanceMm": 0.5,
+    "supportPolicy": "REVIEW_REQUIRED",
+    "supplierAccepted": false
+  },
+  "manufacturingBasis": {
+    "supplierCandidate": "JLC3DP",
+    "guideUrl": "https://jlc3dp.com/help/article/3d-printing-design-guideline",
+    "guideUpdatedAt": "2026-08-24",
+    "checkedAt": "2026-10-17",
+    "wallRule": "FDM size class 200 mm recommends 2.5 mm walls.",
+    "featureRule": "Project adopts 1.6 mm for protruding features, above the guide minimum of 1.5 mm; FDM relief detail guidance is 1.0 mm.",
+    "clearanceRule": "FDM assembly and simple moving parts use at least 0.5 mm clearance.",
+    "scope": "Conservative design targets for this 200 mm FDM/PLA experiment. Exact printer, material, supports, full thickness and slicer review remain required."
+  },
+  "supersedesInitialPrintProfile": true,
+  "printReady": false,
+  "supplierAccepted": false,
+  "slicerValidated": false,
+  "physicalPrintValidated": false
+}

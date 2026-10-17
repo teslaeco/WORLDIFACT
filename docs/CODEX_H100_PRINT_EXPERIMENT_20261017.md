@@ -11,12 +11,17 @@ been inspected, the temporary GPU endpoint has been removed, and the experiment
 is publicly reachable. Code, a successful container build or a mock fixture does
 not by itself complete the request.
 
-Use the newest recovered four-view reference, `original-fourview.png`, with SHA256
+Use the reference explicitly attached by the owner during the continuation on
+2026-10-17. Its PNG SHA256 is
+`b52beedf50e56235e0728ef48c5e3a032fc7914d117f09a7f416fffb89985d77`.
+Exact decoded RGBA comparison confirmed that all its pixels equal the previously
+recovered canonical `original-fourview.png`, SHA256
 `5271a9c4387fa2b8ad0c1fbe18e0ae626fa1718528cf991629809b490131fdb2`.
-The current chat message exposed no new image attachment; this source was recovered
-from the same owner's recent files and explicitly identified in the progress update.
-The source manifest records that selection as an assumption. Its unpainted frontal
-crop and inspected mask retain the entire robot, both hands/fingers and both feet.
+The difference is PNG encoding and an entirely opaque alpha channel. Preserve the
+already uploaded canonical bytes and source identity; the separate hash-bound
+`ops/RUNPOD_H100_PRINT_REVIEW_20261017.json` replaces the earlier selection
+assumption with this explicit owner confirmation. Its unpainted frontal crop and
+inspected mask retain the entire robot, both hands/fingers and both feet.
 The four-view source is 1448×1086; the frontal crop is 482×1086. Source originals and
 credentials stay private. Do not substitute the retired pepper-holding ECOMECH.
 
@@ -59,7 +64,7 @@ extract Production secrets to a local machine or expose signed storage URLs.
    change. Keep intentional exterior spaces visible in the reference. Never choose
    only the largest component or replace the figure with a convex hull.
 8. Measure weak features, particularly neck, wrists, fingers, exposed rods, knees
-   and ankles. A 1.8 mm wall requirement is not a measured wall. Report sampled
+   and ankles. A 2.5 mm wall requirement is not a measured wall. Report sampled
    thickness as sampled, with misses and limitations. A valid closed shell can
    still contain walls that are too thin. Infill cannot repair absent exterior
    geometry. If automated repair is refused, retain the actual GAME and refusal
@@ -92,14 +97,19 @@ extract Production secrets to a local machine or expose signed storage URLs.
 | Target robot height | 200 mm |
 | Nozzle / extrusion line | 0.40 / 0.45 mm |
 | Layer height | 0.20 mm |
-| Target minimum wall / feature | 1.8 / 1.2 mm |
-| Nominal intentional clearance | 0.3 mm |
+| Target minimum wall / protruding feature | 2.5 / 1.6 mm |
+| Nominal intentional clearance | 0.5 mm |
 | Voxel repair request | 0.30 mm cells; maximum sampled deviation 0.60 mm |
 | Source volume comparison | At most 15% where original closed volume is meaningful; otherwise explicitly unknown |
 | Model labels | Experimental; visual review recorded separately; supplier acceptance false |
 
-These values are an operator-selected FDM pilot. They are not asserted to be
-Sculpteo, JLC3DP or any other supplier's accepted manufacturing specification.
+The review manifest supersedes the original source manifest's 1.8/1.2/0.3 mm
+pilot without changing its frozen source identity. The RUN activation binds both
+manifests by SHA256 and uses the stricter effective profile. JLC3DP's design guide
+(updated 2026-08-24, checked 2026-10-17) recommends 2.5 mm walls in the FDM 200 mm
+size class, protrusions thicker than 1.5 mm, and 0.5 mm minimum FDM assembly
+clearance. The 1.6 mm protrusion target is a conservative project choice. These
+targets do not establish acceptance of this exact model or printer/material setup.
 Slicer island/support analysis, material-specific orientation, support removal,
 physical fit/strength and supplier acceptance are separate requirements. Preserve
 `printReady=false` and `supplierAccepted=false` until the actual corresponding
@@ -146,5 +156,6 @@ route or change that route's provider.
 - [Prusa modeling for 3D printing](https://help.prusa3d.com/article/modeling-with-3d-printing-in-mind_164135)
 - [Prusa layers and perimeters](https://help.prusa3d.com/article/layers-and-perimeters_1748)
 - [Prusa supports](https://help.prusa3d.com/article/support-material_1698)
+- [JLC3DP current manufacturing design guide](https://jlc3dp.com/help/article/3d-printing-design-guideline)
 - [3MF Core specification](https://github.com/3MFConsortium/spec_core)
 - [Pinned TRELLIS.2 postprocess source](https://github.com/microsoft/TRELLIS.2/blob/75fbf0183001ed9876c8dbb35de6b68552ee08bd/o-voxel/o_voxel/postprocess.py)

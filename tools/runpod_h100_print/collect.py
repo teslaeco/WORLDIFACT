@@ -32,6 +32,7 @@ from tools.runpod_h100_print.transfer import (
     validate_identity, configured_client,
 )
 from contracts import H100_PRINT_REVISION, fingerprint, validate_job
+from tools.runpod_h100_print.prepare import effective_source_config, checked_review_binding, Refused as PreparationRefused
 
 MIB = 1024 * 1024
 PREFIX = f'jobs/{FIXED_SCOPE}/{FIXED_JOB_ID}/'
@@ -87,7 +88,7 @@ def require(condition, code):
 
 def safe_error(error):
     value = str(error)
-    return value if isinstance(error, ValueError) and CODE.fullmatch(value) else 'COLLECTION_VALIDATION_FAILED'
+    return value if isinstance(error, (ValueError, PreparationRefused)) and CODE.fullmatch(value) else 'COLLECTION_VALIDATION_FAILED'
 
 
 def missing(error):
@@ -159,6 +160,10 @@ def unapproved_flags(value):
 
 def inspect_receipts(client, bucket, cfg):
     """Historical claims bind recovery; their old TTL cannot dispatch new work."""
+    try:
+        checked_review_binding(cfg)
+    except (ValueError, PreparationRefused) as error:
+        raise CollectionError(safe_error(error)) from None
     _, sources = validate_identity(cfg)
     receipts, private = {}, {}
     for name in RECEIPTS:
@@ -166,6 +171,13 @@ def inspect_receipts(client, bucket, cfg):
         if value is not None:
             receipts[name] = value
             private['receipts/' + name] = raw
+    for name in ('astra-dispatch-claim.json', 'astra-review-receipt.json',
+                 'operator-run-claim.json', 'operator-execution.json'):
+        record = receipts.get(name)
+        if record is not None:
+            require(record.get('sourceManifestSha256') == cfg['sourceManifestSha256']
+                    and record.get('reviewManifestSha256') == cfg['reviewManifestSha256']
+                    and record.get('printProfile') == cfg['printProfile'], 'RECEIPT_REVIEW_BINDING_CHANGED')
     dispatch = receipts.get('operator-dispatch-claim.json')
     fp, job = None, None
     if dispatch is not None:
@@ -183,6 +195,8 @@ def inspect_receipts(client, bucket, cfg):
                 and job['reference']['sha256'] == by_name['reference.png']['sha256']
                 and job['mask']['sha256'] == by_name['mask.png']['sha256']
                 and job['settings'] == cfg['settings'] and job['printProfile'] == cfg['printProfile']
+                and dispatch.get('sourceManifestSha256') == cfg['sourceManifestSha256']
+                and dispatch.get('reviewManifestSha256') == cfg['reviewManifestSha256']
                 and dispatch.get('fingerprint') == fp, 'DISPATCH_SOURCE_BINDING_CHANGED')
     worker = receipts.get('claim.json')
     require(worker is None or (fp is not None and worker.get('revision') == H100_PRINT_REVISION
@@ -804,6 +818,8 @@ def collect(client, bucket, cfg, destination=OUT):
         names = set(paths) & set(ARTIFACT_TYPES)
         report = {
             'id': EXPERIMENT_ID, 'scope': FIXED_SCOPE, 'jobId': FIXED_JOB_ID,
+            'sourceManifestSha256': cfg['sourceManifestSha256'], 'reviewManifestSha256': cfg['reviewManifestSha256'],
+            'printProfile': cfg['printProfile'],
             'revision': H100_PRINT_REVISION, 'workerState': inspection['state'],
             'fingerprint': inspection['fingerprint'], 'checkpointCount': inspection['checkpointCount'],
             'status': 'BYTES_VERIFIED_REVIEW_REQUIRED' if complete else 'PARTIAL_OR_FAILED_REVIEW_REQUIRED',
@@ -845,9 +861,7 @@ def collect(client, bucket, cfg, destination=OUT):
 
 def main():
     try:
-        require(MANIFEST.is_file() and not MANIFEST.is_symlink()
-                and 1 <= MANIFEST.stat().st_size <= 128 * 1024, 'SOURCE_MANIFEST_FILE_INVALID')
-        cfg = parse_json(MANIFEST.read_bytes())
+        cfg = effective_source_config(MANIFEST, allow_expired=True)
         validate_identity(cfg)
         client = configured_client(os.environ)
         report = collect(client, os.environ.get('ARTIFACT_BUCKET'), cfg)
