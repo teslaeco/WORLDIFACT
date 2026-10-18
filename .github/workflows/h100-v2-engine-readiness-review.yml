@@ -6,6 +6,12 @@ on:
       - 'tests/test_h100_v2_engine_readiness.py'
       - 'tools/runpod_worker/multiview_candidate.py'
       - 'tests/test_multiview_candidate.py'
+      - 'tools/runpod_worker/four_view_worker.py'
+      - 'tools/runpod_h100_print/execute_four_view.py'
+      - 'tools/runpod_h100_print/collect_four_view.py'
+      - 'tests/test_four_view_worker.py'
+      - 'tests/test_four_view_dispatch.py'
+      - '.github/workflows/robot-four-view-execute-once.yml'
       - '.github/workflows/h100-v2-engine-readiness-review.yml'
       - 'docs/H100_V2_R2_VERIFIED_ENGINE_ASSESSMENT_20261018.md'
 permissions:
@@ -29,4 +35,7 @@ jobs:
           python tools/oracle_h100_bridge/v2_engine_readiness.py
           python -m py_compile tools/runpod_worker/multiview_candidate.py
           python -m unittest discover -s tests -p test_multiview_candidate.py -v
+          python -m unittest discover -s tests -p test_four_view_worker.py -v
+          python -m unittest discover -s tests -p test_four_view_dispatch.py -v
+          python -m py_compile tools/runpod_h100_print/collect_four_view.py
           git diff --check

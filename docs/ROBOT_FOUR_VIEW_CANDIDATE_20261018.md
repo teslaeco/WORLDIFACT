@@ -75,21 +75,39 @@ equivalence to the older R2 members has NOT been established. Do not silently
 substitute them or claim that the older ZIP contains these exact bytes.
 Private source images are not committed to this public repository.
 
-## Executed command and remaining integration
+## Executed commands and bounded qualification
 
 ```bash
 python -m unittest discover -s tests -p test_multiview_candidate.py -v
+python -m unittest discover -s tests -p test_four_view_worker.py -v
+python -m unittest discover -s tests -p test_four_view_dispatch.py -v
 ```
 
 Tests check condition selection through CPU fixtures, rear-view influence,
 cascade cycling, matching negative conditions, cleanup after failure,
 missing-view rejection and concurrent-call refusal. They are not CUDA evidence.
 
-Before production dispatch: qualify masks and view correspondence; package and
-test this candidate in a new private immutable runtime image; connect its real
-mesh and measured receipt to the existing durable decoder/GLB/Blender export
-path; pass GPU/native-kernel, geometry and MAKE checks. Existing safety gates
-remain active. The single-view `NativeEngine` remains production code.
+The CPU mask admission succeeded in run 39158002087: eight exact RGB/mask PNGs
+were persisted privately and read back. Its image job builds a small extension
+of the existing private DRTK runtime, verifies the base layers and all baked
+weight hashes, and runs the CPU contracts. The new worker connects real mesh
+and condition counts to durable decoder/GLB/Blender exports. The independent
+operator tests lost create, submit and delete responses, claims preventing
+repeat inference, and refusal to delete a different job's endpoint.
+
+A separate newly added activation must bind the successful build run, image
+digest, receipt hash and unchanged source bytes before the paid qualification.
+The operator uses at most one H100 worker and one submission, a 30-minute
+execution timeout and 40-minute wall limit, with modeled GPU exposure at most
+USD 4 at the checked provider rate. This is not an absolute invoice cap.
+Cleanup runs in the operator's finally block and an independent workflow job.
+The collector streams and independently hashes all available checkpoints,
+then encrypts owner delivery. No Astra request is needed for this engine test.
+
+Before production dispatch/publication: actual GPU/native-kernel execution,
+four-view likeness review, geometry and MAKE checks remain necessary. The
+synthetic views remain uncalibrated; view cycling does not establish geometric
+fidelity. Existing production safety gates remain active.
 
 Upstream API reviewed at Microsoft TRELLIS.2 commit
 `75fbf0183001ed9876c8dbb35de6b68552ee08bd`. Community multi-image PR #104 at
