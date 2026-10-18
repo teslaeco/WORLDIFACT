@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "runStatus": "NO_GO_PENDING_REAL_MULTIVIEW_AND_PRIVATE_R2",
+  "subject": "one asymmetric humanoid robot, three visual references",
+  "sourceAssets": [
+    {
+      "role": "ORTHOGRAPHIC_GEOMETRY_CANONICAL",
+      "name": "owner-corrected-fourview.png",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 3201424,
+      "sha256": "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe",
+      "privateR2": false
+    },
+    {
+      "role": "CINEMATIC_MATERIAL_GUIDANCE_ONLY",
+      "name": "hero-robot-4by5.png",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 2354436,
+      "sha256": "657011c6c2a330c88b6155a953c4b901981faed6c0f2f241885cc6739ac33c58",
+      "privateR2": false
+    },
+    {
+      "role": "SECONDARY_RENDERED_TURNAROUND_NOT_CAMERA_CALIBRATION",
+      "name": "robot-turnaround-and-details.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2561739,
+      "sha256": "6f207ba5cbd3d18c851a102a55864b34489b5809ee6a05a875885c937a180436",
+      "privateR2": false
+    }
+  ],
+  "viewCropsCandidates": {
+    "front": [
+      0,
+      0,
+      465,
+      1086
+    ],
+    "right_exposed_profile": [
+      465,
+      0,
+      709,
+      1086
+    ],
+    "left_armored_profile": [
+      709,
+      0,
+      949,
+      1086
+    ],
+    "back": [
+      949,
+      0,
+      1448,
+      1086
+    ]
+  },
+  "sourceProcessing": {
+    "fullSourceByteExact": true,
+    "alphaSegmentationProven": false,
+    "foregroundMasksApproved": false,
+    "cameraCalibrationKnown": false,
+    "multiviewConditioningAvailable": false
+  },
+  "sourceOfTruth": {
+    "shape": "FOUR_VIEW_ORTHOGRAPHIC",
+    "shaders": "HERO_SECONDARY",
+    "lookComparison": "TURNAROUND_SECONDARY",
+    "originalV1Sha256": "6b1a00fd87b189850d3f2e208ce946703a94087edac6a4bc98c50512fafce3a7"
+  },
+  "activation": {
+    "paidAstra": false,
+    "paidRunpodH100": false,
+    "backendUltrafastConfirmed": false,
+    "commercialLicenseConfirmed": false,
+    "privateR2HashesReadback": false,
+    "automatedRetry": false,
+    "publishV2": false
+  },
+  "outputs": {
+    "game": "NOT_GENERATED",
+    "make": "BLOCKED",
+    "full8KTextures": "NOT_GENERATED",
+    "fbx": "NOT_GENERATED",
+    "obj": "NOT_GENERATED",
+    "blend": "NOT_GENERATED"
+  }
+}
