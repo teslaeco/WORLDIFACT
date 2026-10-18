@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from storage import S3Store, digest
 from tools.runpod_owner_v3.execute import (
     Provider, CONTROL, RUNTIME, REGISTRY, PREVIOUS_ENDPOINT, require, safe_error,
-    valid_id, rows, inspect, readback, local_json)
+    valid_id, rows, inspect, readback, local_json, read_final_result)
 from tools.runpod_h100_print.execute import gpu_price
 from four_view_worker import prefix
 
@@ -188,7 +188,8 @@ def execute(store, spec, cfg, api, environment, clock=time.monotonic, wall=time.
                 proof['executionTimeMs'] = status.get('executionTime')
                 proof['delayTimeMs'] = status.get('delayTime')
                 require(last == 'COMPLETED', 'GPU_JOB_FAILED_RECONCILE')
-                result = read_json(store, p + 'result.json')
+                phase = 'DURABLE_RESULT'
+                result = read_final_result(store, p + 'result.json', sleep)
                 require(type(result) is dict and result == status.get('output')
                         and result.get('state') == 'QUALIFICATION_REVIEW_REQUIRED', 'RESULT_MISSING_RECONCILE_CHECKPOINTS')
                 require(result.get('printReady') is False and result.get('productionEnabled') is False,
@@ -203,6 +204,8 @@ def execute(store, spec, cfg, api, environment, clock=time.monotonic, wall=time.
             require(False, 'QUALIFICATION_WALL_CLOCK_LIMIT')
     except Exception as exc:
         proof.update(failure=safe_error(exc), failurePhase=phase)
+        error_type = type(exc).__name__
+        proof['failureType'] = error_type if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,79}', error_type) else 'Exception'
     finally:
         try:
             proof['cleanup'] = cleanup(api, spec, cfg, run_id, sleep)

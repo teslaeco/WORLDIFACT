@@ -112,3 +112,43 @@ the 1.5 mm variant has additional wrist failures. They are not approved or
 substituted for the immutable CPU control variants. Gallery publication is
 prepared but awaits actual new model/render/slicer evidence. Existing live pages
 and original assets remain preserved.
+
+## Checkpoint: 2026-10-18 23:42 UTC
+
+CPU run 39176502296 completed both actual candidates. Local encrypted-delivery
+verification recovered exact GLB/STL/3MF/BLEND, three actual neutral renders and
+Prusa 2.7.2 G-code per variant. All 12,399 configured geometry probes pass:2,812
+body cores, 7,664 joint cores and 1,923 intended clearance samples. Both G-code
+audits observe model extrusion throughout the tested core regions (20% gyroid),
+where the old baseline printed only removable support or nothing. This is a
+configured-region screen, not exhaustive fill, strength or support approval.
+Independent wall probes still fail: detail 11/50,000 short chords, minimum 0.2038 mm;
+strong 6/50,000, minimum 0.3222 mm. Both have zero missing independent rays. Root
+inspected actual front/three-quarter renders; rough surfaces and flattened armor
+recesses remain. These will be labeled actual assessment models in the gallery.
+
+Paid run 39175914342 reports provider COMPLETED, execution 667004 ms and delay 190355 ms.
+The operator then failed terminal reconciliation with an unspecified exception;
+its failure receipt remains unchanged. Independent current-run cleanup succeeded
+and the collector independently verified 14 actual stored files/839,010,949 bytes,
+a complete QUALIFICATION_REVIEW_REQUIRED result and no worker failure receipt.
+Both projection variants retain raw meshes, neutral GLBs and two actual 8192x8192
+PBR atlases. Both have nonmanifold edges and differing neutral/PBR geometry.
+No additional inference or paid retry has been made. CPU review/render of these
+failed manufacturing exports is being prepared for truthful TEST publication.
+
+The improved recessed-core prototype is a separate revision. Its first final
+0.9 mm candidate remains rejected for a real 0.098 mm wrist-core deficit; a bounded
+explicit wrist reinforcement follows the completed two wall-refinement passes.
+Actual depth/normal comparisons show restored panel relief but no global fidelity
+approval. Frozen control code, results and source bytes remain preserved.
+
+The next separate CPU revision selects both wrist-supported recessed candidates
+for fresh reconstruction and their own real audit, slice and renders. The local
+selection identities are recorded, but remote bytes are not assumed identical.
+The operator's future final-result read now uses the existing bounded read-only
+reconciliation helper and records sanitized exception type and specific phase.
+This does not rerun the completed paid task or change its historical receipt.
+Two new lifecycle tests confirm transient final GET recovery without a second
+paid POST and bounded persistent-read failure with owned cleanup. All 29 remesh
+operator/collector/admission tests and 62 recessed CPU integration tests pass.

@@ -124,6 +124,45 @@ class OvernightDispatchTests(unittest.TestCase):
             self.run_operator(api)
         self.assertEqual(self.mutations(api), [])
 
+    def test_transient_final_read_retries_reads_only_after_one_paid_request(self):
+        original_read = self.store.read
+        attempts = []
+        def interrupted_read(key, limit):
+            if key == operator.prefix(self.spec) + 'result.json':
+                attempts.append(key)
+                if len(attempts) == 1:
+                    raise TimeoutError('private transport details must not be exposed')
+            return original_read(key, limit)
+        self.store.read = interrupted_read
+        api = ProviderFixture(self.spec, self.cfg, self.store)
+        proof = self.run_operator(api)
+        self.assertEqual(proof['state'], 'QUALIFICATION_REVIEW_REQUIRED')
+        self.assertEqual(len(attempts), 2)
+        self.assertEqual(self.mutations(api), [
+            ('POST', '/v2/serverless'), ('POST', '/v2/new-endpoint-12345/run'),
+            ('DELETE', '/v2/serverless/new-endpoint-12345')])
+
+    def test_persistent_final_read_failure_is_bounded_and_keeps_cleanup(self):
+        original_read = self.store.read
+        attempts = []
+        def unavailable_read(key, limit):
+            if key == operator.prefix(self.spec) + 'result.json':
+                attempts.append(key)
+                raise TimeoutError('private transport details must not be exposed')
+            return original_read(key, limit)
+        self.store.read = unavailable_read
+        api = ProviderFixture(self.spec, self.cfg, self.store)
+        proof = self.run_operator(api)
+        self.assertEqual(len(attempts), 3)
+        self.assertEqual(proof['state'], 'FAILED_RECONCILE')
+        self.assertEqual(proof['failurePhase'], 'DURABLE_RESULT')
+        self.assertEqual(proof['failure'], 'DURABLE_RESULT_READ_UNAVAILABLE')
+        self.assertEqual(proof['failureType'], 'Refused')
+        self.assertNotIn('private transport', json.dumps(proof))
+        self.assertTrue(proof['cleanup']['deleted'])
+        self.assertEqual(sum(method == 'POST' and path.endswith('/run')
+                             for method, path in self.mutations(api)), 1)
+
     def test_unknown_create_is_reconciled_without_a_second_post(self):
         api = ProviderFixture(self.spec, self.cfg, self.store, mode='unknown_create')
         proof = self.run_operator(api)
