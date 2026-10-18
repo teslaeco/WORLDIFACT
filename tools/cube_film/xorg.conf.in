@@ -1,0 +1,56 @@
+# A dedicated NVIDIA X screen for the owner's disposable gameplay recording Pod.
+# No physical monitor, keyboard, mouse, system display or external X11 listener.
+Section "ServerLayout"
+    Identifier "CubeFilmLayout"
+    Screen 0 "CubeFilmScreen"
+    Option "AutoAddDevices" "False"
+    Option "AutoEnableDevices" "False"
+    Option "AutoAddGPU" "False"
+EndSection
+
+Section "ServerFlags"
+    Option "AutoAddDevices" "False"
+    Option "AutoEnableDevices" "False"
+    Option "AutoAddGPU" "False"
+    Option "AllowMouseOpenFail" "True"
+    Option "BlankTime" "0"
+    Option "StandbyTime" "0"
+    Option "SuspendTime" "0"
+    Option "OffTime" "0"
+EndSection
+
+Section "Files"
+    ModulePath "@TASK_MODULE_PATH@"
+    ModulePath "/usr/lib/xorg/modules"
+    ModulePath "/usr/lib64/xorg/modules"
+EndSection
+
+Section "Module"
+    Load "glx"
+EndSection
+
+Section "Device"
+    Identifier "CubeFilmGPU"
+    Driver "nvidia"
+    BusID "@GPU_BUS_ID@"
+    Option "AllowEmptyInitialConfiguration" "True"
+    Option "UseDisplayDevice" "None"
+    Option "ProbeAllGpus" "False"
+    Option "NoLogo" "True"
+EndSection
+
+Section "Screen"
+    Identifier "CubeFilmScreen"
+    Device "CubeFilmGPU"
+    DefaultDepth 24
+    SubSection "Display"
+        Depth 24
+        Virtual 1920 1080
+    EndSubSection
+EndSection
+
+Section "Extensions"
+    Option "Composite" "Enable"
+    Option "RANDR" "Enable"
+    Option "RENDER" "Enable"
+EndSection

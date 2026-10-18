@@ -1,0 +1,318 @@
+/** One owner-authorized, disposable GPU recording of the public Cube Chess demo.
+ * The Runpod key stays in GitHub Production. Only an ephemeral SSH public key
+ * and public source enter the pod. No Oracle, model endpoint or Astra operation.
+ */
+import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { isIP } from 'node:net'
+import { tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { setTimeout as delay } from 'node:timers/promises'
+
+export const SOURCE_SHA = 'ad46c61e27ab82a9f6471bee184e8bd4f151e9e5'
+export const IMAGE = 'runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404'
+export const MAX_HOURLY_USD = 1
+export const MAX_RUNTIME_MS = 20 * 60 * 1000
+export const PURPOSE = 'authentic-cube-start-demo-20261018'
+export const OPERATOR_REF = 'refs/heads/ops/cube-film-20261018'
+export const GPU_PRIORITY = Object.freeze([
+  'NVIDIA GeForce RTX 4090', 'NVIDIA L4', 'NVIDIA RTX A5000',
+  'NVIDIA RTX A4000', 'NVIDIA GeForce RTX 3090', 'NVIDIA A40'
+])
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const OUTPUT = join(ROOT, 'cube-film-output')
+const STATE = join(OUTPUT, 'execution-receipt.json')
+const MARKER = join(ROOT, 'ops/CUBE_FILM_ONCE_20261018.json')
+const RUNTIME = join(ROOT, 'tools/cube_film')
+const MOVIE = 'Cube_Chess_512_AI_Original_Demo_GPU_1080p.mp4'
+
+export function taskName(runId) {
+  if (!/^[1-9][0-9]{5,18}$/.test(String(runId))) throw Error('INVALID_RUN_ID')
+  return `cube-film-${runId}`
+}
+
+export function selectGpu(gpus) {
+  if (!Array.isArray(gpus) || gpus.length > 300) throw Error('GPU_CATALOG_INVALID')
+  const eligible = gpus.filter(g => GPU_PRIORITY.includes(g.gpuId)
+    && g.secureCloud === true && g.available === true
+    && ['HIGH', 'MEDIUM', 'LOW'].includes(String(g.stockStatus).toUpperCase())
+    && typeof g.securePricePerHr === 'number' && Number.isFinite(g.securePricePerHr)
+    && g.securePricePerHr > 0 && g.securePricePerHr <= MAX_HOURLY_USD
+    && Number.isInteger(g.memoryInGb) && g.memoryInGb >= 16)
+  eligible.sort((a, b) => GPU_PRIORITY.indexOf(a.gpuId) - GPU_PRIORITY.indexOf(b.gpuId))
+  if (!eligible.length) throw Error('NO_AUTHORIZED_GPU_IN_STOCK_BELOW_PRICE_LIMIT')
+  return eligible[0]
+}
+
+export function validateOwnedPod(pod, runId) {
+  if (!pod || !/^[a-zA-Z0-9_-]{5,80}$/.test(pod.id ?? '')
+    || pod.name !== taskName(runId)
+    || pod.env?.CUBE_FILM_PURPOSE !== PURPOSE
+    || pod.env?.CUBE_FILM_RUN_ID !== String(runId)
+    || pod.env?.CUBE_FILM_SOURCE_SHA !== SOURCE_SHA) throw Error('POD_IDENTITY_REFUSED')
+  return pod
+}
+
+export function validatePodConfiguration(pod) {
+  if (pod.imageName !== IMAGE || pod.gpuCount !== 1 || pod.volumeInGb !== 0
+    || pod.networkVolumeId || !GPU_PRIORITY.includes(pod.gpuTypeId)) throw Error('POD_CONFIGURATION_REFUSED')
+  return pod
+}
+
+export function validateRuntimePrice(pod) {
+  if (typeof pod.costPerHr !== 'number' || !Number.isFinite(pod.costPerHr)
+    || pod.costPerHr <= 0 || pod.costPerHr > MAX_HOURLY_USD) throw Error('ACTUAL_GPU_PRICE_REFUSED')
+  return pod.costPerHr
+}
+
+export function sshAddress(pod) {
+  const ssh = pod.ssh
+  if (!ssh || !isIP(ssh.ip) || !Number.isInteger(ssh.port)
+    || ssh.port < 1 || ssh.port > 65535) throw Error('SSH_NOT_READY')
+  return { ip: ssh.ip, port: ssh.port }
+}
+
+export function validateContext(env, cleanup = false) {
+  if (env.GITHUB_ACTIONS !== 'true' || env.GITHUB_REPOSITORY !== 'teslaeco/WORLDIFACT'
+    || env.GITHUB_REF !== OPERATOR_REF || env.GITHUB_EVENT_NAME !== 'push'
+    || (!cleanup && env.GITHUB_RUN_ATTEMPT !== '1')) throw Error('REVIEWED_OPERATOR_CONTEXT_REQUIRED')
+  taskName(env.GITHUB_RUN_ID)
+  if (!env.RUNPOD_API_KEY) throw Error('RUNPOD_KEY_MISSING')
+}
+
+async function command(binary, args, options = {}) {
+  const { signal, timeout = 30000, env = process.env, input, allowFailure = false } = options
+  signal?.throwIfAborted()
+  return new Promise((resolveResult, reject) => {
+    const child = spawn(binary, args, { cwd: ROOT, env, signal, stdio: ['pipe', 'pipe', 'pipe'] })
+    let stdout = '', stderr = '', oversized = false
+    const timer = setTimeout(() => child.kill('SIGKILL'), timeout)
+    const receive = (kind, bytes) => {
+      if (stdout.length + stderr.length + bytes.length > 8_000_000) { oversized = true; child.kill('SIGKILL'); return }
+      if (kind === 'out') stdout += bytes.toString(); else stderr += bytes.toString()
+    }
+    child.stdout.on('data', b => receive('out', b)); child.stderr.on('data', b => receive('err', b))
+    child.once('error', error => { clearTimeout(timer); reject(error) })
+    child.once('close', code => {
+      clearTimeout(timer)
+      if (oversized) return reject(Error('COMMAND_OUTPUT_TOO_LARGE'))
+      if (code !== 0 && !allowFailure) {
+        const error = Error('COMMAND_FAILED')
+        error.stdout = stdout; error.stderr = stderr; error.exitCode = code
+        return reject(error)
+      }
+      resolveResult({ code, stdout, stderr })
+    })
+    child.stdin.end(input)
+  })
+}
+
+function cliEnv() {
+  // Never inherit unrelated GitHub, Oracle, OpenAI or R2 secrets into CLI children.
+  return Object.fromEntries(['PATH', 'HOME', 'LANG', 'TMPDIR', 'RUNPOD_API_KEY']
+    .filter(k => process.env[k]).map(k => [k, process.env[k]]))
+}
+
+async function cli(args, options = {}) {
+  const binary = process.env.CUBE_FILM_RUNPODCTL
+  if (!binary || !binary.startsWith('/')) throw Error('PINNED_CLI_PATH_REQUIRED')
+  const result = await command(binary, args, { ...options, env: cliEnv(), allowFailure: true })
+  if (result.code !== 0) {
+    let code = 'RUNPOD_COMMAND_FAILED'
+    for (const line of result.stderr.split('\n')) {
+      try { const e = JSON.parse(line); if (/^[a-z_]{1,60}$/.test(e.code)) code = e.code } catch {}
+    }
+    // Provider messages may contain account data; only the documented code leaves this process.
+    const error = Error(code); error.providerCode = code; throw error
+  }
+  try { return JSON.parse(result.stdout) } catch { throw Error('RUNPOD_RESPONSE_NOT_JSON') }
+}
+
+async function writeReceipt(receipt) {
+  await mkdir(OUTPUT, { recursive: true })
+  await writeFile(STATE, JSON.stringify(receipt, null, 2) + '\n')
+}
+
+export async function cleanupOwned(runId, { reconcileAbsent = false, cliCall = cli, wait = delay } = {}) {
+  let pods
+  // An uncertain create can become visible after its first GET. Reconcile instead
+  // of declaring success from one empty list. Never repeat the creation itself.
+  for (let attempt = 0; attempt < (reconcileAbsent ? 13 : 1); attempt++) {
+    pods = await cliCall(['pod', 'list', '--all', '--name', taskName(runId)])
+    if (!Array.isArray(pods) || pods.length > 1) throw Error('CLEANUP_INVENTORY_AMBIGUOUS')
+    if (pods.length) break
+    if (reconcileAbsent && attempt < 12) await wait(5000)
+  }
+  if (!pods.length) return { verifiedAbsent: true, resourcesDeleted: 0, reconciledAbsent: reconcileAbsent }
+  const pod = validateOwnedPod(await cliCall(['pod', 'get', pods[0].id]), runId)
+  try { await cliCall(['pod', 'delete', pod.id], { timeout: 30000 }) }
+  catch (error) { if (error.providerCode !== 'not_found' && error.message !== 'RUNPOD_RESPONSE_NOT_JSON') throw error }
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const remaining = await cliCall(['pod', 'list', '--all', '--name', taskName(runId)])
+    if (Array.isArray(remaining) && remaining.length === 0) return { verifiedAbsent: true, resourcesDeleted: 1 }
+    await wait(2000)
+  }
+  throw Error('CLEANUP_NOT_VERIFIED')
+}
+
+async function verifyEnvelope() {
+  const marker = JSON.parse(await readFile(MARKER, 'utf8'))
+  const expected = { revision: PURPOSE, sourceSha: SOURCE_SHA, gpuCount: 1,
+    maxHourlyUsd: MAX_HOURLY_USD, maxRuntimeSeconds: MAX_RUNTIME_MS / 1000,
+    seconds: 30, width: 1920, height: 1080, fps: 30,
+    mode: 'RUN_ONCE', preserveExistingResources: true, newAstraCalls: 0 }
+  if (JSON.stringify(marker) !== JSON.stringify(expected)) throw Error('EXECUTION_ENVELOPE_REFUSED')
+  const manifest = JSON.parse(await readFile(join(RUNTIME, 'source-sha256.json'), 'utf8'))
+  const requiredPaths = ['scripts/runpod-cube-film-once.mjs',
+    'tools/cube_film/bootstrap.sh', 'tools/cube_film/prepare_xorg.py',
+    'tools/cube_film/xorg.conf.in', 'tools/cube_film/record-original-demo-gpu.mjs',
+    'tools/cube_film/install_cli.py']
+  if (Object.keys(manifest).sort().join('\n') !== requiredPaths.sort().join('\n')) throw Error('SOURCE_MANIFEST_INCOMPLETE')
+  for (const [path, hash] of Object.entries(manifest)) {
+    if (!/^(scripts\/runpod-cube-film-once\.mjs|tools\/cube_film\/[a-zA-Z0-9._-]+)$/.test(path)
+      || !/^[0-9a-f]{64}$/.test(hash)) throw Error('SOURCE_MANIFEST_REFUSED')
+    if (createHash('sha256').update(await readFile(join(ROOT, path))).digest('hex') !== hash)
+      throw Error('REVIEWED_SOURCE_HASH_MISMATCH')
+  }
+}
+
+async function recordOnce() {
+  validateContext(process.env)
+  await verifyEnvelope()
+  const runId = process.env.GITHUB_RUN_ID
+  const receipt = { revision: PURPOSE, sourceSha: SOURCE_SHA, status: 'PREFLIGHT',
+    gpuCreateCalls: 0, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
+    deadlineSeconds: MAX_RUNTIME_MS / 1000, paidAstraCalls: 0, unrelatedResourcesModified: false }
+  await writeReceipt(receipt)
+  const controller = new AbortController()
+  const onSignal = () => controller.abort(Error('FILM_INTERRUPTED'))
+  process.once('SIGTERM', onSignal); process.once('SIGINT', onSignal)
+  let scratch, creationAttempted = false, createdId, host
+  let failure
+  const started = Date.now()
+  const watchdog = setTimeout(() => controller.abort(Error('FILM_DEADLINE_REACHED')), MAX_RUNTIME_MS)
+  const { signal } = controller
+  try {
+    const before = await cli(['pod', 'list', '--all'], { signal })
+    if (!Array.isArray(before)) throw Error('POD_INVENTORY_INVALID')
+    if (before.some(p => p.name === taskName(runId))) throw Error('TASK_ALREADY_HAS_A_POD_NO_RETRY')
+    receipt.existingPodCount = before.length
+    const selected = selectGpu(await cli(['gpu', 'list', '--include-unavailable'], { signal }))
+    receipt.selectedGpu = selected.gpuId; receipt.catalogUsdPerHour = selected.securePricePerHr
+    receipt.catalogObservedAt = new Date().toISOString()
+    console.log(JSON.stringify({ status: 'GPU_SELECTED', gpu: selected.gpuId,
+      hourlyUsd: selected.securePricePerHr, maxMinutes: MAX_RUNTIME_MS / 60000 }))
+    scratch = await mkdtemp(join(tmpdir(), 'cube-film-'))
+    const key = join(scratch, 'film-key')
+    const bareEnv = { PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C.UTF-8' }
+    await command('ssh-keygen', ['-q', '-t', 'ed25519', '-N', '', '-C', 'cube-film-ephemeral', '-f', key], { env: bareEnv, signal })
+    const publicKey = (await readFile(key + '.pub', 'utf8')).trim()
+    const podEnv = { PUBLIC_KEY: publicKey, NVIDIA_DRIVER_CAPABILITIES: 'all',
+      CUBE_FILM_PURPOSE: PURPOSE, CUBE_FILM_RUN_ID: runId, CUBE_FILM_SOURCE_SHA: SOURCE_SHA }
+    // Exactly one creation call. Never retry an uncertain create response.
+    receipt.status = 'CREATING'; receipt.gpuCreateCalls = 1
+    await writeReceipt(receipt)
+    creationAttempted = true
+    const created = await cli(['pod', 'create', '--name', taskName(runId), '--image', IMAGE,
+      '--gpu-id', selected.gpuId, '--gpu-count', '1', '--cloud-type', 'SECURE',
+      '--container-disk-in-gb', '30', '--volume-in-gb', '0', '--ports', '22/tcp',
+      '--env', JSON.stringify(podEnv)], { signal, timeout: 90000 })
+    if (!/^[a-zA-Z0-9_-]{5,80}$/.test(created?.id ?? '')) throw Error('CREATE_RESPONSE_MISSING_ID')
+    const id = created.id
+    createdId = id
+    console.log('GPU_CREATED_AWAITING_GRAPHICS_RUNTIME')
+    const readyDeadline = Math.min(started + MAX_RUNTIME_MS - 5 * 60000, Date.now() + 8 * 60000)
+    let pod
+    for (;;) {
+      signal.throwIfAborted()
+      pod = validateOwnedPod(await cli(['pod', 'get', id], { signal }), runId)
+      validatePodConfiguration(pod)
+      receipt.actualUsdPerHour = validateRuntimePrice(pod)
+      if (['error', 'stopped', 'terminated'].includes(pod.runtimeStatus)) throw Error('POD_RUNTIME_FAILED')
+      try { host = sshAddress(pod) } catch { host = null }
+      if (host) {
+        const probe = await command('ssh', ['-i', key, '-p', String(host.port),
+          '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=8',
+          '-o', 'StrictHostKeyChecking=accept-new', '-o', `UserKnownHostsFile=${join(scratch, 'known_hosts')}`,
+          `root@${host.ip}`, 'true'], { signal, env: bareEnv, timeout: 10000, allowFailure: true })
+        if (probe.code === 0) break
+      }
+      if (Date.now() >= readyDeadline) throw Error('POD_SSH_READY_TIMEOUT')
+      await delay(5000, null, { signal })
+    }
+    receipt.status = 'RECORDING'; await writeReceipt(receipt)
+    console.log('GPU_SSH_CONNECTED_PREPARING_ORIGINAL_DEMO')
+    const connection = ['-i', key, '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes',
+      '-o', 'StrictHostKeyChecking=yes', '-o', `UserKnownHostsFile=${join(scratch, 'known_hosts')}`,
+      '-o', 'ConnectTimeout=15']
+    const ssh = [...connection, '-p', String(host.port), `root@${host.ip}`]
+    const remote = isIP(host.ip) === 6 ? `[${host.ip}]` : host.ip
+    await command('ssh', [...ssh, 'mkdir -p /workspace/cube-film/runtime'], { signal, env: bareEnv })
+    await command('scp', [...connection, '-P', String(host.port), '-r', RUNTIME + '/.',
+      `root@${remote}:/workspace/cube-film/runtime/`], { signal, env: bareEnv, timeout: 90000 })
+    const remaining = Math.max(60, Math.floor((started + MAX_RUNTIME_MS - Date.now() - 90000) / 1000))
+    let renderError
+    try {
+      const result = await command('ssh', [...ssh,
+        `timeout --signal=TERM --kill-after=15s ${remaining}s env CUBE_FILM_DISPOSABLE_POD=1 bash /workspace/cube-film/runtime/bootstrap.sh`],
+      { signal, env: bareEnv, timeout: remaining * 1000 + 25000 })
+      console.log(result.stdout.split('\n').filter(line => line.startsWith('CUBE_FILM_')).join('\n'))
+    } catch (error) { renderError = error }
+    // Save output before destroying this disposable container, also after a failed recorder.
+    await mkdir(join(OUTPUT, 'recordings'), { recursive: true })
+    const copied = await command('scp', [...connection, '-P', String(host.port), '-r',
+      `root@${remote}:/workspace/cube-film/recordings/.`, join(OUTPUT, 'recordings/')],
+    { env: bareEnv, timeout: 90000, allowFailure: true })
+    if (renderError) throw Error('GPU_BOOTSTRAP_OR_RECORDING_FAILED')
+    if (copied.code !== 0) throw Error('RECORDING_DOWNLOAD_FAILED')
+    const moviePath = join(OUTPUT, 'recordings', MOVIE)
+    const movieBytes = await readFile(moviePath)
+    if (movieBytes.length < 500000) throw Error('MOVIE_TOO_SMALL')
+    const probe = JSON.parse((await command('ffprobe', ['-v', 'error', '-show_streams', '-show_format',
+      '-of', 'json', moviePath], { env: bareEnv })).stdout)
+    const video = probe.streams?.find(s => s.codec_type === 'video')
+    if (!video || video.width !== 1920 || video.height !== 1080 || video.codec_name !== 'h264'
+      || Number(probe.format?.duration) < 29.5 || Number(probe.format?.duration) > 31)
+      throw Error('FINAL_VIDEO_FORMAT_REFUSED')
+    receipt.video = { filename: MOVIE, bytes: movieBytes.length,
+      sha256: createHash('sha256').update(movieBytes).digest('hex'),
+      width: video.width, height: video.height, duration: Number(probe.format.duration), fps: video.avg_frame_rate }
+    receipt.status = 'FILM_RECORDED'
+  } catch (error) {
+    failure = error
+    receipt.status = 'FAILED'
+    receipt.reason = /^[A-Z_a-z0-9]{1,100}$/.test(error.message) ? error.message : 'FILM_EXECUTION_FAILED'
+  } finally {
+    clearTimeout(watchdog)
+    if (creationAttempted) {
+      try { receipt.cleanup = await cleanupOwned(runId, { reconcileAbsent: !createdId }) }
+      catch { receipt.cleanup = { verifiedAbsent: false, reason: 'INDEPENDENT_CLEANUP_REQUIRED' }; failure ??= Error('CLEANUP_REQUIRED') }
+    } else receipt.cleanup = { verifiedAbsent: true, resourcesDeleted: 0, noCreateAttempted: true }
+    receipt.elapsedSeconds = Math.round((Date.now() - started) / 1000)
+    if (receipt.actualUsdPerHour) receipt.modeledGpuCostUsd = Number((receipt.elapsedSeconds / 3600 * receipt.actualUsdPerHour).toFixed(4))
+    receipt.costIsInvoice = false
+    await writeReceipt(receipt)
+    if (scratch) await rm(scratch, { recursive: true, force: true })
+    process.removeListener('SIGTERM', onSignal); process.removeListener('SIGINT', onSignal)
+  }
+  console.log(JSON.stringify(receipt))
+  if (failure) process.exitCode = 1
+}
+
+async function main() {
+  const mode = process.argv[2]
+  if (mode === '--cleanup') {
+    validateContext(process.env, true)
+    const result = await cleanupOwned(process.env.GITHUB_RUN_ID, { reconcileAbsent: true })
+    await mkdir(OUTPUT, { recursive: true })
+    await writeFile(join(OUTPUT, 'independent-cleanup.json'), JSON.stringify(result, null, 2) + '\n')
+    console.log(JSON.stringify({ status: 'INDEPENDENT_CLEANUP', ...result }))
+  } else if (mode === '--run') await recordOnce()
+  else if (mode === '--verify-envelope') { await verifyEnvelope(); console.log('CUBE_FILM_REVIEWED_SOURCE_OK') }
+  else throw Error('EXPLICIT_RUN_OR_CLEANUP_MODE_REQUIRED')
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch(error => { console.error(/^[A-Z_a-z0-9]{1,100}$/.test(error.message) ? error.message : 'CUBE_FILM_OPERATOR_FAILED'); process.exitCode = 1 })
+}

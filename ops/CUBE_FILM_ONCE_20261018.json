@@ -1,0 +1,14 @@
+{
+  "revision": "authentic-cube-start-demo-20261018",
+  "sourceSha": "ad46c61e27ab82a9f6471bee184e8bd4f151e9e5",
+  "gpuCount": 1,
+  "maxHourlyUsd": 1,
+  "maxRuntimeSeconds": 1200,
+  "seconds": 30,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "mode": "RUN_ONCE",
+  "preserveExistingResources": true,
+  "newAstraCalls": 0
+}

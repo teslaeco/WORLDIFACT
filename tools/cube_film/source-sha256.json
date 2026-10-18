@@ -1,0 +1,8 @@
+{
+  "scripts/runpod-cube-film-once.mjs": "d51f20b1a7db0dfa99b712068d5d02de83f6da263c9ea1eb12f6a3ed363d9a69",
+  "tools/cube_film/bootstrap.sh": "1abc51c664e134da9869b34706c02d49fa9a149f0d8689abf5491269d025b22a",
+  "tools/cube_film/prepare_xorg.py": "dc194d9bf1440b1b1c650b643b992dd18e08f8468a7fa5573b399acc36b7b72e",
+  "tools/cube_film/xorg.conf.in": "e1fde987285ffde8770eec4ddd17f934033af3164d52c2e0cbb6bd13c58ae301",
+  "tools/cube_film/record-original-demo-gpu.mjs": "bc1607ebfbe31bb155eddaa25b95b1cb7347df1458d8f999156bb47236adf547",
+  "tools/cube_film/install_cli.py": "4c175ceb40e53a7c7a88fab3e80edd5f31bcbf2dd042314d5364d300394d9229"
+}

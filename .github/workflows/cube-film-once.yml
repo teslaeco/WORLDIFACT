@@ -1,0 +1,111 @@
+name: Cube Chess — one authentic GPU film
+on:
+  push:
+    branches: ['ops/cube-film-20261018']
+    paths:
+      - .github/workflows/cube-film-once.yml
+      - tools/cube_film/**
+      - scripts/runpod-cube-film-once.mjs
+      - tests/runpod-cube-film-once.test.mjs
+      - ops/CUBE_FILM_ONCE_20261018.json
+permissions:
+  contents: read
+concurrency:
+  group: cube-authentic-film-20261018
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      activate: ${{ steps.activation.outputs.activate }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24', cache: npm}
+      - name: Verify bounded recording source and failure paths without credentials
+        run: |
+          node --check scripts/runpod-cube-film-once.mjs
+          node --check tools/cube_film/record-original-demo-gpu.mjs
+          bash -n tools/cube_film/bootstrap.sh
+          python3 -m py_compile tools/cube_film/prepare_xorg.py tools/cube_film/install_cli.py
+          node --test tests/runpod-cube-film-once.test.mjs
+          node scripts/runpod-cube-film-once.mjs --verify-envelope
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify
+      - uses: ./.github/actions/foundations
+      - run: npm run deploy:check
+      - name: Admit only the first addition of the owner-authorized task
+        id: activation
+        env:
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = 'teslaeco/WORLDIFACT'
+          test "$GITHUB_REF" = 'refs/heads/ops/cube-film-20261018'
+          if test "$RUN_ATTEMPT" = '1' && test "$(git diff --name-status HEAD^ HEAD -- ops/CUBE_FILM_ONCE_20261018.json)" = $'A\tops/CUBE_FILM_ONCE_20261018.json'; then
+            echo 'activate=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'activate=false' >> "$GITHUB_OUTPUT"
+            echo 'Source review only: this push does not authorize another rental.'
+          fi
+  record:
+    needs: review
+    if: needs.review.outputs.activate == 'true'
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Verify frozen source before resolving the provider credential
+        run: |
+          printf '%s  tools/cube_film/source-sha256.json\n' 'e878425b0185143fb569e142b2301aa52f9979fb80ba9720ba29df40381742a1' | sha256sum -c -
+          node scripts/runpod-cube-film-once.mjs --verify-envelope
+          python3 tools/cube_film/install_cli.py
+      - name: Install local output validator
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Record one original demo on one disposable NVIDIA GPU
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node scripts/runpod-cube-film-once.mjs --run
+      - name: Preserve verified film and sanitized diagnostic receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: Cube-Chess-Original-GPU-Film-${{ github.run_id }}
+          path: cube-film-output/
+          if-no-files-found: warn
+          retention-days: 30
+  cleanup:
+    needs: [review, record]
+    if: always() && needs.review.outputs.activate == 'true'
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Verify identical cleanup code
+        run: |
+          printf '%s  tools/cube_film/source-sha256.json\n' 'e878425b0185143fb569e142b2301aa52f9979fb80ba9720ba29df40381742a1' | sha256sum -c -
+          node scripts/runpod-cube-film-once.mjs --verify-envelope
+          python3 tools/cube_film/install_cli.py
+      - name: Independently reconcile and terminate only this task's pod
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node scripts/runpod-cube-film-once.mjs --cleanup
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: Cube-Chess-GPU-Cleanup-${{ github.run_id }}
+          path: cube-film-output/independent-cleanup.json
+          if-no-files-found: warn
+          retention-days: 30
