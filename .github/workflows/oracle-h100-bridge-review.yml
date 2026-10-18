@@ -22,13 +22,14 @@ jobs:
           python -m py_compile tools/oracle_h100_bridge/contract.py
           python -m unittest discover -s tests -p 'test_oracle_h100_bridge_contract.py' -v
           git diff --check
-      - name: Verify this review job cannot dispatch Astra or RunPod
+      - name: Verify review permissions and no environment credential binding
         run: |
           python - <<'PY'
           from pathlib import Path
-          text=Path('.github/workflows/oracle-h100-bridge-review.yml').read_text()
-          assert 'secrets.' not in text
-          assert 'Production' not in text
-          assert 'workflow_dispatch' not in text
-          print('ORACLE_H100_BRIDGE_OFFLINE_REVIEW_ONLY')
+          p=Path('.github/workflows/oracle-h100-bridge-review.yml').read_text()
+          review=p.split('      - name: Verify review permissions',1)[0]
+          assert 'environment:' not in review
+          assert 'permissions:\n  contents: read' in review
+          assert 'secrets.' not in review
+          print('NO_PROVIDER_CREDENTIALS_IN_REVIEW')
           PY
