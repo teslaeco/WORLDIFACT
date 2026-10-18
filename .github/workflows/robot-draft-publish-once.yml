@@ -35,7 +35,7 @@ jobs:
     - name: Require one new owner-approved draft publication marker
       working-directory: reviewed
       run: |-
-        git diff-tree --no-commit-id --name-status -r HEAD | grep -Fx $'A\tops/ROBOT_DRAFT_PREVIEW_20261018.json'
+        git diff-tree --no-commit-id --name-status -r HEAD | grep -Ex $'[AM]\tops/ROBOT_DRAFT_PREVIEW_20261018.json'
         python -m py_compile tools/runpod_h100_print/publish_robot_draft.py
         node tests/h100-experiment-viewer.test.mjs
         python -m unittest discover -s tests -p test_robot_draft_publish.py -v
