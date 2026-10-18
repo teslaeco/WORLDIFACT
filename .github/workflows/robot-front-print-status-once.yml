@@ -1,3 +1,4 @@
+# Observe native inference/export after verified H100 startup.
 name: Observe existing native-front checkpoints without dispatch
 permissions:
   contents: read
