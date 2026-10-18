@@ -139,7 +139,7 @@ async function installObservations(page) {
     function reset(phase) {
       previousPositions = new Map();
       observations = {
-        phase, startedAt: performance.now(), frameTimes: [], levelsSeen: [],
+        phase, startedAt: performance.now(), frameTimes: [], levelsSeen: [], introFirstFrames: [],
         moves: [], animationFrames: 0, animatedMeshChanges: 0,
         minCameraY: Infinity, minElevationDegrees: Infinity,
         maxElevationDegrees: -Infinity, minAzimuth: Infinity, maxAzimuth: -Infinity,
@@ -194,7 +194,13 @@ async function installObservations(page) {
       observations.frameTimes.push(now);
       if (document.hidden) observations.hiddenFrames += 1;
       const level = renderer.demoIntroLevel;
-      if (level != null && !observations.levelsSeen.includes(level)) observations.levelsSeen.push(level);
+      if (level != null && renderer.boardRenderer.activeLevel === level && !observations.levelsSeen.includes(level)) {
+        observations.levelsSeen.push(level);
+        observations.introFirstFrames.push({
+          level, boardLevel: renderer.boardRenderer.activeLevel,
+          atSeconds: (now - observations.startedAt) / 1000,
+        });
+      }
       if (renderer.pieceRenderer.animations.size) observations.animationFrames += 1;
       let meshMoved = false;
       for (const [id, object] of renderer.pieceRenderer.pieces) {
@@ -220,15 +226,28 @@ async function installObservations(page) {
     window.__cubeGpuRecording = {
       reset,
       restart(phase) {
-        reset(phase);
-        app.attractMode.start();
-        // Use the same action as the menu's Close button, so its large modal
-        // does not cover the demonstration. Keep the original game HUD.
-        app.renderer.closeMenu();
-        camera.fitBoard(true);
-        previousYaw = 0;
-        previousZoom = 1;
-        cameraStartedAt = performance.now();
+        return new Promise((resolveRestart, rejectRestart) => {
+          requestAnimationFrame(() => {
+            try {
+              reset(phase);
+              app.attractMode.start();
+              // Use the same action as the menu's Close button, so its large
+              // modal does not cover the demo. Keep the original game HUD.
+              app.renderer.closeMenu();
+              camera.fitBoard(true);
+              previousYaw = 0;
+              previousZoom = 1;
+              cameraStartedAt = performance.now();
+              // Submit the actual initial scene in this paint opportunity.
+              // Otherwise the native 280ms timer can advance to level1 before
+              // the first render after a restart. Observe the draw normally;
+              // never seed an unrendered level into the intro evidence.
+              camera.update();
+              scene.render(camera.camera);
+              resolveRestart();
+            } catch (error) { rejectRestart(error); }
+          });
+        });
       },
       snapshot() {
         const { frameTimes, ...result } = observations;
@@ -260,7 +279,7 @@ function checkTelemetry(telemetry, phase) {
   ensure(telemetry.moves.length >= (phase === "capture" ? 12 : 3), `${phase}: original legal moves did not advance (${telemetry.moves.length})`);
   ensure(telemetry.animationFrames >= (phase === "capture" ? 100 : 25), `${phase}: piece animations did not advance`);
   ensure(telemetry.animatedMeshChanges >= (phase === "capture" ? 100 : 25), `${phase}: rendered piece positions were frozen`);
-  ensure(telemetry.levelsSeen.length === 8, `${phase}: eight-level intro incomplete: ${telemetry.levelsSeen.join(",")}`);
+  ensure(telemetry.levelsSeen.join(",") === "0,1,2,3,4,5,6,7", `${phase}: eight-level intro incomplete: ${telemetry.levelsSeen.join(",")}`);
   ensure(telemetry.minCameraY >= 9.54 && telemetry.minElevationDegrees > 0, `${phase}: camera went below a board plane`);
 }
 
@@ -438,8 +457,8 @@ async function main() {
   await page.evaluate(() => window.__cubeGpuRecording.restart("preflight"));
   await page.waitForTimeout(8500);
   metadata.preflight = await readTelemetry(page);
-  checkTelemetry(metadata.preflight, "preflight");
   await page.screenshot({ path: join(outputDir, "preflight.png") });
+  checkTelemetry(metadata.preflight, "preflight");
   console.log(`Preflight passed: ${metadata.preflight.renderedFps.toFixed(1)} rendered FPS, ${metadata.preflight.moves.length} legal moves, all eight intro levels.`);
   if (preflightOnly) { metadata.status = "preflight_passed"; return; }
 

@@ -173,6 +173,31 @@ all live GLX/WebGL checks remain mandatory. The known successful graphics run
 used 595.91.07. The continuation retains 600 seconds, all previous task-absence
 checks, and the unchanged fullscreen, original-model and gameplay gates.
 
+The seventh execution, run `39160338574` at commit
+`b91e08109b86997af605ae7735d90c977f31462c`, selected an RTX 4090 in `EU-CZ-1`
+and independently verified NVIDIA 610.57.04. GLX, Openbox and native fullscreen
+all passed. The original 32 models rendered at 52.6 FPS with four engine-verified
+legal moves, 130 animation frames and no hidden frames or lost WebGL context.
+The preflight stopped because the rendered-level observer recorded intro
+levels 1 through 7, missing level 0. No candidate movie was captured or promoted.
+The controller deleted the Pod after 184 seconds at USD 0.89/hour, and the
+independent cleanup log at 19:55:07 UTC confirmed sustained absence. The next
+continuation retains 480 seconds and the same driver, fullscreen and gameplay
+requirements while correcting synchronization of the original intro's first
+rendered level.
+The original startup sets level 0 once, while its 280 ms interval subsequently
+emits levels 1 through 7. The recorder now starts that unchanged native sequence
+inside a browser animation-frame callback and submits its real initial scene
+render there. Observations require a real render with matching board/intro
+levels, and the gate requires the exact ordered sequence 0 through 7. Nothing
+is inserted into telemetry without a draw. A focused offline regression with
+the actual native controller and observed render stub reproduced the old
+missing-zero result, verified the corrected sequence and unchanged native
+timers, and still rejected a deliberately omitted middle level. This verifies
+scheduling; the next live run must verify the footage. The seventh-run data
+does not retain precise first-frame timing, so that scheduling gap is the
+reproduced explanation, not a directly measured delay from that Pod.
+
 Final capture and visual review remain pending. A successful film
 is saved only after its actual GPU, legal movement and decoded video checks pass.
 
