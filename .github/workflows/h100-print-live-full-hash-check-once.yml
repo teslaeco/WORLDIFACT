@@ -1,0 +1,32 @@
+name: Verify published H100 original 8K hashes without deployment
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/h100-print-live-full-hash-check-once.yml'
+      - 'tools/runpod_h100_print/verify_live_game_8k.py'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/h100-print-live-full-hash-check-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-public-full-hash-20261018
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - run: python -m py_compile tools/runpod_h100_print/verify_live_game_8k.py
+  verify-public:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - name: Verify actual public GAME 8K and all original render SHA256 hashes
+        run: python tools/runpod_h100_print/verify_live_game_8k.py
