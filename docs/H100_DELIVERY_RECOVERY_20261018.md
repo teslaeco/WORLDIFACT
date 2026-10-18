@@ -28,3 +28,16 @@ The ciphertext is RSA-OAEP-SHA256 key-wrapped AES-256-GCM with authenticated per
 No additional paid GPU/Astra work is required to recover the result. Historical conservative Astra model cost was **$1.05753**, not an invoice. Any cloud read/egress fees or future Production-scope transfer/deployment must be separately considered. Never re-run a paid dispatch after an ambiguous result.
 
 Status: **GAME GENERATED / CIPHERTEXT RECOVERED / PRIVATE DECRYPTION BLOCKED / MAKE REFUSED / PUBLICATION NOT VERIFIED**.
+
+## 2026-10-18 follow-up: owner-only new-key readback prepared
+
+Draft [PR #349](https://github.com/teslaeco/WORLDIFACT/pull/349) now stages the exact alternative above:
+- One fixed read-only R2 GET each for the source-bound GAME GLB and eight real PBR/clay renders.
+- Nine SHA-256/byte-size predicates bound to the previously verified sealed collector's manifest. The GAME reports 88.8514 × 200.0000 × 52.1473 mm digital bounds.
+- A new RSA-3072 public recipient and per-file authenticated AES-256-GCM ciphertext. No prior private key is assumed or copied.
+- No RunPod API key, OpenAI API key, inference, GPU creation, database write, customer action, quote submission, public model or deployment.
+- Pull-request review [check 39108430564](https://github.com/teslaeco/WORLDIFACT/actions/runs/39108430564) passed without Production secrets. The Production-scoped readback remains blocked until a separately approved merge.
+- New owner private key must be backed up **privately outside the repository and its logs** before the approved transfer. The PR includes **only the public key**. The private key generated for this staged recipient is held outside GitHub in the owner's conversation artifacts.
+- [Quote preflight](H100_SUPPLIER_QUOTE_TEST_20261018.md) targets one 200 mm PLA/FDM robot. JLC3DP and Sculpteo require exact production geometry for a model-specific price. No quote, upload or supplier approval is claimed.
+
+The old eight ciphertext chunks cannot be decrypted with the new key. The new workflow **re-reads** the nine original private files rather than changing, overwriting or relabeling those original archives. A successful readback is not MAKE approval.
