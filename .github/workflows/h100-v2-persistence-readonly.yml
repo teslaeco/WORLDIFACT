@@ -1,0 +1,55 @@
+name: H100 V2 source and durable persistence verification (no paid requests)
+on:
+  pull_request:
+    paths:
+      - 'ops/H100_ROBOT_V2_OWNER_REFERENCE_20261018.json'
+      - 'tools/runpod_h100_print/persistence_gate.py'
+      - 'tools/runpod_h100_print/preflight_v2_readonly.py'
+      - 'tests/test_h100_persistence_gate.py'
+      - 'tests/test_h100_v2_readonly.py'
+      - '.github/workflows/h100-v2-persistence-readonly.yml'
+  push:
+    branches: [main]
+    paths: ['ops/H100_ROBOT_V2_OWNER_REFERENCE_20261018.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-v2-readonly-identity
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+      - name: Validate exact updated source manifest and durable GET/checkpoint rules
+        run: |
+          python -m unittest discover -s tests -p 'test_h100_persistence_gate.py' -v
+          python -m unittest discover -s tests -p 'test_h100_v2_readonly.py' -v
+          python -m py_compile tools/runpod_h100_print/persistence_gate.py tools/runpod_h100_print/preflight_v2_readonly.py
+          git diff --check
+  verify-auth:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r tools/runpod_worker/requirements.txt boto3==1.43.66 cryptography==50.0.2
+      - name: Verify ONLY required secret presence, H100 catalogue, RunPod inventory and previous R2 GAME
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python tools/runpod_h100_print/preflight_v2_readonly.py
