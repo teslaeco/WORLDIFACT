@@ -7,6 +7,8 @@ import json
 import math
 import struct
 import sys
+import shutil
+import subprocess
 from pathlib import Path
 from PIL import Image
 import trimesh
@@ -66,6 +68,39 @@ def inspect_glb(path, spec):
     require(spec['nodes'].issubset(nodes), 'REQUIRED_3D_COMPONENTS_MISSING')
     return {'meshCount': len(meshes), 'triangleCount': faces, 'depthRatio': round(float(min(extents) / max(extents)), 4)}
 
+
+def validate_blender_container(blender):
+    """Accept native Blender and fully valid Blender Zstandard-compressed files.
+
+    A zstd magic number alone is not evidence of a usable project. Production
+    Blender 4.3 compressed .blend files start with zstd bytes, not BLENDER.
+    """
+    require(blender.is_file() and not blender.is_symlink()
+            and 1000 < blender.stat().st_size <= MAX_GLB_BYTES,
+            'EDITABLE_BLEND_FORMAT_REQUIRED')
+    with blender.open('rb') as stream:
+        header = stream.read(16)
+    if header.startswith(b'BLENDER'):
+        return 'NATIVE_BLEND'
+    require(header[:4] == b'\\x28\\xb5\\x2f\\xfd',
+            'EDITABLE_BLEND_FORMAT_REQUIRED')
+    require(shutil.which('zstd') is not None, 'ZSTD_VERIFIER_MISSING')
+    try:
+        test = subprocess.run(['zstd', '-q', '-t', str(blender)],
+                              timeout=65, stdout=subprocess.DEVNULL,
+                              stderr=subprocess.DEVNULL, check=False)
+        require(test.returncode == 0, 'EDITABLE_BLEND_FORMAT_REQUIRED')
+        proc = subprocess.Popen(['zstd', '-q', '-dc', str(blender)],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        decompressed_header = proc.stdout.read(16)
+        proc.terminate()
+        proc.wait(timeout=5)
+    except (OSError, subprocess.TimeoutExpired):
+        raise Rejected('EDITABLE_BLEND_FORMAT_REQUIRED') from None
+    require(decompressed_header.startswith(b'BLENDER'),
+            'EDITABLE_BLEND_FORMAT_REQUIRED')
+    return 'ZSTD_COMPRESSED_NATIVE_BLEND'
+
 def inspect_folder(folder, trial):
     require(trial in TRIALS, 'UNKNOWN_TRIAL')
     require(folder.is_dir() and not folder.is_symlink(), 'RESULT_FOLDER_MISSING')
@@ -91,9 +126,7 @@ def inspect_folder(folder, trial):
     require(original.is_file() and qa.get('sourceSha256') == hashlib.sha256(original.read_bytes()).hexdigest(),
             'SOURCE_GLB_HASH_MISMATCH')
     blender = inside('outputs/source.blend')
-    require(blender.is_file() and blender.stat().st_size > 1000, 'EDITABLE_BLEND_FORMAT_REQUIRED')
-    with blender.open('rb') as stream:
-        require(stream.read(7) == b'BLENDER', 'EDITABLE_BLEND_FORMAT_REQUIRED')
+    validate_blender_container(blender)
     hashes = set()
     for view in VIEWS:
         pic = inside(f'outputs/{view}.png')
