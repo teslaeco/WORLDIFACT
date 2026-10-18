@@ -1,4 +1,4 @@
-# Observe native inference/export after verified H100 startup.
+# Observe separate surface and Blender export after durable original GLB.
 name: Observe existing native-front checkpoints without dispatch
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       run: "python - <<'PY'\nimport json,sys\nfrom pathlib import Path\nsys.path.insert(0,'tools/runpod_worker')\n\
         from storage import S3Store\nspec=json.loads(Path('ops/ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json').read_bytes())\n\
         p=f\"jobs/{spec['scope']}/{spec['jobId']}/\"\nstore=S3Store.from_env()\nnames=['operator-provider-job.json','claim.json','checkpoints/raw/gpu.json.json',\n\
-        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','operator-cleanup.json','result.json','failure.json']\n\
+        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','checkpoints/outputs/game.glb.json','checkpoints/outputs/print-qa.json.json','checkpoints/outputs/pbr_front.png.json','operator-cleanup.json','result.json','failure.json']\n\
         report={'jobId':spec['jobId'],'readOnly':True,'receipts':{}}\nfor name in names:\n    raw=store.read(p+name,262144)\n\
         \    if raw is None:\n        report['receipts'][name]={'present':False};continue\n    value=json.loads(raw)\n\
         \    report['receipts'][name]={'present':True,**{k:value[k] for k in\n        ['endpointId','providerId','state','stage','failure','artifact']\
@@ -50,7 +50,7 @@ jobs:
       run: "python - <<'PY'\nimport json,sys\nfrom pathlib import Path\nsys.path.insert(0,'tools/runpod_worker')\n\
         from storage import S3Store\nspec=json.loads(Path('ops/ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json').read_bytes())\n\
         p=f\"jobs/{spec['scope']}/{spec['jobId']}/\"\nstore=S3Store.from_env()\nnames=['operator-provider-job.json','claim.json','checkpoints/raw/gpu.json.json',\n\
-        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','operator-cleanup.json','result.json','failure.json']\n\
+        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','checkpoints/outputs/game.glb.json','checkpoints/outputs/print-qa.json.json','checkpoints/outputs/pbr_front.png.json','operator-cleanup.json','result.json','failure.json']\n\
         report={'jobId':spec['jobId'],'readOnly':True,'receipts':{}}\nfor name in names:\n    raw=store.read(p+name,262144)\n\
         \    if raw is None:\n        report['receipts'][name]={'present':False};continue\n    value=json.loads(raw)\n\
         \    report['receipts'][name]={'present':True,**{k:value[k] for k in\n        ['endpointId','providerId','state','stage','failure','artifact']\
@@ -74,7 +74,7 @@ jobs:
       run: "python - <<'PY'\nimport json,sys\nfrom pathlib import Path\nsys.path.insert(0,'tools/runpod_worker')\n\
         from storage import S3Store\nspec=json.loads(Path('ops/ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json').read_bytes())\n\
         p=f\"jobs/{spec['scope']}/{spec['jobId']}/\"\nstore=S3Store.from_env()\nnames=['operator-provider-job.json','claim.json','checkpoints/raw/gpu.json.json',\n\
-        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','operator-cleanup.json','result.json','failure.json']\n\
+        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','checkpoints/outputs/game.glb.json','checkpoints/outputs/print-qa.json.json','checkpoints/outputs/pbr_front.png.json','operator-cleanup.json','result.json','failure.json']\n\
         report={'jobId':spec['jobId'],'readOnly':True,'receipts':{}}\nfor name in names:\n    raw=store.read(p+name,262144)\n\
         \    if raw is None:\n        report['receipts'][name]={'present':False};continue\n    value=json.loads(raw)\n\
         \    report['receipts'][name]={'present':True,**{k:value[k] for k in\n        ['endpointId','providerId','state','stage','failure','artifact']\
@@ -98,7 +98,7 @@ jobs:
       run: "python - <<'PY'\nimport json,sys\nfrom pathlib import Path\nsys.path.insert(0,'tools/runpod_worker')\n\
         from storage import S3Store\nspec=json.loads(Path('ops/ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json').read_bytes())\n\
         p=f\"jobs/{spec['scope']}/{spec['jobId']}/\"\nstore=S3Store.from_env()\nnames=['operator-provider-job.json','claim.json','checkpoints/raw/gpu.json.json',\n\
-        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','operator-cleanup.json','result.json','failure.json']\n\
+        \       'checkpoints/raw/decoder.npz.json','checkpoints/raw/engine.json.json',\n       'checkpoints/raw/original.glb.json','checkpoints/raw/surface.glb.json','checkpoints/outputs/game.glb.json','checkpoints/outputs/print-qa.json.json','checkpoints/outputs/pbr_front.png.json','operator-cleanup.json','result.json','failure.json']\n\
         report={'jobId':spec['jobId'],'readOnly':True,'receipts':{}}\nfor name in names:\n    raw=store.read(p+name,262144)\n\
         \    if raw is None:\n        report['receipts'][name]={'present':False};continue\n    value=json.loads(raw)\n\
         \    report['receipts'][name]={'present':True,**{k:value[k] for k in\n        ['endpointId','providerId','state','stage','failure','artifact']\
