@@ -1,0 +1,34 @@
+name: Diagnose live H100 site response safely
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/h100-public-status-20261018.yml']
+permissions:
+  contents: read
+jobs:
+  get-public:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Public GET status and expected hash checks, no credentials
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.error, hashlib, json, time
+          base='https://worldifact.xodobrox.workers.dev'
+          for path in ('/','/models/','/h100-print-experiment/','/h100-print-experiment/manifest.json',
+                        '/h100-print-experiment/experiment-viewer.js'):
+              start=time.monotonic()
+              try:
+                  req=urllib.request.Request(base+path,headers={'Accept-Encoding':'identity','Cache-Control':'no-cache'})
+                  with urllib.request.urlopen(req,timeout=18) as rsp:
+                      data=rsp.read(70000)
+                      print(json.dumps({'path':path,'status':rsp.status,'finalExact':rsp.geturl()==base+path,
+                                        'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),
+                                        'elapsedMs':int((time.monotonic()-start)*1000)}),flush=True)
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'path':path,'httpError':e.code,'elapsedMs':int((time.monotonic()-start)*1000)}),flush=True)
+              except Exception as e:
+                  print(json.dumps({'path':path,'error':type(e).__name__,
+                                    'elapsedMs':int((time.monotonic()-start)*1000)}),flush=True)
+          PY
