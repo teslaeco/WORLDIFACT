@@ -1,0 +1,12 @@
+{
+  "id": "overnight-decoder-remesh-20261019-v1",
+  "jobId": "7ad7715c-b67b-488d-a264-c6af91a7367d",
+  "specSha256": "4140e287beff0640f91a9a63f203dfa787a673884df7c640b32b59d89d411520",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:33b8bd8e2ef8c8e014d03b23e4c4729fd6e5f43001c13fea31004bce6f3b4822",
+  "imageSourceCommit": "d2b2576da59cfd2cb3c8061658bdbcea610437b8",
+  "buildRunId": "39174716661",
+  "imageReceiptSha256": "3dccf9d65bc4b6f3863d7e283ac9dde0a24169d6a1b81f26334352869c4290e8",
+  "expiresAtUnix": 1792378800,
+  "authorization": "Owner-authorized paid overnight FDM improvement; one saved-decoder comparison, no automatic retry.",
+  "createdAtUtc": "2026-10-18T23:12:52.638412+00:00"
+}
