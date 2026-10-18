@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "operation": "GET_FULL_HASH_ONLY",
+  "sourceSha256": "4aeae715881d51b3df297a5e54b47aaa318b1ecc54bed986cd9322c08921965e",
+  "sourceBytes": 10552952,
+  "gpuAuthorized": false,
+  "paidProviderAuthorized": false,
+  "productionDeployAuthorized": false
+}
