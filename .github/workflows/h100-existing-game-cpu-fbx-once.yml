@@ -52,7 +52,7 @@ jobs:
         timeout-minutes: 8
         run: |
           sudo apt-get update -qq
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender >/dev/null
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender python3-numpy >/dev/null
           blender --version | head -1
       - name: Import original 925468 triangle GLB, export FBX and reimport to prove geometry/scale
         timeout-minutes: 17
