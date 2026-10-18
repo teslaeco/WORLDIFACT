@@ -8,7 +8,8 @@ model fails reference fidelity and MAKE is REFUSED. At the owner's subsequent ex
 request, the rejected draft was published for inspection at
 https://worldifact.xodobrox.workers.dev/robot-four-view-v1/ .
 This is not visual or manufacturing acceptance. A separately authorized native-front
-print reconstruction is tracked by ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json.
+print reconstruction has completed and is published separately; see
+[actual native-front result and CPU manufacturing derivative](ROBOT_FRONT_PRINT_RESULT_20261018.md).
 Raw-decoder readback confirms the color and topology defects already precede export.
 No validated geometry-preserving correction is available.
 See [completed result and evidence](ROBOT_FOUR_VIEW_RESULT_20261018.md).
