@@ -1,0 +1,32 @@
+name: Diagnose public H100 8K files by GET only
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/h100-print-live-get-probe-once.yml'
+      - 'tools/runpod_h100_print/probe_live_assets.py'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/h100-print-live-get-probe-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-live-get-probe
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - run: python -m py_compile tools/runpod_h100_print/probe_live_assets.py
+  probe:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - name: Inspect published H100 manifest and all first asset bytes without Cloudflare credentials
+        run: python tools/runpod_h100_print/probe_live_assets.py
