@@ -94,3 +94,21 @@ Visible silhouette agreement improves, but per-section convex cores flatten
 some armor recesses. A separate recessed-core prototype is being compared;
 no exterior-fidelity or physical-print approval has been granted. These local
 control hashes must not be substituted for yet-unmeasured remote CPU outputs.
+
+## Checkpoint: 2026-10-18 23:31 UTC
+
+Root is actively coordinating work; scheduled observers must not edit, dispatch
+or deploy concurrently. Paid run 39175914342 remains in progress; CPU evidence
+run 39176502296 is executing robot-core-detail-200 and robot-core-strong-240.
+Only one paid request has passed admission. A GET-only observer is bound to that
+exact paid run, job, image and scope. It cannot read model bytes, mutate storage,
+or submit provider work. Cleanup is accepted only from the matching current-run
+receipt; the earlier admission's absence receipt is explicitly excluded.
+
+The independent old G-code audit confirms missing model extrusion in the hollow
+body cores. Recess-preserving prototypes are still intermediate: the 0.9 mm
+variant has a failed right-wrist material probe and a tiny detached foot fragment;
+the 1.5 mm variant has additional wrist failures. They are not approved or
+substituted for the immutable CPU control variants. Gallery publication is
+prepared but awaits actual new model/render/slicer evidence. Existing live pages
+and original assets remain preserved.

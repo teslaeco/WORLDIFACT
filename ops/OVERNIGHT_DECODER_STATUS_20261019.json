@@ -1,0 +1,9 @@
+{
+  "id": "overnight-decoder-status-20261019",
+  "expectedRunId": "39175914342",
+  "jobId": "7ad7715c-b67b-488d-a264-c6af91a7367d",
+  "scope": "4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045",
+  "specSha256": "4140e287beff0640f91a9a63f203dfa787a673884df7c640b32b59d89d411520",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:33b8bd8e2ef8c8e014d03b23e4c4729fd6e5f43001c13fea31004bce6f3b4822",
+  "readOnly": true
+}

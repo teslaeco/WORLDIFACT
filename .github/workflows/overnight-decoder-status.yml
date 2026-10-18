@@ -1,0 +1,50 @@
+name: Observe the exact running overnight decoder job without mutations
+on:
+  push:
+    branches: [codex/robot-four-view-adapter]
+    paths: ['ops/OVERNIGHT_DECODER_STATUS_20261019.json']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  observe:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/codex/robot-four-view-adapter' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Require first addition and verify the GET-only observer before credentials
+        run: |
+          python - <<'PY'
+          import subprocess
+          changes=subprocess.check_output(['git','diff-tree','--no-commit-id','--name-status','-r','HEAD'],text=True).splitlines()
+          assert changes.count('A\tops/OVERNIGHT_DECODER_STATUS_20261019.json')==1
+          PY
+          python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+          python -m unittest tools.print_ops.test_status_remesh -v
+      - name: Read the exact already-submitted GitHub run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/teslaeco/WORLDIFACT/actions/runs/39175914342 > "$RUNNER_TEMP/observed-remesh-run.json"
+          python tools/print_ops/status_remesh.py --workflow-run "$RUNNER_TEMP/observed-remesh-run.json" --validate-only
+      - name: GET only exact private checkpoints and the owned endpoint status
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python tools/print_ops/status_remesh.py --workflow-run "$RUNNER_TEMP/observed-remesh-run.json" --output "$RUNNER_TEMP/overnight-decoder-status.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: overnight-decoder-status-${{ github.run_id }}
+          path: ${{ runner.temp }}/overnight-decoder-status.json
+          retention-days: 7
+          if-no-files-found: warn
