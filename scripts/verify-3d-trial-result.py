@@ -76,11 +76,12 @@ def validate_blender_container(blender):
     Blender 4.3 compressed .blend files start with zstd bytes, not BLENDER.
     """
     require(blender.is_file() and not blender.is_symlink()
-            and 1000 < blender.stat().st_size <= MAX_GLB_BYTES,
+            and 32 < blender.stat().st_size <= MAX_GLB_BYTES,
             'EDITABLE_BLEND_FORMAT_REQUIRED')
     with blender.open('rb') as stream:
         header = stream.read(16)
     if header.startswith(b'BLENDER'):
+        require(blender.stat().st_size > 1000, 'EDITABLE_BLEND_FORMAT_REQUIRED')
         return 'NATIVE_BLEND'
     require(header[:4] == bytes.fromhex('28b52ffd'),
             'EDITABLE_BLEND_FORMAT_REQUIRED')
