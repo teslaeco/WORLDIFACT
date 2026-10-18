@@ -82,7 +82,7 @@ def validate_blender_container(blender):
         header = stream.read(16)
     if header.startswith(b'BLENDER'):
         return 'NATIVE_BLEND'
-    require(header[:4] == b'\\x28\\xb5\\x2f\\xfd',
+    require(header[:4] == bytes.fromhex('28b52ffd'),
             'EDITABLE_BLEND_FORMAT_REQUIRED')
     require(shutil.which('zstd') is not None, 'ZSTD_VERIFIER_MISSING')
     try:
