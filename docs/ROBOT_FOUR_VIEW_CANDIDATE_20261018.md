@@ -4,7 +4,11 @@ Status: **GPU EXPERIMENT COMPLETED; VISUAL FIDELITY AND MAKE REJECTED.**
 The owner authorized paid generation and WORLDIFACT publication on 2026-10-18.
 One paid qualification completed with verified cleanup and durable original outputs.
 Actual review found 963,222 exported triangles and two 8192×8192 atlases, but the
-model fails reference fidelity and MAKE is REFUSED. No new preview was published.
+model fails reference fidelity and MAKE is REFUSED. At the owner's subsequent explicit
+request, the rejected draft was published for inspection at
+https://worldifact.xodobrox.workers.dev/robot-four-view-v1/ .
+This is not visual or manufacturing acceptance. A separately authorized native-front
+print reconstruction is tracked by ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json.
 Raw-decoder readback confirms the color and topology defects already precede export.
 No validated geometry-preserving correction is available.
 See [completed result and evidence](ROBOT_FOUR_VIEW_RESULT_20261018.md).

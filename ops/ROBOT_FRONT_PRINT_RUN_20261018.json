@@ -1,0 +1,11 @@
+{
+  "id": "robot-front-print-20261018-v2",
+  "jobId": "d64ab0c5-d386-4ac4-8171-18d5b4d13d48",
+  "specSha256": "9e62b05eaf9261cb415655bd4b01011fb8bc29401421d2d2a6a8ad586cd565b9",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:a5c7021a06f8d9f5b3a7137722612e17f70a9ad1498e6db5d67202f841e53e49",
+  "imageSourceCommit": "97085f1440142c626665347b3f10faa8a0d045ee",
+  "buildRunId": "39166311212",
+  "imageReceiptSha256": "815690613fbf14ab889f8f5503a1fa9a057265e17c7702733118eef3a7f2e1b7",
+  "expiresAtUnix": 1792365278,
+  "recipientPublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAodQkH1z67QE++sntbAfl\neuo/C3RWthsx/xf49T1fIkmgqFzc5qTe/taNgMOU1OAr6SldQMG7ISHIpSbR0Byt\nsLDE0z3n9AOoL5KEreGbLh0dCXQzG8fk8bIF0lE6svlQd0PIBsFZ384uSlIDngNv\nPaLtN+V2W7R9E2omK1uU2dsQ5F4MX7YOGmf2dEDJh7nLq6o3BYTS5SKvjiI9CsQs\n/xAnx8duSQhqeN23WTBILG2ynRcSYMGEZaZGZ+L31fzNHEeOtHPzeKVWxDJIbKuJ\nt7tDCXN8xKz1JFtvytqT4jz5VI30dMMPgysK0K4vOlBW2sNr01wRQsggj+Tynf7C\noYIfAwCRXxpc5PWieb2MsQjoMxrQf7N+PISwzHhzJpdNYXmirojLvD6fsSK+LTpz\nPBMLJxcqMfrOyx1gTZ+eWMCaS5EAlhNEB2kx+9+Bz76fkEYMb1RdSUmJDuzDW5f8\nMbbbs3FlOelyknd+6GxhNgi8Vt18+i8IlK1rO1wrdld/AgMBAAE=\n-----END PUBLIC KEY-----\n"
+}
