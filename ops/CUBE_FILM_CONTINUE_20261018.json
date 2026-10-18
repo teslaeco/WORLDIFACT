@@ -1,0 +1,15 @@
+{
+  "revision": "authentic-cube-start-demo-20261018",
+  "previousRunId": "39153473216",
+  "previousCommit": "cd5e288f443e6387d6707b292f9f161bd8c542cc",
+  "previousStatus": "FAILED",
+  "previousReason": "POD_CONFIGURATION_REFUSED",
+  "previousElapsedSeconds": 5,
+  "previousCleanupVerified": true,
+  "sourceSha": "ad46c61e27ab82a9f6471bee184e8bd4f151e9e5",
+  "gpuCount": 1,
+  "maxHourlyUsd": 1,
+  "maxRuntimeSeconds": 1190,
+  "podLocalVolumeGb": 5,
+  "mode": "CONTINUE_SAME_FILM_ONCE"
+}

@@ -8,6 +8,7 @@ on:
       - scripts/runpod-cube-film-once.mjs
       - tests/runpod-cube-film-once.test.mjs
       - ops/CUBE_FILM_ONCE_20261018.json
+      - ops/CUBE_FILM_CONTINUE_20261018.json
 permissions:
   contents: read
 concurrency:
@@ -32,11 +33,12 @@ jobs:
           python3 -m py_compile tools/cube_film/prepare_xorg.py tools/cube_film/install_cli.py
           node --test tests/runpod-cube-film-once.test.mjs
           node scripts/runpod-cube-film-once.mjs --verify-envelope
+          node scripts/runpod-cube-film-once.mjs --verify-continuation
       - run: npm ci --no-audit --no-fund
       - run: npm run verify
       - uses: ./.github/actions/foundations
       - run: npm run deploy:check
-      - name: Admit only the first addition of the owner-authorized task
+      - name: Admit only the first addition of this bounded continuation
         id: activation
         env:
           RUN_ATTEMPT: ${{ github.run_attempt }}
@@ -44,7 +46,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = 'teslaeco/WORLDIFACT'
           test "$GITHUB_REF" = 'refs/heads/ops/cube-film-20261018'
-          if test "$RUN_ATTEMPT" = '1' && test "$(git diff --name-status HEAD^ HEAD -- ops/CUBE_FILM_ONCE_20261018.json)" = $'A\tops/CUBE_FILM_ONCE_20261018.json'; then
+          if test "$RUN_ATTEMPT" = '1' && test "$(git diff --name-status HEAD^ HEAD -- ops/CUBE_FILM_CONTINUE_20261018.json)" = $'A\tops/CUBE_FILM_CONTINUE_20261018.json'; then
             echo 'activate=true' >> "$GITHUB_OUTPUT"
           else
             echo 'activate=false' >> "$GITHUB_OUTPUT"
@@ -63,7 +65,7 @@ jobs:
         with: {node-version: '24'}
       - name: Verify frozen source before resolving the provider credential
         run: |
-          printf '%s  tools/cube_film/source-sha256.json\n' 'e878425b0185143fb569e142b2301aa52f9979fb80ba9720ba29df40381742a1' | sha256sum -c -
+          printf '%s  tools/cube_film/source-sha256.json\n' 'cbc311020d5690aaf68cc9cf034238b84325be103b7bfc46f6f878a535ee9435' | sha256sum -c -
           node scripts/runpod-cube-film-once.mjs --verify-envelope
           python3 tools/cube_film/install_cli.py
       - name: Install local output validator
@@ -73,7 +75,7 @@ jobs:
       - name: Record one original demo on one disposable NVIDIA GPU
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-        run: node scripts/runpod-cube-film-once.mjs --run
+        run: node scripts/runpod-cube-film-once.mjs --continue
       - name: Preserve verified film and sanitized diagnostic receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -95,7 +97,7 @@ jobs:
         with: {node-version: '24'}
       - name: Verify identical cleanup code
         run: |
-          printf '%s  tools/cube_film/source-sha256.json\n' 'e878425b0185143fb569e142b2301aa52f9979fb80ba9720ba29df40381742a1' | sha256sum -c -
+          printf '%s  tools/cube_film/source-sha256.json\n' 'cbc311020d5690aaf68cc9cf034238b84325be103b7bfc46f6f878a535ee9435' | sha256sum -c -
           node scripts/runpod-cube-film-once.mjs --verify-envelope
           python3 tools/cube_film/install_cli.py
       - name: Independently reconcile and terminate only this task's pod

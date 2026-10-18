@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  IMAGE, PURPOSE, SOURCE_SHA, cleanupOwned, selectGpu, sshAddress,
+  IMAGE, POD_VOLUME_GB, PURPOSE, SOURCE_SHA, cleanupOwned, configurationReady,
+  safePodSnapshot, selectGpu, sshAddress,
   taskName, validateContext, validateOwnedPod, validatePodConfiguration, validateRuntimePrice,
 } from '../scripts/runpod-cube-film-once.mjs'
 
@@ -15,7 +16,7 @@ const readyGpu = (overrides = {}) => ({
 const ownedPod = (overrides = {}) => ({
   id: 'film-pod-12345', name: taskName(RUN_ID), imageName: IMAGE,
   gpuTypeId: 'NVIDIA GeForce RTX 4090', gpuCount: 1,
-  containerDiskInGb: 30, volumeInGb: 0, costPerHr: 0.59,
+  containerDiskInGb: 30, volumeInGb: 5, costPerHr: 0.59,
   env: {
     CUBE_FILM_PURPOSE: PURPOSE,
     CUBE_FILM_RUN_ID: RUN_ID,
@@ -85,16 +86,108 @@ test('ownership cannot be inferred from a matching name without all task provena
 })
 
 test('execution rejects changed provider image, GPU or storage while retaining cleanup provenance', () => {
+  assert.equal(POD_VOLUME_GB, 5)
   assert.doesNotThrow(() => validatePodConfiguration(ownedPod()))
   for (const changed of [
-    { imageName: 'unreviewed/image:latest' }, { gpuCount: 2 },
+    { imageName: 'unreviewed/image:latest' }, { imageName: '' },
+    { gpuCount: 0 }, { gpuCount: 2 },
     { gpuTypeId: 'NVIDIA H100 80GB HBM3' },
-    { volumeInGb: 20 }, { networkVolumeId: 'existing-private-volume' },
+    { volumeInGb: 0 }, { volumeInGb: 20 },
+    { containerDiskInGb: 0 }, { containerDiskInGb: 100 },
+    { networkVolumeId: 'existing-private-volume' },
   ]) {
     const pod = ownedPod(changed)
     assert.throws(() => validatePodConfiguration(pod), /POD_CONFIGURATION_REFUSED/)
     assert.equal(validateOwnedPod(pod, RUN_ID), pod)
   }
+})
+
+test('initializing provider placeholders wait for exact configuration without admitting execution', () => {
+  for (const changed of [
+    { gpuCount: 0, gpuTypeId: undefined },
+    { gpuCount: 0, gpuTypeId: '' },
+    { imageName: '' },
+    { volumeInGb: 0 }, { containerDiskInGb: 0 },
+    { imageName: '', gpuCount: 0, gpuTypeId: undefined, volumeInGb: 0 },
+  ]) {
+    const pod = ownedPod({ runtimeStatus: 'initializing', ...changed })
+    assert.equal(configurationReady(pod), false)
+    assert.throws(() => validatePodConfiguration(pod), /POD_CONFIGURATION_REFUSED/)
+  }
+  for (const runtimeStatus of ['initializing', 'running']) {
+    assert.equal(configurationReady(ownedPod({ runtimeStatus })), true)
+  }
+})
+
+test('known conflicting configuration is refused even while provider details are initializing', () => {
+  for (const changed of [
+    { imageName: 'unreviewed/image:latest' },
+    { gpuTypeId: 'NVIDIA H100 80GB HBM3' },
+    { gpuCount: 2 }, { gpuCount: -1 },
+    { volumeInGb: 20 }, { volumeInGb: -1 },
+    { containerDiskInGb: 100 }, { containerDiskInGb: -1 },
+    { networkVolumeId: 'existing-private-volume' },
+  ]) {
+    const pod = ownedPod({
+      runtimeStatus: 'initializing', imageName: '', gpuCount: 0,
+      gpuTypeId: undefined, ...changed,
+    })
+    assert.throws(() => configurationReady(pod), /POD_CONFIGURATION_REFUSED/)
+  }
+})
+
+test('missing configuration after initialization is rejected instead of waiting indefinitely', () => {
+  for (const runtimeStatus of ['running', 'stopped', 'error', undefined]) {
+    for (const changed of [
+      { gpuCount: 0, gpuTypeId: undefined },
+      { imageName: '' },
+      { volumeInGb: 0 }, { containerDiskInGb: 0 },
+      { imageName: '', gpuCount: 0, gpuTypeId: '' },
+    ]) assert.throws(() => configurationReady(ownedPod({ runtimeStatus, ...changed })),
+      /POD_CONFIGURATION_REFUSED/)
+  }
+})
+
+test('pod diagnostics whitelist technical fields and expose volume attachment only as a boolean', () => {
+  const pod = ownedPod({
+    id: 'PRIVATE_ID_SENTINEL', name: 'PRIVATE_NAME_SENTINEL',
+    env: { PRIVATE_KEY: 'PRIVATE_ENV_SENTINEL' },
+    ssh: { ip: 'PRIVATE_SSH_SENTINEL', port: 22 },
+    networkVolumeId: 'PRIVATE_VOLUME_SENTINEL',
+    providerMetadata: { token: 'PRIVATE_METADATA_SENTINEL' },
+    runtimeStatus: 'running',
+  })
+  const snapshot = safePodSnapshot(pod)
+  assert.deepEqual(snapshot, {
+    imageProvided: true, imageMatchesExpected: true,
+    gpuType: 'NVIDIA GeForce RTX 4090', gpuCount: 1,
+    volumeInGb: 5, containerDiskInGb: 30,
+    networkVolumePresent: true, runtimeStatus: 'running', costPerHr: 0.59,
+  })
+  for (const forbidden of ['id', 'name', 'env', 'ssh', 'networkVolumeId', 'providerMetadata']) {
+    assert.equal(Object.hasOwn(snapshot, forbidden), false)
+  }
+  assert.doesNotMatch(JSON.stringify(snapshot), /PRIVATE_[A-Z_]+_SENTINEL/)
+  assert.equal(safePodSnapshot(ownedPod()).networkVolumePresent, false)
+})
+
+test('pod diagnostics never render arbitrary provider strings or invalid numeric values', () => {
+  const snapshot = safePodSnapshot(ownedPod({
+    imageName: 'UNTRUSTED_IMAGE_SENTINEL',
+    gpuTypeId: 'UNTRUSTED_GPU_SENTINEL',
+    runtimeStatus: 'UNTRUSTED_RUNTIME_SENTINEL',
+    gpuCount: 'UNTRUSTED_COUNT_SENTINEL',
+    volumeInGb: Infinity, containerDiskInGb: NaN,
+    costPerHr: 'UNTRUSTED_RATE_SENTINEL',
+  }))
+  assert.equal(snapshot.imageProvided, true)
+  assert.equal(snapshot.imageMatchesExpected, false)
+  assert.equal(snapshot.gpuType, 'unapproved_or_missing')
+  assert.equal(snapshot.runtimeStatus, 'unknown')
+  for (const field of ['gpuCount', 'volumeInGb', 'containerDiskInGb', 'costPerHr']) {
+    assert.equal(snapshot[field], null)
+  }
+  assert.doesNotMatch(JSON.stringify(snapshot), /UNTRUSTED_[A-Z_]+_SENTINEL/)
 })
 
 test('SSH target must be an IP and numeric port, never option or shell syntax', () => {

@@ -3,6 +3,9 @@
 # belong to the independent owner controller, never to this recording container.
 set -Eeuo pipefail
 umask 077
+# Runpod automatically supplies a Pod-scoped key. The controller never sends
+# its account key here. Neither credential is needed by dependencies or capture.
+unset RUNPOD_API_KEY
 
 readonly FILM_ROOT=/workspace/cube-film
 readonly CHESS_SHA=ad46c61e27ab82a9f6471bee184e8bd4f151e9e5
@@ -21,7 +24,7 @@ stage() {
 [[ "${CUBE_FILM_DISPOSABLE_POD:-}" == 1 ]] || fail DISPOSABLE_POD_MARKER_REQUIRED
 [[ "$(id -u)" == 0 && "$(uname -m)" == x86_64 ]] || fail ROOT_X86_64_CONTAINER_REQUIRED
 [[ -f "$RECORDER_SOURCE" && ! -L "$RECORDER_SOURCE" ]] || fail RECORDER_SOURCE_MISSING
-[[ -z "${RUNPOD_API_KEY+x}" && -z "${OPENAI_API_KEY+x}" ]] || fail CONTROL_PLANE_CREDENTIAL_INSIDE_POD_REFUSED
+[[ -z "${OPENAI_API_KEY+x}" ]] || fail UNEXPECTED_OPENAI_CREDENTIAL_INSIDE_POD_REFUSED
 [[ -c /dev/nvidiactl ]] || fail ASSIGNED_NVIDIA_DEVICE_MISSING
 
 # This bounds process time; it does not terminate the provider's billed Pod.

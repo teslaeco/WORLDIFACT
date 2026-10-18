@@ -15,6 +15,9 @@ export const SOURCE_SHA = 'ad46c61e27ab82a9f6471bee184e8bd4f151e9e5'
 export const IMAGE = 'runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404'
 export const MAX_HOURLY_USD = 1
 export const MAX_RUNTIME_MS = 20 * 60 * 1000
+export const POD_VOLUME_GB = 5
+const PRIOR_RUN_ID = '39153473216'
+const CONTINUATION_RUNTIME_MS = 1190 * 1000
 export const PURPOSE = 'authentic-cube-start-demo-20261018'
 export const OPERATOR_REF = 'refs/heads/ops/cube-film-20261018'
 export const GPU_PRIORITY = Object.freeze([
@@ -25,6 +28,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = join(ROOT, 'cube-film-output')
 const STATE = join(OUTPUT, 'execution-receipt.json')
 const MARKER = join(ROOT, 'ops/CUBE_FILM_ONCE_20261018.json')
+const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_CONTINUE_20261018.json')
 const RUNTIME = join(ROOT, 'tools/cube_film')
 const MOVIE = 'Cube_Chess_512_AI_Original_Demo_GPU_1080p.mp4'
 
@@ -56,9 +60,39 @@ export function validateOwnedPod(pod, runId) {
 }
 
 export function validatePodConfiguration(pod) {
-  if (pod.imageName !== IMAGE || pod.gpuCount !== 1 || pod.volumeInGb !== 0
+  if (pod.imageName !== IMAGE || pod.gpuCount !== 1 || pod.volumeInGb !== POD_VOLUME_GB
+    || pod.containerDiskInGb !== 30
     || pod.networkVolumeId || !GPU_PRIORITY.includes(pod.gpuTypeId)) throw Error('POD_CONFIGURATION_REFUSED')
   return pod
+}
+
+export function configurationReady(pod) {
+  try { validatePodConfiguration(pod); return true } catch {}
+  // Provisioning can precede a complete compute snapshot. Never wait through
+  // a known wrong allocation; only absent initial fields get time to appear.
+  if (pod.runtimeStatus !== 'initializing'
+    || (pod.imageName && pod.imageName !== IMAGE)
+    || (pod.gpuTypeId && !GPU_PRIORITY.includes(pod.gpuTypeId))
+    || !Number.isInteger(pod.gpuCount) || pod.gpuCount < 0 || pod.gpuCount > 1
+    || !Number.isInteger(pod.volumeInGb) || ![0, POD_VOLUME_GB].includes(pod.volumeInGb)
+    || !Number.isInteger(pod.containerDiskInGb) || ![0, 30].includes(pod.containerDiskInGb)
+    || pod.networkVolumeId) throw Error('POD_CONFIGURATION_REFUSED')
+  return false
+}
+
+export function safePodSnapshot(pod) {
+  const number = v => typeof v === 'number' && Number.isFinite(v) ? v : null
+  return {
+    imageProvided: typeof pod.imageName === 'string' && pod.imageName.length > 0,
+    imageMatchesExpected: pod.imageName === IMAGE,
+    gpuType: GPU_PRIORITY.includes(pod.gpuTypeId) ? pod.gpuTypeId : 'unapproved_or_missing',
+    gpuCount: number(pod.gpuCount), volumeInGb: number(pod.volumeInGb),
+    containerDiskInGb: number(pod.containerDiskInGb),
+    networkVolumePresent: Boolean(pod.networkVolumeId),
+    runtimeStatus: ['running', 'initializing', 'stopped', 'terminated', 'error'].includes(pod.runtimeStatus)
+      ? pod.runtimeStatus : 'unknown',
+    costPerHr: number(pod.costPerHr)
+  }
 }
 
 export function validateRuntimePrice(pod) {
@@ -178,13 +212,29 @@ async function verifyEnvelope() {
   }
 }
 
-async function recordOnce() {
+async function verifyContinuation() {
+  const continuation = JSON.parse(await readFile(CONTINUATION, 'utf8'))
+  const expected = { revision: PURPOSE, previousRunId: PRIOR_RUN_ID,
+    previousCommit: 'cd5e288f443e6387d6707b292f9f161bd8c542cc',
+    previousStatus: 'FAILED', previousReason: 'POD_CONFIGURATION_REFUSED',
+    previousElapsedSeconds: 5, previousCleanupVerified: true,
+    sourceSha: SOURCE_SHA, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
+    maxRuntimeSeconds: CONTINUATION_RUNTIME_MS / 1000, podLocalVolumeGb: POD_VOLUME_GB,
+    mode: 'CONTINUE_SAME_FILM_ONCE' }
+  if (JSON.stringify(continuation) !== JSON.stringify(expected)) throw Error('CONTINUATION_ENVELOPE_REFUSED')
+}
+
+async function recordOnce(continuation = false) {
   validateContext(process.env)
   await verifyEnvelope()
+  if (continuation) await verifyContinuation()
+  const runtimeMs = continuation ? CONTINUATION_RUNTIME_MS : MAX_RUNTIME_MS
   const runId = process.env.GITHUB_RUN_ID
   const receipt = { revision: PURPOSE, sourceSha: SOURCE_SHA, status: 'PREFLIGHT',
     gpuCreateCalls: 0, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
-    deadlineSeconds: MAX_RUNTIME_MS / 1000, paidAstraCalls: 0, unrelatedResourcesModified: false }
+    deadlineSeconds: runtimeMs / 1000, paidAstraCalls: 0, unrelatedResourcesModified: false }
+  if (continuation) receipt.continuationOf = { runId: PRIOR_RUN_ID, elapsedSeconds: 5,
+    reason: 'POD_CONFIGURATION_REFUSED', cleanupVerified: true }
   await writeReceipt(receipt)
   const controller = new AbortController()
   const onSignal = () => controller.abort(Error('FILM_INTERRUPTED'))
@@ -192,18 +242,20 @@ async function recordOnce() {
   let scratch, creationAttempted = false, createdId, host
   let failure
   const started = Date.now()
-  const watchdog = setTimeout(() => controller.abort(Error('FILM_DEADLINE_REACHED')), MAX_RUNTIME_MS)
+  const watchdog = setTimeout(() => controller.abort(Error('FILM_DEADLINE_REACHED')), runtimeMs)
   const { signal } = controller
   try {
     const before = await cli(['pod', 'list', '--all'], { signal })
     if (!Array.isArray(before)) throw Error('POD_INVENTORY_INVALID')
     if (before.some(p => p.name === taskName(runId))) throw Error('TASK_ALREADY_HAS_A_POD_NO_RETRY')
+    if (continuation && before.some(p => p.name === taskName(PRIOR_RUN_ID)))
+      throw Error('PREVIOUS_TASK_POD_STILL_PRESENT')
     receipt.existingPodCount = before.length
     const selected = selectGpu(await cli(['gpu', 'list', '--include-unavailable'], { signal }))
     receipt.selectedGpu = selected.gpuId; receipt.catalogUsdPerHour = selected.securePricePerHr
     receipt.catalogObservedAt = new Date().toISOString()
     console.log(JSON.stringify({ status: 'GPU_SELECTED', gpu: selected.gpuId,
-      hourlyUsd: selected.securePricePerHr, maxMinutes: MAX_RUNTIME_MS / 60000 }))
+      hourlyUsd: selected.securePricePerHr, maxMinutes: runtimeMs / 60000 }))
     scratch = await mkdtemp(join(tmpdir(), 'cube-film-'))
     const key = join(scratch, 'film-key')
     const bareEnv = { PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C.UTF-8' }
@@ -217,22 +269,32 @@ async function recordOnce() {
     creationAttempted = true
     const created = await cli(['pod', 'create', '--name', taskName(runId), '--image', IMAGE,
       '--gpu-id', selected.gpuId, '--gpu-count', '1', '--cloud-type', 'SECURE',
-      '--container-disk-in-gb', '30', '--volume-in-gb', '0', '--ports', '22/tcp',
+      '--container-disk-in-gb', '30', '--volume-in-gb', String(POD_VOLUME_GB), '--ports', '22/tcp',
       '--env', JSON.stringify(podEnv)], { signal, timeout: 90000 })
     if (!/^[a-zA-Z0-9_-]{5,80}$/.test(created?.id ?? '')) throw Error('CREATE_RESPONSE_MISSING_ID')
     const id = created.id
     createdId = id
     console.log('GPU_CREATED_AWAITING_GRAPHICS_RUNTIME')
-    const readyDeadline = Math.min(started + MAX_RUNTIME_MS - 5 * 60000, Date.now() + 8 * 60000)
+    const readyDeadline = Math.min(started + runtimeMs - 5 * 60000, Date.now() + 8 * 60000)
     let pod
+    let lastSnapshot
     for (;;) {
       signal.throwIfAborted()
       pod = validateOwnedPod(await cli(['pod', 'get', id], { signal }), runId)
-      validatePodConfiguration(pod)
-      receipt.actualUsdPerHour = validateRuntimePrice(pod)
+      const snapshot = safePodSnapshot(pod)
+      receipt.podConfiguration = snapshot
+      if (JSON.stringify(snapshot) !== lastSnapshot) {
+        console.log(JSON.stringify({ status: 'POD_CONFIG_SNAPSHOT', ...snapshot }))
+        lastSnapshot = JSON.stringify(snapshot)
+        await writeReceipt(receipt)
+      }
+      const complete = configurationReady(pod)
+      if (pod.costPerHr !== 0 || pod.runtimeStatus !== 'initializing')
+        receipt.actualUsdPerHour = validateRuntimePrice(pod)
       if (['error', 'stopped', 'terminated'].includes(pod.runtimeStatus)) throw Error('POD_RUNTIME_FAILED')
       try { host = sshAddress(pod) } catch { host = null }
-      if (host) {
+      if (complete && host) {
+        receipt.actualUsdPerHour = validateRuntimePrice(pod)
         const probe = await command('ssh', ['-i', key, '-p', String(host.port),
           '-o', 'BatchMode=yes', '-o', 'IdentitiesOnly=yes', '-o', 'ConnectTimeout=8',
           '-o', 'StrictHostKeyChecking=accept-new', '-o', `UserKnownHostsFile=${join(scratch, 'known_hosts')}`,
@@ -252,7 +314,7 @@ async function recordOnce() {
     await command('ssh', [...ssh, 'mkdir -p /workspace/cube-film/runtime'], { signal, env: bareEnv })
     await command('scp', [...connection, '-P', String(host.port), '-r', RUNTIME + '/.',
       `root@${remote}:/workspace/cube-film/runtime/`], { signal, env: bareEnv, timeout: 90000 })
-    const remaining = Math.max(60, Math.floor((started + MAX_RUNTIME_MS - Date.now() - 90000) / 1000))
+    const remaining = Math.max(60, Math.floor((started + runtimeMs - Date.now() - 90000) / 1000))
     let renderError
     try {
       const result = await command('ssh', [...ssh,
@@ -310,6 +372,8 @@ async function main() {
     await writeFile(join(OUTPUT, 'independent-cleanup.json'), JSON.stringify(result, null, 2) + '\n')
     console.log(JSON.stringify({ status: 'INDEPENDENT_CLEANUP', ...result }))
   } else if (mode === '--run') await recordOnce()
+  else if (mode === '--continue') await recordOnce(true)
+  else if (mode === '--verify-continuation') { await verifyContinuation(); console.log('CUBE_FILM_CONTINUATION_ENVELOPE_OK') }
   else if (mode === '--verify-envelope') { await verifyEnvelope(); console.log('CUBE_FILM_REVIEWED_SOURCE_OK') }
   else throw Error('EXPLICIT_RUN_OR_CLEANUP_MODE_REQUIRED')
 }
