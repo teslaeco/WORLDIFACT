@@ -115,6 +115,29 @@ All three preceding task names must be absent, and the remaining controller
 workload deadline is reduced to 1,160 seconds. Bootstrap diagnostics preserve
 the last meaningful stage and runtime preparation errors for review.
 
+The fourth execution, run `39156570165` at commit
+`57016905c76d39396b0a581d6fb865869856cfa5`, confirmed that the provider actually
+omits `gpuTypeId`, then independently verified the assigned RTX 4090 through
+SSH. System dependencies installed successfully. Graphics preparation stopped
+when the exact NVIDIA 595.91.07 driver archive extraction exited with SIGTERM.
+The retained bootstrap/prepare logs identify that subprocess; recording did not
+start. The controller deleted the Pod after 195 seconds and verified absence.
+The next reviewed continuation retains 950 seconds of workload time, all prior
+absence checks and the mandatory hardware proof.
+
+The exact NVIDIA archive wrapper calls `kill -15 $$` when tar reports an
+extraction error, while suppressing tar stderr. This explains the observed
+SIGTERM; the underlying filesystem error was not retained and is not claimed
+as known. Graphics preparation now explicitly uses zstd and reads only the two
+required regular module files from the checked archive, writing their bytes
+without applying archive ownership, links or device metadata. Subprocess
+failures preserve bounded stdout/stderr in the sanitized preparation log.
+A local reproduction with the exact official archive exposed tar's refusal to
+change ownership to UID/GID 1000 (`Invalid argument`). Selective extraction then
+passed in 3.773 seconds; both ELF64 module hashes matched vendor tar extraction.
+The original Pod's suppressed tar stderr remains unavailable, so matching that
+specific filesystem cause to the Pod is an inference.
+
 Live NVIDIA rendering and final visual review remain pending. A successful film
 is saved only after its actual GPU, legal movement and decoded video checks pass.
 

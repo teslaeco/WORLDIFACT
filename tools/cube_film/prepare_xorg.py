@@ -9,14 +9,115 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
+import tempfile
+import threading
 
 
 def checked(args, *, timeout=60, stdout=None):
-    return subprocess.run(
-        args, check=True, timeout=timeout, text=True,
-        stdout=stdout if stdout is not None else subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
+    try:
+        return subprocess.run(
+            args, check=True, timeout=timeout, text=True,
+            stdout=stdout if stdout is not None else subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        print(f'CUBE_FILM_COMMAND_FAILED executable={Path(args[0]).name}', file=sys.stderr, flush=True)
+        for label, captured in (('stdout', error.stdout), ('stderr', error.stderr)):
+            if captured:
+                if isinstance(captured, bytes):
+                    captured = captured.decode('utf-8', errors='replace')
+                print(f'CUBE_FILM_COMMAND_{label.upper()}\n{captured[-65536:]}', file=sys.stderr, flush=True)
+        raise
+
+
+def extract_xorg_modules(archive, output, names, *, timeout=90):
+    """Read selected regular files without restoring vendor archive ownership.
+
+    NVIDIA's Makeself wrapper runs tar as root with archived ownership and hides
+    tar errors before sending itself SIGTERM. Container filesystems can reject
+    those ownership changes. The caller verifies the vendor checksums first;
+    here we decode its payload and write only the two named user-space modules.
+    """
+    with archive.open('rb') as package:
+        header = package.read(8192)
+        matches = re.findall(rb'^skip=([0-9]+)\r?$', header, re.MULTILINE)
+        if len(matches) != 1 or not 2 <= int(matches[0]) <= 20000:
+            raise RuntimeError('NVIDIA_ARCHIVE_PAYLOAD_HEADER_REFUSED')
+        package.seek(0)
+        for _ in range(int(matches[0]) - 1):
+            line = package.readline(65537)
+            if not line.endswith(b'\n') or package.tell() > 4 * 1024 * 1024:
+                raise RuntimeError('NVIDIA_ARCHIVE_PAYLOAD_OFFSET_REFUSED')
+        offset = package.tell()
+        magic = package.read(6)
+    if magic.startswith(b'\x28\xb5\x2f\xfd'):
+        command = ['zstd', '-d', '-c']
+    elif magic.startswith(b'\x1f\x8b'):
+        command = ['gzip', '-d', '-c']
+    elif magic == b'\xfd7zXZ\x00':
+        command = ['xz', '-d', '-c']
+    else:
+        raise RuntimeError('NVIDIA_ARCHIVE_COMPRESSION_REFUSED')
+
+    output.mkdir(mode=0o700)
+    found = {}
+    expired = threading.Event()
+    # Unbuffered input makes the descriptor inherited by the decoder start at
+    # exactly offset, without a Python read-ahead buffer changing its position.
+    with archive.open('rb', buffering=0) as payload, tempfile.TemporaryFile() as errors:
+        payload.seek(offset)
+        decoder = subprocess.Popen(command, stdin=payload, stdout=subprocess.PIPE, stderr=errors)
+
+        def stop_decoder():
+            expired.set()
+            decoder.kill()
+
+        timer = threading.Timer(timeout, stop_decoder)
+        timer.daemon = True
+        timer.start()
+        try:
+            with tarfile.open(fileobj=decoder.stdout, mode='r|') as members:
+                for member in members:
+                    name = member.name.rsplit('/', 1)[-1]
+                    if name not in names:
+                        continue
+                    if name in found or not member.isfile() or not 4 <= member.size <= 128 * 1024 * 1024:
+                        raise RuntimeError('NVIDIA_XORG_ARCHIVE_MEMBER_REFUSED')
+                    target = output / name
+                    with members.extractfile(member) as source, target.open('xb') as destination:
+                        shutil.copyfileobj(source, destination, length=1024 * 1024)
+                    with target.open('rb') as module:
+                        if target.stat().st_size != member.size or module.read(4) != b'\x7fELF':
+                            raise RuntimeError('NVIDIA_XORG_MODULE_FORMAT_REFUSED')
+                    found[name] = target
+            # tar may stop before decoder EOF; drain so the decoder can verify
+            # its full stream and exit, and so no pipe backpressure can hang it.
+            while decoder.stdout.read(1024 * 1024):
+                pass
+            returncode = decoder.wait()
+            if expired.is_set():
+                raise subprocess.TimeoutExpired(command, timeout)
+            if returncode != 0:
+                raise subprocess.CalledProcessError(returncode, command)
+            if len(found) != len(names):
+                raise RuntimeError('MATCHING_NVIDIA_XORG_MODULE_NOT_FOUND')
+        except Exception as error:
+            if expired.is_set() and not isinstance(error, subprocess.TimeoutExpired):
+                raise subprocess.TimeoutExpired(command, timeout) from error
+            raise
+        finally:
+            timer.cancel()
+            if decoder.poll() is None:
+                decoder.kill()
+            decoder.wait()
+            decoder.stdout.close()
+            errors.seek(0)
+            captured = errors.read(65536).decode('utf-8', errors='replace')
+            if captured:
+                print(f'CUBE_FILM_DECODER_STDERR\n{captured}', file=sys.stderr, flush=True)
+    print(f'CUBE_FILM_NVIDIA_EXTRACTED modules={len(found)} compression={command[0]}', flush=True)
+    return found
 
 
 def main():
@@ -71,14 +172,7 @@ def main():
         extracted = runtime / f'nvidia-extracted-{driver}'
         if extracted.exists():
             raise RuntimeError('NVIDIA_EXTRACT_DIRECTORY_ALREADY_EXISTS')
-        checked([
-            'sh', str(archive), '--extract-only', '--target', str(extracted),
-        ], timeout=90)
-        for name in names:
-            matches = list(extracted.rglob(name))
-            if len(matches) != 1 or not matches[0].is_file():
-                raise RuntimeError('MATCHING_NVIDIA_XORG_MODULE_NOT_FOUND')
-            found[name] = matches[0].resolve()
+        found = extract_xorg_modules(archive, extracted, names, timeout=90)
 
     receipts = []
     for name in names:

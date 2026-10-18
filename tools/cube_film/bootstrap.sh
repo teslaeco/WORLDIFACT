@@ -75,7 +75,7 @@ export DEBIAN_FRONTEND=noninteractive
 timeout --kill-after=10s 360s apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 update \
     > "$FILM_ROOT/recordings/diagnostics/apt-update.log" 2>&1
 timeout --kill-after=10s 360s apt-get install -y --no-install-recommends \
-    ca-certificates curl git xz-utils python3 nodejs npm ffmpeg \
+    ca-certificates curl git xz-utils zstd python3 nodejs npm ffmpeg \
     xserver-xorg-core xauth x11-utils x11-xserver-utils mesa-utils \
     libglvnd0 libgl1 libegl1 libgles2 libglx0 libopengl0 libgbm1 \
     fonts-liberation fonts-dejavu-core dbus-x11 \
