@@ -1,0 +1,25 @@
+name: Audit H100 V2 model license and multiview readiness without GPU
+on:
+  pull_request:
+    paths:
+      - 'tools/oracle_h100_bridge/v2_engine_readiness.py'
+      - 'tests/test_h100_v2_engine_readiness.py'
+      - '.github/workflows/h100-v2-engine-readiness-review.yml'
+      - 'docs/H100_V2_R2_VERIFIED_ENGINE_ASSESSMENT_20261018.md'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Run licensing, genuine four-view, masks and anti-idle tests
+        run: |
+          python -m py_compile tools/oracle_h100_bridge/v2_engine_readiness.py
+          python -m unittest discover -s tests -p test_h100_v2_engine_readiness.py -v
+          python tools/oracle_h100_bridge/v2_engine_readiness.py
+          git diff --check
