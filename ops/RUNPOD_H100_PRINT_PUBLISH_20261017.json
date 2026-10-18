@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "id": "h100-print-20261017-v1",
+  "enabled": true,
+  "scope": "881f163cc40c9edb9d9c690696e65e1cfec57b2f501d6f42df598e4a1f7fc3e6",
+  "jobId": "cd97df75-f4ad-4488-9a9d-551cd48691e5",
+  "reviewedCodeCommit": "17aa190d1aeb29bcc36c235828a369cd23a39bfd",
+  "sourceManifestSha256": "bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3",
+  "reviewManifestSha256": "1a3c1a1576ec499f07c164c4ae159a554d2e19bdc64b20a063cae8bb36e83ffd",
+  "runActivationSha256": "f2cec5806cb0b427821ec19b91a73b7bf61c5c1b1ad8f5f4cbc0a874655ddbc3",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc",
+  "imageSourceCommit": "18c535b8dc44e77982a7f1e48c9b8e1187305f10",
+  "imageBuildRunId": "39062301812",
+  "imageReceiptSha256": "9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7",
+  "executionRunId": "39069183817",
+  "executionSourceCommit": "ba7ea6f434fadc1cee8a3ae22c6e1c09b8ad803e",
+  "resultSha256": "c19b8724a8c39ff5a8bcbf4aff89dba2b4fbb93d90cc082ff9e580e3d9d75a95",
+  "evidenceFiles": [
+    {
+      "name": "outputs/print-qa.json",
+      "bytes": 32487,
+      "sha256": "7a10d1cc5bed195221d6fc07b3c7dd750bd663d902e39c6fd61dae9d4da06d01"
+    },
+    {
+      "name": "outputs/qa.json",
+      "bytes": 34335,
+      "sha256": "799c1c686f0b794fb162b95a84f827741c5130be33228b9ff7b4ea05fa4ca2b3"
+    },
+    {
+      "name": "outputs/scene-report.json",
+      "bytes": 1057,
+      "sha256": "06c2b097e2cfa3113ed1f445c8a2e474696b844141bdbd2138d809f4bec2ad50"
+    }
+  ],
+  "assets": [
+    {
+      "name": "outputs/clay_back.png",
+      "bytes": 838887,
+      "sha256": "c252b94b157738cae082ee528956c4f280ae1dc61f98a03020d3b249a1d743d1"
+    },
+    {
+      "name": "outputs/clay_front.png",
+      "bytes": 827738,
+      "sha256": "b35caae0c3167545f639407b851a1f3c9e8b1f730a0dd288a29ca0e2aa2d7cf3"
+    },
+    {
+      "name": "outputs/clay_side.png",
+      "bytes": 780208,
+      "sha256": "03711765b7f6945e954a8d26645836dac26cf3577e90da840983dd99071ae2ba"
+    },
+    {
+      "name": "outputs/clay_three_quarter.png",
+      "bytes": 836755,
+      "sha256": "2099d7dc60bf51536cae1975672975c0a1398b9ab096966d5d2e3fa7eb6cecc7"
+    },
+    {
+      "name": "outputs/game.glb",
+      "bytes": 159786744,
+      "sha256": "6b1a00fd87b189850d3f2e208ce946703a94087edac6a4bc98c50512fafce3a7"
+    },
+    {
+      "name": "outputs/pbr_back.png",
+      "bytes": 933897,
+      "sha256": "7bb8f2a76e9d8971b8b1067ddc5435c23bf5627bbcbb2a41763b85bd06df8137"
+    },
+    {
+      "name": "outputs/pbr_front.png",
+      "bytes": 940087,
+      "sha256": "b02e3b295e8e6e9533c4e4541915d2d40312b74a9b0f04eab78fc56dfe1ade43"
+    },
+    {
+      "name": "outputs/pbr_side.png",
+      "bytes": 865351,
+      "sha256": "5901f4910fd7af817f82fc1335911f89f4f0702f9af06363e36134786a261974"
+    },
+    {
+      "name": "outputs/pbr_three_quarter.png",
+      "bytes": 960106,
+      "sha256": "4d5c53feb36b5491b39de34b6ef8ed929c03ad3d32697d701438f28d854e2180"
+    }
+  ],
+  "viewerFiles": [
+    {
+      "name": "index.html",
+      "bytes": 9213,
+      "sha256": "2e4ea97fe3b6aa9fe6844ea1571cd630330beacd3af47383b71ec906c7f54fd1"
+    },
+    {
+      "name": "experiment-viewer.js",
+      "bytes": 53549,
+      "sha256": "3815f41c784c8141ef7ee4921968f03c7e522ffb3740f02c942ef5c1f924453f"
+    },
+    {
+      "name": "experiment-viewer.css",
+      "bytes": 18174,
+      "sha256": "16d8f32bc18e5f552a87c19e587f8832902ae6a4bda6aad1c064991aa15daa7c"
+    }
+  ],
+  "galleryEntry": {
+    "name": "src/pages/OwnerModelsPage.tsx",
+    "bytes": 5791,
+    "sha256": "718e23018954fa542aa5ccc81a8e832fcab8fc377ebaf79b4a24aa35e72a5c73"
+  },
+  "publicationReview": {
+    "accepted": true,
+    "reviewedAt": "2026-10-18T08:24:43.835118Z",
+    "reviewedBy": "WORLDIFACT QA — operator visual inspection of actual 8 PBR/clay renders and GLB",
+    "reviewedAssetSha256": [
+      "c252b94b157738cae082ee528956c4f280ae1dc61f98a03020d3b249a1d743d1",
+      "b35caae0c3167545f639407b851a1f3c9e8b1f730a0dd288a29ca0e2aa2d7cf3",
+      "03711765b7f6945e954a8d26645836dac26cf3577e90da840983dd99071ae2ba",
+      "2099d7dc60bf51536cae1975672975c0a1398b9ab096966d5d2e3fa7eb6cecc7",
+      "6b1a00fd87b189850d3f2e208ce946703a94087edac6a4bc98c50512fafce3a7",
+      "7bb8f2a76e9d8971b8b1067ddc5435c23bf5627bbcbb2a41763b85bd06df8137",
+      "b02e3b295e8e6e9533c4e4541915d2d40312b74a9b0f04eab78fc56dfe1ade43",
+      "5901f4910fd7af817f82fc1335911f89f4f0702f9af06363e36134786a261974",
+      "4d5c53feb36b5491b39de34b6ef8ed929c03ad3d32697d701438f28d854e2180"
+    ]
+  },
+  "display": {
+    "title": "WORLDIFACT H100 robot — 3D experiment",
+    "summary": "An actual GPT-6 Astra-reviewed H100-generated digital robot, with verified 8K texture atlases and authentic eight-view renders. GAME only: automated structural MAKE repair was refused, so this is not a print-ready object.",
+    "notes": [
+      "GAME geometry: 925,468 triangles and approximately 200 mm study height. 8K atlas size is not 8K source detail.",
+      "MAKE structural export refused (VOXEL_COMPONENT_TRACKING_LIMIT). No STL/3MF or manufacturing approval.",
+      "JLC3DP and Sculpteo preliminary B2B inquiries sent; supplier price and delivery are UNKNOWN."
+    ]
+  },
+  "qa": {
+    "game": {
+      "triangles": 925468,
+      "dimensionsMm": [
+        88.85142137154611,
+        199.9999938433552,
+        52.147302101546835
+      ],
+      "topology": {
+        "status": "FAIL",
+        "componentCount": 278,
+        "boundaryEdges": 88864
+      },
+      "texture": {
+        "width": 8192,
+        "height": 8192,
+        "sizeVerified": true,
+        "origin": "NATIVE_BAKE"
+      }
+    },
+    "make": {
+      "status": "REFUSED",
+      "reason": "Structural export refused: VOXEL_COMPONENT_TRACKING_LIMIT. No MAKE manufacturing files are published.",
+      "triangles": null,
+      "dimensionsMm": null,
+      "topology": {
+        "status": "UNKNOWN",
+        "componentCount": null,
+        "boundaryEdges": null
+      },
+      "thickness": {
+        "status": "UNKNOWN",
+        "minimumSampledMm": null
+      }
+    }
+  },
+  "plannerResume": {
+    "activationSha256": "2f4428929b1fce7620ec48f71b655cd0950c25ee7b44f94f64ad3d14e1b9efc8",
+    "priorExecutionRunId": "39063719869",
+    "astraSpeedPolicy": {
+      "serviceTier": "ultrafast",
+      "maxOutputTokens": 12000,
+      "responseTimeoutSeconds": 600,
+      "totalModeledMicroUsd": 5000000,
+      "inputMicroUsdPerToken": 75,
+      "outputMicroUsdPerToken": 300,
+      "approvedAt": "2026-10-17T20:25:49Z"
+    },
+    "requestedServiceTier": "ultrafast",
+    "observedServiceTier": "ultrafast",
+    "ultrafastObserved": true,
+    "priorExecutionSourceCommit": "6a1d2b48aae6318c40a8c8f2946641e3f38b8119",
+    "priorDispatchClaimSha256": "efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4",
+    "priorResponseSha256": "311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2",
+    "priorResponseId": "resp_066eab3560133f1d016ad3d0220a5487d281fa303f400a0f66",
+    "priorConservativeMicroUsd": 535680,
+    "repairDispatchClaimSha256": "b8838070c9d3aa77acd9b0d0d7ef5a13528dc70d3d987af059971a9d6405dedc",
+    "repairResponseSha256": "522e12d1c28ac88c83e123d7e4719bbbfe720ad9213217015f523c7b94984a5d",
+    "repairResponseId": "resp_049046873a492267016ad3dd7b30dc87d088ed3dd8cd8ec987",
+    "repairStatus": "completed",
+    "repairPromptSha256": "fa0c8f0ad1e9570829816d1504c7aafd51ad6fe66e5b7a30aeae0940d9268ca3",
+    "repairConservativeMicroUsd": 521850,
+    "combinedConservativeMicroUsd": 1057530,
+    "combinedModeledMaximumMicroUsd": 4331430,
+    "attempts": [
+      {
+        "ordinal": 1,
+        "claimName": "astra-dispatch-claim.json",
+        "claimSha256": "efef49b24541bf65ff64f5a4a526b50f18e6746797af3f422ace2b3704199fb4",
+        "responseName": "astra-response.json",
+        "responseSha256": "311aef1829fc5edfd5812a188198b7a175be2e24282b7944841f246daf9a0bb2",
+        "responseId": "resp_066eab3560133f1d016ad3d0220a5487d281fa303f400a0f66",
+        "status": "incomplete",
+        "usage": {
+          "input_tokens": 4284,
+          "output_tokens": 6000,
+          "total_tokens": 10284
+        },
+        "conservativeMicroUsd": 535680,
+        "requestedServiceTier": "default",
+        "observedServiceTier": "default",
+        "modeledInputMicroUsdPerToken": 20,
+        "modeledOutputMicroUsdPerToken": 75
+      },
+      {
+        "ordinal": 2,
+        "claimName": "astra-repair-dispatch-claim.json",
+        "claimSha256": "b8838070c9d3aa77acd9b0d0d7ef5a13528dc70d3d987af059971a9d6405dedc",
+        "responseName": "astra-repair-response.json",
+        "responseSha256": "522e12d1c28ac88c83e123d7e4719bbbfe720ad9213217015f523c7b94984a5d",
+        "responseId": "resp_049046873a492267016ad3dd7b30dc87d088ed3dd8cd8ec987",
+        "status": "completed",
+        "usage": {
+          "input_tokens": 2482,
+          "output_tokens": 1119,
+          "total_tokens": 3601
+        },
+        "conservativeMicroUsd": 521850,
+        "requestedServiceTier": "ultrafast",
+        "observedServiceTier": "ultrafast",
+        "modeledInputMicroUsdPerToken": 75,
+        "modeledOutputMicroUsdPerToken": 300
+      }
+    ]
+  },
+  "gpuResume": {
+    "sourceManifestSha256": "bb4845fb3d5bb3d8342ae2cbf33db751f4713f51d2e8d2f4a86d46c3257b13a3",
+    "reviewManifestSha256": "1a3c1a1576ec499f07c164c4ae159a554d2e19bdc64b20a063cae8bb36e83ffd",
+    "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc",
+    "imageReceiptSha256": "9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7",
+    "plannerResumeActivationSha256": "2f4428929b1fce7620ec48f71b655cd0950c25ee7b44f94f64ad3d14e1b9efc8",
+    "priorExecutionRunId": "39067658200",
+    "priorExecutionSourceCommit": "4f2f9781994b319a3284f40695001a546fad381f",
+    "priorRepairDispatchClaimSha256": "b8838070c9d3aa77acd9b0d0d7ef5a13528dc70d3d987af059971a9d6405dedc",
+    "priorRepairResponseSha256": "522e12d1c28ac88c83e123d7e4719bbbfe720ad9213217015f523c7b94984a5d",
+    "priorAstraReviewSha256": "96f5ee91661861b352e8b1b6952d5fdb8d5a58ed4830a7e8995ffeb832a33089",
+    "priorPreparedJobSha256": "66f10320725a2822ba6571814d01cdd10355ffa8f761f41180b2ec52d7629dd3",
+    "gpuPool": "ADA_80_PRO",
+    "activationSha256": "cedaf22666ec9135035134752c430b412e5abc615db964b24b7647b834c1d281",
+    "plannerResponseId": "resp_049046873a492267016ad3dd7b30dc87d088ed3dd8cd8ec987",
+    "astraCallsAdded": 0
+  }
+}
