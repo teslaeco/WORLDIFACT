@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from storage import S3Store
 from tools.runpod_h100_print.collect import download
-from tools.print_gallery.build import require, SHA, ID, ORIGIN
+from tools.print_gallery.build import require, SHA, ID, ORIGIN, MAX_CANDIDATES
 from tools.print_gallery.make_input import create, file_record
 
 BASELINE = 'f626baa1-667a-436c-a975-e0a641870d79'
@@ -35,6 +35,7 @@ ARTIFACT_MIMES = {
 FILES = ('make.glb', 'make.stl', 'make.3mf', 'make.blend', 'make_front.png',
          'make_three_quarter.png', 'make_back.png', 'repair-qa.json', 'slicer-qa.json',
          'visual-result.json', 'resolved.ini')
+OPTIONAL_QA = {'independent-audit.json': 'independentAudit', 'toolpath-audit.json': 'toolpathAudit'}
 
 
 def object_key(value):
@@ -82,7 +83,7 @@ def validate_marker(value):
             'Unknown gallery activation fields')
     require(value['schemaVersion'] == 1 and value['id'] == MARKER_ID and value['baselineVersionId'] == BASELINE
             and value['priorMake'] is True, 'Pinned additive release and retained MAKE are required')
-    require(type(value['candidates']) is list and len(value['candidates']) <= 10, 'Candidate limit exceeded')
+    require(type(value['candidates']) is list and len(value['candidates']) <= MAX_CANDIDATES, 'Candidate limit exceeded')
     ids = ['robot-front-make-v1']
     for candidate in value['candidates']:
         require(type(candidate) is dict and set(candidate) == {'variantId', 'receipt', 'model'}, 'Invalid candidate selection')
@@ -147,6 +148,8 @@ def candidate_make(store, selected, target):
     final_files = variant.get('finalFiles')
     names = TEST_FILES if is_test else FILES
     require(type(final_files) is dict and set(names) <= set(final_files), 'Final candidate files are incomplete')
+    if not is_test:
+        names += tuple(name for name in OPTIONAL_QA if name in final_files)
     prefix = selected['receipt']['key'].rsplit('/', 1)[0] + '/'
     recorded = variant.get('files', []) + receipt.get('files', [])
     for name in names:
@@ -165,6 +168,7 @@ def candidate_make(store, selected, target):
                  assets={'glb': f('make.glb'), 'stl': f('make.stl'), 'threeMf': f('make.3mf'),
                          'blend': f('make.blend'), 'renders': [{'view': view, 'file': f('make_' + view + '.png')}
                              for view in ('three_quarter', 'front', 'back')]})
+    model.update({role: f(name) for name, role in OPTIONAL_QA.items() if name in names})
     return model
 
 

@@ -42,7 +42,7 @@ def compose(dist, package, receipt):
     actual = snapshot(package)
     expected = {item['path']: {'bytes': item['bytes'], 'sha256': item['sha256']} for item in receipt['files']}
     check(actual == expected and len(expected) == len(receipt['files']), 'Gallery package differs from reviewed receipt')
-    pattern = re.compile(r'(?:index\.html|catalog\.json|gallery\.css|[a-z0-9][a-z0-9-]{0,79}/(?:index\.html|manifest\.json|model\.js|viewer-core\.js|gallery\.css|assets/(?:make|game|clay_[a-z_]+)-[0-9a-f]{64}\.(?:glb|stl|3mf|blend|png)(?:\.part-[0-9]{4})?))')
+    pattern = re.compile(r'(?:index\.html|catalog\.json|gallery\.css|[a-z0-9][a-z0-9-]{0,79}/(?:index\.html|manifest\.json|model\.js|viewer-core\.js|gallery\.css|assets/(?:(?:make|game|(?:clay|pbr)_[a-z_]+)-[0-9a-f]{64}\.(?:glb|stl|3mf|blend|png)(?:\.part-[0-9]{4})?|qa-[0-9a-f]{64}\.json)))')
     check(all(pattern.fullmatch(name) and 0 < value['bytes'] <= 20 * 1024 * 1024 for name, value in actual.items()),
           'Unreviewed gallery path or static size rejected')
     shutil.copytree(package, dist / 'print-tests')

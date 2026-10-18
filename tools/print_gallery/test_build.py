@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.print_gallery.build import package_asset, public_url, verified_input, inventory, build
+from tools.print_gallery.build import package_asset, public_url, verified_input, inventory, build, validate_package_budget, PART_BYTES, MAX_PACKAGE_BYTES
 
 
 class PublicTransportTest(unittest.TestCase):
@@ -66,6 +66,16 @@ class PublicTransportTest(unittest.TestCase):
                 'models': [{'id': 'test'}]}
         with self.assertRaisesRegex(ValueError, 'overwrite'):
             build(spec, self.root)
+
+    def test_extra_candidate_capacity_does_not_relax_exact_aggregate_or_per_file_byte_limits(self):
+        full, remainder = divmod(MAX_PACKAGE_BYTES, PART_BYTES)
+        records = [{'bytes': PART_BYTES} for _ in range(full)] + [{'bytes': remainder}]
+        validate_package_budget(records)
+        records[-1]['bytes'] += 1
+        with self.assertRaisesRegex(ValueError, 'package byte limit'):
+            validate_package_budget(records)
+        with self.assertRaisesRegex(ValueError, 'static asset limit'):
+            validate_package_budget([{'bytes': PART_BYTES + 1}])
 
 
 if __name__ == '__main__':

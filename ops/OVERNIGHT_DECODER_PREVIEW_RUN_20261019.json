@@ -1,0 +1,110 @@
+{
+  "id": "decoder-export-preview-20261019-v1",
+  "cpuOnly": true,
+  "sourceJobId": "7ad7715c-b67b-488d-a264-c6af91a7367d",
+  "sourceScope": "4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045",
+  "sourceRunId": "39175914342",
+  "sourceSha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+  "sourceDecoderSha256": "0419092e2fbddee05908eda34f81dea4a3ef99b2a385dff7782a871da30d2daa",
+  "sourceResultCanonicalSha256": "80d98cd37cd8db9d5e483377662d0fda751e380b7b0af478ae0772b0c44dbc63",
+  "sourceCleanupCanonicalSha256": "d3e586731f0f945924de372f8285e3ffaa3c1a447be19bf36df9e4a8a09f0633",
+  "inputs": {
+    "project-0/geometry.glb": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-0/geometry.glb",
+      "bytes": 34474504,
+      "sha256": "ae5aa4c35720ba56e98c48eee041dfe9de0bba3b430622c83a2b4952905cc4bd",
+      "mime": "model/gltf-binary"
+    },
+    "project-0/geometry-report.json": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-0/geometry-report.json",
+      "bytes": 2029,
+      "sha256": "a35ddad12d9ecf68b8f8141c95bcd240a7f67e63308c4aaa3e0e527aa8728d4c",
+      "mime": "application/json"
+    },
+    "project-0/pbr.glb": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-0/pbr.glb",
+      "bytes": 233147448,
+      "sha256": "745991582c8ef81cf7d067fc314232306c3db26046073b87ec89da583bf2fcf5",
+      "mime": "model/gltf-binary"
+    },
+    "project-0/texture-report.json": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-0/texture-report.json",
+      "bytes": 1944,
+      "sha256": "48f911a08b2379b309b64003e323075117dc6d29ed3f20993a94a34cb74da2c7",
+      "mime": "application/json"
+    },
+    "project-03/geometry.glb": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-03/geometry.glb",
+      "bytes": 33756340,
+      "sha256": "8fff58e1ab8e98e3eb65cbb7716480d3593dac26da1887dc12f1e3e87a82fa58",
+      "mime": "model/gltf-binary"
+    },
+    "project-03/geometry-report.json": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-03/geometry-report.json",
+      "bytes": 2033,
+      "sha256": "e118e5a98b90ba690e3d6d15e5092ffe9c5fa01daf6892d257be5a5286453b0a",
+      "mime": "application/json"
+    },
+    "project-03/pbr.glb": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-03/pbr.glb",
+      "bytes": 241299656,
+      "sha256": "c5f1e941ca0d8c5f525d81cbae784acb83da5407caf328017875531ac349af57",
+      "mime": "model/gltf-binary"
+    },
+    "project-03/texture-report.json": {
+      "key": "jobs/4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045/7ad7715c-b67b-488d-a264-c6af91a7367d/project-03/texture-report.json",
+      "bytes": 1945,
+      "sha256": "bc727f3bed2fcd2e25c0dff3eb2286fea910334718d4ea97dc3b2b1affeb52fc",
+      "mime": "application/json"
+    }
+  },
+  "variants": {
+    "remesh-project-0-neutral": {
+      "variant": "project-0",
+      "appearance": "neutral"
+    },
+    "remesh-project-0-pbr": {
+      "variant": "project-0",
+      "appearance": "pbr"
+    },
+    "remesh-project-03-neutral": {
+      "variant": "project-03",
+      "appearance": "neutral"
+    },
+    "remesh-project-03-pbr": {
+      "variant": "project-03",
+      "appearance": "pbr"
+    }
+  },
+  "deadlineUnix": 1792378800,
+  "maxRuntimeSeconds": 2400,
+  "maxConcurrentCpuJobs": 2,
+  "codeSha256": {
+    "tools/print_cpu/execute.py": "d20e9e3cbde2f86a298b4bd96400d71863ed54a32393b8d640116184ef9725d6",
+    "tools/print_cpu/neutral_glb.py": "4d6848a0026cf122f3109824935e2d73ca51ac4dae2d5bff00fc2b7ccb5d98da",
+    "tools/print_cpu/render.py": "5101e5640dd38802afd0798dc6ab71cbdd4ca06a41a6c0238c0e9f101ac6db33",
+    "tools/print_cpu/verify_exports.py": "da8a4ea66cf0f11dd2eb5f2c661abb46cfaa28f1430129d9686553a1ca0ef8cd",
+    "tools/print_cpu/process_group.py": "89ff30a83324d83ea60e5cc84546623294a1e70c1598c76b14834b42cbd386b8",
+    "tools/print_overnight/section_core.py": "bb92af13398863dc450e3dcb0de9c000e7ed59eaf0b2a7d7aed77f5a2610ad62",
+    "tools/print_audit/audit.py": "c88bbe94c919d9ed1145f10936a7c213e06de48f4125461eba96009af3079ed8",
+    "tools/print_audit/robot_front_fdm_detail135_profile.json": "334c5d203dfbfeb6fd9cc4caa1451024943f3bf8e1eb2b369a6018de418daddc",
+    "tools/runpod_worker/print_artifacts.py": "44aef2006d06c5bd27e660c24c9a2478d8431cd8732dca223c6b2e6387a8ab30",
+    "tools/runpod_worker/storage.py": "030b05ea876ce3c0b384aadd1384e49190c80f1c14911c7a40759c2876819345",
+    "tools/runpod_h100_print/collect.py": "197820c6dca940f0eb427e85265f53ce2f53ba61705d7bb232b02e09dabf6910",
+    "tools/runpod_h100_print/prepare_four_view_masks.py": "7cb04f17e2389853e983441e3748baa0fc69ff13b83c6a2ade9222be5a9f0c8c",
+    "tools/runpod_h100_print/slice_front_print.py": "5e6fc43e840cc300abc1242137b625f28abddfb31f54bc330ee66060f9031c57",
+    "tools/print_toolpath/audit.py": "5a1971a84bb90090f3b8f9357939702a73829bd5280a12252526c50657dfe938",
+    ".github/workflows/overnight-fdm-cpu.yml": "c4a2ff88bd3a095a635578eb2caaedac3893ea578c3fffa84cd754326e55bd5d",
+    "ops/ROBOT_FRONT_PRINT_RUN_20261018.json": "371e55552ac3c6ca5bae6cee7d6d1cbdd6141b4b9ed815a733d98ad629e9d9e0",
+    "tools/print_generation/decoder_remesh.py": "a005cc31a936c8f8807755b95499bf50d2732bdff1ddfee286c5a20ea614992a",
+    "tools/print_generation/review_outputs.py": "618d8ed87c30e13233589e29adf31f3b4b3d2870b245e688fb6bc559de593704",
+    "tools/print_generation/render_review.py": "9b611190d379568d80b8bffbdefdd392639c434e57a64a203f090c37036efd12",
+    "tools/print_export_review/execute.py": "ad639517b0beb80adbd765985b856ea0f4d1cce887e63ce3b0a433cd7d2cef6f",
+    ".github/workflows/overnight-decoder-preview.yml": "d9d0d299d9ce5f4301331ce598f04b7f3947a107cdc3ae46537b969ad4045892"
+  },
+  "normalizedCoordinatesUnscaled": true,
+  "printReady": false,
+  "gpuRequestsAllowed": false,
+  "newAiInference": false,
+  "geometryModificationAllowed": false
+}

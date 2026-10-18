@@ -201,8 +201,33 @@ the exact variant, checks its source hash, topology/slice/render evidence and
 also occur in its authenticated full file inventory. Artifact names retain their
 extensions; exact `model/stl` and `model/3mf` MIME types are accepted only for
 their corresponding file types. Unknown types or prefix escapes are refused.
-Current IDs are `robot-core-detail-200` and `robot-core-strong-240`; existence and
-success must be confirmed from their actual completed receipts before activation.
+Current IDs are `robot-core-detail-200` and `robot-core-strong-240`. CPU run
+39176502296 completed both variants. Their decrypted receipts, exact model files,
+renders, resolved slicer profiles and actual independent/toolpath reports were
+used for a local three-model gallery build; publication is still a separate step.
+Both are computational assessment candidates: thin-detail probes still fail,
+the armor has visibly simplified surfaces, and no physical print is approved.
+
+When `finalFiles` contains `independent-audit.json` or `toolpath-audit.json`, the
+materializer reads those exact inventory-bound artifacts as well. The builder
+checks independent `input.sha256` against the published MAKE GLB. A complete
+toolpath report must match the published STL, resolved slicer INI and actual
+G-code SHA from `slicer-qa.json`, plus the independent region-profile SHA. Missing
+or incomplete reports remain unknown; nonempty G-code cannot stand in for them.
+
+The new public `qa-<sha256>.json` download is explicitly a compact summary of
+selected actual report fields, not a replacement for the private reports. It
+contains original report fingerprints, body/joint/clearance probe counts, wall
+failures and model-versus-support toolpath measurements. Private object keys,
+paths, logs and raw geometry never enter this summary. The page verifies its
+actual bytes and SHA before displaying it. Local unbacked-footprint diagnostics
+remain visible even when the narrow configured toolpath checks pass.
+
+The narrower cavity status `PRIOR_VOID_REGIONS_FILLED_SAMPLED` requires an actual
+completed independent audit with all configured region probes passing. It does
+not assert a globally cavity-free model or physical strength. The previous MAKE
+retains `RESIDUAL_INTERNAL_VOIDS` and its further-repair warning. Product UI stays
+English under `AGENTS.md`; owner-facing communication is Polish.
 
 The immutable prior MAKE recipe reads 10 pinned file artifacts and two pinned
 result receipts. The visual receipt is remote `visual-v2/result.json`, not the
@@ -232,4 +257,27 @@ Additional tests passed: source/receipt hash and prefix restrictions, exact MIME
 matching, preservation of old files, forbidden private additions, split/partial
 Cloudflare deployments, concurrent deployment-ID changes, and TEST-mode refusal
 of invented manufacturing files or successful slicing. Current focused totals:
-13 Python and 14 Node tests.
+22 Python and 19 Node tests. Added checks cover exact GLB/STL/G-code/profile audit
+binding, omitted audits, contradictory probe verdicts, remaining local-support
+diagnostics, private-data exclusion and tampered public QA downloads.
+
+Saved GPU remesh outputs use normalized glTF coordinates without an assigned
+physical print scale. TEST pages therefore hide nominal viewer extents from the
+manufacturing dimensions display. They report actual exact-position-welded
+topology analysis separately from unchanged published bytes, avoiding false
+component counts caused only by PBR UV seams. Neutral and PBR render modes are
+bound to their visual receipts; PBR/neutral geometry mismatch remains explicit.
+
+The first additive release can select up to twelve actual candidate exports plus
+the retained previous MAKE. This is capacity, not a promise to publish every
+candidate: the actual combined public inventory remains limited to 2 GiB, 1,000
+files, 20 MiB per static file/part and 512 MiB per complete source asset.
+Boundary tests accept exactly twelve selections and exactly 2 GiB, and reject an
+extra selection or byte without relaxing the per-file transport cap.
+
+`read_report` retains its original 1 MiB bound. A temporary increase to 4 MiB had
+matched the CPU audit reader's allowance, but it is not needed by observed
+gallery inputs: the two completed independent audits are 340,670 / 386,389 bytes,
+and their toolpath audits are 71,301 / 73,674 bytes. Public compact QA summaries
+retain a separate 64 KiB limit. Larger future reports must be explicitly reviewed
+instead of silently broadening this reader.

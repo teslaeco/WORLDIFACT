@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.print_gallery.materialize import load_receipt, validate_marker, artifact_record, BASELINE
+from tools.print_gallery.materialize import load_receipt, validate_marker, artifact_record, BASELINE, activation_template
 from tools.print_gallery.add_to_release import snapshot, assert_preserved, compose
 
 PREFIX = 'jobs/' + 'a' * 64 + '/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/review/'
@@ -50,6 +50,21 @@ class ReadOnlyReceiptTest(unittest.TestCase):
             artifact_record({**base, 'key': PREFIX + 'make.stl', 'mime': 'model/unknown'}, PREFIX)
         with self.assertRaisesRegex(ValueError, 'file role'):
             artifact_record({**base, 'key': PREFIX + 'original.glb', 'mime': 'model/gltf-binary'}, PREFIX, 'make.glb')
+
+    def test_twelve_selected_exports_are_allowed_but_a_thirteenth_or_missing_retained_make_is_rejected(self):
+        candidates = []
+        for index in range(13):
+            name = f'test-{index:02}'
+            candidates.append({'variantId': name,
+                'receipt': {'key': PREFIX + name + '/result.json', 'bytes': 50, 'sha256': 'a' * 64},
+                'model': {'id': name, 'title': 'Actual export selected for review', 'summary': 'Unsliced geometry test.',
+                    'kind': 'TEST', 'status': 'UNSLICED', 'sourceGameUrl': '/robot-front-print-v2/', 'sourceGameSha256': 'b' * 64}})
+        marker = activation_template(candidates[:12])
+        self.assertEqual(len(validate_marker(marker)['candidates']), 12)
+        with self.assertRaisesRegex(ValueError, 'Candidate limit'):
+            validate_marker(activation_template(candidates))
+        with self.assertRaises(ValueError):
+            validate_marker({**marker, 'priorMake': False})
 
 
 class AdditiveCompositionTest(unittest.TestCase):

@@ -49,7 +49,7 @@ jobs:
         python tools/print_gallery/materialize.py --marker ops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json --destination
         "$RUNNER_TEMP/unused-private-read" --output "$RUNNER_TEMP/unused-input.json" --validate-only
 
-        python -m unittest tools.print_gallery.test_build tools.print_gallery.test_materialize -v
+        python -m unittest tools.print_gallery.test_build tools.print_gallery.test_materialize tools.print_gallery.test_audit_summary -v
 
         node --test tools/print_gallery/test_model.mjs tools/print_gallery/test_release.mjs
 

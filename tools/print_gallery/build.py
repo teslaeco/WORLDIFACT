@@ -17,11 +17,13 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / 'tools/runpod_worker'))
 from tools.runpod_h100_print import collect
+from tools.print_gallery.audit_summary import compile_summary, package_summary
 
 HERE = Path(__file__).resolve().parent
 PART_BYTES = 20 * 1024 * 1024
 MAX_MODEL_BYTES = 512 * 1024 * 1024
 MAX_PACKAGE_BYTES = 2 * 1024 ** 3
+MAX_CANDIDATES = 12
 ORIGIN = 'https://worldifact.xodobrox.workers.dev'
 ID = re.compile(r'[a-z0-9][a-z0-9-]{0,79}')
 SHA = re.compile(r'[0-9a-f]{64}')
@@ -77,7 +79,7 @@ def read_report(spec):
 def package_asset(spec, stem, suffix, directory, *, part_bytes=PART_BYTES):
     """Transport chunks preserve the entire original file, with per-part hashes."""
     source = verified_input(spec)
-    require(re.fullmatch(r'(?:make|game|clay_(?:front|back|side|three_quarter))', stem)
+    require(re.fullmatch(r'(?:make|game|(?:clay|pbr)_(?:front|back|side|three_quarter))', stem)
             and suffix in ('.glb', '.stl', '.3mf', '.blend', '.png'), 'Unsupported public file')
     require(type(part_bytes) is int and 1 <= part_bytes <= PART_BYTES, 'Invalid chunk limit')
     require(suffix != '.png' or spec['bytes'] <= part_bytes, 'Render cannot be chunked')
@@ -193,7 +195,7 @@ def evidence(model):
             and float(settings['brim_width']) == profile['brimMm'], 'Displayed profile differs from actual resolved slicer settings')
     cavity = model.get('cavityAssessment')
     require(type(cavity) is dict and set(cavity) == {'status', 'summary', 'method', 'reviewedAt'}
-            and cavity['status'] in ('RESIDUAL_INTERNAL_VOIDS', 'SCREENED_NO_LARGE_INTERNAL_VOIDS', 'UNASSESSED'),
+            and cavity['status'] in ('RESIDUAL_INTERNAL_VOIDS', 'SCREENED_NO_LARGE_INTERNAL_VOIDS', 'PRIOR_VOID_REGIONS_FILLED_SAMPLED', 'UNASSESSED'),
             'Explicit cavity assessment required; closed topology is not proof of filled interiors')
     text(cavity['summary']); text(cavity['method'], 200); text(cavity['reviewedAt'], 60)
     glb = collect.inspect_glb(Path(assets['glb']['path']), textured=False, height_mm=None)
@@ -233,10 +235,14 @@ def build_test_model(model, destination):
     if model['status'] == 'FAILED_GEOMETRY':
         require(test.get('topologyPassed') is False, 'Failed geometry requires an actual failed topology screen')
     require(test.get('sliceCompleted') is False, 'This path cannot imply a completed slice')
+    appearance = test.get('appearance', 'neutral')
+    require(appearance in ('neutral', 'pbr'), 'Unknown actual test appearance')
     render = read_report(model['renderReceipt'])
     require(render.get('sourceGlbSha256') == assets['glb']['sha256']
             and render.get('geometryRegenerated') is False and render.get('renderCompleted') is True
             and render.get('printReady') is False, 'Genuine renders of this experimental GLB are required')
+    if 'appearance' in test:
+        require(render.get('appearance') == appearance, 'Test render appearance differs from reviewed actual export')
     records = {Path(item['key']).name: item for item in render.get('files', [])}
     views = [item.get('view') for item in assets['renders']]
     require(1 <= len(views) <= 4 and len(views) == len(set(views)) and 'three_quarter' in views
@@ -252,30 +258,53 @@ def build_test_model(model, destination):
     require(all(0 < value <= 10_000 for value in dims), 'Experimental GLB scale exceeds viewer bounds')
     destination.mkdir()
     asset = package_asset(assets['glb'], 'game', '.glb', destination / 'assets')
-    renders = [{'view': item['view'], 'asset': package_asset(item['file'], 'clay_' + item['view'], '.png', destination / 'assets')}
+    renders = [{'view': item['view'], 'asset': package_asset(item['file'], ('pbr_' if appearance == 'pbr' else 'clay_') + item['view'], '.png', destination / 'assets')}
                for item in assets['renders']]
+    assessment = None
+    if 'exactPositionWeldedTopology' in test:
+        topology = test['exactPositionWeldedTopology']
+        require(test.get('weldingIsAnalysisOnly') is True and test.get('geometryModified') is False,
+                'Test topology analysis must not alter the published export')
+        counts = {}
+        for name in ('edgeConnectedComponents', 'boundaryEdges', 'nonManifoldEdges', 'duplicateFacesIgnoringWinding'):
+            value = topology.get(name)
+            require(type(value) is int and 0 <= value <= 6_000_000, 'Invalid exact-position topology measurement')
+            counts[name] = value
+        require(test.get('textureStatus') in ('NOT_APPLICABLE', 'BAKED_MATCHING_GEOMETRY', 'GEOMETRY_MISMATCH_REVIEW')
+                and type(test.get('matchesNeutralGeometry')) is bool, 'Actual texture correspondence required')
+        assessment = {'reportSha256': model['testReport']['sha256'], 'topologyMethod': 'EXACT_POSITION_WELD_ANALYSIS_ONLY',
+                      **counts, 'textureStatus': test['textureStatus'], 'matchesNeutralGeometry': test['matchesNeutralGeometry']}
     manifest = {'schemaVersion': 1, 'id': model['id'], 'title': model['title'], 'summary': model['summary'],
                 'kind': 'TEST', 'status': model['status'], 'sourceGameUrl': model['sourceGameUrl'],
                 'sourceGameSha256': model['sourceGameSha256'], 'model': asset, 'triangles': measured['triangles'],
+                'physicalScaleAssigned': False, 'dimensionsMeaning': 'NOMINAL_VIEWER_EXTENTS_ONLY',
+                'renderAppearance': appearance, 'testAssessment': assessment,
                 'dimensionsMm': dims, 'volumeMm3': None, 'topology': {'status': 'FAILED' if model['status'] == 'FAILED_GEOMETRY' else 'UNASSESSED'},
                 'wall': None, 'slicer': None, 'profile': None, 'downloads': {}, 'renders': renders,
                 'cavityAssessment': {'status': 'UNASSESSED', 'summary': 'Internal cavities, printable thickness and usable filament toolpaths are not verified for this export.',
                     'method': 'No manufacturing acceptance inferred from a generated mesh or successful render.', 'reviewedAt': '2026-10-19'},
                 'approvals': {'printReady': False, 'physicalPrintVerified': False, 'visualAccepted': False, 'supplierAccepted': False},
                 'notes': ['This page shows the actual experimental GLB and renders of that geometry.',
+                    'This normalized export has no assigned physical print scale. Viewer extents are not manufacturing dimensions.',
                     'No STL, 3MF or print profile is offered for this failed or unsliced export.',
                     'A completed model generation is not manufacturing approval. Original source assets remain preserved.']}
     write_model_page(destination, manifest)
     return {'id': model['id'], 'title': model['title'], 'summary': model['summary'], 'kind': 'TEST',
             'url': f'./{model["id"]}/', 'poster': f'./{model["id"]}/' + next(item['asset']['path'] for item in renders if item['view'] == 'three_quarter'),
             'triangles': measured['triangles'], 'status': 'Geometry failed · not a print model' if model['status'] == 'FAILED_GEOMETRY' else 'Unsliced export · print geometry unverified',
-            'modelSha256': asset['sha256']}
+            'modelSha256': asset['sha256'], 'renderAppearance': appearance}
 
 
 def build_model(model, destination):
     if model.get('kind') == 'TEST':
         return build_test_model(model, destination)
     geometry, slicer, dims = evidence(model)
+    audit = compile_summary(model, slicer, read_report)
+    if model['cavityAssessment']['status'] == 'PRIOR_VOID_REGIONS_FILLED_SAMPLED':
+        independent = (audit or {}).get('independent') or {}
+        require(independent.get('complete') is True and all(row['pass'] for row in independent['regions'])
+                and any(row['category'] == 'bodyCore' for row in independent['regions']),
+                'A sampled core-fill claim requires its actual independently passing region probes')
     destination.mkdir()
     assets = model['assets']
     packaged = {role: package_asset(assets[role], 'make', suffix, destination / 'assets')
@@ -296,6 +325,7 @@ def build_model(model, destination):
                 'profile': model['profile'], 'approvals': {'printReady': False, 'physicalPrintVerified': False,
                     'visualAccepted': False, 'supplierAccepted': False},
                 'cavityAssessment': model['cavityAssessment'],
+                'audit': package_summary(audit, destination / 'assets'),
                 'downloads': {key: packaged[key] for key in ('stl', 'threeMf', 'blend')}, 'renders': renders,
                 'notes': ['This is the separate MAKE derivative. The original textured GAME has different geometry.',
                     'Watertight topology does not prove a fully filled interior: closed inner cavities can remain. Read the cavity assessment.',
@@ -308,8 +338,16 @@ def build_model(model, destination):
             'url': f'./{model["id"]}/', 'poster': f'./{model["id"]}/' + next(item['asset']['path'] for item in renders if item['view'] == 'three_quarter'),
             'triangles': geometry['triangles'], 'status': ('Residual internal voids · further geometry repair required'
                 if model['cavityAssessment']['status'] == 'RESIDUAL_INTERNAL_VOIDS'
+                else 'Thin-detail checks failed · physical print unverified' if geometry['wallThickness']['status'] == 'FAIL_SAMPLED'
                 else 'Computational screens only · physical print unverified'),
             'modelSha256': assets['glb']['sha256']}
+
+
+def validate_package_budget(records):
+    require(type(records) is list and 1 <= len(records) <= 1000
+            and all(type(item.get('bytes')) is int and 0 < item['bytes'] <= PART_BYTES for item in records),
+            'Gallery file count or static asset limit exceeded')
+    require(sum(item['bytes'] for item in records) <= MAX_PACKAGE_BYTES, 'Gallery package byte limit exceeded')
 
 
 def inventory(destination):
@@ -319,7 +357,7 @@ def inventory(destination):
         if path.is_file():
             require(0 < path.stat().st_size <= PART_BYTES, 'Public static file exceeds host limit')
             result.append({'path': str(path.relative_to(destination)), 'bytes': path.stat().st_size, 'sha256': digest(path)})
-    require(sum(item['bytes'] for item in result) <= MAX_PACKAGE_BYTES and len(result) <= 1000, 'Gallery package limit exceeded')
+    validate_package_budget(result)
     return result
 
 
@@ -329,7 +367,8 @@ def build(spec, output):
             and spec['baseline']['origin'] == ORIGIN
             and re.fullmatch(r'[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}', spec['baseline'].get('versionId', '')),
             'Explicit reconciled production baseline required')
-    require(type(spec.get('models')) is list and 1 <= len(spec['models']) <= 12, 'One to twelve measured MAKE results required')
+    require(type(spec.get('models')) is list and 1 <= len(spec['models']) <= MAX_CANDIDATES + 1,
+            'At most twelve candidate exports plus the retained MAKE are supported')
     require(len({item['id'] for item in spec['models']}) == len(spec['models']), 'Duplicate model ID')
     output = Path(output)
     require(not output.exists(), 'Refusing to overwrite a gallery package')
@@ -342,7 +381,7 @@ def build(spec, output):
         text(item['title'], 100); text(item['summary']); public_url(item['url'])
     esc = html.escape
     def card(item):
-        poster = f'<img src="{esc(item["poster"])}" alt="Actual neutral render of {esc(item["title"])}" loading="lazy">' if 'poster' in item else ''
+        poster = f'<img src="{esc(item["poster"])}" alt="Actual {esc(item.get("renderAppearance", "neutral"))} render of {esc(item["title"])}" loading="lazy">' if 'poster' in item else ''
         return f'<article class="card"><a class="card-image" href="{esc(item["url"])}">{poster or "<span>GAME / original textured geometry</span>"}</a><div class="card-body"><p class="eyebrow">{esc(item["kind"])}</p><h2><a href="{esc(item["url"])}">{esc(item["title"])}</a></h2><p>{esc(item["summary"])}</p><p class="status">{esc(item.get("status", "Digital reconstruction · not a print file"))}</p><a class="button primary" href="{esc(item["url"])}">Open actual 3D model →</a></div></article>'
     content = (HERE / 'gallery.html').read_text().replace('<!--MAKE_CARDS-->', '\n'.join(map(card, [c for c in cards if c['kind'] == 'MAKE']))).replace('<!--GAME_CARDS-->', '\n'.join(map(card, [c for c in cards if c['kind'] == 'TEST'] + existing)))
     (output / 'index.html').write_text(content)

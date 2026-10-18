@@ -152,3 +152,20 @@ This does not rerun the completed paid task or change its historical receipt.
 Two new lifecycle tests confirm transient final GET recovery without a second
 paid POST and bounded persistent-read failure with owned cleanup. All 29 remesh
 operator/collector/admission tests and 62 recessed CPU integration tests pass.
+
+## Checkpoint: 2026-10-19 00:00 UTC
+
+Root remains ACTIVE. Recessed-core CPU run 39177881830 completed both cases;
+actual artifact inspection follows. Four exact saved first-trial neutral/PBR
+exports are activated for CPU-only review renders, two cases concurrently, with
+source and current-run cleanup fingerprints. They remain FAILED_GEOMETRY and
+retain measured neutral/PBR topology mismatches. This performs no inference or
+GPU allocation. The additive gallery now supports hash-bound independent region
+and actual toolpath reports; no publication activation has occurred yet.
+
+Focused decoder-review tests:29 passed. Gallery tests:22 Python and19 Node
+passed. Local application verify:2369/2371 passed; two native browser tests remain
+BLOCKED by absent Chromium. Deployment dry run passed. No browser substitute
+was used. Paid experiment2 is a distinct, bounded exact-mesh cleanup/UV/bake
+qualification, still unactivated; experiment1 is not retried. Higher-resolution
+CPU geometry and a local feature correction remain separate measured variants.
