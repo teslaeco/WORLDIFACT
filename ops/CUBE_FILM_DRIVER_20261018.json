@@ -1,0 +1,63 @@
+{
+  "revision": "authentic-cube-start-demo-20261018",
+  "previousRuns": [
+    {
+      "runId": "39153473216",
+      "commit": "cd5e288f443e6387d6707b292f9f161bd8c542cc",
+      "reason": "POD_CONFIGURATION_REFUSED",
+      "elapsedSeconds": 5,
+      "resourcesCreated": 1,
+      "cleanupVerified": true
+    },
+    {
+      "runId": "39154499785",
+      "commit": "b447cdd4f558597c1e7814d68521499b2b4a7b8a",
+      "reason": "bad_request",
+      "elapsedSeconds": 66,
+      "resourcesCreated": 0,
+      "cleanupVerified": true
+    },
+    {
+      "runId": "39155790590",
+      "commit": "0445f712d3c171537ee51d9adb288b93bac78f5e",
+      "reason": "POD_CONFIGURATION_REFUSED",
+      "elapsedSeconds": 17,
+      "resourcesCreated": 1,
+      "cleanupVerified": true
+    },
+    {
+      "runId": "39156570165",
+      "commit": "57016905c76d39396b0a581d6fb865869856cfa5",
+      "reason": "GPU_BOOTSTRAP_OR_RECORDING_FAILED",
+      "elapsedSeconds": 195,
+      "resourcesCreated": 1,
+      "cleanupVerified": true
+    },
+    {
+      "runId": "39157938998",
+      "commit": "bf55b53a5b9df8a1ac462f3cce0efbc8a4728188",
+      "reason": "GPU_BOOTSTRAP_OR_RECORDING_FAILED",
+      "elapsedSeconds": 216,
+      "resourcesCreated": 1,
+      "cleanupVerified": true
+    },
+    {
+      "runId": "39159450204",
+      "commit": "e2b1e291c1c0cd66508bc42436064af6026c24c7",
+      "reason": "GPU_BOOTSTRAP_OR_RECORDING_FAILED",
+      "elapsedSeconds": 94,
+      "resourcesCreated": 1,
+      "cleanupVerified": true
+    }
+  ],
+  "sourceSha": "ad46c61e27ab82a9f6471bee184e8bd4f151e9e5",
+  "gpuCount": 1,
+  "maxHourlyUsd": 1,
+  "maxRuntimeSeconds": 600,
+  "podLocalVolumeGb": 10,
+  "requireDataCenterStock": true,
+  "requireSshHardwareProof": true,
+  "minCudaVersion": "13.2",
+  "minimumNvidiaDriver": "595.45.04",
+  "mode": "CONTINUE_SAME_FILM_ON_COMPATIBLE_DRIVER"
+}

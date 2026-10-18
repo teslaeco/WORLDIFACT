@@ -16,6 +16,8 @@ export const IMAGE = 'runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404'
 export const MAX_HOURLY_USD = 1
 export const MAX_RUNTIME_MS = 20 * 60 * 1000
 export const POD_VOLUME_GB = 10
+export const MIN_CUDA_VERSION = '13.2'
+export const MIN_NVIDIA_DRIVER = '595.45.04'
 const PRIOR_RUNS = Object.freeze([
   { runId: '39153473216', commit: 'cd5e288f443e6387d6707b292f9f161bd8c542cc',
     reason: 'POD_CONFIGURATION_REFUSED', elapsedSeconds: 5, resourcesCreated: 1, cleanupVerified: true },
@@ -26,9 +28,11 @@ const PRIOR_RUNS = Object.freeze([
   { runId: '39156570165', commit: '57016905c76d39396b0a581d6fb865869856cfa5',
     reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 195, resourcesCreated: 1, cleanupVerified: true },
   { runId: '39157938998', commit: 'bf55b53a5b9df8a1ac462f3cce0efbc8a4728188',
-    reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 216, resourcesCreated: 1, cleanupVerified: true }
+    reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 216, resourcesCreated: 1, cleanupVerified: true },
+  { runId: '39159450204', commit: 'e2b1e291c1c0cd66508bc42436064af6026c24c7',
+    reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 94, resourcesCreated: 1, cleanupVerified: true }
 ])
-const CONTINUATION_RUNTIME_MS = 720 * 1000
+const CONTINUATION_RUNTIME_MS = 600 * 1000
 export const PURPOSE = 'authentic-cube-start-demo-20261018'
 export const OPERATOR_REF = 'refs/heads/ops/cube-film-20261018'
 export const GPU_PRIORITY = Object.freeze([
@@ -39,7 +43,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = join(ROOT, 'cube-film-output')
 const STATE = join(OUTPUT, 'execution-receipt.json')
 const MARKER = join(ROOT, 'ops/CUBE_FILM_ONCE_20261018.json')
-const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_FULLSCREEN_20261018.json')
+const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_DRIVER_20261018.json')
 const RUNTIME = join(ROOT, 'tools/cube_film')
 const MOVIE = 'Cube_Chess_512_AI_Original_Demo_GPU_1080p.mp4'
 
@@ -99,6 +103,21 @@ export function validateHardwareGpu(stdout, expectedGpu) {
   if (!GPU_PRIORITY.includes(expectedGpu) || names.length !== 1 || names[0] !== expectedGpu)
     throw Error('HARDWARE_GPU_IDENTITY_REFUSED')
   return names[0]
+}
+
+export function validateHardwareDriver(stdout) {
+  // A CUDA placement floor selects a compatible host generation; verify the
+  // actual driver before preparing the workload rather than trusting placement.
+  const version = typeof stdout === 'string' ? stdout.trim() : ''
+  if (!/^[0-9]{3,4}\.[0-9]{1,3}\.[0-9]{1,3}$/.test(version))
+    throw Error('HARDWARE_DRIVER_VERSION_REFUSED')
+  const parts = version.split('.').map(Number)
+  const minimum = MIN_NVIDIA_DRIVER.split('.').map(Number)
+  for (let i = 0; i < minimum.length; i++) {
+    if (parts[i] > minimum[i]) return version
+    if (parts[i] < minimum[i]) throw Error('HARDWARE_DRIVER_VERSION_REFUSED')
+  }
+  return version
 }
 
 export function configurationReady(pod) {
@@ -267,7 +286,8 @@ async function verifyContinuation() {
     sourceSha: SOURCE_SHA, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
     maxRuntimeSeconds: CONTINUATION_RUNTIME_MS / 1000, podLocalVolumeGb: POD_VOLUME_GB,
     requireDataCenterStock: true, requireSshHardwareProof: true,
-    mode: 'CONTINUE_SAME_FILM_WITH_VERIFIED_FULLSCREEN' }
+    minCudaVersion: MIN_CUDA_VERSION, minimumNvidiaDriver: MIN_NVIDIA_DRIVER,
+    mode: 'CONTINUE_SAME_FILM_ON_COMPATIBLE_DRIVER' }
   if (JSON.stringify(continuation) !== JSON.stringify(expected)) throw Error('CONTINUATION_ENVELOPE_REFUSED')
 }
 
@@ -279,6 +299,7 @@ async function recordOnce(continuation = false) {
   const runId = process.env.GITHUB_RUN_ID
   const receipt = { revision: PURPOSE, sourceSha: SOURCE_SHA, status: 'PREFLIGHT',
     gpuCreateCalls: 0, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
+    minCudaVersion: MIN_CUDA_VERSION, minimumNvidiaDriver: MIN_NVIDIA_DRIVER,
     deadlineSeconds: runtimeMs / 1000, paidAstraCalls: 0, unrelatedResourcesModified: false }
   if (continuation) receipt.continuationOf = PRIOR_RUNS
   await writeReceipt(receipt)
@@ -318,6 +339,7 @@ async function recordOnce(continuation = false) {
     const created = await cli(['pod', 'create', '--name', taskName(runId), '--image', IMAGE,
       '--gpu-id', selected.gpuId, '--gpu-count', '1', '--cloud-type', 'SECURE',
       '--data-center-ids', selected.selectedDataCenter.dataCenterId,
+      '--min-cuda-version', MIN_CUDA_VERSION,
       '--container-disk-in-gb', '30', '--volume-in-gb', String(POD_VOLUME_GB), '--ports', '22/tcp',
       '--volume-mount-path', '/workspace',
       '--env', JSON.stringify(podEnv)], { signal, timeout: 90000 })
@@ -364,8 +386,12 @@ async function recordOnce(continuation = false) {
     const hardware = await command('ssh', [...ssh, 'nvidia-smi --query-gpu=name --format=csv,noheader'],
       { signal, env: bareEnv, timeout: 15000 })
     receipt.hardwareGpu = validateHardwareGpu(hardware.stdout, selected.gpuId)
+    const driver = await command('ssh', [...ssh, 'nvidia-smi --query-gpu=driver_version --format=csv,noheader'],
+      { signal, env: bareEnv, timeout: 15000 })
+    receipt.hardwareDriverVersion = validateHardwareDriver(driver.stdout)
     receipt.hardwareIdentityVerified = true
-    console.log(JSON.stringify({ status: 'ASSIGNED_HARDWARE_VERIFIED', gpu: receipt.hardwareGpu }))
+    console.log(JSON.stringify({ status: 'ASSIGNED_HARDWARE_VERIFIED', gpu: receipt.hardwareGpu,
+      driver: receipt.hardwareDriverVersion }))
     await writeReceipt(receipt)
     await command('ssh', [...ssh, 'mkdir -p /workspace/cube-film/runtime'], { signal, env: bareEnv })
     await command('scp', [...connection, '-P', String(host.port), '-r', RUNTIME + '/.',

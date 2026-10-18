@@ -154,6 +154,25 @@ Openbox produced exact 1920 by 1080 inner/outer bounds at origin, with DPR 1,
 both before and after navigation. The strict geometry gate remains in place;
 Openbox startup, identity readiness and tracked-process cleanup passed locally.
 
+The sixth execution, run `39159450204` at commit
+`e2b1e291c1c0cd66508bc42436064af6026c24c7`, received a different RTX 4090 host
+running NVIDIA 570.195.03. Xorg initialized, then crashed in that driver's
+GLX/glcore stack on the first `glxinfo` request, before Openbox or the game.
+Both selected module hashes match the checked official 570.195.03 archive;
+copying those identical modules again would not resolve the observed failure.
+The controller deleted the Pod after 94 seconds. Separate cleanup completed
+with `verifiedAbsent: true`, `resourcesDeleted: 0`, and `reconciledAbsent: true`.
+
+The next continuation uses the pinned CLI's documented
+`--min-cuda-version 13.2` placement filter (`gpu.minCudaVersion` in REST v2),
+then independently reads `nvidia-smi` through SSH and requires NVIDIA driver
+595.45.04 or newer before workload upload. NVIDIA's CUDA 13.2 release table
+identifies that corresponding Linux driver baseline. CUDA compatibility alone
+is not an exact driver or graphics guarantee, so actual driver readback and
+all live GLX/WebGL checks remain mandatory. The known successful graphics run
+used 595.91.07. The continuation retains 600 seconds, all previous task-absence
+checks, and the unchanged fullscreen, original-model and gameplay gates.
+
 Final capture and visual review remain pending. A successful film
 is saved only after its actual GPU, legal movement and decoded video checks pass.
 
@@ -163,3 +182,4 @@ Primary implementation references:
 - https://docs.runpod.io/api-reference-v2/catalog/list-gpu-types
 - https://docs.runpod.io/pods/templates/environment-variables
 - https://docs.runpod.io/pods/manage-pods
+- https://docs.nvidia.com/cuda/archive/13.2.0/cuda-toolkit-release-notes/index.html

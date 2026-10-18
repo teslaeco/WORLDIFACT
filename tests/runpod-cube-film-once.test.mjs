@@ -1,9 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  IMAGE, POD_VOLUME_GB, PURPOSE, SOURCE_SHA, cleanupOwned, configurationReady,
+  IMAGE, MIN_CUDA_VERSION, MIN_NVIDIA_DRIVER, POD_VOLUME_GB, PURPOSE, SOURCE_SHA,
+  cleanupOwned, configurationReady,
   safePodSnapshot, selectGpu, sshAddress,
-  taskName, validateContext, validateHardwareGpu, validateOwnedPod,
+  taskName, validateContext, validateHardwareDriver, validateHardwareGpu, validateOwnedPod,
   validatePodConfiguration, validateRuntimePrice,
 } from '../scripts/runpod-cube-film-once.mjs'
 
@@ -253,6 +254,36 @@ test('hardware verification rejects raw malicious output without copying it into
       return true
     })
   }
+})
+
+test('driver verification accepts the documented baseline and newer numeric versions', () => {
+  assert.equal(MIN_CUDA_VERSION, '13.2')
+  assert.equal(MIN_NVIDIA_DRIVER, '595.45.04')
+  for (const version of ['595.45.04', '595.45.4', '595.91.07', '595.100.01', '600.00.00']) {
+    for (const stdout of [version, `${version}\n`, `${version}\r\n`]) {
+      assert.equal(validateHardwareDriver(stdout), version)
+    }
+  }
+})
+
+test('driver verification rejects old hosts and compares major, minor and patch numerically', () => {
+  for (const version of [
+    '570.195.03', '590.99.99', '594.999.99',
+    '595.9.99', '595.44.99', '595.45.03',
+  ]) assert.throws(() => validateHardwareDriver(`${version}\n`),
+    { message: 'HARDWARE_DRIVER_VERSION_REFUSED' })
+})
+
+test('driver verification rejects malformed or multiple responses without exposing raw output', () => {
+  for (const stdout of [
+    undefined, null, 595, {}, ['595.91.07'], '', '\n',
+    '595.45', '595.45.04.1', '-595.45.04', '595.45.-4', '595.45.04-beta',
+    'Driver Version: 595.91.07', '595. 45.04',
+    '595.45.04\n595.45.04\n', '595.45.04\n600.00.00\n',
+    '595.45.04,600.00.00', '595.45.04\u0000',
+    '595.91.07\nPRIVATE_RAW_SENTINEL', '595.91.07; PRIVATE_RAW_SENTINEL',
+  ]) assert.throws(() => validateHardwareDriver(stdout),
+    { message: 'HARDWARE_DRIVER_VERSION_REFUSED' })
 })
 
 test('initializing provider placeholders wait for exact configuration without admitting execution', () => {
