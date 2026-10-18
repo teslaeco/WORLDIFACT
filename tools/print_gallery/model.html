@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+  <meta name="description" content="Inspect the actual separate FDM geometry, its saved renders, cavity assessment and print files.">
+  <title>FDM geometry test — WORLDIFACT</title>
+  <link rel="stylesheet" href="./gallery.css">
+  <script type="importmap">{"imports":{"three":"/apps/iss/vendor/build/three.module.js"}}</script>
+  <script type="module" src="./model.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to model</a>
+<header class="wrap header"><a class="brand" href="/">WORLDIFACT</a><a href="../">All print tests ↗</a></header>
+<main id="main" class="wrap">
+  <div class="intro"><p id="kind-label" class="eyebrow">MAKE / ACTUAL FDM GEOMETRY</p><h1 id="title">FDM geometry test</h1><p id="summary" class="lead">Loading the measured model record…</p></div>
+  <nav class="model-nav" aria-label="Choose geometry"><span id="selected-kind" class="selected">MAKE · this manufacturing derivative</span><a id="original" hidden>GAME · original textured reconstruction ↗</a></nav>
+  <div id="notice" class="notice" role="status">Checking the publication record…</div>
+  <section class="workspace" aria-label="Actual model and print assessment">
+    <div>
+      <div class="stage"><div class="stage-top"><span id="stage-label">MAKE / saved render</span><span id="view-label">Three-quarter</span></div>
+        <div id="stage-content" class="stage-content"><img id="poster" alt="Actual render of this MAKE geometry" hidden><div id="canvas-host" hidden></div>
+          <div id="load-panel" class="load-panel"><button id="load" class="button primary" disabled>Open MAKE in interactive 3D</button><span id="size"></span></div>
+          <div id="loading" class="loading" hidden><span id="phase">Loading geometry…</span><progress id="progress" max="100" value="0" aria-label="Model download progress"></progress><button id="cancel" class="button">Cancel</button></div>
+        </div><p id="status" class="stage-status" role="status" aria-live="polite">Saved renders and interactive geometry use the same MAKE file.</p>
+      </div>
+      <div class="toolbar" aria-label="3D controls"><button data-view="three_quarter" disabled>3/4</button><button data-view="front" disabled>Front</button><button data-view="side" disabled>Side</button><button data-view="back" disabled>Back</button><button data-action="rotate-left" disabled aria-label="Rotate left">↶</button><button data-action="rotate-right" disabled aria-label="Rotate right">↷</button><button data-action="zoom-out" disabled aria-label="Zoom out">−</button><button data-action="zoom-in" disabled aria-label="Zoom in">+</button><button data-action="reset" disabled>Reset</button></div>
+      <p id="interaction-help" class="small">Drag to rotate; pinch or scroll to zoom. Keyboard: arrows, + / −, 0 to reset. WebGL 2 and sufficient device memory are required.</p>
+      <h2 id="render-title" class="section-title">Rendered from this MAKE geometry</h2><div id="renders" class="renders"></div>
+    </div>
+    <aside class="details">
+      <section class="panel"><p class="eyebrow">THIS FILE</p><h2 id="model-heading">MAKE / geometry for review</h2><dl id="facts"></dl><p class="small">Neutral previews show geometry. Original color textures remain in their separately preserved generation outputs.</p></section>
+      <section class="panel"><p class="eyebrow">PRINT ASSESSMENT</p><h2 id="cavity-title">Cavity review</h2><p id="cavity" class="warning"></p><dl id="checks"></dl><p id="wall-note" class="small"></p><p class="warning">Physical print, joint strength and final appearance are unverified. A completed slice does not establish print readiness.</p></section>
+      <section class="panel"><h2 id="download-title">Download this MAKE</h2><div id="downloads" class="downloads"></div><p id="download-status" class="small" role="status" aria-live="polite"></p><p id="download-note" class="small">STL / 3MF use millimeters. Re-slice with the actual printer and filament profile.</p></section>
+    </aside>
+  </section>
+  <section id="profile-section" class="panel profile"><h2>Actual assessment profile</h2><p id="profile"></p><p id="estimates" class="small"></p><p class="small">Generic assessment settings; your printer has not been selected. Infill only occupies material regions: it cannot repair a cavity that the model defines as empty space.</p></section>
+  <section class="notes"><h2>Review notes</h2><ul id="notes"></ul></section>
+  <noscript><p class="notice">JavaScript is required for verified downloads and interactive 3D. <a href="../">Return to all print tests</a>.</p></noscript>
+</main>
+<footer class="wrap footer"><span>WORLDIFACT / FDM test laboratory</span><a href="/models/">Existing model gallery ↗</a></footer>
+</body>
+</html>

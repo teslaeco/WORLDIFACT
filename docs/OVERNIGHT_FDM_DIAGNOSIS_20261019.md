@@ -185,3 +185,82 @@ and back pictures were comparison references, not calibrated input cameras.
 No paid API call, publication, browser interaction, supplier message/order or
 model mutation was performed by this diagnosis. The new overnight authorization
 is managed by the root session; older no-retry statements describe prior scopes.
+
+## Independent overnight candidate checks
+
+`tools/print_audit/` now provides a bounded, read-only GLB/STL audit with exact
+position welding, every-component topology, dense horizontal section evidence,
+explicit material/clearance probes and local inward-chord measurements. Ten
+meaningful fixtures pass, including a closed hollow torso, filled torso, an
+exterior-open C-shaped cavity, an accidental leg bridge, a thin closed detail,
+missing semantic evidence, unit/node transforms and fixed-size joint probes
+under model scaling. The actual earlier MAKE fails its core-region gates despite
+passing the 50,000-ray wall sample: just one of the 2,812 requested interior-core
+sample positions was material. This reproduces the reported defect.
+
+Two explicit profiles are retained. The original comparator uses 2.5 mm; the
+new detail profile uses 1.35 mm (three nominal 0.45 mm extrusion widths) and
+additionally requires sampled continuous 4 mm neck/wrist cores and 6 mm ankle
+cores. Both targets remain in the machine-readable thickness evidence. This
+process choice does not make the thresholds physically certified; actual
+perimeters/infill, supports and printing are separate checks.
+
+The manufacturing agent's candidates were independently loaded and checked:
+
+| Candidate | Measured core / gap result | Short chords below 1.35 mm in 50,000 sampled faces | Missing intersections |
+| --- | --- | ---: | ---: |
+| `core-v2` | Major old cavities filled; central torso retained a 3.15 mm exterior-open band; one later wrist-core probe also failed | 1,136 | 0 |
+| `core-v5` | All 12,399 configured core, joint and clearance probes passed | 62 | 2 |
+| `core-v6` | All 12,399 configured core, joint and clearance probes passed | 6 | 2 |
+
+The `core-v2` band was not visible as a nested contour: 144 of 1,296 small central
+torso probes were empty at candidate Z=138.475–140.475 mm. The geometry agent
+independently confirmed a 3.15 mm voxel-column gap and repaired it. This is the
+specific counterexample the new material probes were designed to catch.
+
+Actual `core-v6` GLB SHA256 is
+`cf4890b5d81e2b086945b0a073c9237b7251bc37cc440977a5a9da3a5eca75d2`.
+Its independent report has one closed consistently wound body, zero boundary,
+non-manifold, duplicate or degenerate faces, and Euler characteristic −22.
+The remaining independent short samples are principally at the left hand and
+left calf; minimum sampled chord is 0.2729 mm. **This candidate still fails the
+declared detail-wall gate.** No sampled or physical print acceptance is inferred
+from the filled-core result.
+
+A separate numerical investigation of the two `core-v6` Embree misses finds
+float64 triangle intersections at 26.965 and 25.076 mm. Moving each origin only
+0.00001 mm transversely in either direction restores Embree intersections at
+the corresponding exits. This supports numerical shared-edge misses rather
+than two established physical holes. `missing-ray-supplement.json` retains the
+exact source faces, barycentric intersections and perturbations. The frozen
+independent audit and its raw missing counts are unchanged; the six short
+chords independently retain the failed result.
+
+Actual old/new section plots were generated directly from triangle-plane
+intersections, not image synthesis. Source-grounding offsets are 2.27499985695 mm
+for old MAKE and 2.9749999046 mm for `core-v6`. Thus old physical Z=105/165/195 mm
+corresponds to current Z=105.700/165.700/195.700 mm. The chest void of
+1,281.649 mm² and head void of 174.933 mm² are absent in the new sections. The
+hip core is filled while intentional hand openings remain in the same plane.
+`actual-sections-comparison.png` and its SHA-bound JSON are in the candidate
+output directory; `compare_sections.py` reproduces them.
+
+An additional scoped comparison uses original-GAME first-hit front rays on six
+anatomical patches, excluding the base and rays without a qualifying source
+front-facing surface. New-only surfaces are excluded from displacement
+statistics. This is visible-front depth, not a global Hausdorff distance:
+
+| Patch | Qualified matched rays | Old MAKE median absolute change, mm | Core-v6 median, mm | Old 95th percentile, mm | Core-v6 95th percentile, mm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Head | 311 | 2.529 | 0.901 | 4.394 | 2.249 |
+| Armored chest | 437 | 2.441 | 1.138 | 5.316 | 5.983 |
+| Armored thigh | 631 | 2.114 | 0.671 | 5.127 | 2.750 |
+| Armored calf | 550 | 1.961 | 0.707 | 3.580 | 1.549 |
+| Armored forearm | 115 | 2.133 | 0.688 | 2.805 | 1.257 |
+| Mechanical thigh | 531 | 2.470 | 1.621 | 6.974 | 5.502 |
+
+Most sampled panel changes are smaller than the previous global-offset MAKE,
+but the chest tail worsens and some surfaces remain substantially changed.
+Fragmentation in the original GAME limits coverage and interpretation. Neither
+these measurements nor the section plot constitutes full visual acceptance;
+authentic whole-model renders and the separate four-view assessment are needed.

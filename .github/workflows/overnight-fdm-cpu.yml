@@ -1,0 +1,78 @@
+name: Overnight FDM CPU candidates with actual slice and render evidence
+on:
+  push:
+    branches: [codex/robot-four-view-adapter]
+    paths: ['ops/OVERNIGHT_FDM_CPU_RUN_20261019.json']
+permissions: {contents: read}
+concurrency:
+  group: overnight-fdm-cpu-20261019-v1
+  cancel-in-progress: false
+jobs:
+  candidate:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        variant: [robot-core-detail-200, robot-core-strong-240]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Require first marker addition and install bounded CPU tools
+        run: |
+          git diff-tree --no-commit-id --name-status -r HEAD | grep -Fx $'A\tops/OVERNIGHT_FDM_CPU_RUN_20261019.json'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends prusa-slicer xvfb xauth blender
+          python -m pip install -r tools/runpod_worker/requirements.txt scipy==1.17.0 scikit-image==0.25.2 embreex==2.17.7.post7 cryptography==50.0.2
+          python -m unittest tools.print_cpu.test_evidence tools.print_overnight.tests.test_section_core tools.print_audit.test_audit tools.print_toolpath.test_audit
+          python -m py_compile tools/print_cpu/execute.py tools/print_cpu/render.py tools/print_cpu/verify_exports.py
+      - name: Preserve each real candidate stage, assess, slice and render
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python -m tools.print_cpu.execute --variant '${{ matrix.variant }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: overnight-fdm-${{ matrix.variant }}-models-${{ github.run_id }}
+          path: overnight-fdm-cpu-delivery/${{ matrix.variant }}/models/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: overnight-fdm-${{ matrix.variant }}-evidence-${{ github.run_id }}
+          path: |
+            overnight-fdm-cpu-delivery/${{ matrix.variant }}/evidence/
+            overnight-fdm-cpu-delivery/${{ matrix.variant }}/result.json.sealed
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: overnight-fdm-${{ matrix.variant }}-gcode-${{ github.run_id }}
+          path: overnight-fdm-cpu-delivery/${{ matrix.variant }}/gcode/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: overnight-fdm-${{ matrix.variant }}-large-${{ github.run_id }}
+          path: overnight-fdm-cpu-delivery/${{ matrix.variant }}/large/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

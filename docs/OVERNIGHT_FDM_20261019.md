@@ -64,3 +64,33 @@ load-bearing regions and missing ray hits remain separate checks.
 Local application verify: 2369/2371 tests passed; two browser-specific tests are
 blocked by absent Chromium. No substitute browser or mock is accepted as browser
 proof. Local deployment dry run passed. Existing live applications are unchanged.
+
+## Checkpoint: 2026-10-18 23:25 UTC
+
+Image build 39174716661 completed successfully with immutable digest
+`sha256:33b8bd8e2ef8c8e014d03b23e4c4729fd6e5f43001c13fea31004bce6f3b4822`.
+The first admission workflow 39175580032 failed its CPU mesh test because its
+runner lacked a SciPy graph engine. The actual provider execution step was
+skipped; independent cleanup confirmed the endpoint was already absent. No paid
+claim or submission was made by that workflow. The dependency-fixed admission
+verifies those exact GitHub steps and absence of every R2 execution claim before
+allowing the original first submission. Run 39175914342 is now executing that
+bounded request; no additional paid attempt has been authorized automatically.
+Cleanup evidence is stored per workflow run so the earlier absence check cannot
+be mistaken for deletion after the actual task.
+
+The new CPU pipeline and gallery are ready for integration. 47 focused CPU,
+geometry, independent-audit and G-code tests pass; 27 gallery/publication tests
+pass. The CPU wrapper now terminates timed-out child process groups, including
+Prusa/Xvfb descendants. Two source-bound physical variants will be independently
+saved, sliced, audited and rendered. Real baseline G-code analysis detects the
+old hollow cores: expected model material is absent in torso/head/limbs and
+removable support occupies some of those regions.
+
+Local control core-v6 fills all 12,399 configured material/joint/clearance probes.
+It remains FAIL_SAMPLED with 149 short all-face chords and 25 raw missing hits.
+A separate independent 50,000-ray audit finds 6 short chords and 2 raw misses.
+Visible silhouette agreement improves, but per-section convex cores flatten
+some armor recesses. A separate recessed-core prototype is being compared;
+no exterior-fidelity or physical-print approval has been granted. These local
+control hashes must not be substituted for yet-unmeasured remote CPU outputs.
