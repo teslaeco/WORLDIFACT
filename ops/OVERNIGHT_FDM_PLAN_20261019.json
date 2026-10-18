@@ -20,8 +20,8 @@
   "remainingTrials": "Unactivated; choose only after actual geometry and slice evidence.",
   "activeSession": {
     "state": "ACTIVE",
-    "updatedAtUtc": "2026-10-18T22:56:37.985633+00:00",
-    "owner": "primary conversation + explicitly requested four subagents",
+    "updatedAtUtc": "2026-10-18T23:10:08.355150+00:00",
+    "owner": "primary conversation + five owner-requested scoped agents",
     "note": "Scheduled observers must not edit/dispatch while this session has a fresh checkpoint or active workflow."
   }
 }
