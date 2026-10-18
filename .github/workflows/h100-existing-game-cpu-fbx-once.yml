@@ -28,6 +28,13 @@ jobs:
           python -m unittest discover -s tests -p 'test_h100_cpu_fbx_delivery.py' -v
           python -m py_compile tools/runpod_h100_print/cpu_fbx_delivery.py tools/runpod_h100_print/export_existing_game_fbx.py
           git diff --check
+      - name: Prove CPU Blender's embedded Python sees NumPy before private model access
+        timeout-minutes: 4
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender python3-numpy >/dev/null
+          PYTHONPATH=/usr/lib/python3/dist-packages blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 3 \
+            --python-expr "import sys, numpy; print('H100_CPU_BLENDER_NUMPY_OK', sys.version.split()[0], numpy.__version__)"
   export-cpu:
     needs: review
     if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
@@ -54,10 +61,12 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq blender python3-numpy >/dev/null
           blender --version | head -1
+          PYTHONPATH=/usr/lib/python3/dist-packages blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 3 \
+            --python-expr "import numpy; print('H100_CPU_BLENDER_NUMPY_OK', numpy.__version__)"
       - name: Import original 925468 triangle GLB, export FBX and reimport to prove geometry/scale
         timeout-minutes: 17
         run: |
-          blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 3 \
+          PYTHONPATH=/usr/lib/python3/dist-packages blender -b -t 2 --factory-startup --disable-autoexec --python-exit-code 3 \
             -P tools/runpod_h100_print/export_existing_game_fbx.py -- \
             "$RUNNER_TEMP/h100-game-fbx-private/game.glb" \
             "$RUNNER_TEMP/h100-game-fbx-private/game.fbx" \
