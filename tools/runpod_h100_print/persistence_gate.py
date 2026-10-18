@@ -7,6 +7,10 @@ import re
 
 HEX = re.compile(r"[0-9a-f]{64}")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}")
+V2_OWNER_REFERENCE_SHA = "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe"
+V1_REVISION = "astra-runpod-blender-h100-print-v1"
+V1_SCOPE = "881f163cc40c9edb9d9c690696e65e1cfec57b2f501d6f42df598e4a1f7fc3e6"
+V1_JOB_ID = "cd97df75-f4ad-4488-9a9d-551cd48691e5"
 BASE = frozenset({
     "raw/decoder.npz", "raw/original.glb", "raw/engine.json", "raw/texture-evidence.json",
     "outputs/game.glb", "outputs/source.blend", "outputs/scene-report.json",
@@ -40,12 +44,15 @@ def inspect_result(result, scope, job_id, fingerprint, revision):
     require(type(scope) is str and HEX.fullmatch(scope), "SCOPE_INVALID")
     require(type(job_id) is str and UUID.fullmatch(job_id), "JOB_ID_INVALID")
     require(type(fingerprint) is str and HEX.fullmatch(fingerprint), "FINGERPRINT_INVALID")
-    require(type(revision) is str and len(revision)>4, "REVISION_INVALID")
+    require(type(revision) is str and len(revision)>4 and revision != V1_REVISION
+            and scope != V1_SCOPE and job_id != V1_JOB_ID,
+            "NEW_V2_IDENTITY_REQUIRED")
     require(type(result) is dict and result.get("jobId")==job_id
             and result.get("revision")==revision and result.get("fingerprint")==fingerprint
             and result.get("state")=="REVIEW_REQUIRED"
             and result.get("inferenceAttempts")==1
-            and result.get("automaticRetryAllowed") is not True,
+            and result.get("automaticRetryAllowed") is False
+            and result.get("referenceSha256") == V2_OWNER_REFERENCE_SHA,
             "RESULT_MISSING_OR_FAILED")
     require(all(result.get(f) is False for f in
             ("visualAccepted","supplierAccepted","printReady")),
