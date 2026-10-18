@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "enabled": true,
+  "sourceRunId": 39069183817,
+  "sourceCommit": "ba7ea6f434fadc1cee8a3ae22c6e1c09b8ad803e",
+  "scope": "881f163cc40c9edb9d9c690696e65e1cfec57b2f501d6f42df598e4a1f7fc3e6",
+  "jobId": "cd97df75-f4ad-4488-9a9d-551cd48691e5",
+  "recipientPublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAvTuOrcSrS+ATagTtSjTS\nZW/ueRdktA5cttVvk4/GIgihBQPo+rQ6JZSokkgBEI/o/EXQR7ivQNNHpLQiTUQ/\ncfjiwSyy9f0QqA7NqpqTehBFcqZNz4R4lZiloce4kTn3BICcVbnQlFj1Wxu+63vb\noZxJ8W8CFi1f2I24Cde4CXf7Yt/RFPb5Ubhpe3V7kB40COX4GTT7OcKT4Tln1eG5\nSlbfIosNYnYpYPOETKEoHc/Ebd7FegTCr8GAoGOuPlbca/7D7lPytZC/dHlvbaZA\nqH53FhJ/3VJ1le5wANYFMUiptzPWEiC36J1SN2vH4rwPznstyHgCmwbgGJXHKvZD\ntJYVk2vkri5LEwTqOzNPGseaYvUj3H7uPJ5jYyO72Q8cW7Bm+lZ8/RMj4E1wGpRE\n+ZQtg0x8Knq16XrFx3m5X0rvEF/70cWcJAsQN10Ks31SNsROmgJ2wBOLPHVIL0QD\n0jTbUNLrArCQNlRnb7H3/ItIiS2vM9vpSfACAFFYpRA9AgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "assets": [
+    {
+      "file": "outputs/game.glb",
+      "bytes": 159786744,
+      "sha256": "6b1a00fd87b189850d3f2e208ce946703a94087edac6a4bc98c50512fafce3a7"
+    },
+    {
+      "file": "outputs/clay_back.png",
+      "bytes": 838887,
+      "sha256": "c252b94b157738cae082ee528956c4f280ae1dc61f98a03020d3b249a1d743d1"
+    },
+    {
+      "file": "outputs/clay_front.png",
+      "bytes": 827738,
+      "sha256": "b35caae0c3167545f639407b851a1f3c9e8b1f730a0dd288a29ca0e2aa2d7cf3"
+    },
+    {
+      "file": "outputs/clay_side.png",
+      "bytes": 780208,
+      "sha256": "03711765b7f6945e954a8d26645836dac26cf3577e90da840983dd99071ae2ba"
+    },
+    {
+      "file": "outputs/clay_three_quarter.png",
+      "bytes": 836755,
+      "sha256": "2099d7dc60bf51536cae1975672975c0a1398b9ab096966d5d2e3fa7eb6cecc7"
+    },
+    {
+      "file": "outputs/pbr_back.png",
+      "bytes": 933897,
+      "sha256": "7bb8f2a76e9d8971b8b1067ddc5435c23bf5627bbcbb2a41763b85bd06df8137"
+    },
+    {
+      "file": "outputs/pbr_front.png",
+      "bytes": 940087,
+      "sha256": "b02e3b295e8e6e9533c4e4541915d2d40312b74a9b0f04eab78fc56dfe1ade43"
+    },
+    {
+      "file": "outputs/pbr_side.png",
+      "bytes": 865351,
+      "sha256": "5901f4910fd7af817f82fc1335911f89f4f0702f9af06363e36134786a261974"
+    },
+    {
+      "file": "outputs/pbr_three_quarter.png",
+      "bytes": 960106,
+      "sha256": "4d5c53feb36b5491b39de34b6ef8ed929c03ad3d32697d701438f28d854e2180"
+    }
+  ]
+}
