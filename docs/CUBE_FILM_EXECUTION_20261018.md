@@ -138,7 +138,23 @@ passed in 3.773 seconds; both ELF64 module hashes matched vendor tar extraction.
 The original Pod's suppressed tar stderr remains unavailable, so matching that
 specific filesystem cause to the Pod is an inference.
 
-Live NVIDIA rendering and final visual review remain pending. A successful film
+The fifth execution, run `39157938998` at commit
+`bf55b53a5b9df8a1ac462f3cce0efbc8a4728188`, successfully prepared NVIDIA Xorg,
+verified direct RTX 4090 OpenGL at 1920 by 1080 and depth 24, installed the game
+and browser, and loaded all 32 original high-detail models. Browser WebGL
+reported NVIDIA, with no lost context or browser errors. The pre-capture
+geometry check correctly rejected a 1928 by 1165 browser window around a
+1920 by 1080 page, which would have cropped the desktop recording. Capture did
+not start. The controller deleted the Pod after 216 seconds and independent
+cleanup confirmed absence. The next continuation retains 720 seconds and
+requires actual fullscreen page/window dimensions before recording.
+The fix was reproduced with the exact Pod versions, Chromium 140.0.7339.186
+and Playwright 1.55.1. Native viewport sizing plus a CDP fullscreen request and
+Openbox produced exact 1920 by 1080 inner/outer bounds at origin, with DPR 1,
+both before and after navigation. The strict geometry gate remains in place;
+Openbox startup, identity readiness and tracked-process cleanup passed locally.
+
+Final capture and visual review remain pending. A successful film
 is saved only after its actual GPU, legal movement and decoded video checks pass.
 
 Primary implementation references:

@@ -49,9 +49,15 @@ flock --nonblock 9 || fail RECORDING_RUNTIME_ALREADY_ACTIVE
 exec > >(sanitize_log | tee -a "$FILM_ROOT/recordings/diagnostics/bootstrap.log") 2>&1
 readonly FILM_STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 XORG_PID=''
+WINDOW_MANAGER_PID=''
 finish() {
     local result=$?
     trap - EXIT
+    if [[ -n "$WINDOW_MANAGER_PID" ]]; then
+        kill -TERM "$WINDOW_MANAGER_PID" 2>/dev/null || true
+        timeout 3s tail --pid="$WINDOW_MANAGER_PID" -f /dev/null || kill -KILL "$WINDOW_MANAGER_PID" 2>/dev/null || true
+        wait "$WINDOW_MANAGER_PID" 2>/dev/null || true
+    fi
     if [[ -n "$XORG_PID" ]]; then
         kill -TERM "$XORG_PID" 2>/dev/null || true
         timeout 5s tail --pid="$XORG_PID" -f /dev/null || kill -KILL "$XORG_PID" 2>/dev/null || true
@@ -76,7 +82,7 @@ timeout --kill-after=10s 360s apt-get -o Acquire::Retries=2 -o Acquire::http::Ti
     > "$FILM_ROOT/recordings/diagnostics/apt-update.log" 2>&1
 timeout --kill-after=10s 360s apt-get install -y --no-install-recommends \
     ca-certificates curl git xz-utils zstd python3 nodejs npm ffmpeg \
-    xserver-xorg-core xauth x11-utils x11-xserver-utils mesa-utils \
+    xserver-xorg-core xauth x11-utils x11-xserver-utils mesa-utils openbox \
     libglvnd0 libgl1 libegl1 libgles2 libglx0 libopengl0 libgbm1 \
     fonts-liberation fonts-dejavu-core dbus-x11 \
     > "$FILM_ROOT/recordings/diagnostics/apt-install.log" 2>&1
@@ -133,6 +139,31 @@ print('NVIDIA_GLX_1920_1080_DEPTH24_VERIFIED', flush=True)
 PY
 xset s off
 xset s noblank
+
+stage START_FULLSCREEN_WINDOW_MANAGER
+# Chromium's native fullscreen bounds require an X11 window manager. Starting
+# Openbox directly adds no desktop session or autostart applications.
+XDG_CACHE_HOME="$FILM_ROOT/window-manager-cache" openbox --sm-disable \
+    > "$FILM_ROOT/recordings/diagnostics/openbox.log" 2>&1 &
+WINDOW_MANAGER_PID=$!
+FILM_WM_READY=0
+for (( FILM_CHECK=0; FILM_CHECK<20; FILM_CHECK++ )); do
+    kill -0 "$WINDOW_MANAGER_PID" 2>/dev/null || fail WINDOW_MANAGER_EXITED
+    FILM_WM_ROOT="$(timeout 2s xprop -root _NET_SUPPORTING_WM_CHECK 2>/dev/null)" || FILM_WM_ROOT=''
+    if [[ "$FILM_WM_ROOT" =~ 0x[0-9a-fA-F]+ ]]; then
+        FILM_WM_ID="${BASH_REMATCH[0]}"
+        FILM_WM_NAME="$(timeout 2s xprop -id "$FILM_WM_ID" _NET_WM_NAME 2>/dev/null)" || FILM_WM_NAME=''
+        if [[ "$FILM_WM_NAME" == *'"Openbox"'* ]]; then
+            printf '%s\n' "$FILM_WM_ROOT" "$FILM_WM_NAME" \
+                > "$FILM_ROOT/recordings/window-manager.txt"
+            FILM_WM_READY=1
+            break
+        fi
+    fi
+    sleep 0.25
+done
+[[ "$FILM_WM_READY" == 1 ]] || fail WINDOW_MANAGER_NOT_READY
+stage FULLSCREEN_WINDOW_MANAGER_READY
 
 stage FETCH_PINNED_PUBLIC_CHESS
 if [[ ! -d "$FILM_ROOT/source/.git" ]]; then

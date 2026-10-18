@@ -3,7 +3,8 @@
  * No game assets, moves, HUD elements, or animation timings are synthesized.
  *
  * Required: Node dependencies, Playwright Chromium, ffmpeg/ffprobe, xdpyinfo,
- * and a real NVIDIA-backed Xorg DISPLAY with a 1920x1080 screen (not Xvfb).
+ * and a real NVIDIA-backed Xorg DISPLAY with a 1920x1080 screen (not Xvfb)
+ * and a window manager that implements native fullscreen, such as Openbox.
  *
  * Configuration:
  *   DISPLAY=:0
@@ -352,12 +353,36 @@ async function main() {
     ],
   });
   const context = await browser.newContext({
-    viewport: { width, height }, deviceScaleFactor: 1, locale: "en-US",
+    // A headed emulated viewport adds Chromium frame compensation (+8/+85)
+    // to the native window. Record the real fullscreen surface instead.
+    viewport: null, locale: "en-US",
     reducedMotion: "no-preference",
   });
   const page = await context.newPage();
   page.on("pageerror", (error) => metadata.browserErrors.push(error.message));
   page.setDefaultTimeout(30_000);
+  await page.bringToFront();
+  // Playwright creates this page after Chromium starts, so --kiosk alone does
+  // not fullscreen its window. The Xorg window manager must apply the state.
+  const windowSession = await context.newCDPSession(page);
+  const { windowId } = await windowSession.send("Browser.getWindowForTarget");
+  await windowSession.send("Browser.setWindowBounds", {
+    windowId, bounds: { windowState: "fullscreen" },
+  });
+  try {
+    await page.waitForFunction(({ width, height }) =>
+      innerWidth === width && innerHeight === height &&
+      outerWidth === width && outerHeight === height &&
+      screenX === 0 && screenY === 0 && devicePixelRatio === 1,
+    { width, height }, { timeout: 10_000 });
+  } finally {
+    metadata.browserWindow = await windowSession.send("Browser.getWindowForTarget");
+    metadata.nativeViewport = await page.evaluate(() => ({
+      width: innerWidth, height: innerHeight, outerWidth, outerHeight,
+      screenX, screenY, devicePixelRatio,
+    }));
+    await windowSession.detach();
+  }
   await page.goto(url, { waitUntil: "domcontentloaded", timeout: 45_000 });
   await page.locator("canvas.game-canvas").waitFor({ state: "visible" });
   await page.waitForFunction(() => window.__forgeMcpCubeApplication?.presentation?.appState === "demo");

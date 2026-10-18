@@ -1,8 +1,8 @@
 {
-  "scripts/runpod-cube-film-once.mjs": "9c3285a61739a12fcbc47110dcaa992c154004249b8d90a0038a13238e634e64",
-  "tools/cube_film/bootstrap.sh": "912ba4d0d1fcd3c64f2fd2e6b8e4dc1d6fea2e067cc61a4fd23f6922ea884fe1",
+  "scripts/runpod-cube-film-once.mjs": "db66901bfd8a463025a9bc468803c988e16bdffe45359d6e78f13ad0e1617fe0",
+  "tools/cube_film/bootstrap.sh": "4d92de4e30d6a781e96d762441808f46caed42db920fbd5e3d97fd2bcf6fdba6",
   "tools/cube_film/prepare_xorg.py": "7a75e5b2c044edcf3a495e4769ac7aa7d78c8d31a627fef4656982f69c7916cf",
   "tools/cube_film/xorg.conf.in": "e1fde987285ffde8770eec4ddd17f934033af3164d52c2e0cbb6bd13c58ae301",
-  "tools/cube_film/record-original-demo-gpu.mjs": "bc1607ebfbe31bb155eddaa25b95b1cb7347df1458d8f999156bb47236adf547",
+  "tools/cube_film/record-original-demo-gpu.mjs": "3e050cdb1eb09f709fcb60d67f1b098d4959dd7b1ead41bb80268b60c2b8a260",
   "tools/cube_film/install_cli.py": "4c175ceb40e53a7c7a88fab3e80edd5f31bcbf2dd042314d5364d300394d9229"
 }

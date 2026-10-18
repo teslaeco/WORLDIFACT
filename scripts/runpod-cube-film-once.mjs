@@ -24,9 +24,11 @@ const PRIOR_RUNS = Object.freeze([
   { runId: '39155790590', commit: '0445f712d3c171537ee51d9adb288b93bac78f5e',
     reason: 'POD_CONFIGURATION_REFUSED', elapsedSeconds: 17, resourcesCreated: 1, cleanupVerified: true },
   { runId: '39156570165', commit: '57016905c76d39396b0a581d6fb865869856cfa5',
-    reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 195, resourcesCreated: 1, cleanupVerified: true }
+    reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 195, resourcesCreated: 1, cleanupVerified: true },
+  { runId: '39157938998', commit: 'bf55b53a5b9df8a1ac462f3cce0efbc8a4728188',
+    reason: 'GPU_BOOTSTRAP_OR_RECORDING_FAILED', elapsedSeconds: 216, resourcesCreated: 1, cleanupVerified: true }
 ])
-const CONTINUATION_RUNTIME_MS = 950 * 1000
+const CONTINUATION_RUNTIME_MS = 720 * 1000
 export const PURPOSE = 'authentic-cube-start-demo-20261018'
 export const OPERATOR_REF = 'refs/heads/ops/cube-film-20261018'
 export const GPU_PRIORITY = Object.freeze([
@@ -37,7 +39,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = join(ROOT, 'cube-film-output')
 const STATE = join(OUTPUT, 'execution-receipt.json')
 const MARKER = join(ROOT, 'ops/CUBE_FILM_ONCE_20261018.json')
-const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_XORG_20261018.json')
+const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_FULLSCREEN_20261018.json')
 const RUNTIME = join(ROOT, 'tools/cube_film')
 const MOVIE = 'Cube_Chess_512_AI_Original_Demo_GPU_1080p.mp4'
 
@@ -265,7 +267,7 @@ async function verifyContinuation() {
     sourceSha: SOURCE_SHA, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
     maxRuntimeSeconds: CONTINUATION_RUNTIME_MS / 1000, podLocalVolumeGb: POD_VOLUME_GB,
     requireDataCenterStock: true, requireSshHardwareProof: true,
-    mode: 'CONTINUE_SAME_FILM_AFTER_GRAPHICS_PREPARATION_FIX' }
+    mode: 'CONTINUE_SAME_FILM_WITH_VERIFIED_FULLSCREEN' }
   if (JSON.stringify(continuation) !== JSON.stringify(expected)) throw Error('CONTINUATION_ENVELOPE_REFUSED')
 }
 
