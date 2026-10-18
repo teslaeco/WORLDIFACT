@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -104,13 +105,22 @@ def check_terminal(name, value, spec):
                     and value.get('source') == SOURCE, 'TERMINAL_REMESH_SOURCE_CHANGED')
 
 
-def collect(store, spec, public_pem, out):
+def collect(store, spec, public_pem, out, expected_run_id=None):
     validate_spec(spec)
     out = Path(out)
     p = prefix(spec)
-    independent = read_json(store, p + 'independent-cleanup.json')
+    if expected_run_id is not None:
+        require(isinstance(expected_run_id, str) and re.fullmatch(r'[1-9][0-9]{0,24}', expected_run_id),
+                'CURRENT_WORKFLOW_ID_REQUIRED')
+    cleanup_name = ('independent-cleanup/' + expected_run_id + '.json'
+                    if expected_run_id is not None else 'independent-cleanup.json')
+    independent = read_json(store, p + cleanup_name)
     operator_cleanup = read_json(store, p + 'operator-cleanup.json')
     cleanup = independent if independent is not None else operator_cleanup
+    if expected_run_id is not None:
+        require(isinstance(independent, dict) and independent.get('githubRunId') == expected_run_id
+                and independent.get('jobId') == spec['jobId'] and independent.get('scope') == spec['scope'],
+                'CURRENT_RUN_INDEPENDENT_CLEANUP_REQUIRED')
     require(type(cleanup) is dict and cleanup.get('deleted') is True,
             'GPU_CLEANUP_REQUIRED_BEFORE_COLLECTION')
     require(not out.exists() and not out.is_symlink(), 'DELIVERY_DIRECTORY_ALREADY_EXISTS')
@@ -139,7 +149,7 @@ def collect(store, spec, public_pem, out):
               'printReady': False, 'productionEnabled': False, 'inferenceAttempts': 0}
     terminal = {}
     for name in DIRECT_FILES:
-        value = read_json(store, p + name)
+        value = independent if name == 'independent-cleanup.json' else read_json(store, p + name)
         if value is None:
             continue
         check_terminal(name, value, spec)
@@ -188,7 +198,8 @@ def collect(store, spec, public_pem, out):
 def main():
     spec = json.loads(SPEC.read_bytes())
     recipient = json.loads(RECIPIENT.read_bytes())['recipientPublicKeyPem']
-    summary = collect(S3Store.from_env(), spec, recipient, OUT)
+    require(os.environ.get('GITHUB_RUN_ID'), 'CURRENT_WORKFLOW_ID_REQUIRED')
+    summary = collect(S3Store.from_env(), spec, recipient, OUT, os.environ['GITHUB_RUN_ID'])
     print(json.dumps(summary))
 
 

@@ -102,9 +102,10 @@ def reconcile(api, spec, cfg, run_id):
 
 def cleanup(api, spec, cfg, run_id, sleep=time.sleep):
     reconcile_until = time.monotonic() + 120
+    identity = {'jobId': spec['jobId'], 'scope': spec['scope'], 'githubRunId': run_id}
     ep = reconcile(api, spec, cfg, run_id)
     if ep is None:
-        return {'deleted': True, 'alreadyAbsent': True, 'jobId': spec['jobId']}
+        return {**identity, 'deleted': True, 'alreadyAbsent': True}
     path = '/v2/serverless/' + ep['id']
     error = None
     try:
@@ -116,9 +117,9 @@ def cleanup(api, spec, cfg, run_id, sleep=time.sleep):
         if time.monotonic() >= reconcile_until:
             break
         if api.request(CONTROL, 'GET', path) is None:
-            return {'deleted': True, 'endpointId': ep['id'], 'deleteResponseAmbiguous': error is not None}
+            return {**identity, 'deleted': True, 'endpointId': ep['id'], 'deleteResponseAmbiguous': error is not None}
         sleep(min(5, max(0, reconcile_until - time.monotonic())))
-    return {'deleted': False, 'endpointId': ep['id'], 'reason': error or 'DELETION_NOT_CONFIRMED'}
+    return {**identity, 'deleted': False, 'endpointId': ep['id'], 'reason': error or 'DELETION_NOT_CONFIRMED'}
 
 
 def validate_inputs(store,spec):
@@ -224,6 +225,8 @@ def main():
     if args.cleanup:
         result = cleanup(api, spec, cfg, os.environ['GITHUB_RUN_ID'])
         local_json(OUT / 'cleanup-receipt.json', result)
+        require(store.create_json(prefix(spec) + 'independent-cleanup/' + os.environ['GITHUB_RUN_ID'] + '.json', result),
+                'INDEPENDENT_CLEANUP_RECEIPT_CONFLICT')
         store.create_json(prefix(spec) + 'independent-cleanup.json', result)
         require(result.get('deleted') is True, 'INDEPENDENT_CLEANUP_UNCONFIRMED')
     else:
