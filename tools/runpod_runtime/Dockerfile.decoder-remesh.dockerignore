@@ -1,0 +1,7 @@
+**
+!tools/
+!tools/print_generation/
+!ops/
+!tools/print_generation/decoder_remesh.py
+!tools/print_generation/decoder_remesh_worker.py
+!ops/OVERNIGHT_DECODER_REMESH_20261019.json

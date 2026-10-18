@@ -1,0 +1,43 @@
+{
+  "id": "robot-decoder-remesh-20261019",
+  "jobId": "7ad7715c-b67b-488d-a264-c6af91a7367d",
+  "scope": "4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045",
+  "purpose": "SAME_DECODER_REMESH_QUALIFICATION",
+  "source": {
+    "jobId": "d64ab0c5-d386-4ac4-8171-18d5b4d13d48",
+    "scope": "e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d",
+    "referenceSha256": "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe",
+    "decoder": {
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/raw/decoder.npz",
+      "bytes": 156116205,
+      "sha256": "0419092e2fbddee05908eda34f81dea4a3ef99b2a385dff7782a871da30d2daa"
+    },
+    "engine": {
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/raw/engine.json",
+      "bytes": 2538,
+      "sha256": "8b6db80bc58a3b71ee2829c6eda4907b07cfadb7b17d0620d0bc9d9bf2039bae"
+    }
+  },
+  "variants": [
+    {
+      "id": "project-0",
+      "band": 1,
+      "projectBack": 0,
+      "targetFaces": 2000000
+    },
+    {
+      "id": "project-03",
+      "band": 1,
+      "projectBack": 0.3,
+      "targetFaces": 2000000
+    }
+  ],
+  "textureSize": 8192,
+  "bakeTextures": true,
+  "executionSeconds": 1800,
+  "wallSeconds": 2400,
+  "maxGpuMicroUsd": 4000000,
+  "automaticRetryAllowed": false,
+  "printReady": false,
+  "productionEnabled": false
+}

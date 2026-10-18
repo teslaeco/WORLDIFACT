@@ -1,0 +1,103 @@
+name: Build source-bound overnight same-decoder experiment (no GPU)
+on:
+  push:
+    branches: [codex/robot-four-view-adapter]
+    paths: ['ops/OVERNIGHT_DECODER_REMESH_20261019.json']
+permissions:
+  contents: read
+concurrency:
+  group: overnight-decoder-image-v1
+  cancel-in-progress: false
+jobs:
+  image:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/codex/robot-four-view-adapter' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - name: Require reviewed successful immutable base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git diff-tree --no-commit-id --name-status -r HEAD | grep -Fx $'A\tops/OVERNIGHT_DECODER_REMESH_20261019.json'
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          gh api repos/teslaeco/WORLDIFACT/actions/runs/39166311212 > "$RUNNER_TEMP/base-run.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'base-run.json').read_text())
+          assert r['head_sha']=='97085f1440142c626665347b3f10faa8a0d045ee'
+          assert r['conclusion']=='success' and r['run_attempt']==1
+          assert r['path']=='.github/workflows/robot-front-print-qualify-image.yml'
+          PY
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: robot-front-print-image-proof-97085f1440142c626665347b3f10faa8a0d045ee
+          run-id: 39166311212
+          repository: teslaeco/WORLDIFACT
+          github-token: ${{ github.token }}
+          path: base-image-proof
+      - name: Verify base receipt and build small private extension
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          cfg=json.loads(Path('ops/ROBOT_FRONT_PRINT_RUN_20261018.json').read_text())
+          p=Path('base-image-proof/image-receipt.json')
+          assert hashlib.sha256(p.read_bytes()).hexdigest()==cfg['imageReceiptSha256']
+          r=json.loads(p.read_text())
+          assert r['image']==cfg['image'] and r['sourceCommit']==cfg['imageSourceCommit']
+          assert r['cpuContractsVerified'] and r['bakedWeightHashesVerified'] and r['baseLayersPreserved']
+          PY
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          test "$(df --output=avail -k / | tail -1)" -gt 50000000
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username teslaeco --password-stdin
+          docker pull ghcr.io/teslaeco/worldifact-runpod3d@sha256:a5c7021a06f8d9f5b3a7137722612e17f70a9ad1498e6db5d67202f841e53e49
+          docker build --file tools/runpod_runtime/Dockerfile.decoder-remesh --tag "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA" .
+          docker inspect "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA" > "$RUNNER_TEMP/candidate-inspect.json"
+          docker inspect ghcr.io/teslaeco/worldifact-runpod3d@sha256:a5c7021a06f8d9f5b3a7137722612e17f70a9ad1498e6db5d67202f841e53e49 > "$RUNNER_TEMP/base-inspect.json"
+          docker run --rm --network none --mount "type=bind,source=$GITHUB_WORKSPACE,target=/review,readonly" --workdir /review --entrypoint python "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA" -m unittest discover -s tests -p test_decoder_remesh.py -v
+          docker run --rm --network none --mount "type=bind,source=$GITHUB_WORKSPACE,target=/review,readonly" --entrypoint python "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA" -c 'from pathlib import Path; pairs=[("tools/print_generation/decoder_remesh.py","decoder_remesh.py"),("tools/print_generation/decoder_remesh_worker.py","decoder_remesh_worker.py"),("ops/OVERNIGHT_DECODER_REMESH_20261019.json","decoder_remesh_spec.json")]; assert all((Path("/review")/a).read_bytes()==(Path("/opt/worldifact/worker")/b).read_bytes() for a,b in pairs); print("BAKED_CANDIDATE_BYTES_VERIFIED")'
+          docker run --rm --network none --entrypoint python "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA" -c 'from pathlib import Path; from engine import load_bundle; load_bundle(Path("/models/trellis2")); print("BAKED_WEIGHT_HASHES_VERIFIED")'
+          docker push "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA"
+          docker inspect "ghcr.io/teslaeco/worldifact-runpod3d:decoder-remesh-$GITHUB_SHA" > "$RUNNER_TEMP/candidate-inspect.json"
+          python - <<'PY'
+          import hashlib,json,os,re
+          from pathlib import Path
+          tmp=Path(os.environ['RUNNER_TEMP'])
+          base=json.loads((tmp/'base-inspect.json').read_text())[0]
+          candidate=json.loads((tmp/'candidate-inspect.json').read_text())[0]
+          layers=base['RootFS']['Layers']
+          assert layers and candidate['RootFS']['Layers'][:len(layers)]==layers
+          for k in ('Env','User','Entrypoint','WorkingDir','Volumes','ExposedPorts','Healthcheck'):
+              assert candidate['Config'].get(k)==base['Config'].get(k),k
+          assert candidate['Config']['Cmd']==['python','-u','decoder_remesh_worker.py']
+          image=next(x for x in candidate['RepoDigests'] if re.fullmatch(r'ghcr.io/teslaeco/worldifact-runpod3d@sha256:[a-f0-9]{64}',x))
+          files=['tools/print_generation/decoder_remesh.py','tools/print_generation/decoder_remesh_worker.py','ops/OVERNIGHT_DECODER_REMESH_20261019.json','tools/runpod_runtime/Dockerfile.decoder-remesh','tools/runpod_runtime/Dockerfile.decoder-remesh.dockerignore']
+          r={'image':image,'sourceCommit':os.environ['GITHUB_SHA'],'githubRunId':os.environ['GITHUB_RUN_ID'],
+             'baseLayersPreserved':True,'bakedWeightHashesVerified':True,'cpuContractsVerified':True,
+             'gpuQualified':False,'productionEnabled':False,
+             'filesSha256':{n:hashlib.sha256(Path(n).read_bytes()).hexdigest() for n in files}}
+          out=Path('overnight-image-proof');out.mkdir()
+          (out/'image-receipt.json').write_text(json.dumps(r,indent=2)+'\n')
+          print(json.dumps(r))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: overnight-decoder-image-proof-${{ github.sha }}
+          path: overnight-image-proof/*.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove ephemeral registry login
+        if: always()
+        run: docker logout ghcr.io
