@@ -13,7 +13,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from tools.runpod_owner_v3.execute import Provider,CONTROL,rows
+from tools.runpod_owner_v3.execute import Provider,CONTROL,rows,inspect
 from tools.runpod_h100_print.transfer import configured_client,STORAGE_BUCKET,FIXED_JOB_ID,FIXED_SCOPE
 from tools.runpod_h100_print.execute import H100_POOL
 
@@ -56,6 +56,13 @@ def evidence(env, api, store):
     endpoints=rows(api.request(CONTROL,"GET","/v2/serverless"),"endpoints")
     pods=rows(api.request(CONTROL,"GET","/v2/pods"),"pods")
     volumes=rows(api.request(CONTROL,"GET","/v2/network-volumes"),"networkVolumes")
+    # The existing audited guard verifies zero Pods/volumes, no always-on
+    # workers, and queue health of the existing shared endpoint. This query
+    # is read-only and may fail closed if any resource is busy/unknown.
+    safe_inventory=inspect(api)
+    require(safe_inventory["alwaysOnEndpoints"]==0 and
+            safe_inventory["pods"]==0 and safe_inventory["networkVolumes"]==0,
+            "ACCOUNT_HAS_PAID_IDLE_GPU_RESOURCE")
     catalog=api.request(CONTROL,"GET","/v2/catalog/gpus?include=AVAILABILITY&product=SERVERLESS&count=1")
     require(type(catalog) is dict and type(catalog.get("gpus")) is list
             and len(catalog["gpus"])<300,"GPU_CATALOG_READ_FAILED")
@@ -72,6 +79,8 @@ def evidence(env, api, store):
             "secretNamesPresent":[*SECRETS],"r2VarNamesPresent":[*VARS],
             "runpodReadAuthenticated":True,
             "serverlessEndpointCount":len(endpoints),
+            "priorQueueIdleVerified":safe_inventory["previousEndpoint"] is not None,
+            "alwaysOnEndpointCount":safe_inventory["alwaysOnEndpoints"],
             "podCount":len(pods),"networkVolumeCount":len(volumes),
             "h100CatalogMatches":len(matches),
             "h100PriceAvailabilityNotYetAdmitted":True,
