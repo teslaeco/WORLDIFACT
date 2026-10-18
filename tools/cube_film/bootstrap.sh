@@ -20,12 +20,19 @@ stage() {
         printf '%s\n' "$1" > "$FILM_ROOT/recordings/last-stage.txt"
     fi
 }
+sanitize_log() {
+    # Preserve command diagnostics without recording bearer tokens or common
+    # credential assignments. No environment or provider metadata is dumped.
+    sed -u -E \
+        -e 's/(Bearer[[:space:]]+)[^[:space:]",;]+/\1[REDACTED]/Ig' \
+        -e "s/((RUNPOD_API_KEY|OPENAI_API_KEY|HF_TOKEN|HUGGING_FACE_HUB_TOKEN|GITHUB_TOKEN|GH_TOKEN|AWS_SECRET_ACCESS_KEY|AWS_SESSION_TOKEN|CLOUDFLARE_API_TOKEN)[[:space:]\"'=:]{1,8})[^[:space:]\"',;]+/\\1[REDACTED]/Ig" \
+        -e 's/(sk-[[:alnum:]_-]{12,}|hf_[[:alnum:]_-]{12,}|gh[pousr]_[[:alnum:]_-]{12,}|github_pat_[[:alnum:]_-]{12,}|rpa_[[:alnum:]_-]{12,})/[REDACTED]/g'
+}
 
 [[ "${CUBE_FILM_DISPOSABLE_POD:-}" == 1 ]] || fail DISPOSABLE_POD_MARKER_REQUIRED
 [[ "$(id -u)" == 0 && "$(uname -m)" == x86_64 ]] || fail ROOT_X86_64_CONTAINER_REQUIRED
 [[ -f "$RECORDER_SOURCE" && ! -L "$RECORDER_SOURCE" ]] || fail RECORDER_SOURCE_MISSING
 [[ -z "${OPENAI_API_KEY+x}" ]] || fail UNEXPECTED_OPENAI_CREDENTIAL_INSIDE_POD_REFUSED
-[[ -c /dev/nvidiactl ]] || fail ASSIGNED_NVIDIA_DEVICE_MISSING
 
 # This bounds process time; it does not terminate the provider's billed Pod.
 if [[ "${CUBE_FILM_TIMEOUT_WRAPPED:-}" != 1 ]]; then
@@ -37,6 +44,9 @@ mkdir -p "$FILM_ROOT/recordings/diagnostics"
 exec 9>"$FILM_ROOT/runtime.lock"
 flock --nonblock 9 || fail RECORDING_RUNTIME_ALREADY_ACTIVE
 [[ ! -e "$FILM_ROOT/recordings/runtime-complete.json" ]] || fail COMPLETED_RECORDING_ALREADY_PRESENT
+# Credential removal/checks above precede logging. Filter before tee so neither
+# the persistent artifact nor the SSH output receives unfiltered diagnostics.
+exec > >(sanitize_log | tee -a "$FILM_ROOT/recordings/diagnostics/bootstrap.log") 2>&1
 readonly FILM_STARTED="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 XORG_PID=''
 finish() {
@@ -48,12 +58,17 @@ finish() {
         wait "$XORG_PID" 2>/dev/null || true
     fi
     printf '%s\n' "$result" > "$FILM_ROOT/recordings/bootstrap-exit-code.txt"
-    stage "BOOTSTRAP_FINISHED exit=${result} POD_TERMINATION_REQUIRED_BY_CONTROLLER"
+    # Keep last-stage.txt at the last actual work stage, especially on failure.
+    printf '%s CUBE_FILM_BOOTSTRAP_FINISHED exit=%s POD_TERMINATION_REQUIRED_BY_CONTROLLER\n' \
+        "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$result"
     exit "$result"
 }
 trap finish EXIT
 trap 'exit 143' TERM HUP
 trap 'exit 130' INT
+
+stage VALIDATE_ASSIGNED_NVIDIA_DEVICE
+[[ -c /dev/nvidiactl ]] || fail ASSIGNED_NVIDIA_DEVICE_MISSING
 
 stage INSTALL_SYSTEM_DEPENDENCIES
 export DEBIAN_FRONTEND=noninteractive
@@ -69,7 +84,8 @@ node --input-type=module -e 'if(Number(process.versions.node.split(".")[0])<18)p
     || fail NODE_18_OR_NEWER_REQUIRED
 
 stage PREPARE_ASSIGNED_NVIDIA_XORG
-python3 "$BOOTSTRAP_DIR/prepare_xorg.py" "$FILM_ROOT" "$BOOTSTRAP_DIR/xorg.conf.in"
+python3 "$BOOTSTRAP_DIR/prepare_xorg.py" "$FILM_ROOT" "$BOOTSTRAP_DIR/xorg.conf.in" 2>&1 \
+    | sanitize_log | tee "$FILM_ROOT/recordings/diagnostics/prepare-xorg.log"
 export DISPLAY=:99
 export XAUTHORITY="$FILM_ROOT/.Xauthority"
 export __GLX_VENDOR_LIBRARY_NAME=nvidia

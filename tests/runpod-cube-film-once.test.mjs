@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {
   IMAGE, POD_VOLUME_GB, PURPOSE, SOURCE_SHA, cleanupOwned, configurationReady,
   safePodSnapshot, selectGpu, sshAddress,
-  taskName, validateContext, validateOwnedPod, validatePodConfiguration, validateRuntimePrice,
+  taskName, validateContext, validateHardwareGpu, validateOwnedPod,
+  validatePodConfiguration, validateRuntimePrice,
 } from '../scripts/runpod-cube-film-once.mjs'
 
 const RUN_ID = '39155555555'
@@ -176,6 +177,84 @@ test('execution rejects changed provider image, GPU or storage while retaining c
   }
 })
 
+test('omitted or empty provider GPU name permits hardware verification only with exact remaining configuration', () => {
+  for (const gpuTypeId of [undefined, '']) {
+    for (const runtimeStatus of ['initializing', 'running']) {
+      const pod = ownedPod({ gpuTypeId, runtimeStatus })
+      assert.equal(validatePodConfiguration(pod), pod)
+      assert.equal(configurationReady(pod), true)
+    }
+    for (const changed of [
+      { gpuCount: 0 }, { gpuCount: 2 }, { imageName: '' },
+      { volumeInGb: 0 }, { volumeInGb: 5 }, { containerDiskInGb: 0 },
+      { networkVolumeId: 'existing-private-volume' },
+    ]) {
+      const pod = ownedPod({ gpuTypeId, runtimeStatus: 'running', ...changed })
+      assert.throws(() => validatePodConfiguration(pod), /POD_CONFIGURATION_REFUSED/)
+      assert.throws(() => configurationReady(pod), /POD_CONFIGURATION_REFUSED/)
+    }
+  }
+})
+
+test('GPU metadata exception never admits a present unknown model or malformed value', () => {
+  for (const gpuTypeId of [
+    'NVIDIA H100 80GB HBM3', 'UNKNOWN_GPU_SENTINEL', ' ', '\n',
+    null, false, 0, [], {},
+  ]) {
+    for (const runtimeStatus of ['initializing', 'running']) {
+      const pod = ownedPod({ gpuTypeId, runtimeStatus })
+      assert.throws(() => validatePodConfiguration(pod), /POD_CONFIGURATION_REFUSED/)
+      assert.throws(() => configurationReady(pod), /POD_CONFIGURATION_REFUSED/)
+    }
+  }
+})
+
+test('hardware verification returns the one exact approved selected GPU name', () => {
+  for (const name of ['NVIDIA GeForce RTX 4090', 'NVIDIA L4', 'NVIDIA RTX A5000']) {
+    for (const stdout of [name, `${name}\n`, `${name}\r\n`]) {
+      assert.equal(validateHardwareGpu(stdout, name), name)
+    }
+  }
+})
+
+test('hardware verification refuses multiple assigned GPUs even if the selected name is present', () => {
+  const selected = 'NVIDIA GeForce RTX 4090'
+  for (const stdout of [
+    `${selected}\n${selected}\n`,
+    `${selected}\nNVIDIA L4\n`,
+    `NVIDIA L4\n${selected}\n`,
+    `${selected}, NVIDIA L4\n`,
+  ]) assert.throws(() => validateHardwareGpu(stdout, selected))
+})
+
+test('hardware verification rejects mismatched models, unapproved expectations and missing output', () => {
+  const selected = 'NVIDIA GeForce RTX 4090'
+  assert.throws(() => validateHardwareGpu('NVIDIA L4\n', selected))
+  assert.throws(() => validateHardwareGpu('NVIDIA H100 80GB HBM3\n', selected))
+  for (const expected of ['NVIDIA H100 80GB HBM3', 'UNKNOWN_GPU_SENTINEL', '', undefined]) {
+    assert.throws(() => validateHardwareGpu(expected, expected))
+  }
+  for (const stdout of ['', '\n', null, undefined, 0, {}, [selected]]) {
+    assert.throws(() => validateHardwareGpu(stdout, selected))
+  }
+})
+
+test('hardware verification rejects raw malicious output without copying it into the error', () => {
+  const selected = 'NVIDIA GeForce RTX 4090'
+  for (const stdout of [
+    `${selected}\nPRIVATE_RAW_SENTINEL`,
+    `${selected}; PRIVATE_RAW_SENTINEL`,
+    `${selected}\u0000PRIVATE_RAW_SENTINEL`,
+    `\u001b[31m${selected}\u001b[0m PRIVATE_RAW_SENTINEL`,
+    'PRIVATE_RAW_SENTINEL --gpu-count 2',
+  ]) {
+    assert.throws(() => validateHardwareGpu(stdout, selected), error => {
+      assert.doesNotMatch(error.message, /PRIVATE_RAW_SENTINEL/)
+      return true
+    })
+  }
+})
+
 test('initializing provider placeholders wait for exact configuration without admitting execution', () => {
   for (const changed of [
     { gpuCount: 0, gpuTypeId: undefined },
@@ -234,7 +313,8 @@ test('pod diagnostics whitelist technical fields and expose volume attachment on
   const snapshot = safePodSnapshot(pod)
   assert.deepEqual(snapshot, {
     imageProvided: true, imageMatchesExpected: true,
-    gpuType: 'NVIDIA GeForce RTX 4090', gpuCount: 1,
+    gpuType: 'NVIDIA GeForce RTX 4090',
+    gpuTypeFieldPresent: true, gpuTypeValueType: 'string', gpuCount: 1,
     volumeInGb: 10, containerDiskInGb: 30,
     networkVolumePresent: true, runtimeStatus: 'running', costPerHr: 0.59,
   })
@@ -243,6 +323,12 @@ test('pod diagnostics whitelist technical fields and expose volume attachment on
   }
   assert.doesNotMatch(JSON.stringify(snapshot), /PRIVATE_[A-Z_]+_SENTINEL/)
   assert.equal(safePodSnapshot(ownedPod()).networkVolumePresent, false)
+  const omitted = ownedPod()
+  delete omitted.gpuTypeId
+  const missingSnapshot = safePodSnapshot(omitted)
+  assert.equal(missingSnapshot.gpuTypeFieldPresent, false)
+  assert.equal(missingSnapshot.gpuTypeValueType, 'undefined')
+  assert.equal(missingSnapshot.gpuType, 'unapproved_or_missing')
 })
 
 test('pod diagnostics never render arbitrary provider strings or invalid numeric values', () => {

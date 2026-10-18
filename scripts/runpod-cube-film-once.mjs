@@ -20,9 +20,11 @@ const PRIOR_RUNS = Object.freeze([
   { runId: '39153473216', commit: 'cd5e288f443e6387d6707b292f9f161bd8c542cc',
     reason: 'POD_CONFIGURATION_REFUSED', elapsedSeconds: 5, resourcesCreated: 1, cleanupVerified: true },
   { runId: '39154499785', commit: 'b447cdd4f558597c1e7814d68521499b2b4a7b8a',
-    reason: 'bad_request', elapsedSeconds: 66, resourcesCreated: 0, cleanupVerified: true }
+    reason: 'bad_request', elapsedSeconds: 66, resourcesCreated: 0, cleanupVerified: true },
+  { runId: '39155790590', commit: '0445f712d3c171537ee51d9adb288b93bac78f5e',
+    reason: 'POD_CONFIGURATION_REFUSED', elapsedSeconds: 17, resourcesCreated: 1, cleanupVerified: true }
 ])
-const CONTINUATION_RUNTIME_MS = 1190 * 1000
+const CONTINUATION_RUNTIME_MS = 1160 * 1000
 export const PURPOSE = 'authentic-cube-start-demo-20261018'
 export const OPERATOR_REF = 'refs/heads/ops/cube-film-20261018'
 export const GPU_PRIORITY = Object.freeze([
@@ -33,7 +35,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = join(ROOT, 'cube-film-output')
 const STATE = join(OUTPUT, 'execution-receipt.json')
 const MARKER = join(ROOT, 'ops/CUBE_FILM_ONCE_20261018.json')
-const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_PLACEMENT_20261018.json')
+const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_HARDWARE_20261018.json')
 const RUNTIME = join(ROOT, 'tools/cube_film')
 const MOVIE = 'Cube_Chess_512_AI_Original_Demo_GPU_1080p.mp4'
 
@@ -81,8 +83,18 @@ export function validateOwnedPod(pod, runId) {
 export function validatePodConfiguration(pod) {
   if (pod.imageName !== IMAGE || pod.gpuCount !== 1 || pod.volumeInGb !== POD_VOLUME_GB
     || pod.containerDiskInGb !== 30
-    || pod.networkVolumeId || !GPU_PRIORITY.includes(pod.gpuTypeId)) throw Error('POD_CONFIGURATION_REFUSED')
+    || pod.networkVolumeId || (pod.gpuTypeId !== undefined && pod.gpuTypeId !== ''
+      && !GPU_PRIORITY.includes(pod.gpuTypeId))) throw Error('POD_CONFIGURATION_REFUSED')
   return pod
+}
+
+export function validateHardwareGpu(stdout, expectedGpu) {
+  // REST v2 can omit gpu.id even after startup. Prove the actual assigned
+  // hardware through the owned SSH connection before uploading or recording.
+  const names = typeof stdout === 'string' ? stdout.trim().split(/\r?\n/).map(s => s.trim()) : []
+  if (!GPU_PRIORITY.includes(expectedGpu) || names.length !== 1 || names[0] !== expectedGpu)
+    throw Error('HARDWARE_GPU_IDENTITY_REFUSED')
+  return names[0]
 }
 
 export function configurationReady(pod) {
@@ -91,7 +103,7 @@ export function configurationReady(pod) {
   // a known wrong allocation; only absent initial fields get time to appear.
   if (pod.runtimeStatus !== 'initializing'
     || (pod.imageName && pod.imageName !== IMAGE)
-    || (pod.gpuTypeId && !GPU_PRIORITY.includes(pod.gpuTypeId))
+    || (pod.gpuTypeId !== undefined && pod.gpuTypeId !== '' && !GPU_PRIORITY.includes(pod.gpuTypeId))
     || !Number.isInteger(pod.gpuCount) || pod.gpuCount < 0 || pod.gpuCount > 1
     || !Number.isInteger(pod.volumeInGb) || ![0, POD_VOLUME_GB].includes(pod.volumeInGb)
     || !Number.isInteger(pod.containerDiskInGb) || ![0, 30].includes(pod.containerDiskInGb)
@@ -104,6 +116,7 @@ export function safePodSnapshot(pod) {
   return {
     imageProvided: typeof pod.imageName === 'string' && pod.imageName.length > 0,
     imageMatchesExpected: pod.imageName === IMAGE,
+    gpuTypeFieldPresent: Object.hasOwn(pod, 'gpuTypeId'), gpuTypeValueType: typeof pod.gpuTypeId,
     gpuType: GPU_PRIORITY.includes(pod.gpuTypeId) ? pod.gpuTypeId : 'unapproved_or_missing',
     gpuCount: number(pod.gpuCount), volumeInGb: number(pod.volumeInGb),
     containerDiskInGb: number(pod.containerDiskInGb),
@@ -249,7 +262,8 @@ async function verifyContinuation() {
   const expected = { revision: PURPOSE, previousRuns: PRIOR_RUNS,
     sourceSha: SOURCE_SHA, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
     maxRuntimeSeconds: CONTINUATION_RUNTIME_MS / 1000, podLocalVolumeGb: POD_VOLUME_GB,
-    requireDataCenterStock: true, mode: 'CONTINUE_SAME_FILM_AFTER_REFUSED_PLACEMENT' }
+    requireDataCenterStock: true, requireSshHardwareProof: true,
+    mode: 'CONTINUE_SAME_FILM_WITH_HARDWARE_PROOF' }
   if (JSON.stringify(continuation) !== JSON.stringify(expected)) throw Error('CONTINUATION_ENVELOPE_REFUSED')
 }
 
@@ -343,6 +357,12 @@ async function recordOnce(continuation = false) {
       '-o', 'ConnectTimeout=15']
     const ssh = [...connection, '-p', String(host.port), `root@${host.ip}`]
     const remote = isIP(host.ip) === 6 ? `[${host.ip}]` : host.ip
+    const hardware = await command('ssh', [...ssh, 'nvidia-smi --query-gpu=name --format=csv,noheader'],
+      { signal, env: bareEnv, timeout: 15000 })
+    receipt.hardwareGpu = validateHardwareGpu(hardware.stdout, selected.gpuId)
+    receipt.hardwareIdentityVerified = true
+    console.log(JSON.stringify({ status: 'ASSIGNED_HARDWARE_VERIFIED', gpu: receipt.hardwareGpu }))
+    await writeReceipt(receipt)
     await command('ssh', [...ssh, 'mkdir -p /workspace/cube-film/runtime'], { signal, env: bareEnv })
     await command('scp', [...connection, '-P', String(host.port), '-r', RUNTIME + '/.',
       `root@${remote}:/workspace/cube-film/runtime/`], { signal, env: bareEnv, timeout: 90000 })

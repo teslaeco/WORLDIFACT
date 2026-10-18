@@ -94,6 +94,27 @@ bootstrap unsets it before dependency and recorder processes instead of treating
 its presence as evidence that the CI account key was uploaded. The CI account
 key remains confined to the runner's control-plane CLI process.
 
+The third execution, run `39155790590` at commit
+`0445f712d3c171537ee51d9adb288b93bac78f5e`, successfully created an RTX 4090
+in `EU-RO-1` at USD 0.89/hour. Image, one-GPU count, 10 GB workspace and 30 GB
+disk were correct. The runtime reached `running`, but GPU identity was unavailable to validation.
+The accepted initialization path is consistent with an omitted or empty
+`gpuTypeId`; the recorded snapshot combined missing and unapproved identities,
+so subsequent diagnostics also retain field presence and type.
+The controller deleted the Pod after seventeen seconds and independent cleanup
+verified absence. No recording started.
+
+The pinned CLI source maps GPU identity only from REST v2 `gpu.id`; the optional
+machine block contains placement/cloud only and cannot recover a missing name.
+`ops/CUBE_FILM_HARDWARE_20261018.json` therefore requires read-only SSH
+`nvidia-smi --query-gpu=name --format=csv,noheader` to prove exactly one assigned
+GPU matching the selected approved type before upload or rendering. An absent
+REST identity may reach that hardware check; any known conflicting identity is
+still refused. Image, GPU count, storage, task ownership and rate remain strict.
+All three preceding task names must be absent, and the remaining controller
+workload deadline is reduced to 1,160 seconds. Bootstrap diagnostics preserve
+the last meaningful stage and runtime preparation errors for review.
+
 Live NVIDIA rendering and final visual review remain pending. A successful film
 is saved only after its actual GPU, legal movement and decoded video checks pass.
 

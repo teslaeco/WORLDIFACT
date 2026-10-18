@@ -10,6 +10,7 @@ on:
       - ops/CUBE_FILM_ONCE_20261018.json
       - ops/CUBE_FILM_CONTINUE_20261018.json
       - ops/CUBE_FILM_PLACEMENT_20261018.json
+      - ops/CUBE_FILM_HARDWARE_20261018.json
 permissions:
   contents: read
 concurrency:
@@ -47,7 +48,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = 'teslaeco/WORLDIFACT'
           test "$GITHUB_REF" = 'refs/heads/ops/cube-film-20261018'
-          if test "$RUN_ATTEMPT" = '1' && test "$(git diff --name-status HEAD^ HEAD -- ops/CUBE_FILM_PLACEMENT_20261018.json)" = $'A\tops/CUBE_FILM_PLACEMENT_20261018.json'; then
+          if test "$RUN_ATTEMPT" = '1' && test "$(git diff --name-status HEAD^ HEAD -- ops/CUBE_FILM_HARDWARE_20261018.json)" = $'A\tops/CUBE_FILM_HARDWARE_20261018.json'; then
             echo 'activate=true' >> "$GITHUB_OUTPUT"
           else
             echo 'activate=false' >> "$GITHUB_OUTPUT"
@@ -66,7 +67,7 @@ jobs:
         with: {node-version: '24'}
       - name: Verify frozen source before resolving the provider credential
         run: |
-          printf '%s  tools/cube_film/source-sha256.json\n' '7c1b032479c574b058b2ed01fff2f5a5335382f1c5c43d31177dcdf9490b2ef9' | sha256sum -c -
+          printf '%s  tools/cube_film/source-sha256.json\n' '7ea68859d053d95a765b53879324a7e5aca33bf330981c479c6766dd824097e5' | sha256sum -c -
           node scripts/runpod-cube-film-once.mjs --verify-envelope
           python3 tools/cube_film/install_cli.py
       - name: Install local output validator
@@ -98,7 +99,7 @@ jobs:
         with: {node-version: '24'}
       - name: Verify identical cleanup code
         run: |
-          printf '%s  tools/cube_film/source-sha256.json\n' '7c1b032479c574b058b2ed01fff2f5a5335382f1c5c43d31177dcdf9490b2ef9' | sha256sum -c -
+          printf '%s  tools/cube_film/source-sha256.json\n' '7ea68859d053d95a765b53879324a7e5aca33bf330981c479c6766dd824097e5' | sha256sum -c -
           node scripts/runpod-cube-film-once.mjs --verify-envelope
           python3 tools/cube_film/install_cli.py
       - name: Independently reconcile and terminate only this task's pod
