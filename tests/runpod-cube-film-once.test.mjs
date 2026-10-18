@@ -11,12 +11,13 @@ const BRANCH = 'refs/heads/ops/cube-film-20261018'
 const readyGpu = (overrides = {}) => ({
   gpuId: 'NVIDIA GeForce RTX 4090', memoryInGb: 24,
   secureCloud: true, available: true, stockStatus: 'LOW',
+  dataCenterAvailability: [{ dataCenterId: 'US-TX-3', stockStatus: 'High' }],
   securePricePerHr: 0.59, ...overrides,
 })
 const ownedPod = (overrides = {}) => ({
   id: 'film-pod-12345', name: taskName(RUN_ID), imageName: IMAGE,
   gpuTypeId: 'NVIDIA GeForce RTX 4090', gpuCount: 1,
-  containerDiskInGb: 30, volumeInGb: 5, costPerHr: 0.59,
+  containerDiskInGb: 30, volumeInGb: 10, costPerHr: 0.59,
   env: {
     CUBE_FILM_PURPOSE: PURPOSE,
     CUBE_FILM_RUN_ID: RUN_ID,
@@ -49,9 +50,82 @@ test('rental selection refuses unverified prices, unavailable capacity and unaut
 
 test('fresh eligible fallback wins when preferred GPU is unavailable or over budget', () => {
   const l4 = readyGpu({ gpuId: 'NVIDIA L4', securePricePerHr: 0.69 })
-  assert.equal(selectGpu([readyGpu({ available: false }), l4]), l4)
-  assert.equal(selectGpu([readyGpu({ securePricePerHr: 1.1 }), l4]), l4)
+  assert.equal(selectGpu([readyGpu({ available: false }), l4]).gpuId, l4.gpuId)
+  assert.equal(selectGpu([readyGpu({ securePricePerHr: 1.1 }), l4]).gpuId, l4.gpuId)
   assert.equal(selectGpu([l4, readyGpu()]).gpuId, 'NVIDIA GeForce RTX 4090')
+})
+
+test('global community availability cannot substitute for observed stock in a usable datacenter', () => {
+  for (const dataCenterAvailability of [
+    undefined, null, [],
+    [{ dataCenterId: 'US-TX-3', stockStatus: 'none' }],
+    [{ dataCenterId: 'US-TX-3', stockStatus: 'UNKNOWN' }],
+    [{ dataCenterId: 'US-TX-3', stockStatus: '' }],
+  ]) {
+    const communityOnly = readyGpu({
+      secureCloud: true, communityCloud: true, available: true,
+      stockStatus: 'HIGH', dataCenterAvailability,
+    })
+    assert.throws(() => selectGpu([communityOnly]),
+      /NO_AUTHORIZED_GPU_IN_STOCK_BELOW_PRICE_LIMIT/)
+    const fallback = readyGpu({ gpuId: 'NVIDIA L4', securePricePerHr: 0.69 })
+    const selected = selectGpu([communityOnly, fallback])
+    assert.equal(selected.gpuId, 'NVIDIA L4')
+    assert.equal(selected.selectedDataCenter.dataCenterId, 'US-TX-3')
+  }
+})
+
+test('placement selects the highest observed datacenter stock regardless of catalog order', () => {
+  const dataCenterAvailability = [
+    { dataCenterId: 'US-TX-3', stockStatus: 'Low' },
+    { dataCenterId: 'EU-RO-1', stockStatus: 'MEDIUM' },
+    { dataCenterId: 'CA-QC-1', stockStatus: 'none' },
+    { dataCenterId: 'US-CA-2', stockStatus: 'High' },
+  ]
+  for (const entries of [dataCenterAvailability, [...dataCenterAvailability].reverse()]) {
+    const selected = selectGpu([readyGpu({ dataCenterAvailability: entries })])
+    assert.equal(selected.selectedDataCenter.dataCenterId, 'US-CA-2')
+    assert.equal(selected.selectedDataCenter.stockStatus.toUpperCase(), 'HIGH')
+  }
+  const medium = selectGpu([readyGpu({
+    dataCenterAvailability: dataCenterAvailability.filter(dc => dc.dataCenterId !== 'US-CA-2'),
+  })])
+  assert.equal(medium.selectedDataCenter.dataCenterId, 'EU-RO-1')
+})
+
+test('higher datacenter stock wins across authorized GPU models and priority resolves a stock tie', () => {
+  const preferredLow = readyGpu({
+    dataCenterAvailability: [{ dataCenterId: 'US-TX-3', stockStatus: 'Low' }],
+  })
+  const l4High = readyGpu({
+    gpuId: 'NVIDIA L4', securePricePerHr: 0.69,
+    dataCenterAvailability: [{ dataCenterId: 'US-CA-2', stockStatus: 'High' }],
+  })
+  const selected = selectGpu([preferredLow, l4High])
+  assert.equal(selected.gpuId, 'NVIDIA L4')
+  assert.equal(selected.selectedDataCenter.dataCenterId, 'US-CA-2')
+  assert.equal(selectGpu([l4High, readyGpu()]).gpuId, 'NVIDIA GeForce RTX 4090')
+  const lowOnly = selectGpu([preferredLow])
+  assert.equal(lowOnly.selectedDataCenter.dataCenterId, 'US-TX-3')
+  assert.equal(lowOnly.selectedDataCenter.stockStatus.toUpperCase(), 'LOW')
+})
+
+test('placement rejects malformed or multiple datacenter IDs instead of passing them to the CLI', () => {
+  for (const dataCenterId of [
+    undefined, null, 123, '', '--help', '../US-TX-3',
+    'US-TX-3,US-CA-2', 'US-TX-3;echo unsafe', 'US-TX-3 --gpu-count 2',
+    ' US-TX-3', 'US-TX-3 ', 'US-TX-3\n', 'US-TX-3\r', 'US-TX-3\t',
+    'US-TX-3\u0000',
+  ]) {
+    const gpu = readyGpu({ dataCenterAvailability: [{ dataCenterId, stockStatus: 'High' }] })
+    assert.throws(() => selectGpu([gpu]), /NO_AUTHORIZED_GPU_IN_STOCK_BELOW_PRICE_LIMIT/)
+    const selected = selectGpu([readyGpu({ dataCenterAvailability: [
+      { dataCenterId, stockStatus: 'High' },
+      { dataCenterId: 'US-TX-3', stockStatus: 'Low' },
+    ] })])
+    assert.equal(selected.selectedDataCenter.dataCenterId, 'US-TX-3')
+    assert.equal(selected.selectedDataCenter.stockStatus.toUpperCase(), 'LOW')
+  }
 })
 
 test('actual billed rate must be verified independently after creation', () => {
@@ -86,13 +160,13 @@ test('ownership cannot be inferred from a matching name without all task provena
 })
 
 test('execution rejects changed provider image, GPU or storage while retaining cleanup provenance', () => {
-  assert.equal(POD_VOLUME_GB, 5)
+  assert.equal(POD_VOLUME_GB, 10)
   assert.doesNotThrow(() => validatePodConfiguration(ownedPod()))
   for (const changed of [
     { imageName: 'unreviewed/image:latest' }, { imageName: '' },
     { gpuCount: 0 }, { gpuCount: 2 },
     { gpuTypeId: 'NVIDIA H100 80GB HBM3' },
-    { volumeInGb: 0 }, { volumeInGb: 20 },
+    { volumeInGb: 0 }, { volumeInGb: 5 }, { volumeInGb: 20 },
     { containerDiskInGb: 0 }, { containerDiskInGb: 100 },
     { networkVolumeId: 'existing-private-volume' },
   ]) {
@@ -124,7 +198,7 @@ test('known conflicting configuration is refused even while provider details are
     { imageName: 'unreviewed/image:latest' },
     { gpuTypeId: 'NVIDIA H100 80GB HBM3' },
     { gpuCount: 2 }, { gpuCount: -1 },
-    { volumeInGb: 20 }, { volumeInGb: -1 },
+    { volumeInGb: 5 }, { volumeInGb: 20 }, { volumeInGb: -1 },
     { containerDiskInGb: 100 }, { containerDiskInGb: -1 },
     { networkVolumeId: 'existing-private-volume' },
   ]) {
@@ -161,7 +235,7 @@ test('pod diagnostics whitelist technical fields and expose volume attachment on
   assert.deepEqual(snapshot, {
     imageProvided: true, imageMatchesExpected: true,
     gpuType: 'NVIDIA GeForce RTX 4090', gpuCount: 1,
-    volumeInGb: 5, containerDiskInGb: 30,
+    volumeInGb: 10, containerDiskInGb: 30,
     networkVolumePresent: true, runtimeStatus: 'running', costPerHr: 0.59,
   })
   for (const forbidden of ['id', 'name', 'env', 'ssh', 'networkVolumeId', 'providerMetadata']) {

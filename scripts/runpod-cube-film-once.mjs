@@ -15,8 +15,13 @@ export const SOURCE_SHA = 'ad46c61e27ab82a9f6471bee184e8bd4f151e9e5'
 export const IMAGE = 'runpod/pytorch:1.0.3-cu1281-torch291-ubuntu2404'
 export const MAX_HOURLY_USD = 1
 export const MAX_RUNTIME_MS = 20 * 60 * 1000
-export const POD_VOLUME_GB = 5
-const PRIOR_RUN_ID = '39153473216'
+export const POD_VOLUME_GB = 10
+const PRIOR_RUNS = Object.freeze([
+  { runId: '39153473216', commit: 'cd5e288f443e6387d6707b292f9f161bd8c542cc',
+    reason: 'POD_CONFIGURATION_REFUSED', elapsedSeconds: 5, resourcesCreated: 1, cleanupVerified: true },
+  { runId: '39154499785', commit: 'b447cdd4f558597c1e7814d68521499b2b4a7b8a',
+    reason: 'bad_request', elapsedSeconds: 66, resourcesCreated: 0, cleanupVerified: true }
+])
 const CONTINUATION_RUNTIME_MS = 1190 * 1000
 export const PURPOSE = 'authentic-cube-start-demo-20261018'
 export const OPERATOR_REF = 'refs/heads/ops/cube-film-20261018'
@@ -28,7 +33,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const OUTPUT = join(ROOT, 'cube-film-output')
 const STATE = join(OUTPUT, 'execution-receipt.json')
 const MARKER = join(ROOT, 'ops/CUBE_FILM_ONCE_20261018.json')
-const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_CONTINUE_20261018.json')
+const CONTINUATION = join(ROOT, 'ops/CUBE_FILM_PLACEMENT_20261018.json')
 const RUNTIME = join(ROOT, 'tools/cube_film')
 const MOVIE = 'Cube_Chess_512_AI_Original_Demo_GPU_1080p.mp4'
 
@@ -39,13 +44,27 @@ export function taskName(runId) {
 
 export function selectGpu(gpus) {
   if (!Array.isArray(gpus) || gpus.length > 300) throw Error('GPU_CATALOG_INVALID')
+  const stockRank = { HIGH: 3, MEDIUM: 2, LOW: 1 }
+  const bestDataCenter = gpu => {
+    if (!Array.isArray(gpu.dataCenterAvailability)) return null
+    return gpu.dataCenterAvailability.filter(dc => typeof dc.dataCenterId === 'string'
+      && dc.dataCenterId.length < 60 && !/\s/.test(dc.dataCenterId)
+      && /^[A-Z]{2,4}(?:-[A-Z0-9]{1,12}){1,4}$/.test(dc.dataCenterId)
+      && Object.hasOwn(stockRank, String(dc.stockStatus).toUpperCase()))
+      .map(dc => ({ dataCenterId: dc.dataCenterId, stockStatus: String(dc.stockStatus).toUpperCase() }))
+      .sort((a, b) => stockRank[b.stockStatus] - stockRank[a.stockStatus]
+        || a.dataCenterId.localeCompare(b.dataCenterId))[0] ?? null
+  }
   const eligible = gpus.filter(g => GPU_PRIORITY.includes(g.gpuId)
     && g.secureCloud === true && g.available === true
     && ['HIGH', 'MEDIUM', 'LOW'].includes(String(g.stockStatus).toUpperCase())
     && typeof g.securePricePerHr === 'number' && Number.isFinite(g.securePricePerHr)
     && g.securePricePerHr > 0 && g.securePricePerHr <= MAX_HOURLY_USD
     && Number.isInteger(g.memoryInGb) && g.memoryInGb >= 16)
-  eligible.sort((a, b) => GPU_PRIORITY.indexOf(a.gpuId) - GPU_PRIORITY.indexOf(b.gpuId))
+    .map(g => ({ ...g, selectedDataCenter: bestDataCenter(g) }))
+    .filter(g => g.selectedDataCenter)
+  eligible.sort((a, b) => stockRank[b.selectedDataCenter.stockStatus] - stockRank[a.selectedDataCenter.stockStatus]
+    || GPU_PRIORITY.indexOf(a.gpuId) - GPU_PRIORITY.indexOf(b.gpuId))
   if (!eligible.length) throw Error('NO_AUTHORIZED_GPU_IN_STOCK_BELOW_PRICE_LIMIT')
   return eligible[0]
 }
@@ -154,12 +173,25 @@ async function cli(args, options = {}) {
   if (!binary || !binary.startsWith('/')) throw Error('PINNED_CLI_PATH_REQUIRED')
   const result = await command(binary, args, { ...options, env: cliEnv(), allowFailure: true })
   if (result.code !== 0) {
-    let code = 'RUNPOD_COMMAND_FAILED'
-    for (const line of result.stderr.split('\n')) {
-      try { const e = JSON.parse(line); if (/^[a-z_]{1,60}$/.test(e.code)) code = e.code } catch {}
+    let code = 'RUNPOD_COMMAND_FAILED', status = null, category = 'unspecified'
+    for (const line of (result.stderr + '\n' + result.stdout).split('\n')) {
+      try {
+        const e = JSON.parse(line)
+        if (/^[a-z_]{1,60}$/.test(e.code)) code = e.code
+        if (Number.isInteger(e.status) && e.status >= 400 && e.status <= 599) status = e.status
+        const message = String(e.error ?? e.message ?? '').toLowerCase()
+        for (const [kind, pattern] of [
+          ['volume_validation', /volume|persistent|mount|disk|storage/],
+          ['capacity', /capacity|stock|unavailable|no available|could not find.*gpu|insufficient.*gpu/],
+          ['billing', /balance|credit|billing|payment/],
+          ['authentication', /unauthorized|forbidden|api.?key|permission/],
+          ['image', /image|docker|registry/], ['validation', /validat|invalid|minimum|required|schema/]
+        ]) if (pattern.test(message)) { category = kind; break }
+      } catch {}
     }
-    // Provider messages may contain account data; only the documented code leaves this process.
-    const error = Error(code); error.providerCode = code; throw error
+    // Account details and arbitrary provider text stay private; retain technical categories.
+    const error = Error(code); error.providerCode = code
+    error.providerDiagnostic = { code, status, category }; throw error
   }
   try { return JSON.parse(result.stdout) } catch { throw Error('RUNPOD_RESPONSE_NOT_JSON') }
 }
@@ -214,13 +246,10 @@ async function verifyEnvelope() {
 
 async function verifyContinuation() {
   const continuation = JSON.parse(await readFile(CONTINUATION, 'utf8'))
-  const expected = { revision: PURPOSE, previousRunId: PRIOR_RUN_ID,
-    previousCommit: 'cd5e288f443e6387d6707b292f9f161bd8c542cc',
-    previousStatus: 'FAILED', previousReason: 'POD_CONFIGURATION_REFUSED',
-    previousElapsedSeconds: 5, previousCleanupVerified: true,
+  const expected = { revision: PURPOSE, previousRuns: PRIOR_RUNS,
     sourceSha: SOURCE_SHA, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
     maxRuntimeSeconds: CONTINUATION_RUNTIME_MS / 1000, podLocalVolumeGb: POD_VOLUME_GB,
-    mode: 'CONTINUE_SAME_FILM_ONCE' }
+    requireDataCenterStock: true, mode: 'CONTINUE_SAME_FILM_AFTER_REFUSED_PLACEMENT' }
   if (JSON.stringify(continuation) !== JSON.stringify(expected)) throw Error('CONTINUATION_ENVELOPE_REFUSED')
 }
 
@@ -233,8 +262,7 @@ async function recordOnce(continuation = false) {
   const receipt = { revision: PURPOSE, sourceSha: SOURCE_SHA, status: 'PREFLIGHT',
     gpuCreateCalls: 0, gpuCount: 1, maxHourlyUsd: MAX_HOURLY_USD,
     deadlineSeconds: runtimeMs / 1000, paidAstraCalls: 0, unrelatedResourcesModified: false }
-  if (continuation) receipt.continuationOf = { runId: PRIOR_RUN_ID, elapsedSeconds: 5,
-    reason: 'POD_CONFIGURATION_REFUSED', cleanupVerified: true }
+  if (continuation) receipt.continuationOf = PRIOR_RUNS
   await writeReceipt(receipt)
   const controller = new AbortController()
   const onSignal = () => controller.abort(Error('FILM_INTERRUPTED'))
@@ -248,14 +276,16 @@ async function recordOnce(continuation = false) {
     const before = await cli(['pod', 'list', '--all'], { signal })
     if (!Array.isArray(before)) throw Error('POD_INVENTORY_INVALID')
     if (before.some(p => p.name === taskName(runId))) throw Error('TASK_ALREADY_HAS_A_POD_NO_RETRY')
-    if (continuation && before.some(p => p.name === taskName(PRIOR_RUN_ID)))
+    if (continuation && before.some(p => PRIOR_RUNS.some(prior => p.name === taskName(prior.runId))))
       throw Error('PREVIOUS_TASK_POD_STILL_PRESENT')
     receipt.existingPodCount = before.length
     const selected = selectGpu(await cli(['gpu', 'list', '--include-unavailable'], { signal }))
     receipt.selectedGpu = selected.gpuId; receipt.catalogUsdPerHour = selected.securePricePerHr
+    receipt.selectedDataCenter = selected.selectedDataCenter
     receipt.catalogObservedAt = new Date().toISOString()
     console.log(JSON.stringify({ status: 'GPU_SELECTED', gpu: selected.gpuId,
-      hourlyUsd: selected.securePricePerHr, maxMinutes: runtimeMs / 60000 }))
+      hourlyUsd: selected.securePricePerHr, dataCenter: selected.selectedDataCenter,
+      maxMinutes: runtimeMs / 60000 }))
     scratch = await mkdtemp(join(tmpdir(), 'cube-film-'))
     const key = join(scratch, 'film-key')
     const bareEnv = { PATH: process.env.PATH, HOME: process.env.HOME, LANG: 'C.UTF-8' }
@@ -269,7 +299,9 @@ async function recordOnce(continuation = false) {
     creationAttempted = true
     const created = await cli(['pod', 'create', '--name', taskName(runId), '--image', IMAGE,
       '--gpu-id', selected.gpuId, '--gpu-count', '1', '--cloud-type', 'SECURE',
+      '--data-center-ids', selected.selectedDataCenter.dataCenterId,
       '--container-disk-in-gb', '30', '--volume-in-gb', String(POD_VOLUME_GB), '--ports', '22/tcp',
+      '--volume-mount-path', '/workspace',
       '--env', JSON.stringify(podEnv)], { signal, timeout: 90000 })
     if (!/^[a-zA-Z0-9_-]{5,80}$/.test(created?.id ?? '')) throw Error('CREATE_RESPONSE_MISSING_ID')
     const id = created.id
@@ -346,6 +378,7 @@ async function recordOnce(continuation = false) {
     failure = error
     receipt.status = 'FAILED'
     receipt.reason = /^[A-Z_a-z0-9]{1,100}$/.test(error.message) ? error.message : 'FILM_EXECUTION_FAILED'
+    if (error.providerDiagnostic) receipt.providerError = error.providerDiagnostic
   } finally {
     clearTimeout(watchdog)
     if (creationAttempted) {

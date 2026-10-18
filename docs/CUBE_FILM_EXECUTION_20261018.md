@@ -63,13 +63,31 @@ an exact one-POST limit was an implementation choice, not an owner requirement.
 Fresh inventory must show the preceding task Pod absent before another create.
 Later source changes and reruns still do not authorize automatic rentals.
 
-The corrected request explicitly allocates 5 GB of Pod-local workspace and a
-30 GB container disk. CLI 3.0.1 omitted the entire mounts object for a zero-size
-volume, allowing provider defaults; a positive size is sent explicitly and
-checked exactly. No network volume is attached or created. Pod-local workspace
-is deleted with the Pod. The controller records only a whitelist of technical
-configuration fields and waits for absent provisioning fields to populate,
-while rejecting known wrong configurations before running a workload.
+The second execution, GitHub run `39154499785` at commit
+`b447cdd4f558597c1e7814d68521499b2b4a7b8a`, passed CPU review, then received
+`bad_request` from creation. No Pod was created. Both the controller and the
+independent cleanup reconciled absence. This attempt incorrectly requested
+5 GB of Pod-local storage: the current REST v2 schema requires at least 10 GB.
+The CLI maps both HTTP 400 and 422 to `bad_request`; the old receipt retained
+only that code, so storage validation is a confirmed defect, not a claim that
+all possible rejection reasons have been observed.
+
+`ops/CUBE_FILM_PLACEMENT_20261018.json` continues the same authorized film after
+those two closed attempts. It retains the 1,190-second workload deadline and
+USD 1/hour ceiling. Fresh inventory must show both previous task Pods absent.
+The request now explicitly allocates 10 GB of Pod-local workspace mounted at
+`/workspace` and a 30 GB container disk. No network volume is attached or
+created. Pod-local workspace is deleted with the Pod. The exact allocation is
+checked before recording; absent initialization fields may populate briefly,
+while known conflicting allocations are rejected.
+
+Selection now requires usable stock in a named data center and pins creation
+to that location. Overall catalog stock can include community capacity even
+when a GPU supports secure cloud, so that overall flag alone is insufficient.
+Higher data-center stock takes precedence over GPU preference. The receipt
+retains the public data-center identifier, normalized stock level, whitelisted
+configuration fields, HTTP error status and a constrained technical error
+category. Arbitrary provider messages and account data do not enter logs.
 
 Runpod automatically injects a Pod-scoped API key into its containers. The
 bootstrap unsets it before dependency and recorder processes instead of treating
@@ -81,5 +99,7 @@ is saved only after its actual GPU, legal movement and decoded video checks pass
 
 Primary implementation references:
 - https://github.com/runpod/runpodctl/blob/v3.0.1/internal/api/podcreate_v2.go
+- https://raw.githubusercontent.com/runpod/docs/main/api-reference-v2/openapi.json
+- https://docs.runpod.io/api-reference-v2/catalog/list-gpu-types
 - https://docs.runpod.io/pods/templates/environment-variables
 - https://docs.runpod.io/pods/manage-pods
