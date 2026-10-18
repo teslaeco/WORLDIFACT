@@ -101,6 +101,27 @@ class Checks(unittest.TestCase):
             with self.assertRaisesRegex(mod.Rejected, 'EDITABLE_BLEND_FORMAT_REQUIRED'):
                 mod.inspect_folder(Path(d), 'ecomech-v4')
 
+    def test_zstd_blend_magic_with_no_valid_archive_is_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.create(d, 'ecomech-v4')
+            path = Path(d) / 'outputs/source.blend'
+            path.write_bytes(bytes.fromhex('28b52ffd') + b'fake compressed Blender' * 150)
+            with self.assertRaisesRegex(mod.Rejected, 'EDITABLE_BLEND_FORMAT_REQUIRED|ZSTD_VERIFIER_MISSING'):
+                mod.inspect_folder(Path(d), 'ecomech-v4')
+
+    def test_zstd_blend_accepted_only_with_valid_archive(self):
+        import shutil, subprocess
+        if not shutil.which('zstd'):
+            self.skipTest('Zstandard CLI is required for compressed Blender validity check')
+        with tempfile.TemporaryDirectory() as d:
+            self.create(d, 'ecomech-v4')
+            path = Path(d) / 'outputs/source.blend'
+            raw = Path(d) / 'valid.blend'
+            raw.write_bytes(b'BLENDER-v403REND' + b'0' * 5000)
+            subprocess.run(['zstd', '-q', '-f', str(raw), '-o', str(path)], check=True)
+            result = mod.inspect_folder(Path(d), 'ecomech-v4')
+            self.assertEqual(result['structuralFormatCheck'], 'PASS')
+
     def test_original_glb_integrity_rejected_if_changed(self):
         with tempfile.TemporaryDirectory() as d:
             self.create(d, 'ecomech-v4')
