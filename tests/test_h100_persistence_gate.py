@@ -7,7 +7,7 @@ from tools.runpod_h100_print import persistence_gate as g
 SCOPE="a"*64
 JOB="12345678-1234-4123-8123-123456789abc"
 FINGERPRINT="b"*64
-REVISION="astra-runpod-blender-h100-print-v1"
+REVISION="astra-runpod-blender-h100-print-v2"
 PREFIX=f"jobs/{SCOPE}/{JOB}/"
 
 
@@ -17,6 +17,7 @@ def fixture(exported=False):
                 "mime":g.MIMES[name]} for name in sorted(files)]
     return {"revision":REVISION,"jobId":JOB,"fingerprint":FINGERPRINT,
             "state":"REVIEW_REQUIRED","inferenceAttempts":1,
+            "referenceSha256":g.V2_OWNER_REFERENCE_SHA,"automaticRetryAllowed":False,
             "visualAccepted":False,"supplierAccepted":False,"printReady":False,
             "makeStatus":"REVIEW_REQUIRED" if exported else "REFUSED",
             "makeArtifactsExported":exported,"artifacts":artifacts}
@@ -53,6 +54,32 @@ class H100Gate(unittest.TestCase):
         r=fixture()
         self.assertEqual(self.call(r)["objects"],18)
         self.assertEqual(self.call(r)["makeStatus"],"REFUSED")
+    def test_old_job_identity_rejected_even_if_has_new_source_hash(self):
+        with self.assertRaisesRegex(g.CloseoutRejected,"NEW_V2_IDENTITY_REQUIRED"):
+            g.inspect_result(fixture(),g.V1_SCOPE,g.V1_JOB_ID,FINGERPRINT,REVISION)
+
+    def test_old_v1_revision_rejected(self):
+        with self.assertRaisesRegex(g.CloseoutRejected,"NEW_V2_IDENTITY_REQUIRED"):
+            g.inspect_result(fixture(),SCOPE,JOB,FINGERPRINT,g.V1_REVISION)
+
+    def test_missing_or_mutated_reference_rejected(self):
+        for invalid in (None,g.V1_SCOPE,"c"*64):
+            record=fixture()
+            if invalid is None:record.pop("referenceSha256")
+            else:record["referenceSha256"]=invalid
+            with self.subTest(invalid=invalid),self.assertRaisesRegex(
+                    g.CloseoutRejected,"RESULT_MISSING_OR_FAILED"):
+                self.call(record)
+
+    def test_missing_or_nonboolean_no_retry_refused(self):
+        for invalid in (None,True,1,"false","0"):
+            record=fixture()
+            if invalid is None:record.pop("automaticRetryAllowed")
+            else:record["automaticRetryAllowed"]=invalid
+            with self.subTest(invalid=invalid),self.assertRaisesRegex(
+                    g.CloseoutRejected,"RESULT_MISSING_OR_FAILED"):
+                self.call(record)
+
     def test_complete_make(self):
         self.assertEqual(self.call(fixture(True))["objects"],22)
     def test_missing_source_blend(self):
