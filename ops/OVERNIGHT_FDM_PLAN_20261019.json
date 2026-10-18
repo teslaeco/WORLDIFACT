@@ -1,0 +1,27 @@
+{
+  "id": "WORLDIFACT_OVERNIGHT_FDM_20261019",
+  "authorization": "Owner explicitly authorized parallel agents, paid trials, generator improvements and publishing actual tests on 2026-10-19 Europe/Amsterdam.",
+  "deadlineUtc": "2026-10-19T03:00:00Z",
+  "deadlineUnix": 1792378800,
+  "maxPaidJobs": 3,
+  "maxModeledMicroUsdPerJob": 4000000,
+  "maxTotalModeledMicroUsd": 12000000,
+  "providerInvoiceCapAbsolute": false,
+  "maxConcurrentGpuJobs": 1,
+  "automaticPaidRetryAllowed": false,
+  "preserveOriginals": true,
+  "firstTrial": {
+    "id": "same-decoder-project-comparison",
+    "jobId": "7ad7715c-b67b-488d-a264-c6af91a7367d",
+    "scope": "4839dd92e1aa49e8c2c2bd3a701ccdc7aa471fb6ddfed41bcf34afe6d587c045",
+    "specPath": "ops/OVERNIGHT_DECODER_REMESH_20261019.json",
+    "activationPath": "ops/OVERNIGHT_DECODER_REMESH_RUN_20261019.json"
+  },
+  "remainingTrials": "Unactivated; choose only after actual geometry and slice evidence.",
+  "activeSession": {
+    "state": "ACTIVE",
+    "updatedAtUtc": "2026-10-18T23:24:55.119015+00:00",
+    "owner": "primary conversation + five owner-requested scoped agents",
+    "note": "Scheduled observers must not edit/dispatch while this session has a fresh checkpoint or active workflow."
+  }
+}

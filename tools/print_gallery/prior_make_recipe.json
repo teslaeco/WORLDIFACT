@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "robot-front-make-v1",
+  "sourceGameSha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+  "receipts": {
+    "geometry": {
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/result.json",
+      "bytes": 10885,
+      "sha256": "6d06c2bbd329f6a64d77d8738f9206f10c0b47b81d2270381634033127fec054"
+    },
+    "visual": {
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/visual-v2/result.json",
+      "bytes": 2011,
+      "sha256": "a6ef6598403a1aae27c1164888b34ffaf6e8a47d46608676001fbc9045694632"
+    }
+  },
+  "files": [
+    {
+      "name": "make.glb",
+      "receipt": "geometry",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/refined-2/make.glb",
+      "bytes": 32199740,
+      "sha256": "ef64bafccecdb0c148b4cb056784ed68b168d8845e0685bb63d268679046829c",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "make.stl",
+      "receipt": "geometry",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/refined-2/make.stl",
+      "bytes": 89442284,
+      "sha256": "64f700eed179e9b7b6d82c5ec9de7639a8afac9b0f576fe8c871bc011583a42c",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "make.3mf",
+      "receipt": "geometry",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/refined-2/make.3mf",
+      "bytes": 23127722,
+      "sha256": "e9448b154e685667e1b4ce3aaad13e73311f9773336fdf2d49c7a276781fe03f",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "repair-qa.json",
+      "receipt": "geometry",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/refined-2/repair-qa.json",
+      "bytes": 3177,
+      "sha256": "89ae1d91220640de8cc7584084db1db15d907ddee708c9f2020c9de48d50dcd5",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "slicer-qa.json",
+      "receipt": "geometry",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/refined-2/slicer-qa.json",
+      "bytes": 1076,
+      "sha256": "8803d1b207cf78aa4ea570f639759f3308cf333a90b80a0208d788941e060c55",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "resolved.ini",
+      "receipt": "geometry",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/refined-2/resolved.ini",
+      "bytes": 8509,
+      "sha256": "4eb3e59ed02855bb8e687ea509ab1ee6bb6a22deefe97f96e78d4c4d76ad897d",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "make.blend",
+      "receipt": "visual",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/visual-v2/make.blend",
+      "bytes": 47162727,
+      "sha256": "c308736985fe7f3e485c730e2d69a60e1d08e38a0a417443bcac217dcd1a1a61",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "make_front.png",
+      "receipt": "visual",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/visual-v2/make_front.png",
+      "bytes": 595191,
+      "sha256": "3fd878fe8d52881fa090edffba5cf6598de62b8c5b4026449c750944e57ae1c2",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "make_three_quarter.png",
+      "receipt": "visual",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/visual-v2/make_three_quarter.png",
+      "bytes": 596985,
+      "sha256": "a3d48b05f1e5c002604031bdc43d45377f796a92c9f938878c911c1c8c99b80a",
+      "mime": "application/octet-stream"
+    },
+    {
+      "name": "make_back.png",
+      "receipt": "visual",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/manufacturing/cpu-solid-v4/visual-v2/make_back.png",
+      "bytes": 608054,
+      "sha256": "28e525bf1932df7d5ef3bc79ae58599b3fd87466e4cdf1d6fdbe07b7165a8550",
+      "mime": "application/octet-stream"
+    }
+  ]
+}

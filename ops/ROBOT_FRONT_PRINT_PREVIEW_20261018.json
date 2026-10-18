@@ -1,0 +1,123 @@
+{
+  "id": "robot-front-print-v2",
+  "jobId": "d64ab0c5-d386-4ac4-8171-18d5b4d13d48",
+  "scope": "e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d",
+  "path": "robot-front-print-v2",
+  "printReady": false,
+  "visualAccepted": false,
+  "resultSha256": "1eac55a6ce25f85deb8cae5afc08905fde696804f9e094efed0c3cfb3df2de16",
+  "publicationReview": {
+    "reviewedAt": "2026-10-18T21:47:09.273197Z"
+  },
+  "display": {
+    "title": "Robot \u2014 native-front reconstruction",
+    "summary": "New 991,118-triangle robot with two verified 8192-pixel PBR textures. Working reconstruction; manufacturing validation is incomplete.",
+    "notes": [
+      "Native front-conditioned generation. The other three references were retained for comparison, not used as inference cameras.",
+      "All eight real PBR/clay renders were reviewed. Green and blue armor and the exposed side are present; fine panels, colors and rear details remain approximate.",
+      "Automatic MAKE export was refused. Any subsequent CPU manufacturing derivative is assessed separately.",
+      "Raw decoder, native original GLB, reconstructed surface and source BLEND remain preserved privately. Both earlier public models are retained."
+    ]
+  },
+  "qa": {
+    "game": {
+      "triangles": 991118,
+      "dimensionsMm": [
+        90.14207903065952,
+        199.9999945357698,
+        50.21566528033927
+      ],
+      "topology": {
+        "status": "FAIL",
+        "componentCount": 272,
+        "boundaryEdges": 61
+      },
+      "texture": {
+        "width": 8192,
+        "height": 8192,
+        "sizeVerified": true,
+        "origin": "NATIVE_BAKE"
+      }
+    },
+    "make": {
+      "status": "REFUSED",
+      "reason": "Automatic structural export refused: 272 surface components and non-manifold connections. Separate CPU repair requires its own geometry and slicer review.",
+      "triangles": null,
+      "dimensionsMm": null,
+      "topology": {
+        "status": "FAIL",
+        "componentCount": 272,
+        "boundaryEdges": 61
+      },
+      "thickness": {
+        "status": "UNKNOWN",
+        "minimumSampledMm": null
+      }
+    }
+  },
+  "assets": [
+    {
+      "name": "outputs/game.glb",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/game.glb",
+      "bytes": 195601732,
+      "sha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+      "mime": "model/gltf-binary"
+    },
+    {
+      "name": "outputs/pbr_front.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/pbr_front.png",
+      "bytes": 949409,
+      "sha256": "e5adf079f07a586b87cb97392f9ea7ee60bcbd206061cf81f580075db50d454f",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/pbr_three_quarter.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/pbr_three_quarter.png",
+      "bytes": 964905,
+      "sha256": "f2b66bcec6cbb2f5416eff097c8c9d5134dd029ee9f0bddb2bd76063b38d6ded",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/pbr_side.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/pbr_side.png",
+      "bytes": 862826,
+      "sha256": "bf005e5055dc828c8978e1e66dd11feeb08e52c2e1c5e3837aaba65efd797e42",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/pbr_back.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/pbr_back.png",
+      "bytes": 946430,
+      "sha256": "de8f66710923d368f50378eaa7926c75806db491bd7b7d7634a687d4fab9cac5",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/clay_front.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/clay_front.png",
+      "bytes": 838623,
+      "sha256": "8b0933aa1c80b6d54ce20cad18dc8cfdd9b18057046e9a72317f0176baecbaad",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/clay_three_quarter.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/clay_three_quarter.png",
+      "bytes": 840673,
+      "sha256": "1bdb1f263915a00a7526a1fa621959cfb8754c912521b0ba39321723618a9d31",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/clay_side.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/clay_side.png",
+      "bytes": 788920,
+      "sha256": "17abb0fe0109b3a5e2982c9f88ebeafa125fef2f8b11a2006aa222cf6122da8f",
+      "mime": "image/png"
+    },
+    {
+      "name": "outputs/clay_back.png",
+      "key": "jobs/e80449858e15a35a78db978aad3d442f7c7c596a73c488e2631acfeaaa9c3e2d/d64ab0c5-d386-4ac4-8171-18d5b4d13d48/outputs/clay_back.png",
+      "bytes": 853957,
+      "sha256": "6c5a4775299ac13aec4b4a02839166397ab71fdefd39d8c9ee53702987dd4701",
+      "mime": "image/png"
+    }
+  ]
+}

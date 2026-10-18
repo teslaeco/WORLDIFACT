@@ -1,0 +1,6 @@
+{
+  "id": "robot-four-view-masks-20261018-v1",
+  "sourceSha256": "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe",
+  "recipientPublicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAodQkH1z67QE++sntbAfl\neuo/C3RWthsx/xf49T1fIkmgqFzc5qTe/taNgMOU1OAr6SldQMG7ISHIpSbR0Byt\nsLDE0z3n9AOoL5KEreGbLh0dCXQzG8fk8bIF0lE6svlQd0PIBsFZ384uSlIDngNv\nPaLtN+V2W7R9E2omK1uU2dsQ5F4MX7YOGmf2dEDJh7nLq6o3BYTS5SKvjiI9CsQs\n/xAnx8duSQhqeN23WTBILG2ynRcSYMGEZaZGZ+L31fzNHEeOtHPzeKVWxDJIbKuJ\nt7tDCXN8xKz1JFtvytqT4jz5VI30dMMPgysK0K4vOlBW2sNr01wRQsggj+Tynf7C\noYIfAwCRXxpc5PWieb2MsQjoMxrQf7N+PISwzHhzJpdNYXmirojLvD6fsSK+LTpz\nPBMLJxcqMfrOyx1gTZ+eWMCaS5EAlhNEB2kx+9+Bz76fkEYMb1RdSUmJDuzDW5f8\nMbbbs3FlOelyknd+6GxhNgi8Vt18+i8IlK1rO1wrdld/AgMBAAE=\n-----END PUBLIC KEY-----\n",
+  "gpuCallsAllowed": false
+}

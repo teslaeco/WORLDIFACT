@@ -1,0 +1,321 @@
+name: Publish additive overnight FDM test gallery without replacing existing applications
+'on':
+  push:
+    branches:
+    - codex/robot-four-view-adapter
+    paths:
+    - ops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+    - name: Read the reviewed publication code and final activation
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        path: reviewed
+        fetch-depth: 2
+        persist-credentials: false
+    - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+      with:
+        python-version: '3.12'
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with:
+        node-version: '24'
+    - name: Install CPU readers; publication cannot call Astra or Runpod
+      working-directory: reviewed
+      run: python -m pip install -r tools/runpod_worker/requirements.txt cryptography==50.0.2
+    - name: Require one newly added owner-authorized gallery marker and validate publication code
+      working-directory: reviewed
+      run: 'python - <<''PYCODE''
+
+        import subprocess
+
+        line=''A\tops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json''
+
+        changes=subprocess.check_output([''git'',''diff-tree'',''--no-commit-id'',''--name-status'',''-r'',''HEAD''],text=True).splitlines()
+
+        assert changes.count(line)==1, ''Only the first addition can activate this one-time publication''
+
+        PYCODE
+
+        python tools/print_gallery/materialize.py --marker ops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json --destination
+        "$RUNNER_TEMP/unused-private-read" --output "$RUNNER_TEMP/unused-input.json" --validate-only
+
+        python -m unittest tools.print_gallery.test_build tools.print_gallery.test_materialize tools.print_gallery.test_audit_summary -v
+
+        node --test tools/print_gallery/test_model.mjs tools/print_gallery/test_release.mjs
+
+        node tests/h100-experiment-viewer.test.mjs
+
+        python -m unittest discover -s tests -p test_front_print_publication.py -v
+
+        '
+    - name: Pin the actual current production version before preparing any release
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      run: 'node reviewed/tools/print_gallery/release_guard.mjs baseline reviewed/ops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json
+        "$RUNNER_TEMP/robot-prior-deployment.json"
+
+        '
+    - name: Reconstruct all three existing robot previews from their original private bytes
+      working-directory: reviewed
+      env:
+        ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+        ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+        ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+        ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+      run: 'mkdir -m 700 "$RUNNER_TEMP/h100-publication"
+
+        python - <<''PYCODE''
+
+        import json,os
+
+        from pathlib import Path
+
+        from tools.runpod_h100_print import publish as p
+
+        root=Path(os.environ[''RUNNER_TEMP''])/''h100-publication''
+
+        cfg=p.config(p.ROOT/p.SOURCE,p.ROOT/p.RUN,review_path=p.ROOT/p.REVIEW,allow_expired=True)
+
+        r=p.build_package(p.configured_client(os.environ),p.json_file(p.ROOT/p.MARKER),cfg,root/''public'')
+
+        p.write_json(root/''package-receipt.json'',r)
+
+        PYCODE
+
+        python tools/runpod_h100_print/publish_robot_draft.py package --package "$RUNNER_TEMP/robot-draft" --receipt "$RUNNER_TEMP/robot-preview.json"
+
+        python tools/runpod_h100_print/publish_front_print.py package --package "$RUNNER_TEMP/front-print" --receipt "$RUNNER_TEMP/front-print-preview.json"'
+    - name: Privately read exact measured MAKE results and package only the new public gallery
+      working-directory: reviewed
+      env:
+        ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+        ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+        ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+        ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+      run: 'python tools/print_gallery/materialize.py --marker ops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json --destination
+        "$RUNNER_TEMP/print-gallery-private" --output "$RUNNER_TEMP/print-gallery-input.json"
+
+        python tools/print_gallery/build.py --input "$RUNNER_TEMP/print-gallery-input.json" --output "$RUNNER_TEMP/print-gallery/print-tests"
+        --receipt "$RUNNER_TEMP/print-gallery/receipt.json"
+
+        '
+    - name: Start from the last verified application source
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: 50825a0632979e6e14bd74ff1ba0204eb977226b
+        path: release
+        persist-credentials: false
+    - name: Read the exact existing owner gallery overlay
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: 34b0a0fe616436e8bd9e436837ba41ba5fd73767
+        path: owner-overlay
+        persist-credentials: false
+    - name: Compose the exact existing owner overlay and preserved H100 directory
+      run: "python reviewed/tools/runpod_h100_print/publish.py compose \\\n  --release release --overlay owner-overlay \\\n\
+        \  --package \"$RUNNER_TEMP/h100-publication/public\" \\\n  --receipt \"$RUNNER_TEMP/h100-publication/package-receipt.json\"\
+        \ \\\n  --output \"$RUNNER_TEMP/h100-publication/preserved-source-before.json\"\n"
+    - name: Install the preserved application's locked dependencies
+      working-directory: release
+      run: npm ci
+    - name: Verify the preserved application
+      working-directory: release
+      run: npm run verify
+    - name: Resolve the preserved foundation revisions
+      id: foundations
+      working-directory: release
+      run: "node --input-type=module <<'JS' >> \"$GITHUB_OUTPUT\"\nimport { readFileSync } from 'node:fs'\nconst pins = JSON.parse(readFileSync('config/foundation-sources.json',\
+        \ 'utf8'))\nfor (const name of ['chess', 'terra']) {\n  const value = pins[name]?.commit\n  if (!/^[0-9a-f]{40}$/.test(value\
+        \ || '')) throw new Error('Invalid foundation revision')\n  console.log(`${name}=${value}`)\n}\nJS\n"
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: teslaeco/Cube-Chess-512-AI-Open-Source-3D-Chess-Engine-Autonomous-AI-Game-Developer
+        ref: ${{ steps.foundations.outputs.chess }}
+        path: release/.upstream/chess
+        persist-credentials: false
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        repository: Terraforming-Planet/Polar-Sun-Moon-Analysis
+        ref: ${{ steps.foundations.outputs.terra }}
+        path: release/.upstream/terra
+        persist-credentials: false
+        sparse-checkout: 'web
+
+          config
+
+          published
+
+          '
+    - name: Assemble the original pinned applications
+      working-directory: release
+      run: npm run foundations:build
+    - name: Verify the previous public models, preserved source and new built assets
+      run: "(cd release && node scripts/verify-owner-showcase.mjs)\npython reviewed/tools/runpod_h100_print/publish.py verify\
+        \ \\\n  --release release --overlay owner-overlay --package release/dist/h100-print-experiment \\\n  --receipt \"\
+        $RUNNER_TEMP/h100-publication/package-receipt.json\" \\\n  --output \"$RUNNER_TEMP/h100-publication/preserved-source-after.json\"\
+        \npython - <<'PY'\nimport json,os\nfrom pathlib import Path\nroot=Path(os.environ['RUNNER_TEMP'])/'h100-publication'\n\
+        before=json.loads((root/'preserved-source-before.json').read_text())\nafter=json.loads((root/'preserved-source-after.json').read_text())\n\
+        assert all(after[key]==value for key,value in before.items())\nprint('Every preserved tracked source hash matches\
+        \ the composed application.')\nPY\n"
+    - name: Compare all 514 existing assets and 12 routes before adding the gallery
+      working-directory: release
+      run: 'cp -a "$RUNNER_TEMP/robot-draft" dist/robot-four-view-v1
+
+        cp -a "$RUNNER_TEMP/front-print" dist/robot-front-print-v2
+
+        node --input-type=module <<''JS''
+
+        import assert from ''node:assert/strict'';
+
+        import {readFile,writeFile} from ''node:fs/promises'';
+
+        import {checkCompatibleMccRelease} from ''./scripts/check-compatible-mcc-release.mjs'';
+
+        const d=JSON.parse(await readFile(process.env.RUNNER_TEMP+''/robot-prior-deployment.json'',''utf8''));
+
+        const baseline=await checkCompatibleMccRelease({origin:''https://worldifact.xodobrox.workers.dev'',versionId:d.versionId},{retryDelaysMs:[]});
+
+        assert.equal(baseline.verifiedAssets,514);
+
+        assert.equal(baseline.htmlRoutes,12);
+
+        await writeFile(process.env.RUNNER_TEMP+''/print-gallery-baseline-get.json'',JSON.stringify(baseline)+''\n'',{mode:0o600});
+
+        console.log(''All 514 current static files, all 12 routes and three original robot previews match live bytes.'');
+
+        JS
+
+        python ../reviewed/tools/print_gallery/add_to_release.py --dist dist --package "$RUNNER_TEMP/print-gallery/print-tests"
+        --receipt "$RUNNER_TEMP/print-gallery/receipt.json" --output "$RUNNER_TEMP/print-gallery-composition.json"
+
+        '
+    - name: Prepare the existing preserving deployment configuration
+      working-directory: release
+      run: 'node --input-type=module <<''JS''
+
+        import { readFile, writeFile } from ''node:fs/promises''
+
+        import { buildAiShopUiConfig } from ''./scripts/build-compatible-mcc-config.mjs''
+
+        const base = JSON.parse(await readFile(''wrangler.jsonc'', ''utf8''))
+
+        const config = buildAiShopUiConfig(base, { aiShopUi: true, preserveBilling: true, preserveRemoteVars: true, preserveSecrets:
+        true })
+
+        await writeFile(''.overnight-gallery.wrangler.json'', JSON.stringify(config, null, 2) + ''\n'', { mode: 0o600 })
+
+        JS
+
+        '
+    - name: Validate the same preserving deployment before credentials are exposed
+      working-directory: release
+      run: 'npm run deploy:check
+
+        npx wrangler deploy --dry-run --config .overnight-gallery.wrangler.json --outdir .wrangler/preview
+
+        '
+    - name: Recheck production version immediately before the authorized publication
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      run: 'node reviewed/tools/print_gallery/release_guard.mjs recheck reviewed/ops/OVERNIGHT_PRINT_GALLERY_PUBLICATION_20261019.json
+        "$RUNNER_TEMP/robot-prior-deployment.json"
+
+        '
+    - name: Publish the reviewed composition with remote variables and secrets preserved
+      working-directory: release
+      env:
+        CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/h100-publication/deployment.ndjson
+      run: "set -euo pipefail\nnode scripts/release-check.ts credentials\nif WRANGLER_LOG=none WRANGLER_WRITE_LOGS=false WRANGLER_SEND_METRICS=false\
+        \ WRANGLER_SEND_ERROR_REPORTS=false \\\n  npx wrangler deploy --config .overnight-gallery.wrangler.json --keep-vars\
+        \ >/dev/null 2>&1; then\n  echo 'Publication submitted; verifying the actual deployed page and all static bytes.'\n\
+        else\n  echo '::error::Publication failed; private CLI output suppressed.'\n  exit 1\nfi\n"
+    - name: Verify all existing public routes, foundation assets and original owner models by GET
+      working-directory: release
+      env:
+        WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/h100-publication/deployment.ndjson
+      run: 'node --input-type=module <<''JS''
+
+        import assert from ''node:assert/strict''
+
+        import { readFile, writeFile } from ''node:fs/promises''
+
+        import { readDeployment } from ''./scripts/release-check.ts''
+
+        import { checkCompatibleMccRelease } from ''./scripts/check-compatible-mcc-release.mjs''
+
+        import { OWNER_MODELS, readOwnerModel } from ''./src/lib/ownerShowcase.ts''
+
+        const deployment = readDeployment(await readFile(process.env.WRANGLER_OUTPUT_FILE_PATH, ''utf8''))
+
+        assert.equal(deployment.origin, ''https://worldifact.xodobrox.workers.dev'')
+
+        const release = await checkCompatibleMccRelease(deployment)
+
+        const response = await fetch(release.origin + ''/models/'', { redirect: ''error'', credentials: ''omit'', signal:
+        AbortSignal.timeout(30000) })
+
+        assert.equal(response.status, 200)
+
+        assert.deepEqual(Buffer.from(await response.arrayBuffer()), await readFile(''dist/models/index.html''))
+
+        for (const model of OWNER_MODELS) await readOwnerModel(model, new AbortController().signal, (path, options) => fetch(release.origin
+        + path, options))
+
+        await writeFile(process.env.RUNNER_TEMP + ''/h100-publication/existing-release.json'', JSON.stringify(release) + ''\n'',
+        { mode: 0o600 })
+
+        JS
+
+        '
+    - name: Verify direct gallery URLs and bind every new asset to the actual release receipt
+      run: 'node --input-type=module <<''JS''
+
+        import {readFile,writeFile} from ''node:fs/promises'';
+
+        import {verifyGalleryPages} from ''../reviewed/tools/print_gallery/verify_pages.mjs'';
+
+        const temp=process.env.RUNNER_TEMP;
+
+        const packageReceipt=JSON.parse(await readFile(temp+''/print-gallery/receipt.json'',''utf8''));
+
+        const fullRelease=JSON.parse(await readFile(temp+''/h100-publication/existing-release.json'',''utf8''));
+
+        const final=await verifyGalleryPages(packageReceipt,''dist'',fullRelease);
+
+        await writeFile(temp+''/print-gallery/receipt.json'',JSON.stringify(final,null,2)+''\n'',{mode:0o600});
+
+        console.log(JSON.stringify({page:final.page,models:final.models,versionId:final.versionId,verifiedAssets:final.verifiedAssets,newPages:final.newPages,actualPublicGetVerified:true,browserVisualCheck:final.browserVisualCheck}));
+
+        JS
+
+        '
+      working-directory: release
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      if: always()
+      with:
+        name: overnight-print-gallery-publication-${{ github.run_id }}
+        path: '${{ runner.temp }}/print-gallery/receipt.json
+
+          ${{ runner.temp }}/print-gallery-baseline-get.json
+
+          ${{ runner.temp }}/print-gallery-composition.json
+
+          ${{ runner.temp }}/robot-prior-deployment.json
+
+          ${{ runner.temp }}/h100-publication/existing-release.json'
+        retention-days: 30
+        if-no-files-found: warn

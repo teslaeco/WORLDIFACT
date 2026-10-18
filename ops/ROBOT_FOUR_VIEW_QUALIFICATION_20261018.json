@@ -1,0 +1,105 @@
+{
+  "id": "robot-four-view-20261018-v1",
+  "jobId": "44de88be-b2a4-4ff7-8d59-4eb0af9496da",
+  "scope": "35868cadec6541a425064c7d001c51d2f2740c0982d1db704bd5e4f89bcd0c15",
+  "purpose": "ISOLATED_FOUR_VIEW_QUALIFICATION",
+  "sourceSha256": "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe",
+  "maskReview": {
+    "state": "MASKS_VISUALLY_REVIEWED_FOR_EXPERIMENT",
+    "sourceSha256": "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe",
+    "sourceRunId": 39157138942,
+    "reviewType": "ASSISTANT_VISUAL_INSPECTION",
+    "ownerAccepted": false,
+    "cameraCalibrationVerified": false,
+    "geometryGenerated": false,
+    "gpuCalls": 0,
+    "astraCalls": 0,
+    "findings": [
+      "Four complete silhouettes inspected against the unchanged source pixels.",
+      "Hands, feet, armor and exposed side retained at the full crop resolution.",
+      "The three rejected positive seed points were inspected in the original: they fall in background gaps, not missing robot parts.",
+      "Synthetic views are not calibrated camera observations."
+    ],
+    "assets": {
+      "back.mask.png": {
+        "bytes": 7626,
+        "sha256": "2aa0f3164aa3edcd40abb7a8b41ecab7c2ef30aac4b908652b9c771a41aa7282"
+      },
+      "back.png": {
+        "bytes": 743365,
+        "sha256": "6c01738c21bed2fd02cbbb345f6a7acffde927860691acbf8fcd186818ea30ff"
+      },
+      "back.rgba.png": {
+        "bytes": 853284,
+        "sha256": "3fa8406001287f430dfc5b9a3d3abbce418e28378c0ab8d1d03f5915931680e7"
+      },
+      "front.mask.png": {
+        "bytes": 7081,
+        "sha256": "9d222ba21f9ec5f53ca5b61f86d2e4bac587f2219a3306ce4b5d62b411eb028e"
+      },
+      "front.png": {
+        "bytes": 722141,
+        "sha256": "4732daffa63be25fdd8e1e27780c0fa45fc92ec2d04dd4211b4ee66cfa524640"
+      },
+      "front.rgba.png": {
+        "bytes": 827841,
+        "sha256": "aeb7e484b408b0bf1966443ad960bb004c242ef3dbbb0df319e8c02f46b5a8fe"
+      },
+      "left_armored_profile.mask.png": {
+        "bytes": 4023,
+        "sha256": "b4689785c88b89f075005e37d23222e7f952543c42a9a142a660ed9881370431"
+      },
+      "left_armored_profile.png": {
+        "bytes": 361880,
+        "sha256": "d55ed0be62b97cd16e2b2d4bef8ef782aef46ae0853178c422c2f91d54be59fb"
+      },
+      "left_armored_profile.rgba.png": {
+        "bytes": 415361,
+        "sha256": "8a5386f5c53015aba016f3f917b63fd4b1cc48d709d882578ac1943440c62999"
+      },
+      "right_exposed_profile.mask.png": {
+        "bytes": 3905,
+        "sha256": "2381554f620e3065e2c6d037fcb9beefe0acdef9731d6f6e47418d4828a5252a"
+      },
+      "right_exposed_profile.png": {
+        "bytes": 393160,
+        "sha256": "24eaa046d01b99bee93a9851a1ba71fc2c8a7fa63f18802a625e964399677ae7"
+      },
+      "right_exposed_profile.rgba.png": {
+        "bytes": 449183,
+        "sha256": "489aa8d73ca0ed1a5ed256e8407b417df6577a74d19ddd090a90f6fb0ec04c0f"
+      }
+    }
+  },
+  "settings": {
+    "seed": 42,
+    "resolution": 1536,
+    "textureSize": 8192,
+    "targetFaces": 1000000,
+    "steps": 24
+  },
+  "printProfile": {
+    "process": "FDM",
+    "material": "PLA",
+    "units": "mm",
+    "heightMm": 200,
+    "nozzleMm": 0.4,
+    "lineWidthMm": 0.45,
+    "layerHeightMm": 0.2,
+    "minWallMm": 2.5,
+    "minFeatureMm": 1.6,
+    "clearanceMm": 0.5,
+    "supportPolicy": "REVIEW_REQUIRED",
+    "supplierAccepted": false
+  },
+  "baseImage": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc",
+  "baseRunId": "39062301812",
+  "baseSourceCommit": "18c535b8dc44e77982a7f1e48c9b8e1187305f10",
+  "baseReceiptSha256": "9f5b313b0e0f7e25fe015e36cb71f2424fb18cf309a60ae96426d0608f49c8c7",
+  "maxGpuMicroUsd": 4000000,
+  "wallSeconds": 2400,
+  "executionSeconds": 1800,
+  "automaticRetryAllowed": false,
+  "productionEnabled": false,
+  "printReady": false
+}

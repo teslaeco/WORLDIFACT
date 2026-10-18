@@ -1,0 +1,8 @@
+# syntax=docker/dockerfile:1
+FROM ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/multiview_candidate.py tools/runpod_worker/four_view_worker.py /opt/worldifact/worker/
+COPY --chown=0:0 --chmod=0644 ops/ROBOT_FOUR_VIEW_QUALIFICATION_20261018.json /opt/worldifact/worker/four_view_spec.json
+USER 10001:10001
+RUN --network=none python /opt/worldifact/worker/trellis_mit_patch.py --check --source /opt/TRELLIS.2
+RUN --network=none python -c "import four_view_worker; assert four_view_worker.SPEC_PATH.is_file()"
+CMD ["python", "-u", "four_view_worker.py"]

@@ -1,0 +1,7 @@
+**
+!tools/
+!tools/runpod_worker/
+!tools/runpod_worker/multiview_candidate.py
+!tools/runpod_worker/four_view_worker.py
+!ops/
+!ops/ROBOT_FOUR_VIEW_QUALIFICATION_20261018.json

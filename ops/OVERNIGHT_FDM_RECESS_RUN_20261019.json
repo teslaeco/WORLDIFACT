@@ -1,0 +1,182 @@
+{
+  "id": "overnight-fdm-recess-20261019-v1",
+  "cpuOnly": true,
+  "sourceSha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+  "sourceBytes": 195601732,
+  "deadlineUnix": 1792378800,
+  "maxRuntimeSeconds": 3600,
+  "maxRefinementPasses": 2,
+  "maxJointSupportPasses": 1,
+  "jointSupportPolicy": {
+    "method": "EXPLICIT_SOURCE_BOUND_WRIST_LOAD_PATHS",
+    "sourceCentersXYMm": [
+      [
+        -40,
+        -1
+      ],
+      [
+        40,
+        -1
+      ]
+    ],
+    "sourceZRangeMm": [
+      107.5,
+      115.5
+    ],
+    "nominalMinimumCoreDiameterMm": 4.0,
+    "declaredRadiusBeforeScaleMm": 2.35
+  },
+  "variants": {
+    "recessed-core-09-200": {
+      "coreSetbackMm": 0.9,
+      "backingMm": 0.35,
+      "handBackingMm": 0.7,
+      "scaleFactor": 1.0
+    },
+    "recessed-core-15-200": {
+      "coreSetbackMm": 1.5,
+      "backingMm": 0.35,
+      "handBackingMm": 0.7,
+      "scaleFactor": 1.0
+    }
+  },
+  "selectionEvidence": {
+    "recessed-core-09-200": {
+      "selectedForCpuEvidenceOnly": true,
+      "localGlbSha256": "3c863b2ffe1813a81685e08769aed9f7c48498615a38e6de3eceb7fdd2b00633",
+      "localGeometryReportSha256": "0f4f85e5d5e85ca865db3677a9fa537037e414de823d1c2f248385ea9e4ce5d8",
+      "localIndependentAuditSha256": "b47fe10a0aa036acf830ac27a4a5b1de55a7149b025c4fe2d7373497aa46fb79",
+      "sourceSha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+      "localRefinementPass": 2,
+      "localConfiguredChecksPass": false,
+      "localFailureReasons": [
+        "THICKNESS_SAMPLE_FAILED_OR_INCOMPLETE"
+      ],
+      "localFailedRegions": [],
+      "localTopologyPassed": true,
+      "localComponentCount": 1,
+      "localWallStatus": "FAIL_SAMPLED",
+      "localWristLoadPaths": {
+        "method": "EXPLICIT_SOURCE_BOUND_WRIST_LOAD_PATHS",
+        "definitions": [
+          {
+            "name": "left-wrist",
+            "sourceCenterXYMm": [
+              -40.0,
+              -1.0
+            ],
+            "sourceZRangeMm": [
+              107.5,
+              115.5
+            ],
+            "nominalMinimumCoreDiameterMm": 4.0,
+            "declaredRadiusBeforeScaleMm": 2.35,
+            "radialVoxelAllowanceBeforeScaleMm": 0.35,
+            "addedVolumeMm3": 0.08574999999999998
+          },
+          {
+            "name": "right-wrist",
+            "sourceCenterXYMm": [
+              40.0,
+              -1.0
+            ],
+            "sourceZRangeMm": [
+              107.5,
+              115.5
+            ],
+            "nominalMinimumCoreDiameterMm": 4.0,
+            "declaredRadiusBeforeScaleMm": 2.35,
+            "radialVoxelAllowanceBeforeScaleMm": 0.35,
+            "addedVolumeMm3": 1.2862499999999997
+          }
+        ],
+        "addedVolumeMm3": 1.3719999999999997,
+        "independentJointContinuityRequired": true,
+        "physicalStrengthVerified": false
+      },
+      "remoteByteEqualityAssumed": false,
+      "remoteAuditRequired": true,
+      "printReady": false
+    },
+    "recessed-core-15-200": {
+      "selectedForCpuEvidenceOnly": true,
+      "localGlbSha256": "fd650dc4383e518b8e6b9a860d6594f90a535e9ba62d1e5b502fb6c2f9b7848d",
+      "localGeometryReportSha256": "773cc4b61109b6e4970504dff7542a3fe6883139e6399a054c896d242d3fd690",
+      "localIndependentAuditSha256": "7a77ead2b9bfd5383f70c6f4e4aea7a424f7b7a6af3274d3cfe3ad1e52915b79",
+      "sourceSha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+      "localRefinementPass": 2,
+      "localConfiguredChecksPass": false,
+      "localFailureReasons": [
+        "THICKNESS_SAMPLE_FAILED_OR_INCOMPLETE"
+      ],
+      "localFailedRegions": [],
+      "localTopologyPassed": true,
+      "localComponentCount": 1,
+      "localWallStatus": "FAIL_SAMPLED",
+      "localWristLoadPaths": {
+        "method": "EXPLICIT_SOURCE_BOUND_WRIST_LOAD_PATHS",
+        "definitions": [
+          {
+            "name": "left-wrist",
+            "sourceCenterXYMm": [
+              -40.0,
+              -1.0
+            ],
+            "sourceZRangeMm": [
+              107.5,
+              115.5
+            ],
+            "nominalMinimumCoreDiameterMm": 4.0,
+            "declaredRadiusBeforeScaleMm": 2.35,
+            "radialVoxelAllowanceBeforeScaleMm": 0.35,
+            "addedVolumeMm3": 0.08574999999999998
+          },
+          {
+            "name": "right-wrist",
+            "sourceCenterXYMm": [
+              40.0,
+              -1.0
+            ],
+            "sourceZRangeMm": [
+              107.5,
+              115.5
+            ],
+            "nominalMinimumCoreDiameterMm": 4.0,
+            "declaredRadiusBeforeScaleMm": 2.35,
+            "radialVoxelAllowanceBeforeScaleMm": 0.35,
+            "addedVolumeMm3": 4.630499999999999
+          }
+        ],
+        "addedVolumeMm3": 4.716249999999999,
+        "independentJointContinuityRequired": true,
+        "physicalStrengthVerified": false
+      },
+      "remoteByteEqualityAssumed": false,
+      "remoteAuditRequired": true,
+      "printReady": false
+    }
+  },
+  "codeSha256": {
+    "tools/print_cpu/execute.py": "d20e9e3cbde2f86a298b4bd96400d71863ed54a32393b8d640116184ef9725d6",
+    "tools/print_cpu/neutral_glb.py": "4d6848a0026cf122f3109824935e2d73ca51ac4dae2d5bff00fc2b7ccb5d98da",
+    "tools/print_cpu/render.py": "5101e5640dd38802afd0798dc6ab71cbdd4ca06a41a6c0238c0e9f101ac6db33",
+    "tools/print_cpu/verify_exports.py": "da8a4ea66cf0f11dd2eb5f2c661abb46cfaa28f1430129d9686553a1ca0ef8cd",
+    "tools/print_cpu/process_group.py": "89ff30a83324d83ea60e5cc84546623294a1e70c1598c76b14834b42cbd386b8",
+    "tools/print_overnight/section_core.py": "bb92af13398863dc450e3dcb0de9c000e7ed59eaf0b2a7d7aed77f5a2610ad62",
+    "tools/print_audit/audit.py": "c88bbe94c919d9ed1145f10936a7c213e06de48f4125461eba96009af3079ed8",
+    "tools/print_audit/robot_front_fdm_detail135_profile.json": "334c5d203dfbfeb6fd9cc4caa1451024943f3bf8e1eb2b369a6018de418daddc",
+    "tools/runpod_worker/print_artifacts.py": "44aef2006d06c5bd27e660c24c9a2478d8431cd8732dca223c6b2e6387a8ab30",
+    "tools/runpod_worker/storage.py": "030b05ea876ce3c0b384aadd1384e49190c80f1c14911c7a40759c2876819345",
+    "tools/runpod_h100_print/collect.py": "197820c6dca940f0eb427e85265f53ce2f53ba61705d7bb232b02e09dabf6910",
+    "tools/runpod_h100_print/prepare_four_view_masks.py": "7cb04f17e2389853e983441e3748baa0fc69ff13b83c6a2ade9222be5a9f0c8c",
+    "tools/runpod_h100_print/slice_front_print.py": "5e6fc43e840cc300abc1242137b625f28abddfb31f54bc330ee66060f9031c57",
+    "tools/print_toolpath/audit.py": "5a1971a84bb90090f3b8f9357939702a73829bd5280a12252526c50657dfe938",
+    ".github/workflows/overnight-fdm-cpu.yml": "c4a2ff88bd3a095a635578eb2caaedac3893ea578c3fffa84cd754326e55bd5d",
+    "ops/ROBOT_FRONT_PRINT_RUN_20261018.json": "371e55552ac3c6ca5bae6cee7d6d1cbdd6141b4b9ed815a733d98ad629e9d9e0",
+    "tools/print_overnight/recess_core.py": "3e5bdfa32e20c5ff0876f912856ea6f0a6349af18972a36bdbb05a7585491b1f",
+    "tools/print_cpu_recess/execute.py": "65da8c8c297374c2eec4b6005a930cfaff0345aaa1d21845d633b1d871b069cb",
+    ".github/workflows/overnight-fdm-recess.yml": "5442a50ee1b4a0ec8697d25d3de8c51b286621469cb60bd48fec67a95c8b2d6c"
+  },
+  "printReady": false,
+  "gpuRequestsAllowed": false
+}

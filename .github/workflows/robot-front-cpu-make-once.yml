@@ -1,0 +1,45 @@
+name: Repair existing robot MAKE, slice and render on CPU only
+on:
+  push:
+    branches: [codex/robot-four-view-adapter]
+    paths: ['.github/workflows/robot-front-cpu-make-once.yml']
+permissions: {contents: read}
+concurrency:
+  group: robot-front-cpu-solid-v4
+  cancel-in-progress: false
+jobs:
+  make:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Require first addition and install CPU geometry, slicer and render tools
+        run: |
+          git diff-tree --no-commit-id --name-status -r HEAD | grep -Fx $'A\t.github/workflows/robot-front-cpu-make-once.yml'
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends prusa-slicer xvfb xauth blender
+          python -m pip install -r tools/runpod_worker/requirements.txt scipy==1.17.0 scikit-image==0.25.2 embreex==2.17.7.post7 cryptography==50.0.2
+          python -m py_compile tools/runpod_h100_print/repair_front_print.py tools/runpod_h100_print/execute_front_cpu_make.py tools/runpod_h100_print/render_front_make.py
+      - name: Preserve each CPU stage, then slice and render the actual derivative
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+          OMP_NUM_THREADS: '2'
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: python tools/runpod_h100_print/execute_front_cpu_make.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: robot-front-cpu-make-${{ github.run_id }}
+          path: front-cpu-make-delivery/
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: warn

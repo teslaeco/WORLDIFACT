@@ -1,0 +1,47 @@
+name: Inspect only the already-submitted native-front Runpod job
+on:
+  push:
+    branches: [codex/robot-four-view-adapter]
+    paths: ['.github/workflows/robot-front-print-provider-status.yml']
+permissions: {contents: read}
+jobs:
+  status:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install -r tools/runpod_worker/requirements.txt
+      - name: Read exact task endpoint and existing job; no provider writes
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: |
+          python - <<'PYCODE'
+          import json,os
+          from tools.runpod_h100_print.execute_front_print import SPEC,RUN,Provider,CONTROL,RUNTIME,S3Store,read_json,prefix,owned,require
+          spec,cfg=json.loads(SPEC.read_bytes()),json.loads(RUN.read_bytes())
+          require(spec['jobId']=='d64ab0c5-d386-4ac4-8171-18d5b4d13d48','EXACT_JOB_REQUIRED')
+          receipt=read_json(S3Store.from_env(),prefix(spec)+'operator-provider-job.json')
+          require(receipt['jobId']==spec['jobId'],'RECEIPT_JOB_CHANGED')
+          api=Provider(os.environ['RUNPOD_API_KEY'])
+          endpoint=api.request(CONTROL,'GET','/v2/serverless/'+receipt['endpointId'])
+          if endpoint is None:
+              print(json.dumps({'endpointAbsent':True,'jobId':spec['jobId']}))
+          else:
+              require(owned(endpoint,spec,cfg,'39167000987'),'ENDPOINT_OWNERSHIP_CHANGED')
+              state=api.request(RUNTIME,'GET','/v2/'+receipt['endpointId']+'/status/'+receipt['providerId'])
+              health=api.request(RUNTIME,'GET','/v2/'+receipt['endpointId']+'/health')
+              print(json.dumps({'jobId':spec['jobId'],'endpointId':receipt['endpointId'],
+                  'status':state.get('status'),'delayTimeMs':state.get('delayTime'),
+                  'executionTimeMs':state.get('executionTime'),
+                  'workers':health.get('workers'),'jobs':health.get('jobs')}))
+          PYCODE

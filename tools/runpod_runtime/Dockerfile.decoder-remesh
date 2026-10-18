@@ -1,0 +1,8 @@
+# syntax=docker/dockerfile:1
+FROM ghcr.io/teslaeco/worldifact-runpod3d@sha256:a5c7021a06f8d9f5b3a7137722612e17f70a9ad1498e6db5d67202f841e53e49
+COPY --chown=0:0 --chmod=0644 tools/print_generation/decoder_remesh.py tools/print_generation/decoder_remesh_worker.py /opt/worldifact/worker/
+COPY --chown=0:0 --chmod=0644 ops/OVERNIGHT_DECODER_REMESH_20261019.json /opt/worldifact/worker/decoder_remesh_spec.json
+USER 10001:10001
+RUN --network=none python /opt/worldifact/worker/trellis_mit_patch.py --check --source /opt/TRELLIS.2
+RUN --network=none python -c "import json; from decoder_remesh import validate_spec; from decoder_remesh_worker import SPEC_PATH; validate_spec(json.loads(SPEC_PATH.read_bytes()))"
+CMD ["python", "-u", "decoder_remesh_worker.py"]

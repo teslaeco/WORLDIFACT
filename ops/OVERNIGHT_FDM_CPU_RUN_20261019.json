@@ -1,0 +1,41 @@
+{
+  "id": "overnight-fdm-20261019-v1",
+  "cpuOnly": true,
+  "sourceSha256": "a3c41ef62a160415de67458b0015a76350a1d58bab9d6880589bd039dd6377e5",
+  "sourceBytes": 195601732,
+  "deadlineUnix": 1792378800,
+  "maxRuntimeSeconds": 3600,
+  "maxRefinementPasses": 2,
+  "variants": {
+    "robot-core-detail-200": {
+      "backingMm": 0.35,
+      "handBackingMm": 0.7,
+      "scaleFactor": 1.0
+    },
+    "robot-core-strong-240": {
+      "backingMm": 0.55,
+      "handBackingMm": 0.9,
+      "scaleFactor": 1.2
+    }
+  },
+  "codeSha256": {
+    "tools/print_cpu/execute.py": "d20e9e3cbde2f86a298b4bd96400d71863ed54a32393b8d640116184ef9725d6",
+    "tools/print_cpu/neutral_glb.py": "4d6848a0026cf122f3109824935e2d73ca51ac4dae2d5bff00fc2b7ccb5d98da",
+    "tools/print_cpu/render.py": "5101e5640dd38802afd0798dc6ab71cbdd4ca06a41a6c0238c0e9f101ac6db33",
+    "tools/print_cpu/verify_exports.py": "da8a4ea66cf0f11dd2eb5f2c661abb46cfaa28f1430129d9686553a1ca0ef8cd",
+    "tools/print_cpu/process_group.py": "89ff30a83324d83ea60e5cc84546623294a1e70c1598c76b14834b42cbd386b8",
+    "tools/print_overnight/section_core.py": "bb92af13398863dc450e3dcb0de9c000e7ed59eaf0b2a7d7aed77f5a2610ad62",
+    "tools/print_audit/audit.py": "c88bbe94c919d9ed1145f10936a7c213e06de48f4125461eba96009af3079ed8",
+    "tools/print_audit/robot_front_fdm_detail135_profile.json": "334c5d203dfbfeb6fd9cc4caa1451024943f3bf8e1eb2b369a6018de418daddc",
+    "tools/runpod_worker/print_artifacts.py": "44aef2006d06c5bd27e660c24c9a2478d8431cd8732dca223c6b2e6387a8ab30",
+    "tools/runpod_worker/storage.py": "030b05ea876ce3c0b384aadd1384e49190c80f1c14911c7a40759c2876819345",
+    "tools/runpod_h100_print/collect.py": "197820c6dca940f0eb427e85265f53ce2f53ba61705d7bb232b02e09dabf6910",
+    "tools/runpod_h100_print/prepare_four_view_masks.py": "7cb04f17e2389853e983441e3748baa0fc69ff13b83c6a2ade9222be5a9f0c8c",
+    "tools/runpod_h100_print/slice_front_print.py": "5e6fc43e840cc300abc1242137b625f28abddfb31f54bc330ee66060f9031c57",
+    "tools/print_toolpath/audit.py": "5a1971a84bb90090f3b8f9357939702a73829bd5280a12252526c50657dfe938",
+    ".github/workflows/overnight-fdm-cpu.yml": "c4a2ff88bd3a095a635578eb2caaedac3893ea578c3fffa84cd754326e55bd5d",
+    "ops/ROBOT_FRONT_PRINT_RUN_20261018.json": "371e55552ac3c6ca5bae6cee7d6d1cbdd6141b4b9ed815a733d98ad629e9d9e0"
+  },
+  "printReady": false,
+  "gpuRequestsAllowed": false
+}

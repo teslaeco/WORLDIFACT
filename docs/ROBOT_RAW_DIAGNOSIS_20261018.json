@@ -1,0 +1,102 @@
+{
+  "readbackRun": 39163340050,
+  "newInferenceCalls": 0,
+  "rawAttributes": {
+    "jobId": "44de88be-b2a4-4ff7-8d59-4eb0af9496da",
+    "sourceSha256": "27ae19455b12bb23157a5688ee4a4b2c1ce6da798ab098c0aee1a06a42850512",
+    "shapes": {
+      "vertices": [
+        3939066,
+        3
+      ],
+      "faces": [
+        7278496,
+        3
+      ],
+      "coords": [
+        3910380,
+        3
+      ],
+      "attrs": [
+        3910380,
+        6
+      ]
+    },
+    "attributeMin": [
+      -0.03475689888000488,
+      -0.04082632064819336,
+      -0.030985772609710693,
+      0.17222782969474792,
+      0.4855225384235382,
+      0.9639692306518555
+    ],
+    "attributeMax": [
+      1.0164413452148438,
+      1.0310839414596558,
+      1.0236713886260986,
+      1.0496501922607422,
+      0.5277848839759827,
+      1.007333755493164
+    ],
+    "meanRGB": [
+      0.2571217119693756,
+      0.261584997177124,
+      0.23525919020175934
+    ],
+    "greenVoxelFraction": 0.0004334617096036702,
+    "newInferenceCalls": 0,
+    "printReady": false
+  },
+  "rawTopology": {
+    "sourceSha256": "27ae19455b12bb23157a5688ee4a4b2c1ce6da798ab098c0aee1a06a42850512",
+    "analysis": "Raw decoder, exact-position analysis-only weld; source unchanged. No tolerance welding or repair.",
+    "sourceVertices": 3939066,
+    "analysisVertices": 3939066,
+    "triangles": 7278496,
+    "boundaryEdges": 714811,
+    "nonManifoldEdges": 157675,
+    "uniqueEdges": 11192994,
+    "collapsedIndexFaces": 0,
+    "printReady": false,
+    "vertexConnectedComponents": 3040,
+    "largestComponentVertexCounts": [
+      2903339,
+      352899,
+      112486,
+      37266,
+      34269,
+      32744,
+      19302,
+      18067,
+      15479,
+      12876
+    ],
+    "componentDefinitionNote": "Vertex connectivity is a lower bound on face-connected components; point contacts merge here."
+  },
+  "colorDiagnostic": {
+    "heuristic": "G > 1.25 R and G > 1.2 B and G > 0.3, normalized RGB. Foreground pixels and decoder voxels are not directly comparable surface-area samples; this is a diagnostic, not a fidelity score.",
+    "referenceViews": {
+      "back.rgba": {
+        "foregroundPixels": 194746,
+        "greenFractionOfForeground": 0.20316720240723815
+      },
+      "front.rgba": {
+        "foregroundPixels": 205616,
+        "greenFractionOfForeground": 0.20177418099758773
+      },
+      "left_armored_profile.rgba": {
+        "foregroundPixels": 103572,
+        "greenFractionOfForeground": 0.41004325493376587
+      },
+      "right_exposed_profile.rgba": {
+        "foregroundPixels": 101808,
+        "greenFractionOfForeground": 0.005225522552255226
+      }
+    },
+    "rawDecoderGreenVoxelFraction": 0.0004334617096036702
+  },
+  "originalPreserved": true,
+  "visualFidelityAccepted": false,
+  "printReady": false,
+  "published": false
+}

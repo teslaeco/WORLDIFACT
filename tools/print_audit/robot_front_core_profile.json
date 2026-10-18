@@ -1,0 +1,24 @@
+{
+  "id": "robot-front-source-grounded-core-and-clearance-v1",
+  "coordinates": "SOURCE_MILLIMETERS_Z_UP_BEFORE_MAKE_FLOOR_TRANSLATION",
+  "sectionStepMm": 1.0,
+  "thicknessMm": 2.5,
+  "wallSamples": 50000,
+  "expectedComponents": 1,
+  "requireClearanceEvidence": true,
+  "regions": [
+    {"id": "upper-chest-prior-void", "expect": "material", "boundsMm": [[-5, -2, 160], [5, 8, 166]], "spacingMm": 1},
+    {"id": "head-prior-void", "expect": "material", "boundsMm": [[-3, -5, 190], [5, 4, 195]], "shape": "ellipticCylinderZ", "spacingMm": 1},
+    {"id": "left-calf-prior-void", "expect": "material", "boundsMm": [[-20, 3, 21], [-16, 7, 25]], "spacingMm": 1},
+    {"id": "right-calf-prior-void", "expect": "material", "boundsMm": [[16, 3, 21], [20, 7, 25]], "spacingMm": 1},
+    {"id": "left-thigh-prior-void", "expect": "material", "boundsMm": [[-16, -2, 81], [-12, 2, 85]], "spacingMm": 1},
+    {"id": "right-thigh-prior-void", "expect": "material", "boundsMm": [[12, -1, 81], [16, 3, 85]], "spacingMm": 1},
+    {"id": "left-hip-prior-void", "expect": "material", "boundsMm": [[-15, -3, 100], [-10, 3, 106]], "spacingMm": 1},
+    {"id": "right-hip-prior-void", "expect": "material", "boundsMm": [[10, -3, 100], [15, 3, 106]], "spacingMm": 1},
+    {"id": "central-torso-core", "expect": "material", "boundsMm": [[-4, -3, 122], [4, 3, 149]], "spacingMm": 1},
+    {"id": "between-legs", "expect": "empty", "boundsMm": [[-2, -4, 12], [2, 4, 72]], "spacingMm": 1},
+    {"id": "right-arm-to-hip-gap", "expect": "empty", "pointMm": [29.5, -3, 102.725]},
+    {"id": "left-arm-to-hip-gap", "expect": "empty", "pointMm": [-29, -3, 102.725]},
+    {"id": "left-hand-prior-opening", "expect": "empty", "pointMm": [-39.494701, -3.288743, 102.725]}
+  ]
+}

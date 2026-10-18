@@ -1,0 +1,43 @@
+name: Diagnose preserved robot decoder without new inference
+on:
+  push:
+    branches: [codex/robot-four-view-adapter]
+    paths: ['.github/workflows/robot-four-view-decoder-readback.yml']
+permissions: {contents: read}
+jobs:
+  read-existing:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Require a reviewed reader workflow change and verify imports
+        run: |
+          python - <<'PY'
+          import subprocess
+          changed=subprocess.check_output(['git','diff-tree','--no-commit-id','--name-status','-r','HEAD'],text=True).splitlines()
+          assert any(line in changed for line in ['A\t.github/workflows/robot-four-view-decoder-readback.yml','M\t.github/workflows/robot-four-view-decoder-readback.yml'])
+          PY
+          python -m py_compile tools/runpod_h100_print/read_four_view_decoder.py
+          python -m pip install boto3==1.43.66 cryptography==50.0.2 numpy==2.3.5 Pillow==12.3.0
+          python -c 'import tools.runpod_h100_print.read_four_view_decoder'
+      - name: Read exact existing decoder and encrypt private owner delivery
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python tools/runpod_h100_print/read_four_view_decoder.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: robot-four-view-decoder-private-${{ github.run_id }}
+          path: decoder-recovery/
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
