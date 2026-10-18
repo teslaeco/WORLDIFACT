@@ -1,4 +1,4 @@
-# WORLDIFACT — H100 print experiment and retained V3 recovery evidence
+> **2026-10-18 — H100 recovery checkpoint (GAME source preserved; MAKE remains blocked).** [H100 delivery audit](H100_DELIVERY_RECOVERY_20261018.md) records independent 8/8 ciphertext checks after retrieval of both sub-400 MiB artifacts. The manifest attests an actual generated GAME and 8K atlas dimensions, but the complete delivery is encrypted and the matching private decryption key is not available in this workspace. Automated MAKE export refused; neither print acceptance nor visual review/public publication may be claimed. GPU endpoint was removed. Next: recover/inspect real bytes without new paid inference; separately approve Production transfer, MAKE revision and deployment after QA.\n\n# WORLDIFACT — H100 print experiment and retained V3 recovery evidence
 
 ## New owner request: H100 and 8192 PBR experiment, 17 October 2026
 
