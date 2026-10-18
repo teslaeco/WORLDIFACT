@@ -5,6 +5,8 @@ The owner authorized paid generation and WORLDIFACT publication on 2026-10-18.
 One paid qualification completed with verified cleanup and durable original outputs.
 Actual review found 963,222 exported triangles and two 8192×8192 atlases, but the
 model fails reference fidelity and MAKE is REFUSED. No new preview was published.
+Raw-decoder readback confirms the color and topology defects already precede export.
+No validated geometry-preserving correction is available.
 See [completed result and evidence](ROBOT_FOUR_VIEW_RESULT_20261018.md).
 The implementation and admission history below does not imply output acceptance.
 

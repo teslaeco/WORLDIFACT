@@ -6,7 +6,7 @@ Checked 2026-10-18. This is the new job `44de88be-b2a4-4ff7-8d59-4eb0af9496da`, 
 
 **NO-GO for the requested faithful preview and for printing.** The GPU experiment completed, but actual PBR and clay renders do not retain the reference's clean half-armored / half-exposed construction. Large continuous green/blue armor panels became fragmented plates across both sides; the front chest and helmet details and material distribution differ substantially. The silhouette is humanoid, with visible hands and feet, but this is not sufficient fidelity. No public WORLDIFACT preview was published and no old model was substituted.
 
-All eight actual delivered PNGs were decrypted and SHA-256 checked, then visually inspected against the exact corrected reference. They cover front, back, one side and a three-quarter view, each in PBR and clay. A second opposite orthographic profile is missing, so the requested two-profile render coverage is incomplete. The precise contribution of conditioning, UV/material export and rendering to the visual defects remains unisolated; do not assert a diagnosed root cause or a completed repair.
+All eight actual delivered PNGs were decrypted and SHA-256 checked, then visually inspected against the exact corrected reference. They cover front, back, one side and a three-quarter view, each in PBR and clay. A second opposite orthographic profile is missing, so the requested two-profile render coverage is incomplete. The subsequent raw-decoder diagnosis below establishes that major color and topology defects already exist before export; the precise cause within generation remains unisolated.
 
 ## Execution and preservation
 
@@ -36,8 +36,20 @@ At the provisional 200 mm height, the GAME topology report measured:
 - 1,815 face-connected components, 1,172 duplicate faces and 115 degenerate faces.
 - Wall and feature thickness, self-intersections and slicer checks remain UNKNOWN.
 
-No component was silently discarded and the original geometry remains preserved. Neither topology nor printability passed. FBX/OBJ deliverables are also not part of this completed output.
+The MAKE stage refused repair instead of silently discarding parts; the raw decoder remains preserved. The native GLB pipeline includes simplification and small-component cleanup, so this is not a claim that GAME retains every raw component. Neither topology nor printability passed. FBX/OBJ deliverables are also not part of this completed output.
+
+## Diagnosis from the authenticated raw decoder
+
+CPU readback [39163340050](https://github.com/teslaeco/WORLDIFACT/actions/runs/39163340050) recovered the existing decoder without any provider call or object mutation. Local authenticated decryption, exact 151,367,240-byte length and full SHA-256 matched the original manifest. The first reader run failed on a missing Pillow import before cloud access; the fixed CPU reader completed successfully. No paid activation was repeated.
+
+The raw arrays contain 3,939,066 vertices, 7,278,496 faces and 3,910,380 six-channel attribute voxels. Their exact-position analysis weld merges zero vertices. Read-only edge counting finds **714,811 boundary edges**, **157,675 edges incident to more than two faces**, and **3,040 vertex-connected components**. Vertex connectivity can join faces through point contacts, so this is not the same metric as the GAME report's face-connected components. These are decoder defects before native GLB simplification, UV export, Blender conversion or rendering. No topology acceptance, wall measurement or slicer success follows from this diagnosis.
+
+A reproducible green-color heuristic (`G > 1.25 R`, `G > 1.2 B`, `G > 0.3`, normalized RGB) selects only **0.04335%** of raw attribute voxels. On the exact reviewed input masks it selects 20.18% of front foreground pixels, 20.32% of back pixels, 41.00% of armored-profile pixels and 0.52% of exposed-profile pixels. Pixel and voxel populations are not directly comparable area samples; these percentages are a diagnostic, not a fidelity score. Nevertheless the near absence of green is already present in the raw generated attributes, so a UV flip, lighting change or atlas re-export cannot alone restore the reference's green armor. Original-GLB UV and V-flipped sampling independently found similarly negligible green coverage.
+
+This isolates substantial failure to the generation/decode stage. It does **not** isolate which sampling, conditioning or decoder operation caused it. The cycling adapter's lack of calibrated camera correspondence remains a plausible cause, not a demonstrated sole cause. No geometry-preserving repair has been validated. Broad voxel fusion or painted replacement panels would require separate fidelity evidence; the MAKE component guard was not relaxed.
+
+Machine-readable measurements are in [ROBOT_RAW_DIAGNOSIS_20261018.json](ROBOT_RAW_DIAGNOSIS_20261018.json). Source decoder, original GLB, GAME GLB, source BLEND and V1 remain preserved. Public preview and print-readiness gates remain closed.
 
 ## Continuation boundary
 
-This qualification is terminal and rejected for the requested release. Preserve its durable outputs and V1, keep PR #372 draft and production gates closed. A future correction must first isolate the reference-conditioning and material defects using these existing bytes, then validate geometry-preserving repairs, wall thickness and slicer output separately. Do not retry the consumed paid activation or launch another generation from this review.
+This qualification is terminal and rejected for the requested release. Preserve its durable outputs and V1, keep PR #372 draft and production gates closed. The raw-byte diagnosis is complete. A future correction requires a validated geometry/material reconstruction path, followed by separate wall-thickness and slicer checks. Do not retry the consumed paid activation or launch another generation from this review.
