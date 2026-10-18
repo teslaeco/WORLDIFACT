@@ -34,11 +34,11 @@ assert meshes
 material=bpy.data.materials.new('Neutral MAKE inspection');material.diffuse_color=(.48,.52,.56,1);material.use_nodes=True
 bsdf=material.node_tree.nodes.get('Principled BSDF');bsdf.inputs['Base Color'].default_value=(.48,.52,.56,1);bsdf.inputs['Roughness'].default_value=.65
 for o in meshes:o.data.materials.clear();o.data.materials.append(material)
-scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=16;scene.cycles.use_denoising=False
+scene.render.engine='CYCLES';scene.cycles.device='CPU';scene.cycles.samples=64;scene.cycles.use_denoising=False
 scene.render.resolution_x=768;scene.render.resolution_y=960;scene.render.resolution_percentage=100
 scene.world.color=(.17,.17,.17)
 for position,power,size in [((.3,-.4,.5),60,.4),((-.3,-.1,.3),40,.35),((.1,.3,.45),55,.3)]:
- d=bpy.data.lights.new('Inspection area','AREA');d.energy=power;d.shape='DISK';d.size=size
+ d=bpy.data.lights.new('Inspection area','AREA');d.energy=power/32;d.shape='DISK';d.size=size
  o=bpy.data.objects.new(d.name,d);scene.collection.objects.link(o);o.location=position;o.rotation_euler=(Vector((0,0,.1))-o.location).to_track_quat('-Z','Y').to_euler()
 d=bpy.data.cameras.new('MAKE inspection camera');cam=bpy.data.objects.new(d.name,d);scene.collection.objects.link(cam);scene.camera=cam;d.type='ORTHO';d.ortho_scale=.265
 cam.location=(.38,-.5,.20);cam.rotation_euler=(Vector((0,0,.102))-cam.location).to_track_quat('-Z','Y').to_euler()
