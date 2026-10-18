@@ -26,7 +26,7 @@ try:
  dest=root/name
  if dest.exists() or dest.is_symlink():
   assert dest.is_file() and not dest.is_symlink()
-  with dest.open('rb') as inp: assert hashlib.file_digest(inp,'sha256').hexdigest()==expected
+  with dest.open('rb') as inp: assert hashlib.sha256(inp.read()).hexdigest()==expected
   status='ALREADY_PRESENT_VERIFIED'
  else:
   tmp=root/('.upload-'+uuid.uuid4().hex)
