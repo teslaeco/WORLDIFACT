@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "id": "h100-robot-v2-owner-reference-20261018",
+  "status": "BLOCKED_SOURCE_PRIVATE_TRANSFER_REQUIRED",
+  "reference": {
+    "kind": "OWNER_SUPPLIED_FOUR_VIEW_RGBA_PNG",
+    "sha256": "ef78fd74dc8a0974afe280bf89194afbe21694a040363e08596296ee008e9dbe",
+    "bytes": 3201424,
+    "width": 1448,
+    "height": 1086,
+    "updatedFoot": true,
+    "privateSource": true,
+    "verifiedPixelsEquivalentToPrior": false,
+    "sourceImageUploadedToR2": false
+  },
+  "baseline": {
+    "experimentId": "h100-print-20261017-v1",
+    "originalInputSha256": "b52beedf50e56235e0728ef48c5e3a032fc7914d117f09a7f416fffb89985d77",
+    "originalGameSha256": "6b1a00fd87b189850d3f2e208ce946703a94087edac6a4bc98c50512fafce3a7",
+    "gameTriangles": 925468,
+    "gameTexturePixels": [
+      8192,
+      8192
+    ],
+    "sourceStatus": "PRESERVED",
+    "makeStatus": "REFUSED",
+    "makeFailure": "VOXEL_COMPONENT_TRACKING_LIMIT"
+  },
+  "requirements": {
+    "preserveAllFourViews": true,
+    "strictFootReference": true,
+    "faceAndChestLights": true,
+    "mechanicalArmorAsymmetry": true,
+    "completeHandsAndFeet": true,
+    "unseenSurfaces": "INFERRED",
+    "gameFormats": [
+      "GLB",
+      "FBX",
+      "OBJ",
+      "BLEND",
+      "MTL",
+      "PBR_TEXTURES"
+    ],
+    "makeFormats": [
+      "STL",
+      "3MF",
+      "GLB",
+      "BLEND"
+    ],
+    "humanVisualAcceptance": false,
+    "manufacturingAccepted": false
+  },
+  "activation": {
+    "astraPaid": false,
+    "runpodPaid": false,
+    "gpuEndpointCreated": false,
+    "sourceReadbackVerified": false,
+    "credentialNamesVerified": false,
+    "commercialLicenseReviewVerified": false,
+    "designAcceptanceVerified": false,
+    "automaticPaidRetry": false
+  },
+  "notes": [
+    "New file is different by SHA-256 from prior owner reference. Never silently substitute old reference.",
+    "Original 2026-10-17 source and H100 output are immutable; use separate job identity and prefix.",
+    "The old image-only TRELLIS.2 reconstruction ignores the Astra prompt as direct mesh conditioning; multiview fidelity must be independently established.",
+    "Do not publish a new version or mark MAKE accepted without verified artifacts and inspections."
+  ]
+}
