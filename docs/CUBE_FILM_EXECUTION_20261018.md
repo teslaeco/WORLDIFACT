@@ -198,8 +198,34 @@ scheduling; the next live run must verify the footage. The seventh-run data
 does not retain precise first-frame timing, so that scheduling gap is the
 reproduced explanation, not a directly measured delay from that Pod.
 
-Final capture and visual review remain pending. A successful film
-is saved only after its actual GPU, legal movement and decoded video checks pass.
+The eighth execution, run `39161306090` at commit
+`0d5257950ec6acf5b032bc35e6f9d2da88cc3e59`, successfully recorded and verified
+the film on an RTX 4090 with NVIDIA 595.91.07 in `EU-RO-1`. The final H.264
+MP4 is 1920 by 1080, 30 FPS, exactly 900 frames and 30.000 seconds, with
+30,260,123 bytes. Its SHA-256 is
+`38e83c2d39394353ab6b3f6293ca21a36317ebef10ffe16e6913a7643af43a20`.
+
+All 32 original high-detail models loaded before capture. Intro levels 0 through
+7 were actually rendered in order. Capture ran at approximately 60 rendered
+FPS with 713 observed mesh changes. Decoded QA found 60 distinct samples, no
+blank sample and movement across all 59 adjacent sample pairs. The first 30
+seconds contain 20 legal move events; metadata event 21 occurs at 30.5969
+seconds during encoder finalization and must not be described as part of the
+30-second movie. There is no audio track.
+
+Visual review confirmed the original game UI and an above-board camera.
+The active-level camera can place the lowest board and stationary pieces below
+the bottom edge or behind the native toolbar around 8 to 10 seconds; the
+active upper board and moving piece remain visible. Do not describe every
+board and piece as always fully framed. Camera Y remained at least 13.979 and
+elevation between 29.47 and 31.19 degrees.
+
+The controller deleted the task Pod after 220 seconds at USD 0.89/hour and
+verified absence. Independent cleanup at 20:07:46 UTC again reported
+`verifiedAbsent: true`, `resourcesDeleted: 0`, and `reconciledAbsent: true`.
+The successful run's modeled GPU cost is USD 0.0544, not an invoice. No task
+Pod remains. The verified MP4 was made available as
+`Cube_Chess_512_AI_1080p.mp4` after matching its downloaded artifact hash.
 
 Primary implementation references:
 - https://github.com/runpod/runpodctl/blob/v3.0.1/internal/api/podcreate_v2.go
