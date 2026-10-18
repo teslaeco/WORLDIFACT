@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "scope": "H100_V2_SINGLE_OWNER_SOURCE",
+  "sha256": "4aeae715881d51b3df297a5e54b47aaa318b1ecc54bed986cd9322c08921965e",
+  "bytes": 10552952,
+  "operation": "CREATE_ONLY_PRESIGNED_ZIP",
+  "gpuAuthorized": false,
+  "productionDeploymentAuthorized": false,
+  "paidProviderCallsAuthorized": false,
+  "requiresIndependentR2Readback": true
+}
