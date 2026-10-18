@@ -1,0 +1,80 @@
+name: One sealed create-only H100 V2 R2 upload capability (no GPU)
+on:
+  pull_request:
+    paths:
+      - 'tools/oracle_h100_bridge/seal_one_r2_upload.py'
+      - 'tools/oracle_h100_bridge/upload_staged_v2_to_r2.py'
+      - 'tests/test_h100_v2_sealed_r2_transfer.py'
+      - '.github/workflows/h100-v2-r2-sealed-upload-once.yml'
+  push:
+    branches: [main]
+    paths: ['ops/H100_V2_R2_GRANT_ONCE_20261018.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-h100-v2-r2-zip-grant-once
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install --disable-pip-version-check --no-input cryptography==50.0.2
+      - name: Audit sealed handoff and one-call network rules without provider secrets
+        run: |
+          python -m unittest discover -s tests -p test_h100_v2_sealed_r2_transfer.py -v
+          python -m py_compile tools/oracle_h100_bridge/seal_one_r2_upload.py tools/oracle_h100_bridge/upload_staged_v2_to_r2.py
+          git diff --check
+  grant:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Gate on one exact authorization-only commit before R2 secrets
+        run: |
+          set -eu
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = "ops/H100_V2_R2_GRANT_ONCE_20261018.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data=json.loads(Path('ops/H100_V2_R2_GRANT_ONCE_20261018.json').read_text())
+          assert data=={
+            "schemaVersion":1,
+            "scope":"H100_V2_SINGLE_OWNER_SOURCE",
+            "sha256":"4aeae715881d51b3df297a5e54b47aaa318b1ecc54bed986cd9322c08921965e",
+            "bytes":10552952,
+            "operation":"CREATE_ONLY_PRESIGNED_ZIP",
+            "gpuAuthorized":False,
+            "productionDeploymentAuthorized":False,
+            "paidProviderCallsAuthorized":False,
+            "requiresIndependentR2Readback":True
+          }
+          print("EXACT_ONE_OBJECT_NO_GPU_GRANT_VERIFIED")
+          PY
+      - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 cryptography==50.0.2
+      - name: Encrypt one 1-hour presigned PUT URL to owner public key, never emit URL
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -B tools/oracle_h100_bridge/seal_one_r2_upload.py
+      - name: Save encrypted URL only; no source images or provider keys
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h100-v2-createonly-r2-sealed-${{ github.run_id }}
+          path: h100-v2-r2-createonly-capability.sealed.json
+          retention-days: 1
+          if-no-files-found: error
