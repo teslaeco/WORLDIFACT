@@ -1,0 +1,24 @@
+name: Reconcile Oracle activation read-only before H100 cost
+on:
+  pull_request:
+    paths:
+      - 'tools/oracle_h100_bridge/inspect_oracle_status.py'
+      - 'tests/test_oracle_activation_readonly_reconcile.py'
+      - '.github/workflows/oracle-activation-readonly-reconcile.yml'
+      - 'docs/ORACLE_ACTIVATION_SCREENSHOT_RECONCILIATION_20261018.md'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify no paid dispatch or VM change
+        run: |
+          python -m py_compile tools/oracle_h100_bridge/inspect_oracle_status.py
+          python -m unittest discover -s tests -p 'test_oracle_activation_readonly_reconcile.py' -v
+          git diff --check
