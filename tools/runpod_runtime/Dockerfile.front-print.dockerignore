@@ -1,0 +1,8 @@
+**
+!tools/
+!tools/runpod_worker/
+!ops/
+!tools/runpod_worker/multiview_candidate.py
+!tools/runpod_worker/front_print_candidate.py
+!tools/runpod_worker/front_print_worker.py
+!ops/ROBOT_FRONT_PRINT_QUALIFICATION_20261018.json
