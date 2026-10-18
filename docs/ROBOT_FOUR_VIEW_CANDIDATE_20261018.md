@@ -48,7 +48,11 @@ This is experimental multi-image conditioning, **not** calibrated multi-view
 triangulation. Input consumption does not establish correct orientation,
 asymmetry, geometry or printability. CPU doubles explicitly report
 `CPU_TEST_DOUBLE`. The production handler does not import this candidate;
-no acceptance or paid-admission flags were loosened.
+no production acceptance or admission flags were loosened. A separate
+`four_view_worker.py` now binds one qualification job to the exact reviewed
+mask hashes and provides native preflight and durable export. It is not wired
+to customer requests. CPU preparation and immutable-image verification precede
+any separately activated paid qualification.
 
 The reviewed existing runtime already replaces `nvdiffrast` with the MIT DRTK
 bridge; see `tools/runpod_runtime/license-review.json` and
