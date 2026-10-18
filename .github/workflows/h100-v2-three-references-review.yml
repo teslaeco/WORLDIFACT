@@ -1,0 +1,40 @@
+name: Audit H100 V2 three-reference readiness without GPU
+on:
+  pull_request:
+    paths:
+      - 'tools/runpod_h100_print/v2_reference_bundle.py'
+      - 'tests/test_h100_v2_reference_bundle.py'
+      - 'ops/H100_V2_THREE_REFERENCE_SOURCES_20261018.json'
+      - '.github/workflows/h100-v2-three-references-review.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/runpod_h100_print/v2_reference_bundle.py'
+      - 'tests/test_h100_v2_reference_bundle.py'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Install CPU-only PIL (no model weights)
+        run: python -m pip install Pillow==12.3.0
+      - name: Verify honest reference conditioning proof and anti-repeat guards
+        run: |
+          python -m unittest discover -s tests -p 'test_h100_v2_reference_bundle.py' -v
+          python -m py_compile tools/runpod_h100_print/v2_reference_bundle.py
+          git diff --check
+      - name: Confirm no paid serverless path is configured in this workflow
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('.github/workflows/h100-v2-three-references-review.yml').read_text()
+          for forbidden in ('RUNPOD_API_KEY:','ARTIFACT_SECRET_ACCESS_KEY:','wrangler deploy','/v2/serverless'):
+              assert forbidden not in p
+          print('CPU_ONLY_NO_PROVIDER_AUTH')
+          PY
