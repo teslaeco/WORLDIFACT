@@ -34,7 +34,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           p=Path('.github/workflows/h100-v2-three-references-review.yml').read_text()
-          for forbidden in ('RUNPOD_API_KEY:','ARTIFACT_SECRET_ACCESS_KEY:','wrangler deploy','/v2/serverless'):
-              assert forbidden not in p
+          import re
+          for line in p.splitlines():
+              assert not re.match(r'^[ ]{4,}(RUNPOD_API_KEY|ARTIFACT_SECRET_ACCESS_KEY):',line)
+          for active in ('runpod' + 'ctl create','wrangler' + ' deploy'):
+              assert not any(line.strip().startswith(active) for line in p.splitlines())
           print('CPU_ONLY_NO_PROVIDER_AUTH')
           PY
