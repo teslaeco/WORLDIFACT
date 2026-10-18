@@ -28,7 +28,7 @@ def get(relative, limit, expected_sha=None, expected_bytes=None, into=None):
         raise ValueError("UNEXPECTED_LIVE_ASSET_PATH")
     url = ORIGIN + PREFIX + relative
     start = time.monotonic()
-    req = urllib.request.Request(url,headers={"Cache-Control":"no-cache","Accept-Encoding":"identity"})
+    req = urllib.request.Request(url,headers={"Cache-Control":"no-cache","Accept-Encoding":"identity","User-Agent":"WORLDIFACT-Verification/1.0"})
     sha = hashlib.sha256()
     count = 0
     with urllib.request.urlopen(req,timeout=45) as response:
@@ -66,7 +66,7 @@ def part_asset(asset):
         paths.append(name)
         count=0
         url=ORIGIN+PREFIX+name
-        request=urllib.request.Request(url,headers={"Cache-Control":"no-cache","Accept-Encoding":"identity"})
+        request=urllib.request.Request(url,headers={"Cache-Control":"no-cache","Accept-Encoding":"identity","User-Agent":"WORLDIFACT-Verification/1.0"})
         part_sha=hashlib.sha256()
         with urllib.request.urlopen(request,timeout=45) as response:
             require(response.status==200 and response.geturl()==url,"ASSET_HTTP_OR_REDIRECT_CHANGED")
