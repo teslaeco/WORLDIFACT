@@ -6,7 +6,7 @@ on:
       - 'tools/runpod_h100_print/verify_live_game_8k.py'
   push:
     branches: [main]
-    paths: ['.github/workflows/h100-print-live-full-hash-check-once.yml']
+    paths: ['.github/workflows/h100-print-live-full-hash-check-once.yml', 'tools/runpod_h100_print/verify_live_game_8k.py']
 permissions:
   contents: read
 concurrency:
