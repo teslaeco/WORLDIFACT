@@ -27,6 +27,8 @@ WORKER = 'froge-worker.service'
 TUNNEL = 'froge-tunnel.service'
 STANDARD_RECEIPT = '.worldifact-durable-standard-admission-runtime.json'
 PREDECESSOR_RECEIPT = activation_manifest.RECEIPT
+MODEL_RECEIPT = activation_manifest.MODEL_RECEIPT
+CONSTRUCTION_RECEIPT = '.worldifact-standard-construction.json'
 STANDARD_REVISION = standard_admission_patch.STANDARD_REVISION
 BEFORE = standard_admission_patch.BEFORE
 
@@ -126,6 +128,47 @@ def idle(source):
         jobs.close()
 
 
+def model_receipt(source, expected_server_sha):
+    raw = regular(source / MODEL_RECEIPT, 65536)
+    try:
+        proof = json.loads(raw)
+    except Exception:
+        raise InstallError('model_receipt_invalid') from None
+    sha = proof.get('sha256')
+    expected = {
+        'server.py': expected_server_sha,
+        'codex_runner.py': BEFORE['codex_runner.py'],
+        'studio_execution.py': BEFORE['studio_execution.py'],
+    }
+    if (not isinstance(proof, dict) or proof.get('revision') != 'studio-execution-v1'
+            or sha != expected or proof.get('offline_model_pipeline') is not True
+            or proof.get('models') != ['astra', 'sol', 'luna']
+            or proof.get('modes') != ['standard', 'fast']):
+        raise InstallError('model_receipt_mismatch')
+    construction = regular(source / CONSTRUCTION_RECEIPT, 65536)
+    if proof.get('construction_receipt_sha256') != digest(construction):
+        raise InstallError('model_receipt_construction_mismatch')
+    return raw, proof
+
+
+def rebound_model_receipt(source, original_raw, original_proof, changed_server):
+    if digest(original_raw) != digest(regular(source / MODEL_RECEIPT, 65536)):
+        raise InstallError('model_receipt_changed_during_upgrade')
+    value = dict(original_proof)
+    value['sha256'] = dict(original_proof['sha256'])
+    value['sha256']['server.py'] = digest(changed_server)
+    value['standardAdmissionSuccessor'] = {
+        'revision': STANDARD_REVISION,
+        'predecessorReceiptSha256': digest(original_raw),
+        'serverBeforeSha256': BEFORE['server.py'],
+        'serverAfterSha256': digest(changed_server),
+        'providerCalls': 0,
+        'jobRowsChanged': False,
+        'providerLimitsChanged': False,
+    }
+    return (json.dumps(value, sort_keys=True, indent=2) + '\n').encode()
+
+
 def predecessor_receipt(source):
     raw = regular(source / PREDECESSOR_RECEIPT, 65536)
     try:
@@ -199,7 +242,7 @@ def health(source, expect_standard):
     raise InstallError(last)
 
 
-def successor_receipt(predecessor_raw, before, after):
+def successor_receipt(predecessor_raw, before, after, model_before_raw, model_after_raw):
     full = dict(BEFORE)
     full.update({name: digest(raw) for name, raw in after.items()})
     return (json.dumps({
@@ -212,6 +255,8 @@ def successor_receipt(predecessor_raw, before, after):
         'paidGenerationRequested': False,
         'jobRowsChanged': False,
         'providerLimitsChanged': False,
+        'modelReceiptBeforeSha256': digest(model_before_raw),
+        'modelReceiptAfterSha256': digest(model_after_raw),
         'createdAt': int(time.time() * 1000),
     }, sort_keys=True, indent=2) + '\n').encode()
 
@@ -261,6 +306,7 @@ def install(source):
     idle(source)
     originals = source_manifest(source)
     predecessor = predecessor_receipt(source)
+    model_raw, model_proof = model_receipt(source, BEFORE['server.py'])
     changed = standard_admission_patch.build(originals)
     if set(changed) != {'server.py', 'durable_admission.py'}:
         raise InstallError('unexpected_patch_set')
@@ -277,6 +323,8 @@ def install(source):
     for name in ('server.py', 'durable_admission.py'):
         (backup / name).write_bytes(originals[name])
         os.chmod(backup / name, 0o600)
+    (backup / MODEL_RECEIPT).write_bytes(model_raw)
+    os.chmod(backup / MODEL_RECEIPT, 0o600)
     (backup / 'predecessor-receipt.json').write_bytes(predecessor)
     os.chmod(backup / 'predecessor-receipt.json', 0o600)
     (backup / 'manifest.json').write_text(json.dumps({
@@ -288,6 +336,8 @@ def install(source):
     os.chmod(backup / 'manifest.json', 0o600)
 
     modes = {name: stat.S_IMODE((source / name).stat().st_mode) for name in changed}
+    model_mode = stat.S_IMODE((source / MODEL_RECEIPT).stat().st_mode)
+    rebound_model = rebound_model_receipt(source, model_raw, model_proof, changed['server.py'])
     stopped = False
     receipt_path = source / STANDARD_RECEIPT
     try:
@@ -297,10 +347,12 @@ def install(source):
         idle(source)
         for name in ('durable_admission.py', 'server.py'):
             atomic_write(source / name, changed[name], modes[name])
+        atomic_write(source / MODEL_RECEIPT, rebound_model, model_mode)
+        model_receipt(source, digest(changed['server.py']))
         command(['systemctl', '--user', 'start', WORKER], timeout=60)
         stopped = False
         verified = health(source, True)
-        receipt = successor_receipt(predecessor, {n: originals[n] for n in changed}, changed)
+        receipt = successor_receipt(predecessor, {n: originals[n] for n in changed}, changed, model_raw, rebound_model)
         atomic_write(receipt_path, receipt, 0o600)
         if installed_successor(source) is None:
             raise InstallError('standard_receipt_not_verified')
@@ -318,6 +370,7 @@ def install(source):
                 receipt_path.unlink()
             for name in ('durable_admission.py', 'server.py'):
                 atomic_write(source / name, originals[name], modes[name])
+            atomic_write(source / MODEL_RECEIPT, model_raw, model_mode)
             command(['systemctl', '--user', 'start', WORKER], timeout=60)
             source_manifest(source)
             health(source, False)
