@@ -1,6 +1,6 @@
 {
-  "release": "worldifact-ultra-oracle-admission-status-once-20261019",
-  "baseCommit": "8a4ec9900730bff9b5aa8371f71b0f641b75c9dc",
+  "release": "worldifact-owner-compensation-disabled-once-20261019",
+  "baseCommit": "62d30cb2667d6f38859d1fcc60a93b2781e27bc7",
   "preserveBilling": true,
   "preserveRemoteVars": true,
   "preserveSecrets": true,
