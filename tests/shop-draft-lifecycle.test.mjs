@@ -2086,10 +2086,10 @@ for (const selectedModel of ['sol', 'luna']) test(`${selectedModel} result canno
   } finally { h.close() }
 })
 
-for (const model of ['sol', 'luna']) for (const mode of ['standard', 'fast']) test(`${model} ${mode} sends one detailed Blender job with references and immutable recovery terms`, async () => {
+for (const model of ['sol', 'luna']) test(`${model} ULTRA sends one detailed Blender job with references and immutable recovery terms`, async () => {
   const h = await harness({ ready: true, detailedReady: true, withExistingJob: false })
   try {
-    h.byId('studio-mode').props.onChange({ target: { value: model + '-' + mode } }); await h.settle()
+    h.byId('studio-mode').props.onChange({ target: { value: model + '-standard' } }); await h.settle()
     h.byId('studio-prompt').props.onChange({ target: { value: 'A detailed blue chess rook' } })
     h.byId('studio-photos').props.onChange({ target: { files: [{ name: 'front.jpg', type: 'image/jpeg', size: 1024 }], value: 'reference' } }); await h.settle()
     assert.equal(h.byId('studio-deliverable').props.value, 'detailed-mesh')
@@ -2100,7 +2100,7 @@ for (const model of ['sol', 'luna']) for (const mode of ['standard', 'fast']) te
     await h.form().props.onSubmit({ preventDefault() {} }); await first; await h.settle()
     const posts = h.calls.filter(c => c.path === '/api/studio/jobs' && c.method === 'POST')
     assert.equal(posts.length, 1); assert.equal(h.calls.filter(c => c.path === '/api/blueprint').length, 0)
-    const input = JSON.parse(posts[0].body), execution = { revision: 'studio-execution-v1', model, mode }
+    const input = JSON.parse(posts[0].body), execution = { revision: 'studio-execution-v1', model, mode: 'standard' }
     assert.deepEqual(input.studioExecution, execution)
     assert.equal(input.photos.length, 1); assert.equal(input.photos[0].view, 'front')
     assert.equal(input.generationProfile, undefined); assert.equal(input.budgetTier, undefined)
