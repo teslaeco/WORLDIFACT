@@ -18,6 +18,7 @@ import sys
 FILES = (
     'install_standard_admission.py',
     'standard_admission_patch.py',
+    'standard_receipts.py',
     'activation_manifest.py',
     'read_only_probe.py',
 )
