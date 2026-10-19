@@ -1,19 +1,19 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {ULTRA_SPLIT_REVISION,ULTRA_SPLIT_PRICE,decideUltraStage} from '../src/lib/ultraTwoStage.ts'
+import {ULTRA_SPLIT_REVISION,ULTRA_SPLIT_PRICE,decideUltraStage,type UltraStageSnapshot,type UltraResult} from '../src/lib/ultraTwoStage.ts'
 
 const jobId='40ac0521-47bc-4106-88ba-133cb76069e2'
 const ownerBinding='a'.repeat(64),requestSha256='b'.repeat(64)
 const geometryHash='c'.repeat(64),textureHash='d'.repeat(64)
-const row=(changes={})=>({jobId,ownerBinding,requestSha256,geometry:'absent',texture:'absent',settlementUnconfirmed:false,currentAccountReview:false,...changes})
-const geo={revision:ULTRA_SPLIT_REVISION,stage:'geometry',jobId,ownerBinding,requestSha256,artifactSha256:geometryHash,durable:true,validated:true}
-const tex={revision:ULTRA_SPLIT_REVISION,stage:'texture',jobId,ownerBinding,requestSha256,artifactSha256:textureHash,geometrySha256:geometryHash,durable:true,validated:true}
+const row=(changes: Partial<UltraStageSnapshot> = {}): UltraStageSnapshot=>({jobId,ownerBinding,requestSha256,geometry:'absent',texture:'absent',settlementUnconfirmed:false,currentAccountReview:false,...changes})
+const geo: UltraResult={revision:ULTRA_SPLIT_REVISION,stage:'geometry',jobId,ownerBinding,requestSha256,artifactSha256:geometryHash,durable:true,validated:true}
+const tex: UltraResult & {geometrySha256:string}={revision:ULTRA_SPLIT_REVISION,stage:'texture',jobId,ownerBinding,requestSha256,artifactSha256:textureHash,geometrySha256:geometryHash,durable:true,validated:true}
 test('inert v2 contract exactly splits 150+100 with no provider calls',()=>{
   assert.deepEqual([ULTRA_SPLIT_PRICE.geometryPoints,ULTRA_SPLIT_PRICE.texturePoints,ULTRA_SPLIT_PRICE.totalPoints],[150,100,250])
   assert.deepEqual(decideUltraStage(row()),{action:'quote',stage:'geometry',points:150,requiresExplicitConsent:true,paidCalls:0})
 })
 test('STAGE, START and other incomplete geometry states cannot charge for texture',()=>{
-  for(const geometry of ['staged','authorized','queued','processing','failed','cost-review']){
+  for(const geometry of ['staged','authorized','queued','processing','failed','cost-review'] as const){
     const result=decideUltraStage(row({geometry}))
     assert.equal(result.action,'recover')
     assert.equal(result.stage,'geometry')
@@ -31,7 +31,7 @@ test('once geometry fails, texture reservation remains absent',()=>{
   assert.deepEqual(decideUltraStage({...s,texture:'staged'}),{action:'block',reason:'INVALID_GEOMETRY_RESULT'})
 })
 test('texture START can never run twice when one receipt already exists',()=>{
-  for(const phase of ['staged','authorized','queued','processing','failed','cost-review']){
+  for(const phase of ['staged','authorized','queued','processing','failed','cost-review'] as const){
     const result=decideUltraStage(row({geometry:'succeeded',geometryResult:geo,texture:phase}))
     assert.deepEqual(result,{action:'recover',stage:'texture',phase})
   }
