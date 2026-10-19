@@ -103,9 +103,27 @@ def db_count(path, query):
 def idle(source):
     active = db_count(source / 'state/jobs.sqlite',
                       "SELECT COUNT(*) FROM jobs WHERE state NOT IN ('succeeded','failed','cancelled')")
-    admissions = db_count(source / 'state/admissions.sqlite', 'SELECT COUNT(*) FROM admissions')
-    if active or admissions:
+    if active:
         raise InstallError('runtime_not_idle')
+    admissions_path = source / 'state/admissions.sqlite'
+    jobs_path = source / 'state/jobs.sqlite'
+    admissions = sqlite3.connect(admissions_path.as_uri() + '?mode=ro', uri=True, timeout=5)
+    jobs = sqlite3.connect(jobs_path.as_uri() + '?mode=ro', uri=True, timeout=5)
+    try:
+        admissions.execute('PRAGMA query_only=ON')
+        jobs.execute('PRAGMA query_only=ON')
+        rows = admissions.execute('SELECT id,phase FROM admissions LIMIT 10001').fetchall()
+        if len(rows) > 10000:
+            raise InstallError('admission_history_limit')
+        for job_id, phase in rows:
+            if phase == 'blocked':
+                continue
+            prior = jobs.execute('SELECT state FROM jobs WHERE id=?', (job_id,)).fetchone()
+            if phase != 'queued' or prior is None or prior[0] not in ('succeeded','failed','cancelled'):
+                raise InstallError('pending_admission')
+    finally:
+        admissions.close()
+        jobs.close()
 
 
 def predecessor_receipt(source):
