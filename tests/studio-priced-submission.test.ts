@@ -94,6 +94,31 @@ test('ULTRA requires durable Oracle admission before any point or provider reser
   assert.deepEqual(await f.balances(), balance, 'No account hold, budget reserve or provider call');
 });
 
+test('signed status exposes only pending Oracle STAGE/START phases without new spending', async () => {
+  const f = fixture(); await f.fund()
+  const receipt = await f.prepare(input)
+  const started = await f.call('/api/studio/jobs', 'POST', input, receipt)
+  assert.equal(started.status, 202)
+  const before = await f.balances()
+  f.state('pending')
+  f.statusFields({ admission: { revision: 'oracle-durable-admission-v1', id: receipt.id,
+    phase: 'staged', owner: 'private-owner-digest', fingerprint: 'private-input',
+    payloadSha256: 'private-payload' } })
+  const saved = await f.call(`/api/studio/jobs/${receipt.id}`, 'GET', undefined, receipt)
+  const payload = await saved.json() as { job: StudioJob }
+  assert.equal(payload.job.state, 'pending')
+  assert.equal(payload.job.admissionPhase, 'staged')
+  assert.doesNotMatch(JSON.stringify(payload), /private-owner-digest|private-input|private-payload/)
+  assert.deepEqual(await f.balances(), before)
+  f.statusFields({ admission: { revision: 'oracle-durable-admission-v1', id: receipt.id, phase: 'authorized' } })
+  const authorized = await (await f.call(`/api/studio/jobs/${receipt.id}`, 'GET', undefined, receipt)).json() as {job:StudioJob}
+  assert.equal(authorized.job.admissionPhase, 'authorized')
+  f.statusFields({ admission: { revision: 'oracle-durable-admission-v1', id: 'wrong-id', phase: 'staged' } })
+  const conflicting = await (await f.call(`/api/studio/jobs/${receipt.id}`, 'GET', undefined, receipt)).json() as {job:StudioJob}
+  assert.equal(conflicting.job.admissionPhase, undefined)
+  assert.deepEqual(await f.balances(), before)
+})
+
 test('legacy runtime keeps unpriced 250-point/175-cent submissions available and never offers an extended tier', async () => {
   const f = fixture(); await f.fund(); f.runtime({ ...detailedHealthFixture })
   const status = await (await f.call('/api/studio/status')).json() as { ready: boolean; tiersReady?: boolean }
