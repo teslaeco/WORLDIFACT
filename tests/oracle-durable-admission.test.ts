@@ -5,11 +5,13 @@ import { AccountEntitlements, entitlementCall, type EntitlementStorage } from '.
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { detailedHealthFixture } from './detailed-studio-fixture.ts'
 import type { StudioInput } from '../src/lib/studioProtocol.ts'
+import { STUDIO_PRICING, STUDIO_PRICING_REVISION, type StudioBudgetTier } from '../src/lib/studioPricing.ts'
 
 const origin = 'https://admission.example.test'
 const alice = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const bob = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const revision = 'oracle-durable-admission-v1'
+const standardRevision = 'oracle-durable-standard-admission-v1'
 const hex = (value: ArrayBuffer) => Buffer.from(value).toString('hex')
 
 function storage() {
@@ -25,13 +27,14 @@ function storage() {
   return { store, snapshot: () => structuredClone(Object.fromEntries(values)) }
 }
 
-async function fixture() {
+async function fixture(options: { standardAdmission?: string; baseAdmission?: string; tiered?: boolean } = {}) {
   const events: string[] = [], inbox = new Map<string, Record<string, string>>()
   const bodies = new Map<string, string>(), starts = new Map<string, number>()
   const env: StudioEnv = { OWNER_ACCESS_TOKEN: 'inert-admission-owner-'.repeat(3), ORACLE_API_TOKEN: 'inert-admission-token',
     ORACLE_ENDPOINT: 'https://admission.trycloudflare.com', PUBLIC_PILOT: 'true', ENABLE_STUDIO_JOBS: 'true',
     ENABLE_ASTRA_PLANS: 'true', GENERATION_REQUEST_LIMIT: 'unlimited', ENFORCE_ACCOUNT_ENTITLEMENTS: 'true',
-    GENERATION_LIMITER: { limit: async () => ({ success: true }) } }
+    GENERATION_LIMITER: { limit: async () => ({ success: true }) },
+    ...(options.tiered ? { STUDIO_NEW_JOB_POLICY: 'tiered-v1' } : {}) }
   const pool = new GenerationBudget({ storage: storage().store as BudgetStorage }, env)
   env.GENERATION_BUDGET = { idFromName: n => n, get: () => ({ async fetch(request: Request) {
     const path = new URL(request.url).pathname
@@ -57,7 +60,10 @@ async function fixture() {
     if (path === '/auth/v1/user') return Response.json({ id: headers.get('Authorization')!.slice(7), email: 'inert@example.test' })
     assert.equal(new URL(String(url)).hostname, 'admission.trycloudflare.com', 'No real provider destination')
     assert.equal(headers.get('Authorization'), 'Bearer inert-admission-token')
-    if (path === '/v1/health') return Response.json({ ...detailedHealthFixture, studioAdmissionRevision: revision,
+    if (path === '/v1/health') return Response.json({ ...detailedHealthFixture, studioAdmissionRevision: options.baseAdmission ?? revision,
+      studioStandardAdmissionRevision: options.standardAdmission,
+      ...(options.tiered ? { studioPricingRevision: STUDIO_PRICING_REVISION, studioPricingMaintenance: false,
+        studioPricingTiers: Object.values(STUDIO_PRICING).map(({ tier, points, maxProviderCents }) => ({ tier, points, maxProviderCents })) } : {}),
       studioExecutionRevision: 'studio-execution-v1', studioExecutionModels: ['astra','sol','luna'], studioExecutionModes: ['standard','fast'] })
     if (path === '/v1/jobs/stage') {
       events.push('stage')
@@ -88,7 +94,13 @@ async function fixture() {
       if (startFault === 'truncated') return new Response('{"id":')
       return Response.json({ id: value.id, state: 'pending', admission: proof })
     }
-    assert.equal(init?.method ?? 'GET', 'GET', 'No legacy paid fallback')
+    if (path === '/v1/jobs') {
+      events.push('legacy')
+      const raw = String(init?.body), value = JSON.parse(raw)
+      bodies.set(value.id, raw)
+      return Response.json({ id: value.id, state: 'pending' })
+    }
+    assert.equal(init?.method ?? 'GET', 'GET', 'No unrecognized provider write')
     const id = path.split('/').pop()!, proof = inbox.get(id)
     return !missing && proof ? Response.json({ id, state: 'pending', admission: proof }) : Response.json({}, { status: 404 })
   }) as typeof fetch
@@ -182,4 +194,94 @@ test('concurrent double-clicks and different accounts cannot dispatch the same I
   assert.ok(replies.every(r => [202,503].includes(r.status)))
   assert.equal(f.starts.get(a.id), 1); assert.equal(f.starts.get(b.id), 1)
   assert.notEqual(f.inbox.get(a.id)!.owner, f.inbox.get(b.id)!.owner)
+})
+
+const standardInput = (tier?: StudioBudgetTier): StudioInput => ({
+  worldId: 'enchanted-ai-shop', prompt: 'Inert default Astra standard fixture', purpose: 'figurine',
+  textureMaxSize: 4096, photos: [],
+  ...(tier ? { pricingRevision: STUDIO_PRICING_REVISION, budgetTier: tier, acceptedPoints: STUDIO_PRICING[tier].points } : {}),
+})
+
+test('unpriced and 250/500-point legacy Astra requests stage before funding with unchanged price terms', async () => {
+  for (const tier of [undefined, 'standard', 'extended'] as const) {
+    const f = await fixture({ standardAdmission: standardRevision, tiered: tier !== undefined })
+    const value = standardInput(tier), receipt = await prepared(f, alice, value)
+    const result = await f.call(alice, '/api/studio/jobs', value, receipt.ticket)
+    assert.equal(result.status, 202, await result.text())
+    assert.deepEqual(f.events, ['stage', 'account', 'budget', 'claim', 'start'])
+    const wire = JSON.parse(f.bodies.get(receipt.id)!)
+    assert.equal(Object.hasOwn(wire, 'studioExecution'), false, 'Never rewrite legacy execution terms')
+    assert.deepEqual(wire.studioPricing, tier ? STUDIO_PRICING[tier] : undefined)
+    const row = f.snapshot()['paid-points-job:v2:' + receipt.id] as Record<string, unknown>
+    assert.ok(row)
+    assert.equal(row.cost, tier ? STUDIO_PRICING[tier].points : 250)
+    assert.deepEqual(row.pricing, tier ? STUDIO_PRICING[tier] : undefined)
+    assert.equal((row.providerLiability as { capCents: number }).capCents, tier ? STUDIO_PRICING[tier].maxProviderCents : 175)
+    assert.equal(Object.hasOwn(row, 'studioExecution'), false)
+    assert.equal(f.starts.get(receipt.id), 1)
+  }
+})
+
+test('already admitted unpriced standard receipt recovers before restaging or changed readiness', async () => {
+  for (const tier of [undefined, 'standard', 'extended'] as const) {
+    const options = { standardAdmission: standardRevision, tiered: tier !== undefined }
+    const f = await fixture(options), value = standardInput(tier), receipt = await prepared(f, alice, value)
+    assert.equal((await f.call(alice, '/api/studio/jobs', value, receipt.ticket)).status, 202)
+    const snapshot = f.snapshot(), events = [...f.events]
+    options.standardAdmission = 'unknown-successor'
+    const repeated = await f.call(alice, '/api/studio/jobs', value, receipt.ticket)
+    assert.equal(repeated.status, 202)
+    assert.equal((await repeated.json() as { recoveryOnly: boolean }).recoveryOnly, true)
+    assert.deepEqual(f.snapshot(), snapshot)
+    assert.deepEqual(f.events, events, 'No restage, financial write or paid redispatch')
+    assert.equal(f.starts.get(receipt.id), 1)
+    assert.equal((await f.call(bob, '/api/studio/jobs', value, receipt.ticket)).status, 401)
+    assert.equal((await f.call(alice, '/api/studio/jobs', { ...value, prompt: 'Changed immutable input' }, receipt.ticket)).status, 409)
+  }
+})
+
+test('legacy Astra still uses its original route until the exact new capability is negotiated', async () => {
+  for (const options of [{}, { standardAdmission: 'unknown-successor' }, { standardAdmission: standardRevision, baseAdmission: 'unknown-base' }]) {
+    const f = await fixture(options), value = standardInput(), receipt = await prepared(f, alice, value)
+    assert.equal((await f.call(alice, '/api/studio/jobs', value, receipt.ticket)).status, 202)
+    assert.deepEqual(f.events, ['account', 'budget', 'claim', 'legacy'])
+    assert.equal(f.inbox.size, 0)
+  }
+})
+
+test('legacy Astra stage refusal or lost acknowledgement never reserves points or falls back', async () => {
+  for (const tier of [undefined, 'standard', 'extended'] as const) for (const fault of ['429', 'timeout', 'hash', 'lost-ack'] as const) {
+    const f = await fixture({ standardAdmission: standardRevision, tiered: tier !== undefined })
+    const value = standardInput(tier), receipt = await prepared(f, alice, value), snapshot = f.snapshot()
+    f.stageFault(fault)
+    assert.equal((await f.call(alice, '/api/studio/jobs', value, receipt.ticket)).status, 503)
+    assert.deepEqual(f.snapshot(), snapshot)
+    assert.deepEqual(f.events, ['stage'])
+    assert.equal(f.starts.size, 0)
+  }
+})
+
+test('legacy Astra lost START acknowledgements retain the same one-use funding and dispatch', async () => {
+  for (const tier of [undefined, 'standard', 'extended'] as const) for (const fault of ['timeout', 'truncated'] as const) {
+    const f = await fixture({ standardAdmission: standardRevision, tiered: tier !== undefined })
+    const value = standardInput(tier), receipt = await prepared(f, alice, value)
+    f.startFault(fault)
+    assert.equal((await f.call(alice, '/api/studio/jobs', value, receipt.ticket)).status, 202)
+    const snapshot = f.snapshot(), events = [...f.events]
+    for (let i = 0; i < 3; i++) {
+      assert.equal((await f.call(alice, '/api/studio/jobs', value, receipt.ticket)).status, 202)
+      await f.call(alice, '/api/studio/jobs/' + receipt.id, undefined, receipt.ticket)
+    }
+    assert.deepEqual(f.snapshot(), snapshot)
+    assert.deepEqual(f.events, events)
+    assert.equal(f.starts.get(receipt.id), 1)
+  }
+})
+
+test('standard capability never overrides the existing FAST DRAFT preflight refusal', async () => {
+  const f = await fixture({ standardAdmission: standardRevision })
+  const value: StudioInput = { ...standardInput(), textureMaxSize: 2048, generationProfile: 'fast-draft-v1' }
+  const response = await f.call(alice, '/api/studio/prepare', value)
+  assert.equal(response.status, 409)
+  assert.deepEqual(f.events, [])
 })
