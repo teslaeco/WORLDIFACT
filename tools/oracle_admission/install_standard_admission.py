@@ -167,32 +167,36 @@ def worker_token(source):
 
 
 def health(source, expect_standard):
-    request = urllib.request.Request(
-        'http://127.0.0.1:8765/v1/health',
-        headers={'Authorization': 'Bearer ' + worker_token(source), 'Accept': 'application/json'})
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-    try:
-        with opener.open(request, timeout=12) as response:
-            if response.status != 200:
-                raise InstallError('health_http_failed')
-            body = json.loads(response.read(32768))
-    except Exception as error:
-        if isinstance(error, InstallError):
-            raise
-        raise InstallError('health_unavailable') from None
-    if body.get('ready') is not True or body.get('studioAdmissionRevision') != activation_manifest.REVISION:
-        raise InstallError('durable_health_unverified')
-    if expect_standard:
-        if body.get('studioStandardAdmissionRevision') != STANDARD_REVISION:
-            raise InstallError('standard_health_unverified')
-    elif body.get('studioStandardAdmissionRevision') is not None:
-        raise InstallError('unexpected_standard_health')
-    return {
-        'ready': True,
-        'studioAdmissionRevision': activation_manifest.REVISION,
-        'studioStandardAdmissionRevision': body.get('studioStandardAdmissionRevision'),
-        'connectorVersion': body.get('connectorVersion'),
-    }
+    deadline = time.monotonic() + 45
+    last = 'health_unavailable'
+    while time.monotonic() < deadline:
+        try:
+            request = urllib.request.Request(
+                'http://127.0.0.1:8765/v1/health',
+                headers={'Authorization': 'Bearer ' + worker_token(source), 'Accept': 'application/json'})
+            opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            with opener.open(request, timeout=5) as response:
+                if response.status != 200:
+                    last = 'health_http_failed'
+                else:
+                    body = json.loads(response.read(32768))
+                    if body.get('ready') is not True or body.get('studioAdmissionRevision') != activation_manifest.REVISION:
+                        last = 'durable_health_unverified'
+                    elif expect_standard and body.get('studioStandardAdmissionRevision') != STANDARD_REVISION:
+                        last = 'standard_health_unverified'
+                    elif not expect_standard and body.get('studioStandardAdmissionRevision') is not None:
+                        last = 'unexpected_standard_health'
+                    else:
+                        return {
+                            'ready': True,
+                            'studioAdmissionRevision': activation_manifest.REVISION,
+                            'studioStandardAdmissionRevision': body.get('studioStandardAdmissionRevision'),
+                            'connectorVersion': body.get('connectorVersion'),
+                        }
+        except Exception:
+            last = 'health_unavailable'
+        time.sleep(1)
+    raise InstallError(last)
 
 
 def successor_receipt(predecessor_raw, before, after):
