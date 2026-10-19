@@ -1,4 +1,4 @@
-name: Deploy STANDARD admission Cloudflare once
+name: Deploy reviewed ULTRA interface Cloudflare once
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^1)" = "64402566f04795f70a6ea828c33ebdf421f949f4"
+          test "$(git rev-parse HEAD^1)" = "efabddd9a4ed368e2f725e1e6cc97f67fb1b0fbd"
           test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' '.github/workflows/standard-admission-cloudflare-once.yml' 'ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json' | sort)"
           python3 - <<'PY'
           import json
@@ -43,8 +43,8 @@ jobs:
           p=Path('ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json')
           v=json.loads(p.read_text())
           assert v == {
-            "release":"standard-admission-cloudflare-once-20261019",
-            "baseCommit":"64402566f04795f70a6ea828c33ebdf421f949f4",
+            "release":"worldifact-ultra-ui-cloudflare-once-20261019",
+            "baseCommit":"efabddd9a4ed368e2f725e1e6cc97f67fb1b0fbd",
             "preserveBilling":True,
             "preserveRemoteVars":True,
             "preserveSecrets":True,
@@ -54,6 +54,9 @@ jobs:
           }
           PY
           grep -q 'oracle-durable-standard-admission-v1' server/studio.ts
+          grep -Fq 'ULTRA · GPT-6 Astra' src/pages/ShopPage.tsx
+          grep -Fq 'ultraAdmissionReady' src/pages/ShopPage.tsx
+          grep -Fq 'ULTRA · GPT Image 2.5 Flare' src/components/ImageGenerator.tsx
       - name: Check Cloudflare credential inputs
         run: node scripts/release-check.ts credentials
         env:
@@ -73,7 +76,7 @@ jobs:
           const config = buildPaidPointsAdmissionConfig(base, options);
           await writeFile('.paid-points-admission.wrangler.json', JSON.stringify(config,null,2)+'\n', {mode:0o600});
           if ('vars' in config) throw new Error('Declared vars must be omitted for --keep-vars preserving deploy.');
-          console.log('Prepared exact preserving paid-points admission config without remote variable or secret mutation.');
+          console.log('Prepared reviewed ULTRA interface preserving config without remote variable or secret mutation.');
           JS
       - name: Dry-run Worker and assets
         run: npx wrangler deploy --dry-run --config .paid-points-admission.wrangler.json --outdir .wrangler/standard-admission-once

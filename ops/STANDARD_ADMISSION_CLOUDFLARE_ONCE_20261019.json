@@ -1,6 +1,6 @@
 {
-  "release": "standard-admission-cloudflare-once-20261019",
-  "baseCommit": "64402566f04795f70a6ea828c33ebdf421f949f4",
+  "release": "worldifact-ultra-ui-cloudflare-once-20261019",
+  "baseCommit": "efabddd9a4ed368e2f725e1e6cc97f67fb1b0fbd",
   "preserveBilling": true,
   "preserveRemoteVars": true,
   "preserveSecrets": true,
