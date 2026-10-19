@@ -1,6 +1,6 @@
 {
-  "release": "worldifact-ultra-ui-cloudflare-once-20261019",
-  "baseCommit": "efabddd9a4ed368e2f725e1e6cc97f67fb1b0fbd",
+  "release": "worldifact-ultra-stage-guard-cloudflare-once-20261019",
+  "baseCommit": "48b6a97b9f0536bf94a79c8190deb8e09a186d41",
   "preserveBilling": true,
   "preserveRemoteVars": true,
   "preserveSecrets": true,
