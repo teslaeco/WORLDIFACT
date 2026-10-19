@@ -1,0 +1,10 @@
+{
+  "release": "standard-admission-cloudflare-once-20261019",
+  "baseCommit": "fe427d3e7fd713b9a79cbecb9707447559accf1f",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "providerCalls": 0,
+  "oracleInstallation": false,
+  "pointSettlement": false
+}

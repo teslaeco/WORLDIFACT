@@ -1,0 +1,104 @@
+name: Deploy STANDARD admission Cloudflare once
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/standard-admission-cloudflare-once.yml'
+      - 'ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worldifact-standard-admission-cloudflare-once
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    environment:
+      name: production
+      url: ${{ steps.verify_release.outputs.url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - name: Verify exact one-time release scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^1)" = "fe427d3e7fd713b9a79cbecb9707447559accf1f"
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' '.github/workflows/standard-admission-cloudflare-once.yml' 'ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json' | sort)"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json')
+          v=json.loads(p.read_text())
+          assert v == {
+            "release":"standard-admission-cloudflare-once-20261019",
+            "baseCommit":"fe427d3e7fd713b9a79cbecb9707447559accf1f",
+            "preserveBilling":True,
+            "preserveRemoteVars":True,
+            "preserveSecrets":True,
+            "providerCalls":0,
+            "oracleInstallation":False,
+            "pointSettlement":False,
+          }
+          PY
+          grep -q 'oracle-durable-standard-admission-v1' server/studio.ts
+      - name: Check Cloudflare credential inputs
+        run: node scripts/release-check.ts credentials
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - run: npm ci
+      - run: npm run verify
+      - uses: ./.github/actions/foundations
+      - run: npm run deploy:check
+      - name: Build preserving paid-points admission configuration
+        run: node scripts/build-compatible-mcc-config.mjs --paid-points-admission
+      - name: Dry-run Worker and assets
+        run: npx wrangler deploy --dry-run --config .paid-points-admission.wrangler.json --outdir .wrangler/standard-admission-once
+      - name: Deploy with existing remote configuration preserved
+        run: |
+          set -euo pipefail
+          if WRANGLER_LOG=none WRANGLER_WRITE_LOGS=false WRANGLER_SEND_METRICS=false WRANGLER_SEND_ERROR_REPORTS=false \
+            npx wrangler deploy --config .paid-points-admission.wrangler.json --keep-vars > /dev/null 2>&1; then
+            echo 'Deployment completed; read-only verification follows.'
+          else
+            echo '::error::Cloudflare deployment failed; CLI output suppressed.'
+            exit 1
+          fi
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/worldifact-standard-admission.ndjson
+      - name: Verify deployment receipt and public assets
+        id: verify_release
+        env:
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/worldifact-standard-admission.ndjson
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { appendFile, readFile } from 'node:fs/promises';
+          import { readDeployment } from './scripts/release-check.ts';
+          import { checkCompatibleMccRelease } from './scripts/check-compatible-mcc-release.mjs';
+          const deployment=readDeployment(await readFile(process.env.WRANGLER_OUTPUT_FILE_PATH,'utf8'));
+          const result=await checkCompatibleMccRelease(deployment);
+          assert.equal(result.origin,'https://worldifact.xodobrox.workers.dev');
+          const statusResponse=await fetch(result.origin+'/api/studio/status',{redirect:'error',signal:AbortSignal.timeout(20000)});
+          assert.equal(statusResponse.status,200);
+          const status=await statusResponse.json();
+          assert.equal(status.ready,true);
+          if(process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,'url='+result.origin+'\n');
+          console.log(JSON.stringify({versionId:result.versionId,origin:result.origin,ready:status.ready,studioAdmissionRevision:status.studioAdmissionRevision,studioStandardAdmissionRevision:status.studioStandardAdmissionRevision??null}));
+          console.log('PASS: preserving Cloudflare release; no provider call, payment mutation, point settlement or Oracle installation.');
+          JS
