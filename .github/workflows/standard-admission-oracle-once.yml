@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   deploy:
+    environment:
+      name: Production
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -35,7 +37,7 @@ jobs:
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/main"
           test "$GITHUB_EVENT_NAME" = "push"
-          test "$(git rev-parse HEAD^1)" = "0d95537193107557038f97380338e071abf92807"
+          test "$(git rev-parse HEAD^1)" = "86d7f76dfb8074a7bf3b9a660047ce02a130c499"
           mapfile -t changed < <(git diff --name-only HEAD^1 HEAD | sort)
           test "${#changed[@]}" -eq 2
           test "${changed[0]}" = ".github/workflows/standard-admission-oracle-once.yml"
@@ -45,8 +47,8 @@ jobs:
           from pathlib import Path
           value=json.loads(Path('ops/STANDARD_ADMISSION_ORACLE_ONCE_20261019.json').read_text())
           assert value == {
-              "release":"standard-admission-oracle-once-20261019-v5",
-              "baseCommit":"0d95537193107557038f97380338e071abf92807",
+              "release":"standard-admission-oracle-once-20261019-v6",
+              "baseCommit":"86d7f76dfb8074a7bf3b9a660047ce02a130c499",
               "target":"froge-connector",
               "revision":"oracle-durable-standard-admission-v1",
               "providerCalls":0,
