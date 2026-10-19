@@ -24,6 +24,7 @@ const STUDIO_JOB_WATCHDOG_MS = 35 * 60_000
 const RECEIPT = new RegExp(`^(${UUID})\\.([0-9]{13})\\.([a-f0-9]{64})\\.([a-f0-9]{64})$`)
 const LIBRARY_TOKEN_TTL_MS = 15 * 60_000
 const ORACLE_ADMISSION_REVISION = 'oracle-durable-admission-v1'
+const ORACLE_STANDARD_ADMISSION_REVISION = 'oracle-durable-standard-admission-v1'
 const EXPORTS: Record<string, { name: string; type: string; limit: number }> = {
   pbr: { name: 'textures-pbr.zip', type: 'application/zip', limit: 512 * 1024 * 1024 },
   fbx: { name: 'model.fbx', type: 'application/octet-stream', limit: 512 * 1024 * 1024 },
@@ -451,7 +452,10 @@ async function health(env: StudioEnv, fetcher: typeof fetch) {
   const compatible = state.ready === true && state.provider === 'openai' && state.model === 'gpt-6-astra' && Number.isSafeInteger(state.connectorVersion) && Number(state.connectorVersion) >= 33
   const fastReady = compatible && supportsFastDraft(state)
   const executionReady = state.studioExecutionRevision === STUDIO_EXECUTION_REVISION && Array.isArray(state.studioExecutionModels) && ['astra','sol','luna'].every(m => (state.studioExecutionModels as unknown[]).includes(m)) && Array.isArray(state.studioExecutionModes) && ['standard','fast'].every(m => (state.studioExecutionModes as unknown[]).includes(m))
-  return { studioAdmissionRevision: executionReady && state.studioAdmissionRevision === ORACLE_ADMISSION_REVISION ? ORACLE_ADMISSION_REVISION : undefined, studioExecutionRevision: executionReady ? STUDIO_EXECUTION_REVISION : undefined, studioExecutionModels: executionReady ? ['astra','sol','luna'] : [], studioExecutionModes: executionReady ? ['standard','fast'] : [], ...detailedRuntime(state), ready: compatible, photoReady: compatible && state.photoInput === true, fastReady,
+  const admissionReady = executionReady && state.studioAdmissionRevision === ORACLE_ADMISSION_REVISION
+  return { studioAdmissionRevision: admissionReady ? ORACLE_ADMISSION_REVISION : undefined,
+    studioStandardAdmissionRevision: admissionReady && state.studioStandardAdmissionRevision === ORACLE_STANDARD_ADMISSION_REVISION ? ORACLE_STANDARD_ADMISSION_REVISION : undefined,
+    studioExecutionRevision: executionReady ? STUDIO_EXECUTION_REVISION : undefined, studioExecutionModels: executionReady ? ['astra','sol','luna'] : [], studioExecutionModes: executionReady ? ['standard','fast'] : [], ...detailedRuntime(state), ready: compatible, photoReady: compatible && state.photoInput === true, fastReady,
     // Read-only evidence of the exact reviewed no-AI export helper. Unknown or
     // newer revisions require review; this does not invoke or enable exports.
     exportPreparationReady: compatible && state.posthocExportRevision === 2 && state.legacyGlbExportRecoveryRevision === 1,
@@ -552,7 +556,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       const authorized = trial || env.PUBLIC_PILOT === 'true' || (secretReady(env) && await ownerAuthorized(request, env.OWNER_ACCESS_TOKEN!))
       const policy = studioNewJobPolicy(env.STUDIO_NEW_JOB_POLICY)
       const reason = !enabled ? env.ENABLE_APPROVED_FAST_TEST === 'true' ? 'APPROVED_TEST_PENDING_ACTIVATION' : 'DISABLED_OR_EXPIRED' : !policy ? 'STUDIO_POLICY_UNAVAILABLE' : !secretReady(env) ? 'RECEIPT_SECRET_MISSING' : !pool ? 'ALLOWANCE_UNAVAILABLE' : (!pool.unlimited && pool.remaining === 0) ? 'ALLOWANCE_EXHAUSTED' : !state?.ready ? 'ORACLE_NOT_READY' : accountPolicy(env) && !state.costGuardReady ? 'ASTRA_COST_GUARD_REQUIRED' : accountPolicy(env) && !state.outputPolicyReady ? 'ASTRA_OUTPUT_POLICY_REQUIRED' : trial && !state.fastBudgetReady ? 'APPROVED_TEST_PENDING_ACTIVATION' : !authorized ? 'OWNER_ACCESS_REQUIRED' : 'READY'
-      return json({ studioAdmissionRevision: state?.studioAdmissionRevision, studioExecutionRevision: state?.studioExecutionRevision, studioExecutionModels: state?.studioExecutionModels, studioExecutionModes: state?.studioExecutionModes, detailedReady: reason === 'READY' && state?.costGuardReady === true && state?.outputPolicyReady === true, detailedReferenceLimit: DETAILED_REFERENCE_LIMIT, costGuardReady: state?.costGuardReady === true, outputPolicyReady: state?.outputPolicyReady === true, accountRequired: accountPolicy(env), ready: reason === 'READY', publicPilot: env.PUBLIC_PILOT === 'true', reason, oracle: state?.ready ? 'CONNECTOR_READY' : 'NOT_VERIFIED_READY',
+      return json({ studioAdmissionRevision: state?.studioAdmissionRevision, studioStandardAdmissionRevision: state?.studioStandardAdmissionRevision, studioExecutionRevision: state?.studioExecutionRevision, studioExecutionModels: state?.studioExecutionModels, studioExecutionModes: state?.studioExecutionModes, detailedReady: reason === 'READY' && state?.costGuardReady === true && state?.outputPolicyReady === true, detailedReferenceLimit: DETAILED_REFERENCE_LIMIT, costGuardReady: state?.costGuardReady === true, outputPolicyReady: state?.outputPolicyReady === true, accountRequired: accountPolicy(env), ready: reason === 'READY', publicPilot: env.PUBLIC_PILOT === 'true', reason, oracle: state?.ready ? 'CONNECTOR_READY' : 'NOT_VERIFIED_READY',
         photoReady: state?.photoReady === true, fastReady: state?.fastReady === true, fastBudgetReady: state?.fastBudgetReady === true,
         exportPreparationReady: state?.exportPreparationReady === true,
         newJobPolicy: policy,
@@ -684,7 +688,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       // Previously admitted work retains its exact signed input and price even
       // after a quote expires or the worker enters maintenance. Recovery must
       // never create a new provider request or reserve customer points again.
-      if (user && (pricing || input.studioExecution)) {
+      if (user) {
         const existing = await userJobAccess(env, user.id, auth.id)
         if (existing.owned) {
           if (existing.fingerprint !== auth.hash || (pricing && (existing.pricing?.revision !== pricing.revision || existing.pricing.tier !== pricing.tier || existing.pricing.points !== pricing.points || existing.pricing.maxProviderCents !== pricing.maxProviderCents)))
@@ -705,7 +709,13 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         // This capability is advertised only by the separately attested Oracle
         // release. Once negotiated, failure can never select the legacy POST.
         // The immutable body reaches SQLite before any financial mutation.
-        const staged = user && input.studioExecution && checked.studioAdmissionRevision === ORACLE_ADMISSION_REVISION
+        // The original admission capability covers explicit model selections only.
+        // Default Astra and both legacy price tiers need their own reviewed
+        // capability; their immutable request bytes and price remain unchanged.
+        const durableAdmission = input.studioExecution
+          ? checked.studioAdmissionRevision === ORACLE_ADMISSION_REVISION
+          : input.generationProfile !== FAST_DRAFT_PROFILE && checked.studioStandardAdmissionRevision === ORACLE_STANDARD_ADMISSION_REVISION
+        const staged = user && durableAdmission
           ? await stageOracleRequest(env, fetcher, auth.id, auth.hash, user.id, payload) : undefined
         let admittedPointSettlement: PointSettlement | undefined
         if (user) {
