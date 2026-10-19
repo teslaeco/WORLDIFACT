@@ -16,6 +16,19 @@ test('only confirmed milestones set estimated progress, independent of elapsed t
   }
 })
 
+test('ULTRA distinguishes Oracle STAGE and START from genuine 3D queue work', () => {
+  const staged = generationProgressView({ job: { ...job('pending'), admissionPhase: 'staged' }, trackedSeconds: 1400 })
+  assert.equal(staged.percent, null)
+  assert.equal(staged.title, 'Request saved on Oracle')
+  assert.equal(staged.stage, 'START not confirmed')
+  assert.match(staged.detail, /not been confirmed/)
+  assert.equal(staged.elapsed, '23:20')
+  const authorized = generationProgressView({ job: { ...job('pending'), admissionPhase: 'authorized' } })
+  assert.equal(authorized.percent, null)
+  assert.equal(authorized.stage, 'Queue entry not confirmed')
+  assert.doesNotMatch(authorized.detail, /model is being generated/i)
+})
+
 test('worker succeeded is insufficient for 100%; require same validated saved artifact', () => {
   for (const artifact of [undefined, { jobId: 'selected-job', validated: false, saved: true }, { jobId: 'selected-job', validated: true, saved: false }, { jobId: 'previous-job', validated: true, saved: true }]) {
     const view = generationProgressView({ job: job('succeeded'), artifact })
