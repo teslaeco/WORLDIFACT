@@ -88,7 +88,7 @@ export function parseStudioJob(value: unknown, id: string, expectedPoints?: numb
     ? value.job.admissionPhase as 'staged' | 'authorized' : undefined
   const signal = value.job.admissionAlert
   const admissionAlert = admissionPhase && object(signal) && signal.revision === 'studio-admission-stall-v1' &&
-    signal.operatorReviewRequired === true && Number.isSafeInteger(signal.ageSeconds) && signal.ageSeconds >= 90 &&
+    signal.operatorReviewRequired === true && typeof signal.ageSeconds === 'number' && Number.isSafeInteger(signal.ageSeconds) && signal.ageSeconds >= 90 &&
     signal.reason === (admissionPhase === 'staged' ? 'STAGED_START_UNCONFIRMED' : 'AUTHORIZED_QUEUE_UNCONFIRMED')
     ? { revision: 'studio-admission-stall-v1' as const, reason: signal.reason as 'STAGED_START_UNCONFIRMED' | 'AUTHORIZED_QUEUE_UNCONFIRMED',
       ageSeconds: signal.ageSeconds as number, operatorReviewRequired: true as const } : undefined
