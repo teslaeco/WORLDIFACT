@@ -68,7 +68,7 @@ class UltraRapperFidelityTests(unittest.TestCase):
             data=inspect_glb(path)
             self.assertEqual(data["triangles"], 10000)
             self.assertEqual(data["materials"][0]["baseColor"], (8192,8192))
-            path.write_bytes(b"fake3d"+"x"*64)
+            path.write_bytes(b"fake3d"+b"x"*64)
             with self.assertRaises(QualityRejected):
                 inspect_glb(path)
 
