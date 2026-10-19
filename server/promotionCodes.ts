@@ -19,10 +19,10 @@ function validDefinition(d: unknown): d is Definition {
     typeof d.id === 'string' && UUID.test(d.id) &&
     typeof d.sha256 === 'string' && HASH.test(d.sha256) &&
     typeof d.accountId === 'string' && UUID.test(d.accountId) &&
-    Number.isSafeInteger(d.points) && (d.purpose === 'tester' ? d.points >= 1 && d.points <= 1000 :
+    typeof d.points === 'number' && Number.isSafeInteger(d.points) && (d.purpose === 'tester' ? d.points >= 1 && d.points <= 1000 :
       d.purpose === 'owner-compensation' && d.points === OWNER_COMPENSATION_POINTS_PER_CODE) &&
-    Number.isSafeInteger(d.startsAt) && d.startsAt > 0 &&
-    Number.isSafeInteger(d.expiresAt) && d.expiresAt > d.startsAt && d.expiresAt - d.startsAt <= 31*86400000 &&
+    typeof d.startsAt === 'number' && Number.isSafeInteger(d.startsAt) && d.startsAt > 0 &&
+    typeof d.expiresAt === 'number' && Number.isSafeInteger(d.expiresAt) && d.expiresAt > d.startsAt && d.expiresAt - d.startsAt <= 31*86400000 &&
     d.maxRedemptions === 1
 }
 const reply = (v: unknown, status = 200) => Response.json(v, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie', 'X-Content-Type-Options': 'nosniff' } })
