@@ -1,4 +1,5 @@
 import { STUDIO_EXECUTION_REVISION } from '../src/lib/studioExecution.ts'
+import { studioAdmissionAlert } from '../src/lib/studioAdmissionTriage.ts'
 import { ARTIFACT_PROBE_BYTES, hasStudioArtifactHeader, type StudioArtifactFormat } from '../src/lib/studioArtifact.ts'
 import { inspectGLB } from '../src/lib/glb.ts'
 import { passesStudioStructuralQuality } from '../src/lib/studioQuality.ts'
@@ -935,7 +936,14 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
 
       const job = await accountJob(env, user?.id, auth.id, value.state as StudioJob['state'], fetcher, oracleFailureCode(value), value.timingObservation)
       const admissionPhase = job.state === 'pending' ? publicPendingAdmissionPhase(value, auth.id) : undefined
-      return json({ job: { ...job, ...(admissionPhase ? { admissionPhase } : {}) } })
+      // Signal stalled STAGE/START separately from a live worker queue. This is
+      // observation only: do not retry, authorize, or settle a provider charge.
+      const admissionAlert = studioAdmissionAlert({ phase: admissionPhase,
+        accountState: access?.owned ? access.state : undefined,
+        accountCreatedAt: access?.owned ? access.at : undefined, now: Date.now() })
+      if (admissionAlert) logStudioDiagnostic({ requestId: auth.id, stage: 'ORACLE_DISPATCH', admission: 'RECOVERY_ONLY',
+        reason: 'ORACLE_NO_RESPONSE', oracleDispatch: 'UNKNOWN', workerStatus: null })
+      return json({ job: { ...job, ...(admissionPhase ? { admissionPhase } : {}), ...(admissionAlert ? { admissionAlert } : {}) } })
     }
     return json({ error: 'Studio route or method not found.' }, 404)
   } catch (e) {

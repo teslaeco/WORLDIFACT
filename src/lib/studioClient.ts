@@ -86,7 +86,13 @@ export function parseStudioJob(value: unknown, id: string, expectedPoints?: numb
   // Never mistake this metadata for a queued worker or proof of provider spending.
   const admissionPhase = state === 'pending' && ['staged', 'authorized'].includes(String(value.job.admissionPhase))
     ? value.job.admissionPhase as 'staged' | 'authorized' : undefined
-  return { id, state, ...(admissionPhase ? { admissionPhase } : {}), ...(pricing ? { pricing: { ...pricing } } : {}), detail: waived ? manualPointClosureDetail(pointSettlement) : pointSettlementUnconfirmed || studioPointsPending({ state, pointSettlement }) ? studioPendingPointsDetail(pointSettlement?.heldPoints, failureCode) : reconciliationRequired ? STUDIO_RECONCILIATION_DETAIL : failureDetail || JOB_DETAILS[state], ...(failureCode ? { failureCode } : {}),
+  const signal = value.job.admissionAlert
+  const admissionAlert = admissionPhase && object(signal) && signal.revision === 'studio-admission-stall-v1' &&
+    signal.operatorReviewRequired === true && Number.isSafeInteger(signal.ageSeconds) && signal.ageSeconds >= 90 &&
+    signal.reason === (admissionPhase === 'staged' ? 'STAGED_START_UNCONFIRMED' : 'AUTHORIZED_QUEUE_UNCONFIRMED')
+    ? { revision: 'studio-admission-stall-v1' as const, reason: signal.reason as 'STAGED_START_UNCONFIRMED' | 'AUTHORIZED_QUEUE_UNCONFIRMED',
+      ageSeconds: signal.ageSeconds as number, operatorReviewRequired: true as const } : undefined
+  return { id, state, ...(admissionPhase ? { admissionPhase } : {}), ...(admissionAlert ? { admissionAlert } : {}), ...(pricing ? { pricing: { ...pricing } } : {}), detail: waived ? manualPointClosureDetail(pointSettlement) : admissionAlert ? 'Oracle has retained this request but START or executable queue admission remains unconfirmed after 90 seconds. Keep this job receipt; do not submit again. Operator review is required before any retry or point settlement.' : pointSettlementUnconfirmed || studioPointsPending({ state, pointSettlement }) ? studioPendingPointsDetail(pointSettlement?.heldPoints, failureCode) : reconciliationRequired ? STUDIO_RECONCILIATION_DETAIL : failureDetail || JOB_DETAILS[state], ...(failureCode ? { failureCode } : {}),
     ...(pointSettlementUnconfirmed ? { pointSettlementUnconfirmed: true } : {}),
     ...(pointSettlement ? { pointSettlement } : {}),
     ...(generationTiming ? { generationTiming } : {}),
