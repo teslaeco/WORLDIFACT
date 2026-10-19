@@ -82,7 +82,11 @@ export function parseStudioJob(value: unknown, id: string, expectedPoints?: numb
   const failureCode = state === 'failed' && STUDIO_FAILURE_CODES.includes(value.job.failureCode as NonNullable<StudioJob['failureCode']>) ? value.job.failureCode as StudioJob['failureCode'] : undefined
   const failureDetail = failureCode ? STUDIO_FAILURE_DETAILS[failureCode] : undefined
   const generationTiming = ['succeeded', 'failed', 'cancelled'].includes(state) ? readStudioGenerationTiming(value.job.generationTiming) : undefined
-  return { id, state, ...(pricing ? { pricing: { ...pricing } } : {}), detail: waived ? manualPointClosureDetail(pointSettlement) : pointSettlementUnconfirmed || studioPointsPending({ state, pointSettlement }) ? studioPendingPointsDetail(pointSettlement?.heldPoints, failureCode) : reconciliationRequired ? STUDIO_RECONCILIATION_DETAIL : failureDetail || JOB_DETAILS[state], ...(failureCode ? { failureCode } : {}),
+  // The signed job may have an Oracle STAGE receipt without authority to execute.
+  // Never mistake this metadata for a queued worker or proof of provider spending.
+  const admissionPhase = state === 'pending' && ['staged', 'authorized'].includes(String(value.job.admissionPhase))
+    ? value.job.admissionPhase as 'staged' | 'authorized' : undefined
+  return { id, state, ...(admissionPhase ? { admissionPhase } : {}), ...(pricing ? { pricing: { ...pricing } } : {}), detail: waived ? manualPointClosureDetail(pointSettlement) : pointSettlementUnconfirmed || studioPointsPending({ state, pointSettlement }) ? studioPendingPointsDetail(pointSettlement?.heldPoints, failureCode) : reconciliationRequired ? STUDIO_RECONCILIATION_DETAIL : failureDetail || JOB_DETAILS[state], ...(failureCode ? { failureCode } : {}),
     ...(pointSettlementUnconfirmed ? { pointSettlementUnconfirmed: true } : {}),
     ...(pointSettlement ? { pointSettlement } : {}),
     ...(generationTiming ? { generationTiming } : {}),
