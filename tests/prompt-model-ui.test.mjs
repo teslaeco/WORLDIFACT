@@ -17,8 +17,8 @@ test('composer places the model next to the prompt and advanced delivery in Sett
   assert.ok(prompt >= 0 && select > prompt && settings > select && delivery > settings && cost > delivery && generate > cost)
   assert.doesNotMatch(html.slice(settings, html.indexOf('>', settings)), /open=/)
   assert.equal((html.match(/id="studio-mode"/g) || []).length, 1)
-  assert.match(html, /Slow \/ Quality · GPT-6 Astra/)
-  assert.match(html, /Fast · GPT-6\.1 Sol/)
+  assert.match(html, /ULTRA · GPT-6 Astra/)
+  assert.match(html, /ULTRA · GPT-6\.1 Sol/)
 })
 test('cost notice has readable light text on an explicit dark surface', async () => {
   const css = await readFile(new URL('../src/components/GenerationCostNotice.css', import.meta.url), 'utf8')
