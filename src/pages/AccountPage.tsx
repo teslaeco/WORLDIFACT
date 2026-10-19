@@ -18,6 +18,12 @@ export default function AccountPage() {
   const [phase, setPhase] = useState<'idle' | 'submitting' | 'success'>(oauth === 'success' ? 'submitting' : 'idle')
   const [googleReady, setGoogleReady] = useState<boolean | null>(null)
   const [notice, setNotice] = useState(''), [error, setError] = useState(oauth === 'error' ? accountOAuthError(new URLSearchParams(location.search).get('reason')) : '')
+  const [idCopied, setIdCopied] = useState(false)
+  async function copyAccountId() {
+    if (!account.user || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(account.user.id)) return
+    try { await navigator.clipboard.writeText(account.user.id); setIdCopied(true) }
+    catch { setIdCopied(false) }
+  }
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   useEffect(() => {
@@ -92,6 +98,12 @@ export default function AccountPage() {
         {account.user ? <>
           <h2 id="account-title">Welcome back,<br />{account.user.displayName || 'explorer'}.</h2>
           <p className="account-card-copy">Your worlds are ready when you are.</p>
+          <div className="account-identity" aria-label="Your WORLDIFACT account ID">
+            <span className="account-identity-label">Your WORLDIFACT Account ID</span>
+            <code className="account-identity-value" data-testid="verified-account-uuid">{account.user.id}</code>
+            <button type="button" className="account-identity-copy" onClick={() => void copyAccountId()} disabled={phase !== 'idle'}>{idCopied ? 'Copied!' : 'Copy Account ID'}</button>
+            <small>Use this ID for account support and owner-only credit requests. Never send passwords or login tokens.</small>
+          </div>
           <button className="account-primary" disabled={phase !== 'idle'} onClick={enter}>{phase === 'success' ? 'Opening your world…' : 'Enter the world'} <span aria-hidden="true">↗</span></button>
           <Link className="account-secondary" to="/account/models">My 3D models</Link>
           <Link className="account-secondary" to="/account/images">My images</Link>
