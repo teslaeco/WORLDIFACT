@@ -51,7 +51,7 @@ const json = (data: unknown, status = 200, retryAfter?: number) => Response.json
 type StudioDiagnosticReason = NonNullable<StudioJob['failureCode']> |
   'PREFLIGHT_ACCEPTED' | 'EXISTING_ACCOUNT_RESERVATION' | 'STUDIO_ALLOWANCE_UNAVAILABLE' |
   'ACCOUNT_AND_BUDGET_RESERVED' | 'DISPATCH_FENCE_REFUSED' | 'ORACLE_RESPONSE' |
-  'ORACLE_REJECTED' | 'ORACLE_NO_RESPONSE' | 'INPUT_VALIDATED' | 'MODEL_COMPLETED' | 'MODEL_FAILED'
+  'ORACLE_REJECTED' | 'ORACLE_NO_RESPONSE' | 'ORACLE_DURABLE_ADMISSION_REQUIRED' | 'INPUT_VALIDATED' | 'MODEL_COMPLETED' | 'MODEL_FAILED'
 type StudioDiagnostic = {
   requestId: string
   stage: 'PREPARATION' | 'ADMISSION' | 'ORACLE_DISPATCH' | 'RECEIVED' | 'ADMITTED' | 'SENT_TO_PROVIDER' | 'PROVIDER_RESPONSE' | 'COMPLETED' | 'FAILED'
@@ -680,6 +680,12 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       const auth = await verifyReceipt(env, request.headers.get('X-WORLDIFACT-Job') || '', undefined, !!user, user?.id)
       const idempotencyKey = request.headers.get('X-WORLDIFACT-Idempotency-Key')
       if (idempotencyKey && idempotencyKey !== auth.id) throw new StudioError('The generation idempotency key does not match this signed job. No new charge was made.', 409)
+      // ULTRA only opts new Shop submissions into mandatory durable STAGE-before-hold.
+      // Old signed receipts keep their original idempotency and recovery semantics.
+      const ultraHeader = request.headers.get('X-WORLDIFACT-ULTRA')
+      if (ultraHeader !== null && ultraHeader !== 'durable-stage-v1')
+        throw new StudioError('Unrecognized ULTRA request contract. No generation was started.', 400)
+      const ultraAdmissionRequired = ultraHeader === 'durable-stage-v1'
       const input = await inputFrom(request, overnightTest)
       if (await boundInputDigest(input, user?.id, overnightTest) !== auth.hash) throw new StudioError('Inputs changed after this receipt was prepared. Nothing was submitted.', 409)
       logStudioDiagnostic({ requestId: auth.id, stage: 'RECEIVED', admission: 'PREPARED', reason: 'INPUT_VALIDATED', oracleDispatch: 'NOT_ATTEMPTED', workerStatus: null })
@@ -701,6 +707,15 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       let payload: string
       try { payload = validateOracleStudioPayload(oracleStudioPayload(auth.id, input), checked.promptMaxLength) }
       catch (error) { throw new StudioError(error instanceof Error ? error.message : 'Invalid reference request. No points were reserved.', 400) }
+      // An older worker or a lost health revision must not silently route an
+      // ULTRA request to /v1/jobs and hold account points without an SQLite ACK.
+      if (ultraAdmissionRequired && (!user ||
+          (input.studioExecution
+            ? checked.studioAdmissionRevision !== ORACLE_ADMISSION_REVISION
+            : checked.studioStandardAdmissionRevision !== ORACLE_STANDARD_ADMISSION_REVISION))) {
+        logStudioDiagnostic({ requestId: auth.id, stage: 'FAILED', admission: 'REFUSED', reason: 'ORACLE_DURABLE_ADMISSION_REQUIRED', oracleDispatch: 'NOT_ATTEMPTED', workerStatus: null })
+        throw new StudioError('ULTRA requires confirmed durable Oracle admission before any points are held. No model was submitted; recover existing requests separately.', 503)
+      }
       // Retain the single validated request BEFORE its first financial write.
       // A disconnect during reserve/claim must not strand an admitted hold before
       // a lifetime promise exists. This is still bounded by Workers' 30s window;
