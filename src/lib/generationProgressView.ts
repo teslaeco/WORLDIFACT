@@ -44,6 +44,12 @@ export function generationProgressView({ job, artifact, trackedSeconds }: Genera
     if (artifact?.jobId === job.id && artifact.validated && artifact.saved) return { ...base, percent: 100, kind: 'complete', title: 'Model saved', stage: 'Complete · visual review needed', detail: 'The completed model passed file validation and was saved. Inspect the result before use; manufacturing is not approved.' }
     return { ...base, percent: 75, kind: 'review', title: 'Worker finished', stage: job.downloadAllowed === false ? 'Access required' : 'Checking the result', detail: job.downloadAllowed === false ? 'The saved result is preserved. Model access requires an eligible subscription.' : 'Waiting for the same job’s model to pass file validation and be saved. Completion is not shown yet.' }
   }
+  if (job.state === 'pending' && job.admissionPhase === 'staged')
+    return { ...base, kind: 'active', title: 'Request saved on Oracle', stage: 'START not confirmed',
+      detail: 'Oracle durably stored this request, but execution authority and 3D processing have not been confirmed. Recover this same job; do not start another paid attempt.' }
+  if (job.state === 'pending' && job.admissionPhase === 'authorized')
+    return { ...base, kind: 'active', title: 'Oracle accepted START', stage: 'Queue entry not confirmed',
+      detail: 'Oracle recorded execution authorization, but a queued model has not yet been confirmed. Do not duplicate this paid request.' }
   const stages: Record<Exclude<StudioJob['state'], 'succeeded' | 'failed' | 'cancelled'>, [string, string]> = {
     pending: ['Confirming your request', 'Awaiting acceptance'],
     queued: ['Your model is queued', 'Accepted · queued'],
