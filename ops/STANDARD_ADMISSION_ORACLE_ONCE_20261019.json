@@ -1,6 +1,6 @@
 {
-  "release": "standard-admission-oracle-once-20261019-v4",
-  "baseCommit": "0abf0bafd9ae215724ae845467f2e7649b2ed089",
+  "release": "standard-admission-oracle-once-20261019-v5",
+  "baseCommit": "0d95537193107557038f97380338e071abf92807",
   "target": "froge-connector",
   "revision": "oracle-durable-standard-admission-v1",
   "providerCalls": 0,
