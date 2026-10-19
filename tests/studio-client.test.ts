@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { StudioCoordinator, STUDIO_RECEIPT_KEY, STUDIO_RECEIPT_HISTORY_PREFIX, parseStudioJob, readReceipt, readSavedStudioJob, type ReceiptStore } from '../src/lib/studioClient.ts'
-import type { StudioInput } from '../src/lib/studioProtocol.ts'
+import { JOB_DETAILS, type StudioInput } from '../src/lib/studioProtocol.ts'
 import { ADMISSION_FAILURE_CODES, ADMISSION_FAILURE_DETAILS, isAdmissionFailureCode } from '../src/lib/generationAdmission.ts'
 import { PAID_POINTS_FUNDING } from '../src/lib/paidPointsFunding.ts'
 import { STUDIO_PRICING } from '../src/lib/studioPricing.ts'
