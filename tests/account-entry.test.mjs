@@ -16,6 +16,7 @@ test('login entry preserves safe sign-in and exposes exactly six portals on both
     const { AccountProvider } = await vite.ssrLoadModule('/src/lib/account.tsx')
     const render = path => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] }, createElement(AccountProvider, null, createElement(AccountPage))))
     const html = render('/login')
+    assert.doesNotMatch(html, /Your WORLDIFACT Account ID|verified-account-uuid|Copy Account ID/, 'anonymous users cannot see account identification')
     // Branding belongs to the header; portal names are intentionally visible below it.
     const header = html.split('<header class="account-header">')[1]?.split('</header>')[0]
     assert.ok(header, 'the account header is present')
