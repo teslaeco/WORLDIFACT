@@ -52,7 +52,7 @@ const json = (data: unknown, status = 200, retryAfter?: number) => Response.json
 type StudioDiagnosticReason = NonNullable<StudioJob['failureCode']> |
   'PREFLIGHT_ACCEPTED' | 'EXISTING_ACCOUNT_RESERVATION' | 'STUDIO_ALLOWANCE_UNAVAILABLE' |
   'ACCOUNT_AND_BUDGET_RESERVED' | 'DISPATCH_FENCE_REFUSED' | 'ORACLE_RESPONSE' |
-  'ORACLE_REJECTED' | 'ORACLE_NO_RESPONSE' | 'ORACLE_DURABLE_ADMISSION_REQUIRED' | 'INPUT_VALIDATED' | 'MODEL_COMPLETED' | 'MODEL_FAILED'
+  'ORACLE_REJECTED' | 'ORACLE_NO_RESPONSE' | 'ADMISSION_STALLED_FOR_REVIEW' | 'ORACLE_DURABLE_ADMISSION_REQUIRED' | 'INPUT_VALIDATED' | 'MODEL_COMPLETED' | 'MODEL_FAILED'
 type StudioDiagnostic = {
   requestId: string
   stage: 'PREPARATION' | 'ADMISSION' | 'ORACLE_DISPATCH' | 'RECEIVED' | 'ADMITTED' | 'SENT_TO_PROVIDER' | 'PROVIDER_RESPONSE' | 'COMPLETED' | 'FAILED'
@@ -942,7 +942,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         accountState: access?.owned ? access.state : undefined,
         accountCreatedAt: access?.owned ? access.at : undefined, now: Date.now() })
       if (admissionAlert) logStudioDiagnostic({ requestId: auth.id, stage: 'ORACLE_DISPATCH', admission: 'RECOVERY_ONLY',
-        reason: 'ORACLE_NO_RESPONSE', oracleDispatch: 'UNKNOWN', workerStatus: null })
+        reason: 'ADMISSION_STALLED_FOR_REVIEW', oracleDispatch: 'UNKNOWN', workerStatus: null })
       return json({ job: { ...job, ...(admissionPhase ? { admissionPhase } : {}), ...(admissionAlert ? { admissionAlert } : {}) } })
     }
     return json({ error: 'Studio route or method not found.' }, 404)
