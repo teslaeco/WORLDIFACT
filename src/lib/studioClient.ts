@@ -273,7 +273,7 @@ export class StudioCoordinator {
     return { ...saved, fundingSource: PAID_POINTS_FUNDING, pointSettlement: job.pointSettlement, rejection: manualPointClosureDetail(job.pointSettlement),
       ...(job.failureCode ? { rejectionCode: job.failureCode } : {}) }
   }
-  async start(input: StudioInput, onPrepared: (saved: SavedStudioJob) => void, owner = '', replaceCompleted = false, fundingSource?: typeof PAID_POINTS_FUNDING): Promise<StudioJob> {
+  async start(input: StudioInput, onPrepared: (saved: SavedStudioJob) => void, owner = '', replaceCompleted = false, fundingSource?: typeof PAID_POINTS_FUNDING, ultraAdmissionRequired = false): Promise<StudioJob> {
     if (fundingSource !== undefined && fundingSource !== PAID_POINTS_FUNDING) throw new Error('The new request funding policy could not be verified.')
     const reviewKey = this.reviewKey()
     if (this.recovering) throw new Error('Wait for cloud recovery to finish before starting a new job.')
@@ -310,7 +310,7 @@ export class StudioCoordinator {
       this.saved = saved; this.confirmedJob = null; this.rejectedJob = null; onPrepared(saved)
       try {
         const result = await this.fetcher('/api/studio/jobs', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WORLDIFACT-Job': receipt.ticket, 'X-WORLDIFACT-Idempotency-Key': receipt.id, ...accessHeaders(owner), ...previousHeaders, ...fundingHeaders },
+          method: 'POST', headers: { 'Content-Type': 'application/json', 'X-WORLDIFACT-Job': receipt.ticket, 'X-WORLDIFACT-Idempotency-Key': receipt.id, ...(ultraAdmissionRequired ? { 'X-WORLDIFACT-ULTRA': 'durable-stage-v1' } : {}), ...accessHeaders(owner), ...previousHeaders, ...fundingHeaders },
           body, signal: AbortSignal.timeout(STUDIO_SUBMIT_TIMEOUT_MS),
         })
         const job = parseStudioJob(await responseJson(result, receipt.id, saved.fundingSource === PAID_POINTS_FUNDING), receipt.id, savedPoints(saved), saved.fundingSource === PAID_POINTS_FUNDING)
