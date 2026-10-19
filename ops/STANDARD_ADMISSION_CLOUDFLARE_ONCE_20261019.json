@@ -1,6 +1,6 @@
 {
-  "release": "worldifact-ultra-stage-guard-cloudflare-once-20261019",
-  "baseCommit": "48b6a97b9f0536bf94a79c8190deb8e09a186d41",
+  "release": "worldifact-ultra-oracle-admission-status-once-20261019",
+  "baseCommit": "8a4ec9900730bff9b5aa8371f71b0f641b75c9dc",
   "preserveBilling": true,
   "preserveRemoteVars": true,
   "preserveSecrets": true,
