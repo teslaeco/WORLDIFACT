@@ -1,31 +1,53 @@
 import { getVerifiedAccount, type AccountEnv } from './accounts.ts'
 import { entitlementCall, type EntitlementEnv, type EntitlementStorage } from './entitlements.ts'
 
-export interface PromotionEnv { WORLDIFACT_PROMOTIONS_ENABLED?: string; WORLDIFACT_PROMOTION_DEFINITIONS?: string }
+export interface PromotionEnv { WORLDIFACT_PROMOTIONS_ENABLED?: string; WORLDIFACT_PROMOTION_DEFINITIONS?: string;
+  WORLDIFACT_COMPENSATION_OWNER_ACCOUNT?: string; WORLDIFACT_OWNER_COMPENSATION_ENABLED?: string }
 export const PROMOTION_NAMESPACE = 'worldifact-promotions:v1'
-interface Definition { id: string; sha256: string; accountId: string; points: number; startsAt: number; expiresAt: number; maxRedemptions: 1; purpose: 'tester' }
+interface Definition { id: string; sha256: string; accountId: string; points: number; startsAt: number; expiresAt: number; maxRedemptions: 1; purpose: 'tester' | 'owner-compensation' }
 interface Claim { definition: Definition; acceptedAt: number }
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const HASH = /^[a-f0-9]{64}$/
 const object = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+export const OWNER_COMPENSATION_BATCH_SIZE = 10 as const
+export const OWNER_COMPENSATION_POINTS_PER_CODE = 10_000 as const
+/** Owner redemption remains account-bound and never adds a supplier/API budget. */
+function validDefinition(d: unknown): d is Definition {
+  if (!object(d)) return false
+  const fields = ['id', 'sha256', 'accountId', 'points', 'startsAt', 'expiresAt', 'maxRedemptions', 'purpose']
+  return Object.keys(d).length === fields.length && Object.keys(d).every(k => fields.includes(k)) &&
+    typeof d.id === 'string' && UUID.test(d.id) &&
+    typeof d.sha256 === 'string' && HASH.test(d.sha256) &&
+    typeof d.accountId === 'string' && UUID.test(d.accountId) &&
+    typeof d.points === 'number' && Number.isSafeInteger(d.points) && (d.purpose === 'tester' ? d.points >= 1 && d.points <= 1000 :
+      d.purpose === 'owner-compensation' && d.points === OWNER_COMPENSATION_POINTS_PER_CODE) &&
+    typeof d.startsAt === 'number' && Number.isSafeInteger(d.startsAt) && d.startsAt > 0 &&
+    typeof d.expiresAt === 'number' && Number.isSafeInteger(d.expiresAt) && d.expiresAt > d.startsAt && d.expiresAt - d.startsAt <= 31*86400000 &&
+    d.maxRedemptions === 1
+}
 const reply = (v: unknown, status = 200) => Response.json(v, { status, headers: { 'Cache-Control': 'private, no-store', Vary: 'Cookie', 'X-Content-Type-Options': 'nosniff' } })
 export function promotionDefinitions(env: PromotionEnv): Definition[] | null {
   if (env.WORLDIFACT_PROMOTIONS_ENABLED !== 'true' || !env.WORLDIFACT_PROMOTION_DEFINITIONS || env.WORLDIFACT_PROMOTION_DEFINITIONS.length > 32768) return null
   try {
     const v: unknown = JSON.parse(env.WORLDIFACT_PROMOTION_DEFINITIONS)
     if (!Array.isArray(v) || v.length < 1 || v.length > 50) return null
-    const fields = ['id', 'sha256', 'accountId', 'points', 'startsAt', 'expiresAt', 'maxRedemptions', 'purpose']
-    if (v.some(d => !object(d) || Object.keys(d).length !== fields.length || Object.keys(d).some(k=>!fields.includes(k)) ||
-      typeof d.id !== 'string' || !UUID.test(d.id) || typeof d.sha256 !== 'string' || !HASH.test(d.sha256) || typeof d.accountId !== 'string' || !UUID.test(d.accountId) ||
-      !Number.isSafeInteger(d.points) || Number(d.points) < 1 || Number(d.points) > 1000 || !Number.isSafeInteger(d.startsAt) || Number(d.startsAt) <= 0 ||
-      !Number.isSafeInteger(d.expiresAt) || Number(d.expiresAt) <= Number(d.startsAt) || Number(d.expiresAt) - Number(d.startsAt) > 31*86400000 || d.maxRedemptions !== 1 || d.purpose !== 'tester')) return null
+    if (v.some(d => !validDefinition(d))) return null
+    const ownerCodes = (v as Definition[]).filter(d => d.purpose === 'owner-compensation')
+    if (ownerCodes.length && (
+      env.WORLDIFACT_OWNER_COMPENSATION_ENABLED !== 'true' ||
+      typeof env.WORLDIFACT_COMPENSATION_OWNER_ACCOUNT !== 'string' ||
+      !UUID.test(env.WORLDIFACT_COMPENSATION_OWNER_ACCOUNT) ||
+      ownerCodes.length !== OWNER_COMPENSATION_BATCH_SIZE ||
+      ownerCodes.some(d => d.accountId !== env.WORLDIFACT_COMPENSATION_OWNER_ACCOUNT) ||
+      ownerCodes.reduce((sum,d) => sum + d.points,0) !== 100_000
+    )) return null
     if (new Set(v.map(d=>d.id)).size !== v.length || new Set(v.map(d=>d.sha256)).size !== v.length) return null
     return v as Definition[]
   } catch { return null }
 }
 const same = (a: Definition, b: Definition) => ['id','sha256','accountId','points','startsAt','expiresAt','maxRedemptions','purpose'].every(k=>a[k as keyof Definition]===b[k as keyof Definition])
 function validClaim(v: unknown): v is Claim {
-  return object(v) && Object.keys(v).length === 2 && object(v.definition) && promotionDefinitions({WORLDIFACT_PROMOTIONS_ENABLED:'true',WORLDIFACT_PROMOTION_DEFINITIONS:JSON.stringify([v.definition])}) !== null &&
+  return object(v) && Object.keys(v).length === 2 && validDefinition(v.definition) &&
     Number.isSafeInteger(v.acceptedAt) && Number(v.acceptedAt) >= Number(v.definition.startsAt) && Number(v.acceptedAt) < Number(v.definition.expiresAt)
 }
 export async function promotionHash(code: string) {

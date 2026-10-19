@@ -53,6 +53,37 @@ test('strict config excludes unbound codes, duplicate hashes, excessive points a
  for(const value of [[{...f.definition,accountId:'*'}],[{...f.definition,points:1001}],[{...f.definition,maxRedemptions:0}],[f.definition,f.definition]])
   assert.equal(promotionDefinitions({...f.env,WORLDIFACT_PROMOTION_DEFINITIONS:JSON.stringify(value)}),null)
 })
+
+test('owner compensation batch: exactly ten account-bound 10000-point single-use codes',async()=>{
+ const f=await fixture()
+ const batch=await Promise.all(Array.from({length:10},async(_,i)=>({
+  ...f.definition, id: i===0?ID:`dddddddd-dddd-4ddd-8ddd-${(i+1).toString(16).padStart(12,'0')}`,
+  sha256: i===0?f.definition.sha256:await promotionHash('TEST_OWNER_COMPENSATION_CODE_'+i),
+  points:10000,purpose:'owner-compensation'
+ })))
+ const config=()=>({...f.env,WORLDIFACT_PROMOTION_DEFINITIONS:JSON.stringify(batch)})
+ assert.equal(promotionDefinitions(config()),null, 'owner-only batch refuses without two opt-in gates')
+ f.env.WORLDIFACT_OWNER_COMPENSATION_ENABLED='true'
+ assert.equal(promotionDefinitions(config()),null, 'must also pin the exact owner account UUID')
+ f.env.WORLDIFACT_COMPENSATION_OWNER_ACCOUNT=OTHER
+ assert.equal(promotionDefinitions(config()),null, 'wrong-account grant is not allowed')
+ f.env.WORLDIFACT_COMPENSATION_OWNER_ACCOUNT=USER
+ f.env.WORLDIFACT_PROMOTION_DEFINITIONS=JSON.stringify(batch)
+ assert.equal(promotionDefinitions(f.env)?.length,10)
+ assert.equal(promotionDefinitions({...f.env,WORLDIFACT_PROMOTION_DEFINITIONS:JSON.stringify(batch.slice(1))}),null)
+ assert.equal(promotionDefinitions({...f.env,WORLDIFACT_PROMOTION_DEFINITIONS:JSON.stringify([...batch,{...batch[0],id:'ffffffff-ffff-4fff-8fff-ffffffffffff',sha256:'f'.repeat(64)}])}),null)
+ assert.equal(promotionDefinitions({...f.env,WORLDIFACT_PROMOTION_DEFINITIONS:JSON.stringify([{...batch[0],points:1000},...batch.slice(1)])}),null)
+ const results=await Promise.all(Array.from({length:20},(_,i)=>f.claim(i%2?OTHER:USER)))
+ assert.equal(results.filter(x=>x.status===200).length,10)
+ assert.equal(results.filter(x=>x.status===403).length,10)
+ const applied=await Promise.all(Array.from({length:10},()=>f.apply()))
+ assert.equal(applied.filter(x=>x.repeated===false).length,1)
+ assert.equal(f.account().get('balance'),10000)
+ assert.equal(f.account().get('provider-budget-cents:v1'),0, 'internal compensation never funds suppliers')
+ f.restart()
+ assert.equal((await f.apply()).repeated,true)
+ assert.equal(f.account().get('balance'),10000)
+})
 test('public redemption rejects cross-origin and anonymous requests without touching ledgers',async()=>{
  const f=await fixture();const noFetch:typeof fetch=async()=>{throw Error('Unexpected provider request')}
  assert.equal((await promotionApi(new Request('https://site.test/api/account/promotions',{method:'POST',headers:{Origin:'https://evil.test'}}),f.env,noFetch)).status,403)
