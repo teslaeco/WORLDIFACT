@@ -57,9 +57,10 @@ function fixture() {
     if (/^\/v1\/jobs\/[a-f0-9-]+$/.test(path)) return Response.json({ id: path.split('/').pop(), state, ...statusFields })
     throw new Error('Unexpected fixture request: ' + path)
   }) as typeof fetch
-  const call = (path: string, method = 'GET', body?: unknown, receipt?: PricedReceipt, user: 'alice' | 'bob' = 'alice', context?: StudioExecutionContext) => studioApi(new Request(origin + path, {
+  const call = (path: string, method = 'GET', body?: unknown, receipt?: PricedReceipt, user: 'alice' | 'bob' = 'alice', context?: StudioExecutionContext, ultraRequired = false) => studioApi(new Request(origin + path, {
     method, headers: { Origin: origin, 'Content-Type': 'application/json', Cookie: `__Host-worldifact-access=${user}-token`,
-      ...(receipt ? { 'X-WORLDIFACT-Job': receipt.ticket, 'X-WORLDIFACT-Idempotency-Key': receipt.id } : {}) },
+      ...(receipt ? { 'X-WORLDIFACT-Job': receipt.ticket, 'X-WORLDIFACT-Idempotency-Key': receipt.id } : {}),
+      ...(ultraRequired ? { 'X-WORLDIFACT-ULTRA': 'durable-stage-v1' } : {}) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }), env, fetcher, false, context)
   const account = (id = alice) => stores.get(`account:v1:${id}`)!
@@ -80,6 +81,18 @@ function fixture() {
     },
   }
 }
+
+test('ULTRA requires durable Oracle admission before any point or provider reservation', async () => {
+  const f = fixture(); await f.fund();
+  const receipt = await f.prepare(input);
+  const balance = await f.balances();
+  const response = await f.call('/api/studio/jobs', 'POST', input, receipt, 'alice', undefined, true);
+  assert.equal(response.status, 503);
+  const body = await response.json() as { error?: string };
+  assert.match(body.error ?? '', /ULTRA requires confirmed durable Oracle admission/);
+  assert.equal(f.submitted.length, 0, 'No fallback POST to old paid /v1/jobs');
+  assert.deepEqual(await f.balances(), balance, 'No account hold, budget reserve or provider call');
+});
 
 test('legacy runtime keeps unpriced 250-point/175-cent submissions available and never offers an extended tier', async () => {
   const f = fixture(); await f.fund(); f.runtime({ ...detailedHealthFixture })
