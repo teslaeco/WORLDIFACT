@@ -35,8 +35,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^1)" = "fe427d3e7fd713b9a79cbecb9707447559accf1f"
-          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' '.github/workflows/standard-admission-cloudflare-once.yml' 'ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json' | sort)"
+          test "$(git rev-parse HEAD^1)" = "65bd12c3fca8a6e1eee87fcb1d3f0025b2e9d113"
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = ".github/workflows/standard-admission-cloudflare-once.yml"
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -44,7 +44,7 @@ jobs:
           v=json.loads(p.read_text())
           assert v == {
             "release":"standard-admission-cloudflare-once-20261019",
-            "baseCommit":"fe427d3e7fd713b9a79cbecb9707447559accf1f",
+            "baseCommit":"65bd12c3fca8a6e1eee87fcb1d3f0025b2e9d113",
             "preserveBilling":True,
             "preserveRemoteVars":True,
             "preserveSecrets":True,
@@ -64,7 +64,17 @@ jobs:
       - uses: ./.github/actions/foundations
       - run: npm run deploy:check
       - name: Build preserving paid-points admission configuration
-        run: node scripts/build-compatible-mcc-config.mjs --paid-points-admission
+        run: |
+          node --input-type=module <<'JS'
+          import { readFile, writeFile } from 'node:fs/promises';
+          import { buildPaidPointsAdmissionConfig } from './scripts/build-compatible-mcc-config.mjs';
+          const base = JSON.parse(await readFile('wrangler.jsonc','utf8'));
+          const options = { paidPointsAdmission:true, preserveBilling:true, preserveRemoteVars:true, preserveSecrets:true };
+          const config = buildPaidPointsAdmissionConfig(base, options);
+          await writeFile('.paid-points-admission.wrangler.json', JSON.stringify(config,null,2)+'\n', {mode:0o600});
+          if ('vars' in config) throw new Error('Declared vars must be omitted for --keep-vars preserving deploy.');
+          console.log('Prepared exact preserving paid-points admission config without remote variable or secret mutation.');
+          JS
       - name: Dry-run Worker and assets
         run: npx wrangler deploy --dry-run --config .paid-points-admission.wrangler.json --outdir .wrangler/standard-admission-once
       - name: Deploy with existing remote configuration preserved
