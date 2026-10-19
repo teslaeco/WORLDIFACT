@@ -1,4 +1,4 @@
-name: Deploy reviewed ULTRA durable-stage guard Cloudflare once
+name: Deploy reviewed ULTRA Oracle status Cloudflare once
 
 on:
   push:
@@ -35,7 +35,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^1)" = "48b6a97b9f0536bf94a79c8190deb8e09a186d41"
+          test "$(git rev-parse HEAD^1)" = "8a4ec9900730bff9b5aa8371f71b0f641b75c9dc"
           test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' '.github/workflows/standard-admission-cloudflare-once.yml' 'ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json' | sort)"
           python3 - <<'PY'
           import json
@@ -43,8 +43,8 @@ jobs:
           p=Path('ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json')
           v=json.loads(p.read_text())
           assert v == {
-            "release":"worldifact-ultra-stage-guard-cloudflare-once-20261019",
-            "baseCommit":"48b6a97b9f0536bf94a79c8190deb8e09a186d41",
+            "release":"worldifact-ultra-oracle-admission-status-once-20261019",
+            "baseCommit":"8a4ec9900730bff9b5aa8371f71b0f641b75c9dc",
             "preserveBilling":True,
             "preserveRemoteVars":True,
             "preserveSecrets":True,
@@ -58,6 +58,8 @@ jobs:
           grep -Fq "X-WORLDIFACT-ULTRA" server/studio.ts
           grep -Fq 'durable-stage-v1' src/lib/studioClient.ts
           grep -Fq 'ultraAdmissionReady' src/pages/ShopPage.tsx
+          grep -Fq 'publicPendingAdmissionPhase' server/studio.ts
+          grep -Fq 'START not confirmed' src/lib/generationProgressView.ts
           grep -Fq 'ULTRA · GPT Image 2.5 Flare' src/components/ImageGenerator.tsx
       - name: Check Cloudflare credential inputs
         run: node scripts/release-check.ts credentials
