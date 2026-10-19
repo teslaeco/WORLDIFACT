@@ -219,6 +219,19 @@ def successor_receipt(predecessor_raw, before, after, receipt_before, receipt_af
     }, sort_keys=True, indent=2) + '\n').encode()
 
 
+def verify_installed_chain(source, originals, changed, expected):
+    """Read back the actual complete receipt chain without confusing it with write set."""
+    installed = {name: regular(source / name, 65536) for name in standard_receipts.ALL_RECEIPTS}
+    write_set = {name: installed[name] for name in standard_receipts.WRITES}
+    if write_set != expected:
+        raise InstallError('receipt_readback_mismatch')
+    for name in standard_receipts.ALL_RECEIPTS - standard_receipts.WRITES:
+        if installed[name] != originals[name]:
+            raise InstallError('immutable_receipt_readback_mismatch')
+    standard_receipts.validate_rebound(originals, changed, write_set)
+    return installed
+
+
 def installed_successor(source):
     receipt = source / STANDARD_RECEIPT
     if not receipt.is_file():
@@ -238,6 +251,12 @@ def installed_successor(source):
     actual = {name: digest(regular(source / name)) for name in manifest}
     if actual != manifest:
         raise InstallError('standard_receipt_source_mismatch')
+    recorded = value.get('receiptChainAfterSha256')
+    if not isinstance(recorded, dict) or set(recorded) != standard_receipts.ALL_RECEIPTS:
+        raise InstallError('standard_receipt_chain_incomplete')
+    actual_receipts = {name: digest(regular(source / name, 65536)) for name in recorded}
+    if recorded != actual_receipts:
+        raise InstallError('standard_receipt_chain_mismatch')
     return value
 
 
@@ -312,12 +331,11 @@ def install(source):
             atomic_write(source / name, changed[name], modes[name])
         for name in sorted(standard_receipts.WRITES):
             atomic_write(source / name, receipt_rebound[name], receipt_modes[name])
-        installed_chain = {name: regular(source / name, 65536) for name in standard_receipts.ALL_RECEIPTS}
-        standard_receipts.validate_rebound(receipt_originals, changed, installed_chain)
+        installed_chain = verify_installed_chain(source, receipt_originals, changed, receipt_rebound)
         command(['systemctl', '--user', 'start', WORKER], timeout=60)
         stopped = False
         verified = health(source, True)
-        installed_chain = {name: regular(source / name, 65536) for name in standard_receipts.ALL_RECEIPTS}
+        installed_chain = verify_installed_chain(source, receipt_originals, changed, receipt_rebound)
         receipt = successor_receipt(predecessor, {n: originals[n] for n in changed}, changed, receipt_originals, installed_chain)
         atomic_write(receipt_path, receipt, 0o600)
         if installed_successor(source) is None:
