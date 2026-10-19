@@ -79,6 +79,26 @@ receipts.
 | Legacy extended tier | 500 | USD 4.00 |
 | Explicit model execution | Unchanged | Unchanged |
 
+## Prepared incident metadata read
+
+The accompanying [incident probe](../tools/oracle_diagnostics/INCIDENT_20261019.md)
+uses the existing owner Cloud Shell and original SSH identity to inspect a
+bounded selection of job and admission metadata for 03:00-04:00 UTC on 19 October,
+or an exact original UUID. It reads no prompt, owner, payload, token or journal
+content, and makes no provider or account request. The result remains private.
+
+Both SQLite databases are opened read-only with schema, private-column, write,
+time and row limits. Committed WAL rows remain visible; missing WAL companions
+produce REFUSED / UNCONFIRMED, including for an otherwise quiet database. The
+stores are read in separate transactions. Missing records never establish zero
+provider spend. A runtime receipt marker is not installation verification.
+
+The 20 offline tests passed in the author's and independent reviewer's runs,
+including real SQLite WAL fixtures and strict response validation. Existing
+Oracle audit CI discovers them without new workflows or permissions. This probe
+has not been executed against the live VM; console access remains blocked by
+automatic approval review's capacity failure.
+
 ## Validation and deployment boundary
 
 The focused Worker tests run the real Studio, account-entitlement and
@@ -95,7 +115,15 @@ The eight local Python tests pass **8/8** with the actual pricing/execution
 binders and SQLite, including 12 standard requests, six explicit model/mode
 selections, reconstruction after a lost acknowledgement, and rejection of changed
 contracts. These are CPU fixtures, not a live generation or native Oracle upgrade.
-Full application and Oracle source-reconstruction CI remain required before release.
+The first candidate commit, `68dddb2cce13f33136bc1ea640fb0d301b889f9b`, passed all
+eight PR workflows. [Application CI 39202749521](https://github.com/teslaeco/WORLDIFACT/actions/runs/39202749521)
+passed **2,377/2,377 tests, zero skips**, lint, type checking, HTTP smoke,
+production build, foundation assembly and `npm run deploy:check`.
+[Oracle CI 39202749510](https://github.com/teslaeco/WORLDIFACT/actions/runs/39202749510)
+passed **89/89 tests on both Python 3.9 and 3.12**, including the positive
+17-file source-reconstruction test. The original native gate pins were also
+verified. This establishes candidate compatibility in CI, not installation on
+the live VM.
 
 **This candidate is not installed on Oracle or deployed to the Worker.** The
 Worker change alone cannot enable the new capability on the current runtime.
@@ -110,3 +138,4 @@ original ID, read both `jobs.sqlite` and `admissions.sqlite`, and reconcile
 provider liability from the existing receipts. A missing record does not by
 itself establish zero cost. No automatic paid retry, refund, reset, or deletion
 is part of this correction.
+
