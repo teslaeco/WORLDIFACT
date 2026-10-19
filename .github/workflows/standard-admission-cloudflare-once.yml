@@ -35,8 +35,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^1)" = "65bd12c3fca8a6e1eee87fcb1d3f0025b2e9d113"
-          test "$(git diff --name-only HEAD^1 HEAD | sort)" = ".github/workflows/standard-admission-cloudflare-once.yml"
+          test "$(git rev-parse HEAD^1)" = "64402566f04795f70a6ea828c33ebdf421f949f4"
+          test "$(git diff --name-only HEAD^1 HEAD | sort)" = "$(printf '%s\n' '.github/workflows/standard-admission-cloudflare-once.yml' 'ops/STANDARD_ADMISSION_CLOUDFLARE_ONCE_20261019.json' | sort)"
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -44,7 +44,7 @@ jobs:
           v=json.loads(p.read_text())
           assert v == {
             "release":"standard-admission-cloudflare-once-20261019",
-            "baseCommit":"65bd12c3fca8a6e1eee87fcb1d3f0025b2e9d113",
+            "baseCommit":"64402566f04795f70a6ea828c33ebdf421f949f4",
             "preserveBilling":True,
             "preserveRemoteVars":True,
             "preserveSecrets":True,

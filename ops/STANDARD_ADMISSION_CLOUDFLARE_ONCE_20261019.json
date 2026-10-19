@@ -1,6 +1,6 @@
 {
   "release": "standard-admission-cloudflare-once-20261019",
-  "baseCommit": "fe427d3e7fd713b9a79cbecb9707447559accf1f",
+  "baseCommit": "64402566f04795f70a6ea828c33ebdf421f949f4",
   "preserveBilling": true,
   "preserveRemoteVars": true,
   "preserveSecrets": true,
