@@ -1180,7 +1180,16 @@ export const SHOP_CLEAN_REFRESH_PATHS = Object.freeze([
   "tests/shop-draft-lifecycle.test.mjs"
 ])
 
+export const STANDARD_ADMISSION_SUCCESSOR_BASE = "11cce223c6179cc977958b49d7c866230f6f0d02"
+export const STANDARD_ADMISSION_SUCCESSOR_MARKER = "ops/STANDARD_ADMISSION_SUCCESSOR_RELEASE_20261019.json"
+export const STANDARD_ADMISSION_SUCCESSOR_CONTENT = "{\n  \"release\": \"standard-admission-successor-20261019\",\n  \"baseCommit\": \"11cce223c6179cc977958b49d7c866230f6f0d02\",\n  \"preserveBilling\": true,\n  \"preserveRemoteVars\": true,\n  \"preserveSecrets\": true,\n  \"providerCalls\": 0,\n  \"oracleInstallation\": false\n}\n"
+export const STANDARD_ADMISSION_SUCCESSOR_PATHS = Object.freeze([
+  "ops/STANDARD_ADMISSION_SUCCESSOR_RELEASE_20261019.json",
+  "scripts/select-pipeline-only-release.mjs"
+])
+
 const scopes = [
+  { base: STANDARD_ADMISSION_SUCCESSOR_BASE, marker: STANDARD_ADMISSION_SUCCESSOR_MARKER, content: STANDARD_ADMISSION_SUCCESSOR_CONTENT, paths: STANDARD_ADMISSION_SUCCESSOR_PATHS, preserveRemoteVars: true, paidPointsAdmission: true, singleParent: true },
   { base: SHOP_CLEAN_REFRESH_BASE, marker: SHOP_CLEAN_REFRESH_MARKER, content: SHOP_CLEAN_REFRESH_CONTENT, paths: SHOP_CLEAN_REFRESH_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
   { base: STUDIO_STATUS_RECOVERY_BASE, marker: STUDIO_STATUS_RECOVERY_MARKER, content: STUDIO_STATUS_RECOVERY_CONTENT, paths: STUDIO_STATUS_RECOVERY_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
   { base: SOL_LUNA_BLENDER_BASE, marker: SOL_LUNA_BLENDER_MARKER, content: SOL_LUNA_BLENDER_CONTENT, paths: SOL_LUNA_BLENDER_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
