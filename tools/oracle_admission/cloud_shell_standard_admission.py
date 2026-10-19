@@ -133,7 +133,7 @@ try:
         raise ValueError('result')
     print(json.dumps(value,sort_keys=True))
     raise SystemExit(process.returncode)
-except BaseException:
+except (Exception, KeyboardInterrupt):
     print(json.dumps(failed,sort_keys=True))
     raise SystemExit(1)
 """
