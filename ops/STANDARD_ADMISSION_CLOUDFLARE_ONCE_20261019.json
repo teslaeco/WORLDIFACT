@@ -1,6 +1,6 @@
 {
-  "release": "worldifact-owner-compensation-disabled-once-20261019",
-  "baseCommit": "62d30cb2667d6f38859d1fcc60a93b2781e27bc7",
+  "release": "worldifact-account-uuid-ui-once-20261019",
+  "baseCommit": "e0887c0fe96cade08a65252a965b211a386bc01f",
   "preserveBilling": true,
   "preserveRemoteVars": true,
   "preserveSecrets": true,
