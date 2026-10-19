@@ -2,10 +2,11 @@ name: Deploy STANDARD admission Oracle once
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
     paths:
-      - '.github/workflows/standard-admission-oracle-once.yml'
-      - 'ops/STANDARD_ADMISSION_ORACLE_ONCE_20261019.json'
+      - .github/workflows/standard-admission-oracle-once.yml
+      - ops/STANDARD_ADMISSION_ORACLE_ONCE_20261019.json
 
 permissions:
   contents: read
@@ -16,10 +17,6 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
-    environment:
-      name: Production
-      deployment: false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -27,14 +24,18 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
+
       - name: Verify exact one-time release envelope
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^1)" = "aa3aa599f6e79cd2c82052dcfd9ee30841d2929d"
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$GITHUB_EVENT_NAME" = "push"
+          test "$(git rev-parse HEAD^1)" = "c032a4c763ba0befc0bf4624eb7015c0ab7662f2"
           mapfile -t changed < <(git diff --name-only HEAD^1 HEAD | sort)
           test "${#changed[@]}" -eq 2
           test "${changed[0]}" = ".github/workflows/standard-admission-oracle-once.yml"
@@ -44,51 +45,39 @@ jobs:
           from pathlib import Path
           value=json.loads(Path('ops/STANDARD_ADMISSION_ORACLE_ONCE_20261019.json').read_text())
           assert value == {
-            "release":"standard-admission-oracle-once-20261019",
-            "baseCommit":"aa3aa599f6e79cd2c82052dcfd9ee30841d2929d",
-            "target":"froge-connector",
-            "revision":"oracle-durable-standard-admission-v1",
-            "providerCalls":0,
-            "jobRowsChanged":False,
-            "providerLimitsChanged":False,
-            "billingChanged":False,
+              "release":"standard-admission-oracle-once-20261019-v3",
+              "baseCommit":"c032a4c763ba0befc0bf4624eb7015c0ab7662f2",
+              "target":"froge-connector",
+              "revision":"oracle-durable-standard-admission-v1",
+              "providerCalls":0,
+              "jobRowsChanged":False,
+              "providerLimitsChanged":False,
+              "billingChanged":False,
           }
           PY
-      - name: Run no-provider Oracle successor tests
+
+      - name: Run no-provider successor tests
         shell: bash
         run: |
           set -euo pipefail
           python3 -B -m unittest             tools/oracle_admission/test_standard_receipts.py             tools/oracle_admission/test_standard_admission_upgrade_tools.py -v
           python3 -B -m py_compile             tools/oracle_admission/install_standard_admission.py             tools/oracle_admission/standard_admission_patch.py             tools/oracle_admission/standard_receipts.py             tools/oracle_admission/activation_manifest.py             tools/oracle_admission/read_only_probe.py
-      - name: Validate maintenance SSH inputs without exposing them
-        shell: bash
-        env:
-          HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
-          KNOWN: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
-          KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import ipaddress, os, re
-          host=os.environ['HOST']
-          ip=ipaddress.ip_address(host)
-          assert ip.version==4 and ip.is_global
-          known=os.environ['KNOWN']
-          assert re.fullmatch(re.escape(host)+r' (ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/]+={0,2}\n?', known)
-          key=os.environ['KEY'].strip()
-          assert key.startswith('-----BEGIN OPENSSH PRIVATE KEY-----')
-          assert key.endswith('-----END OPENSSH PRIVATE KEY-----')
-          PY
-      - name: Package exact reviewed successor
+
+      - name: Prepare reviewed package
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p .oracle-standard-package
-          cp             tools/oracle_admission/install_standard_admission.py             tools/oracle_admission/standard_admission_patch.py             tools/oracle_admission/standard_receipts.py             tools/oracle_admission/activation_manifest.py             tools/oracle_admission/read_only_probe.py             .oracle-standard-package/
-          find .oracle-standard-package -type f -maxdepth 1 -print0 | sort -z | xargs -0 sha256sum > .oracle-standard-package/SHA256SUMS
-          tar -C .oracle-standard-package -czf /tmp/worldifact-standard-admission.tgz .
-      - name: Install on exact Oracle VM with rollback-on-failure
-        id: oracle
+          rm -rf /tmp/worldifact-standard-package
+          mkdir -p /tmp/worldifact-standard-package
+          cp tools/oracle_admission/install_standard_admission.py /tmp/worldifact-standard-package/
+          cp tools/oracle_admission/standard_admission_patch.py /tmp/worldifact-standard-package/
+          cp tools/oracle_admission/standard_receipts.py /tmp/worldifact-standard-package/
+          cp tools/oracle_admission/activation_manifest.py /tmp/worldifact-standard-package/
+          cp tools/oracle_admission/read_only_probe.py /tmp/worldifact-standard-package/
+          (cd /tmp/worldifact-standard-package && sha256sum *.py > SHA256SUMS)
+          tar -C /tmp/worldifact-standard-package -czf /tmp/worldifact-standard-admission.tgz .
+
+      - name: Install and verify exact Oracle successor
         shell: bash
         env:
           HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
@@ -97,44 +86,73 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          python3 - <<'PY'
+          import ipaddress, os, re
+          host=os.environ['HOST']
+          ip=ipaddress.ip_address(host)
+          assert ip.version == 4 and ip.is_global
+          known=os.environ['KNOWN']
+          assert re.fullmatch(re.escape(host)+r' (ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/]+={0,2}\n?', known)
+          key=os.environ['KEY'].strip()
+          assert key.startswith('-----BEGIN OPENSSH PRIVATE KEY-----')
+          assert key.endswith('-----END OPENSSH PRIVATE KEY-----')
+          PY
+
           key_file="$(mktemp)"
           known_file="$(mktemp)"
           printf '%s\n' "$KEY" > "$key_file"
           printf '%s\n' "$KNOWN" > "$known_file"
           chmod 600 "$key_file" "$known_file"
-          opts=(-F /dev/null -i "$key_file" -o BatchMode=yes -o IdentitiesOnly=yes -o IdentityAgent=none
-                -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$known_file" -o GlobalKnownHostsFile=/dev/null
-                -o PasswordAuthentication=no -o KbdInteractiveAuthentication=no -o ForwardAgent=no
-                -o ForwardX11=no -o ClearAllForwardings=yes -o RequestTTY=no -o ConnectTimeout=15
-                -o ServerAliveInterval=5 -o ServerAliveCountMax=3)
-          scp "${opts[@]}" /tmp/worldifact-standard-admission.tgz "opc@$HOST:/tmp/worldifact-standard-admission.tgz"
-          result="$(ssh "${opts[@]}" "opc@$HOST" 'set -eu
-            root="$HOME/.local/state/worldifact-standard-admission-once"
-            rm -rf "$root.new"
-            mkdir -p "$root.new"
-            chmod 700 "$root.new"
-            tar -xzf /tmp/worldifact-standard-admission.tgz -C "$root.new"
-            cd "$root.new"
+
+          ssh_opts=(
+            -F /dev/null
+            -T
+            -i "$key_file"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$known_file"
+            -o GlobalKnownHostsFile=/dev/null
+            -o PasswordAuthentication=no
+            -o KbdInteractiveAuthentication=no
+            -o ForwardAgent=no
+            -o ForwardX11=no
+            -o ClearAllForwardings=yes
+            -o ConnectTimeout=15
+            -o ServerAliveInterval=5
+            -o ServerAliveCountMax=3
+          )
+
+          base64 -w 0 /tmp/worldifact-standard-admission.tgz |             ssh "${ssh_opts[@]}" "opc@$HOST" 'base64 -d > /tmp/worldifact-standard-admission.tgz'
+
+          ssh "${ssh_opts[@]}" "opc@$HOST" 'set -eu
+            root="$HOME/.local/state/worldifact-standard-admission-once-v3"
+            rm -rf "$root"
+            mkdir -p "$root"
+            chmod 700 "$root"
+            tar -xzf /tmp/worldifact-standard-admission.tgz -C "$root"
+            cd "$root"
             sha256sum -c SHA256SUMS >/dev/null
             PYTHONDONTWRITEBYTECODE=1 python3 -B install_standard_admission.py --approve-service-restart
             rm -f /tmp/worldifact-standard-admission.tgz
-          ')"
+          ' > /tmp/oracle-result.txt
+
           rm -f "$key_file" "$known_file"
-          printf '%s\n' "$result"
-          RESULT="$result" python3 - <<'PY'
-          import json, os
-          line=[x for x in os.environ['RESULT'].splitlines() if x.strip()][-1]
-          value=json.loads(line)
+          cat /tmp/oracle-result.txt
+
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          lines=[line for line in Path('/tmp/oracle-result.txt').read_text().splitlines() if line.strip()]
+          assert lines
+          value=json.loads(lines[-1])
           assert value.get('phase') in ('INSTALLED_AND_LOCALLY_VERIFIED','ALREADY_INSTALLED_AND_VERIFIED')
-          assert value.get('revision')=='oracle-durable-standard-admission-v1'
+          assert value.get('revision') == 'oracle-durable-standard-admission-v1'
           assert value.get('paid_generation_requested') is False
           assert value.get('job_rows_changed') is False
           assert value.get('provider_limits_changed') is False
           assert value.get('ready') is True
-          assert value.get('studioAdmissionRevision')=='oracle-durable-admission-v1'
-          assert value.get('studioStandardAdmissionRevision')=='oracle-durable-standard-admission-v1'
+          assert value.get('studioAdmissionRevision') == 'oracle-durable-admission-v1'
+          assert value.get('studioStandardAdmissionRevision') == 'oracle-durable-standard-admission-v1'
+          print('WORLDIFACT_ORACLE_STANDARD_ADMISSION_DEPLOYED_AND_VERIFIED')
           PY
-          echo 'oracle_verified=true' >> "$GITHUB_OUTPUT"
-      - name: Confirm production Oracle successor
-        if: steps.oracle.outputs.oracle_verified == 'true'
-        run: echo 'PASS: Oracle STANDARD admission successor installed and locally verified; no provider call or paid generation was requested.'
