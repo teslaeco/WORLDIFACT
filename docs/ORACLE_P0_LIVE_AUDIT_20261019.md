@@ -30,3 +30,9 @@ Required repair: install a source-reviewed durable, account-bound same-ID contro
 **Delivery:** source-only PR diagnostics; cross-system handoff NOT FIXED, CI and deployment separate, paid trials NO-GO. No Oracle database write, service restart, GPU/provider call, user points edit or coupon activation was performed in this audit.
 
 [Incident #391](https://github.com/teslaeco/WORLDIFACT/issues/391) · [Two-stage brief](CODEX_WORLDIFACT_ULTRA_TWO_STAGE_P0_20261019.md)
+
+## Additional inert resilience / asset tests (not a production deployment)
+
+A separate owner-authorized Oracle Cloud Shell check confirmed worker and tunnel `active` even though the Android browser/remote Desktop Commander session had disconnected and later reconnected. A temporary, non-provider task launched as a detached process under a unique `/tmp/worldifact-offline-probe-20261019-v1` directory completed after the SSH session returned. Independent SSH readback yielded `OFFLINE_RESUME_TEST_PASS`. This verifies **process independence of the remote shell** only; it does not prove that the existing Cloudflare STAGE→START handoff survives HTTP interruptions or that jobs survive a VM crash.
+
+A separate local no-provider CPU benchmark generated three procedural 360° demo meshes (Chess Cube 512 rook, industrial valve and sandstone hoodie character): 87 mesh parts, 59,520 total triangles. Each model has a geometry-only GLB and a textured PBR GLB (512-pixel maps: baseColor, normal, metallicRoughness). Independent GLB reimport/parser checks passed 3/3 and exact vertex/face equality between each geometry and PBR variant. Asset deliverable is provided directly to the owner as a conversation ZIP, not committed to the public repo, not uploaded to R2 or the signed account library. This is **not evidence of Astra/H100 generation, manufacturing readiness, production reliability or customer point settlement**. Zero provider/billing calls were made by this offline asset test.
