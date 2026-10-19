@@ -436,6 +436,16 @@ async function completedOracleStatus(env: StudioEnv, id: string, value: Record<s
   const failureCode: StudioJob['failureCode'] = value.worldifactFailureCode === 'MODEL_BUDGET_EXCEEDED' ? 'MODEL_BUDGET_EXCEEDED' : usage.error_code === 'WORLDIFACT_ASTRA_COST_GUARD' ? 'ASTRA_COST_LIMIT' : 'ORACLE_JOB_INCOMPLETE'
   return { ...value, state: 'failed', worldifactFailureCode: failureCode, timingObservation }
 }
+/** Read-only projection of an authenticated job's durable Oracle admission journal.
+ * Do not send upstream owner/fingerprint/payload hashes to the browser. A journal
+ * row is never equivalent to a queued model or an authoritative zero-cost receipt. */
+function publicPendingAdmissionPhase(value: Record<string, unknown>, id: string): 'staged' | 'authorized' | undefined {
+  const proof = value.admission
+  if (value.state !== 'pending' || !proof || typeof proof !== 'object' || Array.isArray(proof)) return undefined
+  const entry = proof as Record<string, unknown>
+  return entry.revision === ORACLE_ADMISSION_REVISION && entry.id === id &&
+    (entry.phase === 'staged' || entry.phase === 'authorized') ? entry.phase : undefined
+}
 async function oracleJobStatus(env: StudioEnv, id: string, fetcher: typeof fetch, requireId: boolean, timeoutMs?: number) {
   const response = await oracle(env, `/v1/jobs/${id}`, fetcher, {}, timeoutMs)
   if (response.status === 404) { await response.body?.cancel(); return null }
@@ -923,7 +933,9 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         } })
       }
 
-      return json({ job: await accountJob(env, user?.id, auth.id, value.state as StudioJob['state'], fetcher, oracleFailureCode(value), value.timingObservation) })
+      const job = await accountJob(env, user?.id, auth.id, value.state as StudioJob['state'], fetcher, oracleFailureCode(value), value.timingObservation)
+      const admissionPhase = job.state === 'pending' ? publicPendingAdmissionPhase(value, auth.id) : undefined
+      return json({ job: { ...job, ...(admissionPhase ? { admissionPhase } : {}) } })
     }
     return json({ error: 'Studio route or method not found.' }, 404)
   } catch (e) {

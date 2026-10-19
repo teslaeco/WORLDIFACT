@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { StudioCoordinator, STUDIO_RECEIPT_KEY, STUDIO_RECEIPT_HISTORY_PREFIX, parseStudioJob, readReceipt, readSavedStudioJob, type ReceiptStore } from '../src/lib/studioClient.ts'
-import type { StudioInput } from '../src/lib/studioProtocol.ts'
+import { JOB_DETAILS, type StudioInput } from '../src/lib/studioProtocol.ts'
 import { ADMISSION_FAILURE_CODES, ADMISSION_FAILURE_DETAILS, isAdmissionFailureCode } from '../src/lib/generationAdmission.ts'
 import { PAID_POINTS_FUNDING } from '../src/lib/paidPointsFunding.ts'
 import { STUDIO_PRICING } from '../src/lib/studioPricing.ts'
@@ -17,6 +17,20 @@ function resignedReceipt(offset = 1000) {
   const issued = Number(receipt.ticket.split('.')[1]) + offset
   return { id, createdAt: new Date(issued).toISOString(), ticket: `${id}.${issued}.${'a'.repeat(64)}.${'c'.repeat(64)}` }
 }
+
+test('read-only Oracle admission phases survive signed-job parsing without leaking internal data', () => {
+  const staged = parseStudioJob({ job: { id, state: 'pending', admissionPhase: 'staged', admission: {
+    id, phase: 'staged', owner: 'secret', payloadSha256: 'secret'
+  } } }, id)
+  assert.equal(staged.admissionPhase, 'staged')
+  assert.equal(staged.detail, JOB_DETAILS.pending)
+  assert.equal((staged as unknown as Record<string, unknown>).admission, undefined)
+  assert.equal(parseStudioJob({ job: { id, state: 'pending', admissionPhase: 'authorized' } }, id).admissionPhase, 'authorized')
+  for (const phase of ['queued', 'blocked', 'unknown']) {
+    assert.equal(parseStudioJob({ job: { id, state: 'pending', admissionPhase: phase } }, id).admissionPhase, undefined)
+  }
+  assert.equal(parseStudioJob({ job: { id, state: 'failed', admissionPhase: 'staged' } }, id).admissionPhase, undefined)
+})
 
 test('overlapping automatic and manual recovery share one read of the same receipt', async () => {
   const storage = store()
