@@ -1,0 +1,9 @@
+{
+  "release": "standard-admission-successor-20261019",
+  "baseCommit": "11cce223c6179cc977958b49d7c866230f6f0d02",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "providerCalls": 0,
+  "oracleInstallation": false
+}
