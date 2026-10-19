@@ -22,7 +22,7 @@ test('STAGE, START and other incomplete geometry states cannot charge for textur
 test('only durable, validated, identity-bound geometry unlocks texture 100-point quote',()=>{
   assert.deepEqual(decideUltraStage(row({geometry:'succeeded',geometryResult:geo})),{action:'quote',stage:'texture',points:100,requiresExplicitConsent:true,paidCalls:0})
   for(const changes of [{ownerBinding:'e'.repeat(64)},{requestSha256:'e'.repeat(64)},{artifactSha256:'wrong'},{durable:false},{validated:false},{stage:'texture'},{jobId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'}]){
-    assert.deepEqual(decideUltraStage(row({geometry:'succeeded',geometryResult:{...geo,...changes}})),{action:'block',reason:'INVALID_GEOMETRY_RESULT'})
+    assert.deepEqual(decideUltraStage(row({geometry:'succeeded',geometryResult:{...geo,...changes} as UltraResult})),{action:'block',reason:'INVALID_GEOMETRY_RESULT'})
   }
 })
 test('once geometry fails, texture reservation remains absent',()=>{
