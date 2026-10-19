@@ -1,6 +1,10 @@
 import hashlib
 import json
 import unittest
+import tempfile
+from pathlib import Path
+
+import install_standard_admission as installer
 
 import standard_receipts as target
 
@@ -85,6 +89,42 @@ class StandardReceiptRebindTests(unittest.TestCase):
         originals['.worldifact-standard-context.json'] = raw(proof)
         with self.assertRaises(target.ReceiptError):
             target.validate_current(originals)
+
+
+    def test_installed_complete_chain_verified_using_only_changed_write_set(self):
+        originals = fixture()
+        changed = self.changed()
+        rebound = target.rebound(originals, changed)
+        with tempfile.TemporaryDirectory(prefix='standard-readback-') as temp:
+            root = Path(temp)
+            for name, raw in originals.items():
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(rebound.get(name, raw))
+            all_installed = installer.verify_installed_chain(root, originals, changed, rebound)
+            self.assertEqual(set(all_installed), target.ALL_RECEIPTS)
+            self.assertEqual({name:all_installed[name] for name in target.WRITES}, rebound)
+            with self.assertRaisesRegex(target.ReceiptError, 'receipt_write_set_invalid'):
+                target.validate_rebound(originals, changed, all_installed)
+
+    def test_installed_readback_refuses_changed_and_immutable_tampering(self):
+        originals = fixture()
+        changed = self.changed()
+        rebound = target.rebound(originals, changed)
+        with tempfile.TemporaryDirectory(prefix='standard-readback-') as temp:
+            root = Path(temp)
+            for name, raw in originals.items():
+                destination = root / name
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(rebound.get(name, raw))
+            write_name = next(iter(sorted(target.WRITES)))
+            (root / write_name).write_bytes(b'{"tampered":true}\n')
+            with self.assertRaisesRegex(installer.InstallError, 'receipt_readback_mismatch'):
+                installer.verify_installed_chain(root, originals, changed, rebound)
+            (root / write_name).write_bytes(rebound[write_name])
+            (root / target.GUARD_RECEIPT).write_bytes(b'{"tampered":true}\n')
+            with self.assertRaisesRegex(installer.InstallError, 'immutable_receipt_readback_mismatch'):
+                installer.verify_installed_chain(root, originals, changed, rebound)
 
 
 if __name__ == '__main__':
