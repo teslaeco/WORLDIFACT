@@ -500,6 +500,20 @@ test('private character brief fills an empty Shop draft without a generation, an
 })
 
 
+test('ULTRA refuses a new paid model before preparation if durable Oracle admission is missing', async () => {
+  const h = await harness({ ready: true, detailedReady: true, withExistingJob: false,
+    studioStatusLookup: value => Response.json({ ...value, studioStandardAdmissionRevision: undefined }) })
+  try {
+    h.byId('studio-prompt').props.onChange({ target: { value: 'A detailed sandstone character with hoodie, cap and textured cargo trousers' } })
+    await h.settle()
+    assert.equal(h.button('Generate Astra/Blender model').props.disabled, true)
+    assert.match(text(h.all()), /ULTRA is waiting for durable Oracle admission/)
+    await h.form().props.onSubmit({ preventDefault() {} })
+    await h.settle()
+    assert.equal(h.calls.filter(call => call.method === 'POST' && /\/api\/studio\/(?:jobs|prepare)/.test(call.path)).length, 0)
+  } finally { h.close() }
+})
+
 test('Shop retains 3,500 characters and four views when the detailed worker is unavailable without a paid POST', async () => {
   const h = await harness({ ready: true, withExistingJob: false })
   try {
