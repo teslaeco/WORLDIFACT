@@ -106,6 +106,25 @@ test('new failed job settlement suppresses legacy refund claims and preserves or
   assert.match(parseStudioJob({ job: { id, state: 'failed', failureCode: 'ASTRA_COST_LIMIT' } }, id).detail, /points were released/, 'historical jobs keep their existing semantics')
 })
 
+test('new ULTRA client sends an explicit durable-stage contract without modifying saved receipt', async () => {
+  const storage = store(), headers: Record<string, string>[] = []
+  const fetcher = (async (url, init = {}) => {
+    if (String(url) === '/api/studio/prepare') return Response.json(receipt)
+    if (String(url) === '/api/studio/jobs' && init.method === 'POST') {
+      headers.push(Object.fromEntries(new Headers(init.headers)))
+      return Response.json({ job: { id, state: 'pending' } })
+    }
+    throw new Error('Unexpected request in ULTRA transport test')
+  }) as typeof fetch
+  const client = new StudioCoordinator(storage, fetcher)
+  const job = await client.start(input, () => {}, '', false, undefined, true)
+  assert.equal(job.state, 'pending')
+  assert.equal(headers.length, 1)
+  assert.equal(headers[0]['x-worldifact-ultra'], 'durable-stage-v1')
+  assert.equal(headers[0]['x-worldifact-idempotency-key'], id)
+  assert.equal(readSavedStudioJob(storage)?.receipt.id, id)
+})
+
 test('settlement-aware non-2xx rejection survives reload and recovers only the same job with GET', async () => {
   const storage = store(), calls: { url: string; method: string }[] = []
   const fetcher = (async (url, init = {}) => {
