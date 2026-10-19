@@ -163,7 +163,14 @@ export default function ShopPage() {
   const fastAvailable = cheapModel === 'luna' ? lunaReady : solReady
   const previousFinished = canSubmitNewDraft(saved?.receipt.id, job)
   const detailed = blueprintDelivery({ prompt, deliverable }, photos.length) === 'detailed-mesh'
-  const detailedProblem = detailed ? (detailedUnavailable(status, photos.length) || (selectedExecution && !executionReady ? 'The selected model runtime is not verified yet.' : null)) : null
+  // ULTRA requires a durably staged Oracle job before any new account point hold.
+  // Previously signed jobs remain recoverable regardless of this new-request gate.
+  const ultraAdmissionReady = selectedExecution
+    ? status?.studioAdmissionRevision === 'oracle-durable-admission-v1'
+    : status?.studioStandardAdmissionRevision === 'oracle-durable-standard-admission-v1'
+  const detailedProblem = detailed ? (detailedUnavailable(status, photos.length)
+    || (selectedExecution && !executionReady ? 'The selected model runtime is not verified yet.' : null)
+    || (!ultraAdmissionReady ? 'ULTRA is waiting for durable Oracle admission. No new paid request can start; recover existing jobs separately.' : null)) : null
   const tiersReady = studioTiersReady(status)
   const selectedTier = detailed && !selectedExecution && tiersReady ? budgetTier : undefined
   const draftBudgetRevision = useMemo(() => ({ prompt, purpose, textureLimit, photos, profile, deliverable, budgetTier, accountOwner, owner, tiersReady, pricingRevision: status?.pricingRevision }), [prompt, purpose, textureLimit, photos, profile, deliverable, budgetTier, accountOwner, owner, tiersReady, status?.pricingRevision])
@@ -411,7 +418,7 @@ export default function ShopPage() {
     const flags = operations.current, client = coordinator.current, scope = testSavedSlot ? testCurrent : null
     if (!client || flags.artifact || flags.submit || (testSavedSlot && !scope?.active())) return
     if (known?.downloadAllowed === false) {
-      setNotice('Your SLOW model is complete and preserved. An active subscription is required to download the model and textures. A protected image preview is not available on the connected worker yet.')
+      setNotice('Your detailed model is complete and preserved. An active subscription is required to download the model and textures. A protected image preview is not available on the connected worker yet.')
       return
     }
     flags.artifact = true; setArtifactBusy(true); setError('')
@@ -422,7 +429,7 @@ export default function ShopPage() {
       const confirmed = known || (testSavedSlot ? (await scope!.client.recover(testSavedSlot)).job : status?.accountRequired ? await client.poll(selected) : undefined)
       if (confirmed && mounted.current) setJob(confirmed)
       if (confirmed?.downloadAllowed === false) {
-        setNotice('Your SLOW model is complete and preserved. Subscribe to download it. Protected image preview is currently unavailable.')
+        setNotice('Your detailed model is complete and preserved. Subscribe to download it. Protected image preview is currently unavailable.')
         return
       }
       const blob = testSavedSlot ? await scope!.client.artifact(testSavedSlot, 'model') : await client.artifact('model', selected)
@@ -738,6 +745,7 @@ export default function ShopPage() {
         {studioBudgetFailureAdvice(job, tiersReady) && <p>{studioBudgetFailureAdvice(job, tiersReady)}</p>}
         </details>
         {saved && statusRecovery?.id === saved.receipt.id && <p role="status" data-testid="studio-status-recovery">{statusRecovery.message} Next check in {Math.max(0, Math.ceil((statusRecovery.retryAt - Date.now()) / 1000))} s. Recovering this request does not start another generation.</p>}
+        {savedJob?.state === 'pending' && seconds >= 90 && <p className="native-shop-error" role="status" data-testid="ultra-admission-delay">ULTRA acceptance is still unconfirmed after {Math.floor(seconds / 60)} minutes. This is waiting time, not measured 3D processing. Recover this same job; do not start another paid attempt.</p>}
         {saved && showingStudioResult && <div className="native-shop-actions">{testSavedSlot && terminal(job?.state) && <button type="button" disabled={busy || artifactBusy} onClick={leaveTestRecovery}>Close saved request</button>}<button type="button" disabled={busy || artifactBusy || (statusRecovery?.id === saved.receipt.id && Date.now() < statusRecovery.retryAt)} onClick={() => { setForegroundJobId(saved.receipt.id); if (job?.state === 'succeeded') void loadResult(saved); else setRetry(v => v + 1) }}>Recover this job / reload result</button>{canExport && <><button type="button" disabled={artifactBusy} onClick={() => void exportFile('model')}>Download model · GLB</button><button type="button" disabled={artifactBusy} title="Static geometry and UVs; use GLB or Blender for textures and rigs" onClick={() => void exportFile('obj')}>OBJ</button>{saved.generationProfile !== FAST_DRAFT_PROFILE && <><button type="button" disabled={artifactBusy} onClick={() => void exportFile('pbr')}>Download available PBR textures</button><button type="button" disabled={artifactBusy} onClick={() => void exportFile('fbx')}>FBX</button></>}<button type="button" disabled={artifactBusy} onClick={() => void exportFile('blend')}>Blender</button></>}</div>}
   </>
 
@@ -758,7 +766,7 @@ export default function ShopPage() {
         {busy || (savedJob && progress.kind === 'active') || (recovery?.state === 'pending') ? <CreationProgress active label={savedJob && progress.kind === 'active' ? progress.title : 'Submitting your request'} percent={savedJob && progress.kind === 'active' ? progress.percent : null} stage={savedJob && progress.kind === 'active' ? progress.stage : undefined} elapsed={savedJob && progress.kind === 'active' ? progress.elapsed : undefined} detail={savedJob?.state === 'pending' ? 'Waiting for acceptance · generation has not been confirmed' : undefined} /> : cloudRecoveryPending && !saved ? <CreationProgress active label="Checking your account" /> : fastResult ? <>
           <LiveSolPreview result={fastResult} prompt={fastPrompt} />
           <small hidden data-testid="fast-result-description">{fastResult.assetSpec?.summary ?? fastResult.blueprint.title}</small>
-          {dimensionsEnabled && <p className="shop-preview-dimensions">FAST draft target: <b>{dimensions.xMm.toFixed(1)} × {dimensions.yMm.toFixed(1)} × {dimensions.zMm.toFixed(1)} mm</b></p>}
+          {dimensionsEnabled && <p className="shop-preview-dimensions">Concept target: <b>{dimensions.xMm.toFixed(1)} × {dimensions.yMm.toFixed(1)} × {dimensions.zMm.toFixed(1)} mm</b></p>}
           <small>This result is a procedural blueprint, not a faithful image-to-mesh reconstruction. Choose Detailed 3D model for the Blender workflow.</small>
         </> : demoPrompt ? <>
           <DemoShopPreview prompt={demoPrompt} />
@@ -789,16 +797,16 @@ export default function ShopPage() {
               <button type="button" className="shop-text-button" hidden={creationMode !== 'model'} disabled={busy || photoBusy || imageBusy} onClick={() => document.getElementById('studio-reference-file')?.click()} title="GLB / OBJ / STL model views or a TXT / MD / CSV / JSON brief">Add reference file</button>
             <div className="studio-prompt-model" hidden={creationMode !== 'model'}>          <div className="studio-model-select" role="group" aria-labelledby="studio-mode-label">
             <label id="studio-mode-label" htmlFor="studio-mode">3D model</label>
-            <select id="studio-mode" value={fast ? `${cheapModel}-${executionMode}` : executionMode === 'fast' ? 'astra-fast' : 'standard'} disabled={busy || photoBusy} onChange={e => {
+            <select id="studio-mode" value={fast ? `${cheapModel}-standard` : 'standard'} disabled={busy || photoBusy} onChange={e => {
               if (operations.current.submit || operations.current.photos || imageBusy) return
               const choice = e.target.value
-              if (!['standard', 'astra-fast', 'sol-standard', 'sol-fast', 'luna-standard', 'luna-fast'].includes(choice) || choice !== 'standard' && !executionReady) return
+              if (!['standard', 'sol-standard', 'luna-standard'].includes(choice) || choice !== 'standard' && !executionReady) return
               const model = choice.startsWith('sol-') ? 'sol' : choice.startsWith('luna-') ? 'luna' : 'astra'
-              setExecutionMode(choice.endsWith('-fast') ? 'fast' : 'standard')
+              setExecutionMode('standard')
               setCheapModel(model === 'luna' ? 'luna' : 'sol')
               setProfile(model === 'astra' ? 'standard' : FAST_DRAFT_PROFILE)
               setDeliverable('detailed-mesh'); setBudgetTier('standard'); setAcceptedBudgetRevision(null)
-            }}><option value="standard">Slow / Quality · GPT-6 Astra</option><option value="astra-fast" disabled>Fast · GPT-6 Astra</option><option value="sol-standard" disabled={!executionReady}>Slow / Quality · GPT-6.1 Sol</option><option value="sol-fast" disabled>Fast · GPT-6.1 Sol</option><option value="luna-standard" disabled={!executionReady}>Slow / Quality · GPT-6 Luna</option><option value="luna-fast" disabled>Fast · GPT-6 Luna</option></select>
+            }}><option value="standard">ULTRA · GPT-6 Astra</option><option value="sol-standard" disabled={!executionReady}>ULTRA · GPT-6.1 Sol</option><option value="luna-standard" disabled={!executionReady}>ULTRA · GPT-6 Luna</option></select>
           </div>
             </div>
             <div className="studio-prompt-model" ref={setImageModelSlot} hidden={creationMode !== 'image'} />
@@ -822,7 +830,7 @@ export default function ShopPage() {
               <summary><ShopIcon kind="sliders" />Settings{photos.length > 0 && <span className="shop-reference-count">{photos.length}</span>}</summary>
               <div className="shop-settings-panel">
             {creationMode === 'model' && <details className="studio-file-help"><summary>Reference file formats</summary><small>GLB / OBJ / STL · up to 20 MB and 300,000 triangles · creates three image references. TXT / MD / CSV / JSON · adds the complete brief to your description within its 4,000-character limit. Other formats, including PDF, FBX, BLEND and ZIP, need conversion first. Files in the project archive under Settings are stored separately and are not generation inputs.</small></details>}
-          <p className="shop-model-guidance">{detailed ? 'Astra, Sol and Luna build editable models with Blender and support reference images. Fast uses the selected model’s faster API service within the same cost ceiling, leaving less budget for revisions. Completion time and quality vary.' : 'Procedural concepts contain simple shapes. Choose a detailed model for Blender geometry and reference images.'}</p>
+          <p className="shop-model-guidance">{detailed ? 'Astra, Sol and Luna build editable models with Blender and support reference images. ULTRA is one quality-focused request workflow with durable admission. Actual build time depends on the AI model, Blender, geometry and references.' : 'Procedural concepts contain simple shapes. Choose a detailed model for Blender geometry and reference images.'}</p>
           <div className="shop-internal-only" hidden>
             <small>Detailed models use the signed model/Blender job route. Procedural concepts use the separate blueprint route. Both preserve their own recovery identifiers.</small>
             <label htmlFor="studio-purpose">Purpose</label><select id="studio-purpose" value={purpose} disabled={busy} onChange={e => setPurpose(e.target.value as StudioInput['purpose'])}><option value="figurine">Figurine or chess piece</option><option value="game">Game asset</option><option value="terrain">Terrain or relief</option><option value="object">Custom object</option></select>
@@ -864,7 +872,7 @@ export default function ShopPage() {
           </> : null}
           <ImageGenerator key={user?.id ?? 'guest'} prompt={prompt} references={photos} preparingReferences={photoBusy} stage={imageStage} modelSlot={imageModelSlot} active={creationMode === 'image'} onBusyChange={setImageBusy} onSettled={() => void refresh()} />
 <div className="shop-generate-row">{creationMode === 'model' ? <>
-          <button className="native-shop-generate" aria-label={fundingBlocked ? accountQuote.checking ? 'Checking availability' : 'Check availability · generation funding · no charge' : busy ? 'Creating · checking model request' : undefined} type={fundingBlocked ? 'button' : 'submit'} disabled={fundingBlocked ? !accountQuote.canRefresh || busy || photoBusy || artifactBusy || checking : !canGenerate} onClick={fundingBlocked ? () => { if (accountQuote.canRefresh && !busy && !photoBusy && !artifactBusy && !checking) void refresh() } : undefined}><span className="shop-visually-hidden">{fundingBlocked ? accountQuote.checking ? 'Checking generation funding…' : 'Check generation funding · no charge' : busy ? 'Checking model request…' : detailed ? budgetTier === 'extended' && !tiersReady ? 'Review model budget availability' : `Generate ${fast ? MODEL_CATALOG[cheapModel].label : 'Astra'}/Blender model · ${selectedPoints} points` : fast ? `Generate ${MODEL_CATALOG[cheapModel].label} draft · ${MODEL_CATALOG[cheapModel].creditsPerGeneration} points or funded free allowance` : 'Generate GPT-6 Astra blueprint · 250 points'}</span><span aria-hidden="true">{fundingBlocked ? accountQuote.checking ? 'Checking…' : 'Check availability' : busy ? 'Creating…' : 'Generate'}</span><span aria-hidden="true"><ShopIcon kind="arrow" /></span></button><details className="shop-generation-help"><summary>Plans, free drafts and limits</summary><small>Free: up to 2 shared Sol/Luna models per rolling 24 hours when funded capacity is available. Paid Luna uses 15 points, Sol 50 and Astra 250. Fast uses OpenAI Fast processing within the same per-job cost ceiling; it can leave less budget for revisions. Completion time depends on the model and Blender work. Astra requires eligible membership and verified runtime activation. There is no free Astra fallback. Manufacturing and delivery are separate.</small></details>
+          <button className="native-shop-generate" aria-label={fundingBlocked ? accountQuote.checking ? 'Checking availability' : 'Check availability · generation funding · no charge' : busy ? 'Creating · checking model request' : undefined} type={fundingBlocked ? 'button' : 'submit'} disabled={fundingBlocked ? !accountQuote.canRefresh || busy || photoBusy || artifactBusy || checking : !canGenerate} onClick={fundingBlocked ? () => { if (accountQuote.canRefresh && !busy && !photoBusy && !artifactBusy && !checking) void refresh() } : undefined}><span className="shop-visually-hidden">{fundingBlocked ? accountQuote.checking ? 'Checking generation funding…' : 'Check generation funding · no charge' : busy ? 'Checking model request…' : detailed ? budgetTier === 'extended' && !tiersReady ? 'Review model budget availability' : `Generate ${fast ? MODEL_CATALOG[cheapModel].label : 'Astra'}/Blender model · ${selectedPoints} points` : fast ? `Generate ${MODEL_CATALOG[cheapModel].label} draft · ${MODEL_CATALOG[cheapModel].creditsPerGeneration} points or funded free allowance` : 'Generate GPT-6 Astra blueprint · 250 points'}</span><span aria-hidden="true">{fundingBlocked ? accountQuote.checking ? 'Checking…' : 'Check availability' : busy ? 'Creating…' : 'Generate'}</span><span aria-hidden="true"><ShopIcon kind="arrow" /></span></button><details className="shop-generation-help"><summary>Plans, free drafts and limits</summary><small>Free: up to 2 shared Sol/Luna models per rolling 24 hours when funded capacity is available. Paid Luna uses 15 points, Sol 50 and Astra 250. ULTRA is one request experience, not an unverified three-minute promise. Blender and provider work still vary. Completion time depends on the model and Blender work. Astra requires eligible membership and verified runtime activation. There is no free Astra fallback. Manufacturing and delivery are separate.</small></details>
 </> : null}</div>          {creationMode === 'model' && recovery?.state === 'pending' && blueprintRecoveryControls}
 
 

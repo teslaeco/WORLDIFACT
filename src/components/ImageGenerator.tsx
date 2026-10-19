@@ -108,7 +108,7 @@ export function ImageGenerator({ prompt, references = [], preparingReferences = 
       if (epoch === lifecycle.current) { setError(e instanceof Error ? e.message : 'Check your image library before another request.'); setChecked(false) }
     } finally { if (epoch === lifecycle.current) { submitting.current = false; setBusy(false) } }
   }
-  const modelPicker = <label className="studio-model-select">Image model<select value={model} disabled={busy} onChange={e => setModel(e.target.value as ImageModel)}><option value={IMAGE_MODELS[0]}>Fast · GPT Image 2.5 Flare</option><option value={IMAGE_MODELS[1]}>Slow / Quality · GPT Image 2.5 Sunburst</option></select></label>
+  const modelPicker = <label className="studio-model-select">Image model<select value={model} disabled={busy} onChange={e => setModel(e.target.value as ImageModel)}><option value={IMAGE_MODELS[0]}>ULTRA · GPT Image 2.5 Flare</option><option value={IMAGE_MODELS[1]}>ULTRA · GPT Image 2.5 Sunburst</option></select></label>
   const display = <div className="image-generation-stage">
     {!owner || loading ? <CreationProgress label="Sign in to create" /> : <>
     {busy || selected?.state === 'processing' ? <CreationProgress active label="Creating your image" /> : preview ? <>

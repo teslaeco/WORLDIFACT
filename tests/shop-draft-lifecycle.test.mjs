@@ -80,7 +80,7 @@ async function harness({ ready = false, state = 'succeeded', failureCode, submis
   if (blueprintRecovery) storeData.set('worldifact:blueprint-recovery:v1', JSON.stringify(blueprintRecovery))
   const storage = { getItem: k => storeData.get(k) ?? null, setItem: (k,v) => { storeData.set(k,v) }, removeItem: k => { storeData.delete(k) } }
   const calls = [], blob = artifactMalformed ? new Blob(['not a GLB']) : modelBlob(), archive = new Map(withArchivedModel ? [[oldId, { id: oldId, prompt: selected.prompt, byteLength: blob.size, savedAt: selected.startedAt, sha256: 'original', review: 'UNREVIEWED' }]] : [])
-  const status = { ...(executionReady ? { studioExecutionRevision: 'studio-execution-v1', studioExecutionModels: ['astra','sol','luna'], studioExecutionModes: ['standard','fast'] } : {}), newJobPolicy, pricingRevision: STUDIO_PRICING_REVISION, tiersReady: pricingReady, detailedReady, ready, fastReady: true, fastBudgetReady: false, photoReady: true, oracle: 'CONNECTOR_READY', publicPilot: true,
+  const status = { ...(detailedReady ? { studioAdmissionRevision: 'oracle-durable-admission-v1', studioStandardAdmissionRevision: 'oracle-durable-standard-admission-v1' } : {}), ...(executionReady ? { studioExecutionRevision: 'studio-execution-v1', studioExecutionModels: ['astra','sol','luna'], studioExecutionModes: ['standard','fast'] } : {}), newJobPolicy, pricingRevision: STUDIO_PRICING_REVISION, tiersReady: pricingReady, detailedReady, ready, fastReady: true, fastBudgetReady: false, photoReady: true, oracle: 'CONNECTOR_READY', publicPilot: true,
     reason: ready ? 'READY' : 'DISABLED_OR_EXPIRED', allowance: { used: 6, limit: ready ? 7 : 0, remaining: ready ? 1 : 0, enabled: ready, expiresAt: null }, promptMaxLength: 4000, detailedReferenceLimit: 4 }
   const poolStatus = { commitments: [], accountContract: 'approved-test-account-v1', available: true, approvalId: 'api-tests-20261006-044444-usd4', expiresAt: '2026-10-06T12:00:00.000Z', totalCents: 400, committedCents: 0, remainingCents: 400, attempts: { 'detailed-astra': 0, 'blueprint-sol': 0, 'blueprint-luna': 0 }, noRecycling: true }
   const fetcher = async (url, init = {}) => {
@@ -499,6 +499,20 @@ test('private character brief fills an empty Shop draft without a generation, an
   } finally { recovered.close() }
 })
 
+
+test('ULTRA refuses a new paid model before preparation if durable Oracle admission is missing', async () => {
+  const h = await harness({ ready: true, detailedReady: true, withExistingJob: false,
+    studioStatusLookup: value => Response.json({ ...value, studioStandardAdmissionRevision: undefined }) })
+  try {
+    h.byId('studio-prompt').props.onChange({ target: { value: 'A detailed sandstone character with hoodie, cap and textured cargo trousers' } })
+    await h.settle()
+    assert.equal(h.button('Generate Astra/Blender model').props.disabled, true)
+    assert.match(text(h.all()), /ULTRA is waiting for durable Oracle admission/)
+    await h.form().props.onSubmit({ preventDefault() {} })
+    await h.settle()
+    assert.equal(h.calls.filter(call => call.method === 'POST' && /\/api\/studio\/(?:jobs|prepare)/.test(call.path)).length, 0)
+  } finally { h.close() }
+})
 
 test('Shop retains 3,500 characters and four views when the detailed worker is unavailable without a paid POST', async () => {
   const h = await harness({ ready: true, withExistingJob: false })
@@ -2072,10 +2086,10 @@ for (const selectedModel of ['sol', 'luna']) test(`${selectedModel} result canno
   } finally { h.close() }
 })
 
-for (const model of ['sol', 'luna']) for (const mode of ['standard', 'fast']) test(`${model} ${mode} sends one detailed Blender job with references and immutable recovery terms`, async () => {
+for (const model of ['sol', 'luna']) test(`${model} ULTRA sends one detailed Blender job with references and immutable recovery terms`, async () => {
   const h = await harness({ ready: true, detailedReady: true, withExistingJob: false })
   try {
-    h.byId('studio-mode').props.onChange({ target: { value: model + '-' + mode } }); await h.settle()
+    h.byId('studio-mode').props.onChange({ target: { value: model + '-standard' } }); await h.settle()
     h.byId('studio-prompt').props.onChange({ target: { value: 'A detailed blue chess rook' } })
     h.byId('studio-photos').props.onChange({ target: { files: [{ name: 'front.jpg', type: 'image/jpeg', size: 1024 }], value: 'reference' } }); await h.settle()
     assert.equal(h.byId('studio-deliverable').props.value, 'detailed-mesh')
@@ -2086,7 +2100,7 @@ for (const model of ['sol', 'luna']) for (const mode of ['standard', 'fast']) te
     await h.form().props.onSubmit({ preventDefault() {} }); await first; await h.settle()
     const posts = h.calls.filter(c => c.path === '/api/studio/jobs' && c.method === 'POST')
     assert.equal(posts.length, 1); assert.equal(h.calls.filter(c => c.path === '/api/blueprint').length, 0)
-    const input = JSON.parse(posts[0].body), execution = { revision: 'studio-execution-v1', model, mode }
+    const input = JSON.parse(posts[0].body), execution = { revision: 'studio-execution-v1', model, mode: 'standard' }
     assert.deepEqual(input.studioExecution, execution)
     assert.equal(input.photos.length, 1); assert.equal(input.photos[0].view, 'front')
     assert.equal(input.generationProfile, undefined); assert.equal(input.budgetTier, undefined)
