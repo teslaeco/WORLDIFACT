@@ -10,7 +10,7 @@ export interface AgentEnv extends PlatformEnv, BudgetEnv {
   ENABLE_PAID_GENERATION?: string
 }
 const MODEL = 'gpt-6-astra'
-const MAX_OUT = 2600, MAX_IN = 8000, MAX_BODY = 8_250_000
+const MAX_OUT = 2600, MAX_IN = 8000, MAX_BODY = 8_600_000 // 6 MiB image references plus base64 and JSON overhead
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i
 const reply = (data: unknown, status = 200) => Response.json(data, { status,
   headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } })
