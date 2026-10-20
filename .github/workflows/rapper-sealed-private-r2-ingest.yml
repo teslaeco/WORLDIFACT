@@ -1,0 +1,89 @@
+name: WORLDIFACT Rapper sealed four-view private R2 ingest — NO GPU
+on:
+  pull_request:
+    paths:
+      - 'tools/native_multiview/receive_sealed_owner_sources.py'
+      - 'tests/test_rapper_sealed_r2_receiver.py'
+      - '.github/workflows/rapper-sealed-private-r2-ingest.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'ops/private-relay/WORLDIFACT_RAPPER_PRIVATE_R2_SEALED_TRANSFER_20261020.zip'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-rapper-fourview-sealed-r2-transfer-one
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 cryptography==50.0.2
+      - run: python -m unittest discover -s tests -p test_rapper_sealed_r2_receiver.py -v
+      - run: python -m py_compile tools/native_multiview/receive_sealed_owner_sources.py tools/native_multiview/readiness_aiqa_readonly.py
+      - run: git diff --check
+  ingest:
+    needs: offline
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - name: Verify EXACT one encrypted file release before any private R2 secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          target=ops/private-relay/WORLDIFACT_RAPPER_PRIVATE_R2_SEALED_TRANSFER_20261020.zip
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git diff --name-only HEAD^ HEAD)" = "$target"
+          test -f "$target"
+          echo '2e7240cf785aab2ffd8bc81d31fcc01d3e145036c038351a3c630266f9e3f5df  ops/private-relay/WORLDIFACT_RAPPER_PRIVATE_R2_SEALED_TRANSFER_20261020.zip' | sha256sum --check --status
+          python3 - <<'PY'
+          import datetime,os
+          from pathlib import Path
+          p=Path('ops/private-relay/WORLDIFACT_RAPPER_PRIVATE_R2_SEALED_TRANSFER_20261020.zip')
+          assert 5_200_000<=p.stat().st_size<=5_300_000,'SEALED_SIZE_UNEXPECTED'
+          assert datetime.datetime.now(datetime.timezone.utc)<datetime.datetime(2026,10,28,tzinfo=datetime.timezone.utc),'UPLOADER_RELEASE_EXPIRED'
+          print('EXACT_ENCRYPTED_PRIVATE_TRANSFER_APPROVED_NO_SECRET_ACCESS')
+          PY
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 cryptography==50.0.2
+      - name: Decrypt ONLY inside ephemeral runner and verify two exact owner sources in R2
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -B tools/native_multiview/receive_sealed_owner_sources.py
+      - name: Recheck REAL Runpod GPU catalogue and exact AI-QA Rapper source without provisioning
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          NATIVE_H100_APPROVED_IMAGE: ${{ vars.NATIVE_H100_APPROVED_IMAGE }}
+          NATIVE_H100_CHECKPOINT_SHA256: ${{ vars.NATIVE_H100_CHECKPOINT_SHA256 }}
+          NATIVE_H100_LICENSES_APPROVED: ${{ vars.NATIVE_H100_LICENSES_APPROVED }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -B tools/native_multiview/readiness_aiqa_readonly.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rapper-r2-aiqa-readiness-${{ github.run_id }}
+          path: native-rapper-aiqa-readiness.json
+          retention-days: 7
+          if-no-files-found: ignore
