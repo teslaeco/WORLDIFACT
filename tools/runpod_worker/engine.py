@@ -568,7 +568,7 @@ def _stop_process(process):
 
 def blender(source,out,seconds,preserve=None,profile=None,print_profile=None):
     experimental=profile=='h100_print'
-    if profile is not None and (profile not in ('robot','halloween','h100_print') or preserve is None):
+    if profile is not None and (profile not in ('robot','halloween','generic','h100_print') or preserve is None):
         raise Rejected('INVALID_OWNER_EXPORT_PROFILE')
     if experimental:print_profile=validate_print_profile(print_profile)
     elif print_profile is not None:raise Rejected('UNEXPECTED_PRINT_PROFILE')
