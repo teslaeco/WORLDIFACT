@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "operation": "OWNER_ASTRA_PLAN_ONCE",
+  "operationId": "63a1e498-32dc-42c3-8561-2a80c94d29d9",
+  "sourceSha256": "80571d593471f06e52635f544b280c2a63e9c490213c2473050fa89742e15e42",
+  "sourceMode": "TEXT_ONLY_NO_IMAGE_CLAIM",
+  "maxModeledAstraUsd": 0.5,
+  "maxGpuCreation": 0,
+  "allowRetries": false,
+  "approvedByOwner": true
+}
