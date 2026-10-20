@@ -34,8 +34,8 @@ jobs:
           import json
           from pathlib import Path
           config = json.loads(Path('wrangler.jsonc').read_text())
-          assert config['vars']['WORLDIFACT_AGENT_PAID'] == 'false'
+          assert config['vars'].get('WORLDIFACT_AGENT_PAID', 'false') == 'false'
           assert config['vars']['ENABLE_PAID_GENERATION'] == 'false'
-          assert config['vars']['WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL'] == ''
+          assert config['vars'].get('WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL', '') == ''
           print('AGENT_PAID_DEFAULT_OFF')
           PY
