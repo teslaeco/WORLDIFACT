@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(ROOT/'tools'/'runpod_worker'))
 from tools.runpod_worker.storage import S3Store
 
 MARKER=ROOT/"ops"/"OWNER_ASTRA_RAPPER_PAID_ONCE_20261020.json"
