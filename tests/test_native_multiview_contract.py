@@ -22,7 +22,7 @@ def png(role,mask=False):
         img=Image.new("L",(320,320),0)
         ImageDraw.Draw(img).ellipse((50,20,275,300),fill=255)
     else:
-        img=Image.new("RGB",(320,320),(50+len(role)*8,60+len(role),100+len(role)*5))
+        img=Image.new("RGB",(320,320),(50+sum(map(ord,role))%155,60+sum(map(ord,role))%90,100+sum(map(ord,role))%135))
     img.save(io_obj,format="PNG")
     return io_obj.getvalue()
 
