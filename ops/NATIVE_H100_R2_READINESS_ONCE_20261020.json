@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "operation": "READ_ONLY_NATIVE_H100_R2",
+  "sourceSha256": "80571d593471f06e52635f544b280c2a63e9c490213c2473050fa89742e15e42",
+  "maskSha256": "c3c9817bff7785d3153cfc337e6c4187ab13790c03443b5ae7445d80a75a3187",
+  "maxModeledUsd": 6,
+  "gpuWrites": 0,
+  "r2Writes": 0,
+  "productionDeployWrites": 0
+}
