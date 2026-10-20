@@ -73,7 +73,7 @@ class NativeTests(unittest.TestCase):
                     "make":"NOT_VALIDATED_NOT_PRINT_READY","pbr":"NOT_GENERATED"}
         with patch.dict(os.environ,{"WORLDIFACT_NATIVE_H100_ENABLE":"OWNER_EXPLICIT_ENABLE",
                                     "WORLDIFACT_GPU_LICENSES_APPROVED":"true"}),\
-             patch.object(m,"verified_blob",side_effect=[b"source",b"masks"]),\
+             patch.object(m,"verified_blob",side_effect=[b"source",b"masks",b"source",b"masks"]),\
              patch.object(m,"prepare_archive",return_value=Source()),\
              patch.object(m,"prepare_mask_bundle",return_value=("mask-a","mask-b","mask-c","mask-d")),\
              patch.object(m,"create_geometry_candidate",side_effect=exporter):
