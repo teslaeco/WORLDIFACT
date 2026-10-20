@@ -36,6 +36,8 @@ class MultiViewContractTests(unittest.TestCase):
         self.assertEqual(x["geometry_resolution"],"2k")
         self.assertEqual(x["target_formats"],["glb","obj","fbx","3mf"])
         self.assertTrue(x["enable_pbr"])
+        self.assertEqual(x["texture_image_urls"],x["image_urls"])
+        self.assertFalse(x["should_remesh"])
         self.assertFalse(x["image_enhancement"])
         self.assertTrue(all(url.startswith("data:image/png;base64,") for url in x["image_urls"]))
         self.assertNotIn("https://",str(x))
