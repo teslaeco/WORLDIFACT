@@ -1,0 +1,138 @@
+name: Existing generator execution audit — no provider spend
+on:
+  pull_request:
+    paths: ['.github/workflows/existing-generator-audit.yml']
+permissions:
+  contents: read
+  pull-requests: read
+  actions: read
+concurrency:
+  group: existing-generator-audit-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  inspect-and-test:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Inventory ALL pull requests and existing GPU execution receipts (GET only)
+        env:
+          AUDIT_GITHUB_TOKEN: ${{ github.token }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit-artifacts
+          python - <<'PY'
+          import json, os, pathlib, re, urllib.request
+          root = 'https://api.github.com/repos/teslaeco/WORLDIFACT/'
+          headers = {'Authorization': 'Bearer ' + os.environ['AUDIT_GITHUB_TOKEN'],
+                     'Accept': 'application/vnd.github+json', 'User-Agent': 'WORLDIFACT-readonly-audit'}
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  raise RuntimeError('API_REDIRECT_REFUSED')
+          opener = urllib.request.build_opener(NoRedirect())
+          def get(path):
+              if path.startswith('/') or '..' in path or '://' in path:
+                  raise ValueError('INVALID_LOCAL_API_PATH')
+              with opener.open(urllib.request.Request(root + path, headers=headers, method='GET'), timeout=30) as response:
+                  raw = response.read(16 * 1024 * 1024 + 1)
+                  if len(raw) > 16 * 1024 * 1024:
+                      raise ValueError('API_RESULT_TOO_LARGE')
+                  return json.loads(raw)
+          prs = []
+          for page in range(1, 21):
+              rows = get(f'pulls?state=all&sort=created&direction=asc&per_page=100&page={page}')
+              if not isinstance(rows, list):
+                  raise ValueError('PR_RESPONSE_NOT_LIST')
+              prs.extend({k: row.get(k) for k in ('number','title','state','draft','merged_at','html_url','merge_commit_sha')} |
+                         {'head': row['head']['sha'], 'branch': row['head']['ref']} for row in rows)
+              if len(rows) < 100:
+                  break
+          else:
+              raise ValueError('PR_PAGINATION_NOT_COMPLETE')
+          relevant = re.compile(r'runpod|h100|a100|trellis|native|general3d|generic|admission|durable|queue|pbr|checkpoint|gpu', re.I)
+          summary = {'total': len(prs), 'open': sum(p['state'] == 'open' for p in prs),
+                     'merged': sum(p['merged_at'] is not None for p in prs),
+                     'closedUnmerged': sum(p['state'] == 'closed' and p['merged_at'] is None for p in prs),
+                     'paginationComplete': True}
+          print('ALL_PR_SUMMARY ' + json.dumps(summary, sort_keys=True))
+          for p in prs:
+              if relevant.search(p['title']):
+                  print('PR_EXECUTION ' + json.dumps(p, ensure_ascii=True, sort_keys=True))
+          out = pathlib.Path('audit-artifacts')
+          (out / 'all-pull-requests.json').write_text(json.dumps({'summary': summary, 'pullRequests': prs}, indent=2))
+          wf_paths = ['general3d-private-image.yml','general3d-h100-once.yml','rapper-sealed-private-r2-ingest.yml']
+          runs = []
+          for workflow in wf_paths:
+              result = get('actions/workflows/' + workflow + '/runs?per_page=30')
+              for run in result.get('workflow_runs', []):
+                  if run.get('event') == 'pull_request':
+                      continue
+                  record = {k: run.get(k) for k in ('id','name','event','head_sha','head_branch','status','conclusion','html_url','created_at')}
+                  record['workflow'] = workflow
+                  jobs = get(f"actions/runs/{run['id']}/jobs?per_page=100")
+                  record['jobs'] = [{k: j.get(k) for k in ('id','name','status','conclusion')} for j in jobs.get('jobs', [])]
+                  artifacts = get(f"actions/runs/{run['id']}/artifacts?per_page=100")
+                  record['artifacts'] = [{k: a.get(k) for k in ('id','name','expired','size_in_bytes')} for a in artifacts.get('artifacts', [])]
+                  runs.append(record)
+                  print('EXISTING_EXECUTION ' + json.dumps(record, sort_keys=True))
+          for run_id in [38964818698,39448497927,39476453106]:
+              run = get(f'actions/runs/{run_id}')
+              print('HISTORICAL_RUN ' + json.dumps({k: run.get(k) for k in ('id','name','path','head_sha','status','conclusion','html_url')}, sort_keys=True))
+          (out / 'existing-execution-runs.json').write_text(json.dumps(runs, indent=2))
+          candidates = sorted(str(p) for p in pathlib.Path('tests').glob('*.py') if relevant.search(p.name))
+          print('EXISTING_TEST_FILES ' + json.dumps(candidates))
+          (out / 'existing-test-files.json').write_text(json.dumps(candidates, indent=2))
+          for directory in ['tools/general3d','tools/native_multiview','tools/oracle_admission','tools/runpod_runtime']:
+              print('EXISTING_SOURCE_FILES ' + json.dumps({'directory':directory,'files':sorted(str(p) for p in pathlib.Path(directory).glob('*') if p.is_file())}))
+          PY
+      - name: Install only existing CPU test dependencies
+        run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 cryptography==50.0.2 Pillow==12.3.0
+      - name: Execute existing CPU contracts and real SQLite queue tests (no provider credentials)
+        env:
+          AWS_EC2_METADATA_DISABLED: 'true'
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python - <<'PY'
+          import json, pathlib, subprocess, sys
+          patterns = ['test_general3d_split.py','test_general3d_worker_contract.py','test_general3d_runpod_once.py',
+                      'test_rapper_sealed_r2_receiver.py','test_native_h100_live_readiness.py']
+          queue_tests = sorted(p.name for p in pathlib.Path('tests').glob('test_*.py')
+                               if any(term in p.name for term in ('durable_inbox','durable_admission','oracle_admission')))
+          patterns += [name for name in queue_tests if name not in patterns]
+          results = []
+          for pattern in patterns:
+              files = list(pathlib.Path('tests').glob(pattern))
+              if not files:
+                  results.append({'pattern':pattern,'status':'MISSING_TEST'}); continue
+              run = subprocess.run([sys.executable,'-m','unittest','discover','-s','tests','-p',pattern,'-v'],
+                                   stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=180)
+              pathlib.Path('audit-artifacts', pattern + '.log').write_text(run.stdout)
+              print('EXISTING_TEST_RESULT ' + json.dumps({'pattern':pattern,'exitCode':run.returncode}))
+              print(run.stdout[-12000:])
+              results.append({'pattern':pattern,'status':'PASS' if run.returncode == 0 else 'FAIL','exitCode':run.returncode})
+          pathlib.Path('audit-artifacts/existing-tests.json').write_text(json.dumps(results, indent=2))
+          print('EXISTING_QUEUE_TESTS ' + json.dumps(queue_tests))
+          sys.exit(0 if queue_tests and all(r['status']=='PASS' for r in results) else 1)
+          PY
+      - name: Preserve public source snapshot for local reproduction
+        if: always()
+        run: |
+          git rev-parse HEAD > audit-artifacts/source-commit.txt
+          git archive --format=tar.gz --output=audit-artifacts/source-public-code.tar.gz HEAD tools tests server scripts src .github config package.json wrangler.jsonc
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: existing-generator-audit-${{ github.run_id }}
+          path: audit-artifacts/
+          retention-days: 7
+          if-no-files-found: error
