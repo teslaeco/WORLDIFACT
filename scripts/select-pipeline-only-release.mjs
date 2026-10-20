@@ -1215,7 +1215,33 @@ export const RAPPER_V6_UI_RELEASE_REVIEWED_PATHS = Object.freeze([
  'tests/rapper-v6-release.test.mjs',
 ].sort())
 
+
+export const RAPPER_V6_ASSET_RELEASE_BASE = '16725e9f321c6b8b8f9fa82212262d682815a856'
+export const RAPPER_V6_ASSET_RELEASE_MARKER_PATH = 'ops/RAPPER_V6_ASSET_INTEGRITY_RELEASE_20261020.json'
+export const RAPPER_V6_ASSET_RELEASE_MARKER_CONTENT = JSON.stringify({
+  release:'rapper-v6-detached-assets-offline-integrity-20261020',
+  baseCommit:RAPPER_V6_ASSET_RELEASE_BASE,
+  preserveBilling:true,
+  preserveRemoteVars:true,
+  preserveSecrets:true,
+  aiShopUi:true,
+  providerCalls:0,
+  gpuProvisioning:false,
+  publicModelAssetUploaded:false,
+},null,2)+'\n'
+export const RAPPER_V6_ASSET_RELEASE_PATHS = Object.freeze([
+ 'docs/CODEX_RAPPER_V6_DETACHED_ASSET_EXECUTION_20261020.md',
+ 'ops/RAPPER_V6_ASSET_INTEGRITY_RELEASE_20261020.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'src/pages/RapperV6ExperimentPage.tsx',
+ 'tests/rapper-v6-asset-integrity-release.test.mjs',
+ 'tests/rapper-v6-local-integrity.test.mjs',
+ 'tests/test_rapper_v6_local_delivery.py',
+ 'tools/rapper_v6/verify_local_delivery.py',
+].sort())
+
 const scopes = [
+  { base:RAPPER_V6_ASSET_RELEASE_BASE, marker:RAPPER_V6_ASSET_RELEASE_MARKER_PATH, content:RAPPER_V6_ASSET_RELEASE_MARKER_CONTENT, paths:RAPPER_V6_ASSET_RELEASE_PATHS, preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base: RAPPER_V6_UI_RELEASE_BASE, marker: RAPPER_V6_UI_RELEASE_MARKER_PATH, content: RAPPER_V6_UI_RELEASE_MARKER_CONTENT, paths: RAPPER_V6_UI_RELEASE_REVIEWED_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
   { base: STANDARD_ADMISSION_SUCCESSOR_BASE, marker: STANDARD_ADMISSION_SUCCESSOR_MARKER, content: STANDARD_ADMISSION_SUCCESSOR_CONTENT, paths: STANDARD_ADMISSION_SUCCESSOR_PATHS, preserveRemoteVars: true, paidPointsAdmission: true, singleParent: true },
   { base: SHOP_CLEAN_REFRESH_BASE, marker: SHOP_CLEAN_REFRESH_MARKER, content: SHOP_CLEAN_REFRESH_CONTENT, paths: SHOP_CLEAN_REFRESH_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
