@@ -1,0 +1,22 @@
+name: FAST adaptive mesh detail — offline regression
+on:
+  pull_request:
+    paths:
+      - 'tools/fast_quality_v2/**'
+      - 'tests/test_fast_mesh_quality_policy.py'
+      - '.github/workflows/fast-mesh-quality-ci.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m py_compile tools/fast_quality_v2/prepare.py tools/fast_preview/fast_preview.py tools/fast_preview/apply.py
+      - run: python -m unittest discover -s tests -p test_fast_mesh_quality_policy.py -v
+      - run: python tools/fast_quality_v2/prepare.py /tmp/worldifact-fast-quality-v2
+      - run: git diff --check
