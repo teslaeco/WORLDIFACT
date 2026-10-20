@@ -1326,7 +1326,35 @@ export const GENERAL3D_STAGE_PATHS = Object.freeze([
  'tools/general3d/stage_rapper_oracle_to_r2.py',
 ].sort())
 
+
+export const GENERAL3D_R2_REUSE_BASE = 'd383e206de92af085acdad178cd78f7f9f2f04d5'
+export const GENERAL3D_R2_REUSE_MARKER_PATH = 'ops/GENERAL3D_R2_REUSE_ONCE_20261020.json'
+export const GENERAL3D_R2_REUSE_MARKER_CONTENT = JSON.stringify({
+  release:'worldifact-rapper-r2-owner-source-existing-reuse-v1',
+  baseCommit:GENERAL3D_R2_REUSE_BASE,
+  preserveBilling:true,
+  preserveRemoteVars:true,
+  preserveSecrets:true,
+  aiShopUi:true,
+  providerGpuCalls:0,
+  newR2SourcesAllowed:0,
+  sourceCopyOnlyIfFullShaMatches:true,
+  publicOriginalsUploaded:false,
+},null,2)+'\n'
+export const GENERAL3D_R2_REUSE_PATHS = Object.freeze([
+ '.github/workflows/general3d-rapper-private-r2-recovery-once.yml',
+ 'ops/GENERAL3D_R2_REUSE_ONCE_20261020.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'tests/general3d-r2-recover.test.mjs',
+ 'tests/general3d-r2-reuse-release.test.mjs',
+ 'tests/test_general3d_recover_existing_r2.py',
+ 'tools/general3d/recover_rapper_existing_r2_once.py',
+].sort())
+
 const scopes = [
+  {base:GENERAL3D_R2_REUSE_BASE, marker:GENERAL3D_R2_REUSE_MARKER_PATH,
+   content:GENERAL3D_R2_REUSE_MARKER_CONTENT, paths:GENERAL3D_R2_REUSE_PATHS,
+   preserveRemoteVars:true, aiShopUi:true, singleParent:true},
   { base:GENERAL3D_STAGE_BASE, marker:GENERAL3D_STAGE_MARKER_PATH,
     content:GENERAL3D_STAGE_MARKER_CONTENT, paths:GENERAL3D_STAGE_PATHS,
     preserveRemoteVars:true, aiShopUi:true, singleParent:true },
