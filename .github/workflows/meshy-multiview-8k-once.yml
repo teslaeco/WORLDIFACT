@@ -1,33 +1,17 @@
-name: WORLDIFACT Meshy 7.1 four-view 8K - one paid task
+name: ARCHIVED Meshy research — NO external paid provider calls
 on:
   pull_request:
     paths:
       - '.github/workflows/meshy-multiview-8k-once.yml'
-      - 'tools/general3d/*multiview*.py'
+      - 'tools/general3d/meshy_multiview_*.py'
+      - 'tools/general3d/multiview_provider_contract.py'
       - 'tests/test_meshy_multiview_once.py'
-  workflow_dispatch:
-    inputs:
-      confirmation:
-        description: 'ONE-MESHY-7.1-4VIEW-8K-MAX40CREDITS'
-        required: true
-        type: string
-      archive_key:
-        description: 'Private R2 archive key'
-        required: true
-        type: string
-      archive_sha256:
-        description: 'Full private archive SHA256'
-        required: true
-        type: string
 permissions:
   contents: read
-concurrency:
-  group: worldifact-meshy71-one-paid-creation
-  cancel-in-progress: false
 jobs:
-  review:
+  offline-only:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: {persist-credentials: false}
@@ -36,38 +20,14 @@ jobs:
       - run: python -m pip install --disable-pip-version-check --no-input Pillow==12.3.0
       - run: python -m unittest discover -s tests -p test_multiview_provider_contract.py -v
       - run: python -m unittest discover -s tests -p test_meshy_multiview_once.py -v
-      - run: python -m py_compile tools/general3d/*multiview*.py
-  live:
-    needs: review
-    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'ONE-MESHY-7.1-4VIEW-8K-MAX40CREDITS'
-    environment: Production
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with: {persist-credentials: false}
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
-        with: {python-version: '3.12'}
-      - name: Pin reviewed runner before protected credentials
-        env:
-          APPROVED_SHA: dd0dc496dedb09675edf32acfb314889834106e0
+      - name: Ensure external provider dispatch remains unavailable
         run: |
-          set -euo pipefail
-          test -n "$APPROVED_SHA"
-          test "$(git hash-object tools/general3d/meshy_multiview_once.py)" = "$APPROVED_SHA"
-      - run: python -m pip install --disable-pip-version-check --no-input Pillow==12.3.0 boto3==1.43.66
-      - name: One paid API POST max 40 credits and private R2 receipts
-        env:
-          MESHY_CONFIRMATION: ${{ inputs.confirmation }}
-          MESHY_ARCHIVE_KEY: ${{ inputs.archive_key }}
-          MESHY_ARCHIVE_SHA256: ${{ inputs.archive_sha256 }}
-          MESHY_MAX_CREDITS: '40'
-          MESHY_API_KEY: ${{ secrets.MESHY_API_KEY }}
-          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
-          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
-          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
-          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
-          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
-          AWS_EC2_METADATA_DISABLED: 'true'
-          PYTHONDONTWRITEBYTECODE: '1'
-        run: python -B tools/general3d/meshy_multiview_once.py
+          python - <<'PY'
+          from pathlib import Path
+          source = Path('.github/workflows/meshy-multiview-8k-once.yml').read_text()
+          import re
+          assert re.search(r'(?m)^  workflow_dispatch:', source) is None
+          assert re.search(r'(?m)^\s+MESHY_API_KEY:', source) is None
+          assert re.search(r'(?m)^\s+run:\s*python -B tools/general3d/meshy_multiview_once.py', source) is None
+          print('EXTERNAL_MESHY_PROVIDER_DISPATCH_DISABLED')
+          PY
