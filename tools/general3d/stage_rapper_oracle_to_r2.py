@@ -5,8 +5,11 @@ Exactly one source path, one R2 create-only key and full-byte SHA readback.
 If existing or ambiguous PUT, NEVER repeat a cloud write blindly.
 """
 from __future__ import annotations
-import base64,hashlib,io,ipaddress,json,os,re,subprocess,tempfile,zipfile
+import base64,hashlib,io,ipaddress,json,os,re,subprocess,sys,tempfile,zipfile
 from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(ROOT/"tools"/"runpod_worker"))
 
 SHA="fb2a19cb749c21146af658746177fa9a893ea074ab978f5beb74b072fe4e4f52"
 BYTES=7956749
@@ -102,11 +105,11 @@ def read_exact_oracle(env):
   return response.stdout
 
 def remote_object(client):
- from botocore.exceptions import ClientError
  try:return client.head_object(Bucket=BUCKET,Key=KEY)
- except ClientError as error:
-  status=error.response.get("ResponseMetadata",{}).get("HTTPStatusCode")
-  code=error.response.get("Error",{}).get("Code")
+ except Exception as error:
+  value=getattr(error,"response",None)
+  status=value.get("ResponseMetadata",{}).get("HTTPStatusCode") if type(value) is dict else None
+  code=value.get("Error",{}).get("Code") if type(value) is dict else None
   if status==404 and code in ("404","NotFound","NoSuchKey"):return None
   raise Blocked("R2_EXACT_OBJECT_HEAD_UNKNOWN") from None
 
