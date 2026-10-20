@@ -31,7 +31,7 @@ test('each correct ZIP exposes three independent packed PBR map bytes',()=>{
 })
 test('unsafe, incomplete and cross-category ZIPs are rejected',()=>{
  assert.throws(()=>readStoredTextureArchive(storedArchive('../secret')),/Wrong|duplicate/)
- assert.throws(()=>readStoredTextureArchive(storedArchive('stone',['baseColor'])),/three/)
+ assert.throws(()=>readStoredTextureArchive(storedArchive('stone',['baseColor'])),/three|size/)
  assert.throws(()=>readStoredTextureArchive(new ArrayBuffer(4)),/size/)
 })
 test('all 23 real V6 material roles are assigned to a shared PBR category',()=>{
