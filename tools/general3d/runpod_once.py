@@ -99,10 +99,10 @@ def inventory_and_price(api):
     for row in catalogue['gpus']:
         if not isinstance(row,dict):continue
         price=row.get('price',{}).get('serverless') if isinstance(row.get('price'),dict) else None
-        if row.get('pool')==POOL and row.get('memory')==80 and
-           re.search(r'\bH100\b',str(row.get('name','')),re.I) and
-           type(price) in (int,float) and math.isfinite(price) and 0<price<=6 and
-           row.get('availability') in ('HIGH','MEDIUM','LOW'):
+        if (row.get('pool')==POOL and row.get('memory')==80 and
+            re.search(r'\bH100\b',str(row.get('name','')),re.I) and
+            type(price) in (int,float) and math.isfinite(price) and 0<price<=6 and
+            row.get('availability') in ('HIGH','MEDIUM','LOW')):
             eligible.append({'pool':POOL,'rateUsdPerHour':float(price),
                              'rateMicroUsdPerSecond':math.ceil(price*1e6/3600)})
     need(eligible,'NO_BOUNDED_H100_80GB_POOL')
