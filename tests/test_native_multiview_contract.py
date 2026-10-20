@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]/"tools"/"native_multiview"))
 from source_contract import VIEWS, MODEL, Refused,prepare_archive,prepare_mask_bundle,digest
 from native_h100_mapanything import convert_predictions,require_checkpoint
+from segment_foreground_draft import candidate_masks
 
 
 def png(role,mask=False):
@@ -22,7 +23,8 @@ def png(role,mask=False):
         img=Image.new("L",(320,320),0)
         ImageDraw.Draw(img).ellipse((50,20,275,300),fill=255)
     else:
-        img=Image.new("RGB",(320,320),(50+sum(map(ord,role))%155,60+sum(map(ord,role))%90,100+sum(map(ord,role))%135))
+        img=Image.new("RGB",(320,320),(178,175,175))
+        ImageDraw.Draw(img).ellipse((65,22,260,298), fill=(50+sum(map(ord,role))%155,60+sum(map(ord,role))%90,100+sum(map(ord,role))%135))
     img.save(io_obj,format="PNG")
     return io_obj.getvalue()
 
@@ -69,6 +71,18 @@ class NativeMultiViewTests(unittest.TestCase):
         self.assertEqual([x.view for x in masks],list(VIEWS))
         self.assertFalse(prepared.print_ready)
         self.assertFalse(prepared.texture_8k_ready)
+
+    def test_auto_segmentation_remains_unreviewed_and_not_gpu_admitted(self):
+        prepared=prepare_archive(self.source,expected_sha256=digest(self.source))
+        draft=candidate_masks(prepared)
+        with zipfile.ZipFile(io.BytesIO(draft)) as z:
+            metadata=json.loads(z.read("manifest.json"))
+        self.assertEqual(metadata["status"],"AUTOMATED_MASK_DRAFT_REQUIRES_QA")
+        self.assertFalse(metadata["reviewedForeground"])
+        self.assertEqual(metadata["sourceSha256"],digest(self.source))
+        self.assertEqual(len(metadata["masks"]),4)
+        with self.assertRaisesRegex(Refused,"MASKS_NOT_BOUND"):
+            prepare_mask_bundle(prepared,draft)
 
     def test_source_hash_mismatch(self):
         with self.assertRaisesRegex(Refused,"SOURCE_HASH_MISMATCH"):
