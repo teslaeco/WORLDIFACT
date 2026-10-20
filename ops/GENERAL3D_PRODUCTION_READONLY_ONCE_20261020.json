@@ -1,0 +1,11 @@
+{
+  "release": "worldifact-general3d-owner-source-runpod-live-get-v1",
+  "baseCommit": "511f080f5b89dc1bcd01e3f72541a7a4ce8a658f",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "paidGpuCalls": 0,
+  "providerWrites": false,
+  "r2Writes": false
+}
