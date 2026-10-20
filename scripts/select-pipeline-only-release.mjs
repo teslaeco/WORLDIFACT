@@ -1188,7 +1188,35 @@ export const STANDARD_ADMISSION_SUCCESSOR_PATHS = Object.freeze([
   "scripts/select-pipeline-only-release.mjs"
 ])
 
+
+export const RAPPER_V6_UI_RELEASE_BASE = '1b31c3181b4c57bdf8cc3151cb4f70c51881ffcd'
+export const RAPPER_V6_UI_RELEASE_MARKER_PATH = 'ops/RAPPER_V6_UI_RELEASE_20261020.json'
+export const RAPPER_V6_UI_RELEASE_MARKER_CONTENT = JSON.stringify({
+  release:'rapper-v6-experimental-local-viewer-20261020',
+  baseCommit:RAPPER_V6_UI_RELEASE_BASE,
+  preserveBilling:true,
+  preserveRemoteVars:true,
+  preserveSecrets:true,
+  aiShopUi:true,
+  providerCalls:0,
+  gpuProvisioning:false,
+  publicModelAssetUploaded:false,
+},null,2)+'\n'
+export const RAPPER_V6_UI_RELEASE_REVIEWED_PATHS = Object.freeze([
+ 'docs/CODEX_RAPPER_V6_EXPERIMENT_RELEASE_20261020.md',
+ 'ops/RAPPER_V6_UI_RELEASE_20261020.json',
+ 'public/experiments/rapper-v6/manifest.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'src/App.tsx',
+ 'src/lib/rapperV6Experiment.ts',
+ 'src/pages/RapperV6ExperimentPage.css',
+ 'src/pages/RapperV6ExperimentPage.tsx',
+ 'tests/rapper-v6-experiment.test.ts',
+ 'tests/rapper-v6-release.test.mjs',
+].sort())
+
 const scopes = [
+  { base: RAPPER_V6_UI_RELEASE_BASE, marker: RAPPER_V6_UI_RELEASE_MARKER_PATH, content: RAPPER_V6_UI_RELEASE_MARKER_CONTENT, paths: RAPPER_V6_UI_RELEASE_REVIEWED_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
   { base: STANDARD_ADMISSION_SUCCESSOR_BASE, marker: STANDARD_ADMISSION_SUCCESSOR_MARKER, content: STANDARD_ADMISSION_SUCCESSOR_CONTENT, paths: STANDARD_ADMISSION_SUCCESSOR_PATHS, preserveRemoteVars: true, paidPointsAdmission: true, singleParent: true },
   { base: SHOP_CLEAN_REFRESH_BASE, marker: SHOP_CLEAN_REFRESH_MARKER, content: SHOP_CLEAN_REFRESH_CONTENT, paths: SHOP_CLEAN_REFRESH_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
   { base: STUDIO_STATUS_RECOVERY_BASE, marker: STUDIO_STATUS_RECOVERY_MARKER, content: STUDIO_STATUS_RECOVERY_CONTENT, paths: STUDIO_STATUS_RECOVERY_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
@@ -1285,7 +1313,7 @@ function selectReleaseScope(cwd, readGit) {
   if (scope.singleParent && readGit(cwd, ['rev-list', '--parents', '-n', '1', head]).trim() !== `${head} ${parent}`) refuse()
   if (changes.some(change => !['A', 'M'].includes(change.status)) ||
       JSON.stringify(changes.map(change => change.path).sort()) !== JSON.stringify(scope.paths)) refuse()
-  if (scope.marker === SHOP_CLEAN_REFRESH_MARKER || scope.marker === STUDIO_STATUS_RECOVERY_MARKER || scope.marker === SOL_LUNA_BLENDER_MARKER || scope.marker === SOL_LUNA_RESULT_MARKER || scope.marker === STUDIO_FILE_REFERENCE_MARKER || scope.marker === STUDIO_ADMISSION_MARKER || scope.marker === STUDIO_EXECUTION_MARKER || scope.marker === ARTIFACT_INTEGRITY_MARKER || scope.marker === STUDIO_REFERENCE_MARKER || scope.marker === STUDIO_READBACK_MARKER || scope.marker === LIBRARY_THEME_MARKER || scope.marker === SHOP_LIBRARY_MARKER || scope.marker === SHOP_CONTRAST_MARKER || scope.marker === SHOP_ATTACHMENTS_MARKER || scope.marker === CLEAN_STUDIO_MARKER || scope.marker === IMAGE_RUNTIME_MARKER || scope.marker === IMAGE_PRICE_MARKER || scope.marker === IMAGE_RELEASE_MARKER || scope.marker === FORFEIT_RELEASE_MARKER || scope.marker === COMPACT_RELEASE_MARKER || scope.marker === ADMIN_RELEASE_MARKER || scope.marker === AI_SHOP_UI_MARKER_PATH || scope.marker === PAID_POINTS_ADMISSION_MARKER_PATH || scope.marker === BOUNDED_SOFTWARE_PREVIEW_MARKER_PATH || scope.marker === OWNER_RESERVE_ADJUSTMENT_MARKER_PATH || scope.marker === ACCOUNT_PURCHASE_EVIDENCE_MARKER_PATH || scope.marker === SUBSCRIPTION_UPGRADE_MARKER_PATH || scope.marker === COMPATIBLE_MCC_MARKER_PATH || scope.marker === MODEL_PREVIEW_MARKER_PATH || scope.marker === FUNDING_MARKER_PATH || scope.marker === READONLY_QUOTE_MARKER_PATH || scope.marker === MCC_ONE_ATTEMPT_MARKER_PATH || scope.marker === ACCOUNT_MODEL_LIBRARY_MARKER_PATH || scope.marker === PROJECT_MCC_ATTEMPT_MARKER_PATH || scope.marker === CABINET_CONTEXT_MARKER_PATH || scope.marker === GENERATION_RECOVERY_MARKER_PATH || scope.marker === ONE_TIME_TEST_MARKER_PATH || scope.marker === TEST_STATUS_REPAIR_MARKER_PATH || scope.marker === SHOP_TEST_FUNDING_MARKER_PATH) {
+  if (scope.marker === RAPPER_V6_UI_RELEASE_MARKER_PATH || scope.marker === SHOP_CLEAN_REFRESH_MARKER || scope.marker === STUDIO_STATUS_RECOVERY_MARKER || scope.marker === SOL_LUNA_BLENDER_MARKER || scope.marker === SOL_LUNA_RESULT_MARKER || scope.marker === STUDIO_FILE_REFERENCE_MARKER || scope.marker === STUDIO_ADMISSION_MARKER || scope.marker === STUDIO_EXECUTION_MARKER || scope.marker === ARTIFACT_INTEGRITY_MARKER || scope.marker === STUDIO_REFERENCE_MARKER || scope.marker === STUDIO_READBACK_MARKER || scope.marker === LIBRARY_THEME_MARKER || scope.marker === SHOP_LIBRARY_MARKER || scope.marker === SHOP_CONTRAST_MARKER || scope.marker === SHOP_ATTACHMENTS_MARKER || scope.marker === CLEAN_STUDIO_MARKER || scope.marker === IMAGE_RUNTIME_MARKER || scope.marker === IMAGE_PRICE_MARKER || scope.marker === IMAGE_RELEASE_MARKER || scope.marker === FORFEIT_RELEASE_MARKER || scope.marker === COMPACT_RELEASE_MARKER || scope.marker === ADMIN_RELEASE_MARKER || scope.marker === AI_SHOP_UI_MARKER_PATH || scope.marker === PAID_POINTS_ADMISSION_MARKER_PATH || scope.marker === BOUNDED_SOFTWARE_PREVIEW_MARKER_PATH || scope.marker === OWNER_RESERVE_ADJUSTMENT_MARKER_PATH || scope.marker === ACCOUNT_PURCHASE_EVIDENCE_MARKER_PATH || scope.marker === SUBSCRIPTION_UPGRADE_MARKER_PATH || scope.marker === COMPATIBLE_MCC_MARKER_PATH || scope.marker === MODEL_PREVIEW_MARKER_PATH || scope.marker === FUNDING_MARKER_PATH || scope.marker === READONLY_QUOTE_MARKER_PATH || scope.marker === MCC_ONE_ATTEMPT_MARKER_PATH || scope.marker === ACCOUNT_MODEL_LIBRARY_MARKER_PATH || scope.marker === PROJECT_MCC_ATTEMPT_MARKER_PATH || scope.marker === CABINET_CONTEXT_MARKER_PATH || scope.marker === GENERATION_RECOVERY_MARKER_PATH || scope.marker === ONE_TIME_TEST_MARKER_PATH || scope.marker === TEST_STATUS_REPAIR_MARKER_PATH || scope.marker === SHOP_TEST_FUNDING_MARKER_PATH) {
     const entries = readGit(cwd, ['ls-tree', '-z', head, '--', ...scope.paths]).split('\0')
     if (entries.pop() !== '' || entries.length !== scope.paths.length) refuse()
     const paths = entries.map(entry => {

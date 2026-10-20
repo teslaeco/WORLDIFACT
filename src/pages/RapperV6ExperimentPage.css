@@ -1,0 +1,19 @@
+.rapper-v6-page{min-height:100vh;padding:clamp(18px,3vw,56px);background:#0b1513;color:#eaf0e8;font-family:Inter,system-ui,sans-serif}
+.rapper-v6-head{display:flex;justify-content:space-between;gap:16px;align-items:center;max-width:1320px;margin:0 auto 36px}
+.rapper-v6-head a{color:#c4e2c9;text-decoration:none;font-weight:700}.rapper-v6-head span{font-size:.75rem;color:#80a599}
+.rapper-v6-intro{max-width:1320px;margin:0 auto 28px}.rapper-v6-intro h1{font-size:clamp(2rem,5vw,4.4rem);letter-spacing:-.045em;margin:.23em 0}
+.rapper-v6-intro p{max-width:860px;line-height:1.55;color:#b1c1b9}.rapper-v6-eyebrow{font-size:.82rem;letter-spacing:.2em;color:#9fdbb5;font-weight:750}
+.rapper-v6-warning{background:#162620;border-left:3px solid #80bc9e;padding:14px 17px;border-radius:4px}
+.rapper-v6-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);max-width:1320px;gap:24px;margin:auto}
+.rapper-v6-stage{background:#141e1c;border:1px solid #315244;border-radius:19px;overflow:hidden;position:relative;min-width:0}
+.rapper-v6-canvas{width:100%;height:min(70vh,720px);min-height:360px}.rapper-v6-canvas canvas{display:block;touch-action:none}
+.rapper-v6-empty{position:absolute;top:43%;left:10%;right:10%;text-align:center;color:#b1c2ba;pointer-events:none;line-height:1.7;padding:20px;background:#091613cb;border:1px dashed #47705b;border-radius:12px}
+.rapper-v6-controls{display:flex;justify-content:space-between;gap:15px;background:#182921;padding:14px;color:#bdd2c4}.rapper-v6-controls input{accent-color:#5ebd83}
+.rapper-v6-details{padding:24px;background:#15211c;border:1px solid #315244;border-radius:19px;line-height:1.55}.rapper-v6-details h2{margin-top:0}
+.rapper-v6-details dl div{display:flex;justify-content:space-between;gap:15px;border-bottom:1px solid #314138;padding:7px 0}
+.rapper-v6-details dt{color:#aabeb0}.rapper-v6-details dd{font-weight:800;margin:0;text-align:right}
+.rapper-v6-upload{display:block;background:#265b3f;border:1px solid #427855;border-radius:10px;color:white;font-weight:750;padding:12px 15px;margin:16px 0}
+.rapper-v6-upload input{display:block;width:100%;margin-top:9px;font:inherit;font-size:.87rem}
+.rapper-v6-status{color:#a8dfb7;min-height:24px}.rapper-v6-error{color:#ffb1a1}.rapper-v6-small{font-size:.9rem;color:#99afa3}
+.rapper-v6-details code{display:block;overflow-wrap:anywhere;background:#08140e;padding:12px;border-radius:6px;font-size:.78rem}
+@media(max-width:850px){.rapper-v6-layout{grid-template-columns:1fr}.rapper-v6-canvas{min-height:390px;height:52vh}.rapper-v6-details{padding:18px}}

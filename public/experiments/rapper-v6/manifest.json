@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "WORLDIFACT_RAPPER_V6",
+  "status": "EXPERIMENTAL_SOURCE_ONLY",
+  "title": "Sandstone Rapper — separated geometry and PBR",
+  "actualGpuInference": false,
+  "actuallyHosted": false,
+  "ownerVisualAcceptance": false,
+  "geometry": {
+    "filename": "WORLDIFACT_Rapper_V6_GEOMETRY_ONLY_UV.glb",
+    "sha256": "68d5869f16392f1c9fba13ffe5e976d661525364c8f29ddb43f5937c39a34af4",
+    "bytes": 18552348,
+    "meshes": 803,
+    "triangles": 797496,
+    "uv": true,
+    "normals": true
+  },
+  "separateTexturePacks": {
+    "groups": 10,
+    "maps": 30,
+    "headAndHoodieResolution": [
+      8192,
+      8192
+    ],
+    "otherResolutions": [
+      4096,
+      2048
+    ],
+    "provenance": "Previously generated V5 procedural PBR maps; extracted without reencoding as separate files"
+  },
+  "mobilePreview": {
+    "filename": "WORLDIFACT_Rapper_V6_PBR_2K_MOBILE_PREVIEW.glb",
+    "sha256": "c74ee82b3f0c2da610aefa2090e296f5e9ab56a0d4adcf2223b9fd3701e10038",
+    "bytes": 35309304
+  },
+  "assets": {
+    "hostedGeometryUrl": null,
+    "hostedTextureUrls": [],
+    "hostedPreviewUrl": null
+  },
+  "nextAction": "Private owner-scoped R2 upload, independent full-byte SHA verification, protected production publication, optional one bounded H100 fidelity trial."
+}
