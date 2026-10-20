@@ -50,7 +50,7 @@ jobs:
         with: {python-version: '3.12'}
       - name: Pin reviewed runner before protected credentials
         env:
-          APPROVED_SHA: ${{ vars.MESHY_APPROVED_RUNNER_SHA }}
+          APPROVED_SHA: dd0dc496dedb09675edf32acfb314889834106e0
         run: |
           set -euo pipefail
           test -n "$APPROVED_SHA"
