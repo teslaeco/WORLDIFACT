@@ -1351,7 +1351,30 @@ export const GENERAL3D_R2_REUSE_PATHS = Object.freeze([
  'tools/general3d/recover_rapper_existing_r2_once.py',
 ].sort())
 
+
+export const GENERAL3D_RELAY_KEY_BASE = 'd2568b428b38ed22dd57082bc95d29621e2da2d6'
+export const GENERAL3D_RELAY_KEY_MARKER_PATH = 'ops/GENERAL3D_RELAY_KEY_ONCE_20261020.json'
+export const GENERAL3D_RELAY_KEY_MARKER_CONTENT = JSON.stringify({
+ release:'worldifact-rapper-private-relay-rsa-recipient-v1',
+ baseCommit:GENERAL3D_RELAY_KEY_BASE,
+ preserveBilling:true,preserveRemoteVars:true,preserveSecrets:true,aiShopUi:true,
+ providerGpuCalls:0,privateOwnerR2KeyOnly:true,noSourceTransferred:true,
+ publicOriginalsUploaded:false,
+},null,2)+'\n'
+export const GENERAL3D_RELAY_KEY_PATHS = Object.freeze([
+ '.github/workflows/general3d-relay-recipient-once.yml',
+ 'ops/GENERAL3D_RELAY_KEY_ONCE_20261020.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'tests/general3d-relay-key-release.test.mjs',
+ 'tests/general3d-relay-recipient.test.mjs',
+ 'tests/test_general3d_relay_recipient.py',
+ 'tools/general3d/relay_recipient_once.py',
+].sort())
+
 const scopes = [
+  {base:GENERAL3D_RELAY_KEY_BASE,marker:GENERAL3D_RELAY_KEY_MARKER_PATH,
+   content:GENERAL3D_RELAY_KEY_MARKER_CONTENT,paths:GENERAL3D_RELAY_KEY_PATHS,
+   preserveRemoteVars:true,aiShopUi:true,singleParent:true},
   {base:GENERAL3D_R2_REUSE_BASE, marker:GENERAL3D_R2_REUSE_MARKER_PATH,
    content:GENERAL3D_R2_REUSE_MARKER_CONTENT, paths:GENERAL3D_R2_REUSE_PATHS,
    preserveRemoteVars:true, aiShopUi:true, singleParent:true},
