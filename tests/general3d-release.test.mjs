@@ -36,6 +36,7 @@ test('exact 20 reviewed files only: no backend billing, Cloudflare configs or un
  'tools/general3d/prepare_private.py',
  'tools/general3d/runpod_once.py',
  'tools/general3d/split_assets.py',
+ 'tools/runpod_runtime/Dockerfile.general3d.dockerignore',
  'tools/runpod_runtime/Dockerfile.general3d',
  'tools/runpod_worker/blender_export.py',
  'tools/runpod_worker/contracts.py',
