@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+# Generic WORLDIFACT image: exact privately approved H100 runtime base.
+# No customer images, provider keys or private model weights in GitHub.
+ARG H100_BASE_IMAGE
+FROM ${H100_BASE_IMAGE}
+
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/contracts.py /opt/worldifact/worker/contracts.py
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/engine.py /opt/worldifact/worker/engine.py
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/handler.py /opt/worldifact/worker/handler.py
+COPY --chown=0:0 --chmod=0644 tools/runpod_worker/blender_export.py /opt/worldifact/worker/blender_export.py
+COPY --chown=0:0 --chmod=0644 tools/general3d/split_assets.py /opt/worldifact/worker/general3d_split.py
+USER 10001:10001
+RUN --network=none python -m py_compile /opt/worldifact/worker/contracts.py /opt/worldifact/worker/engine.py /opt/worldifact/worker/handler.py /opt/worldifact/worker/blender_export.py /opt/worldifact/worker/general3d_split.py
+RUN --network=none python /opt/worldifact/worker/trellis_mit_patch.py --check --source /opt/TRELLIS.2
+
+# Uses inherited non-root entrypoint and worker handler; must be verified
+# against immutable source/base digest before accepting any paid job.
