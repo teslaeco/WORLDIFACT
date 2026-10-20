@@ -13,7 +13,7 @@ jobs:
   inspect-and-test:
     if: github.repository == 'teslaeco/WORLDIFACT' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -68,9 +68,8 @@ jobs:
                   print('PR_EXECUTION ' + json.dumps(p, ensure_ascii=True, sort_keys=True))
           out = pathlib.Path('audit-artifacts')
           (out / 'all-pull-requests.json').write_text(json.dumps({'summary': summary, 'pullRequests': prs}, indent=2))
-          wf_paths = ['general3d-private-image.yml','general3d-h100-once.yml','rapper-sealed-private-r2-ingest.yml']
           runs = []
-          for workflow in wf_paths:
+          for workflow in ['general3d-private-image.yml','general3d-h100-once.yml','rapper-sealed-private-r2-ingest.yml']:
               result = get('actions/workflows/' + workflow + '/runs?per_page=30')
               for run in result.get('workflow_runs', []):
                   if run.get('event') == 'pull_request':
@@ -104,26 +103,57 @@ jobs:
         run: |
           python - <<'PY'
           import json, pathlib, subprocess, sys
-          patterns = ['test_general3d_split.py','test_general3d_worker_contract.py','test_general3d_runpod_once.py',
-                      'test_rapper_sealed_r2_receiver.py','test_native_h100_live_readiness.py']
-          queue_tests = sorted(p.name for p in pathlib.Path('tests').glob('test_*.py')
-                               if any(term in p.name for term in ('durable_inbox','durable_admission','oracle_admission')))
-          patterns += [name for name in queue_tests if name not in patterns]
+          targets = [('tests', p) for p in ['test_general3d_split.py','test_general3d_worker_contract.py','test_general3d_runpod_once.py',
+                      'test_rapper_sealed_r2_receiver.py','test_native_h100_live_readiness.py']]
+          targets.append(('tools/oracle_admission','test_durable_inbox.py'))
           results = []
-          for pattern in patterns:
-              files = list(pathlib.Path('tests').glob(pattern))
-              if not files:
+          for directory, pattern in targets:
+              if not list(pathlib.Path(directory).glob(pattern)):
                   results.append({'pattern':pattern,'status':'MISSING_TEST'}); continue
-              run = subprocess.run([sys.executable,'-m','unittest','discover','-s','tests','-p',pattern,'-v'],
+              run = subprocess.run([sys.executable,'-B','-m','unittest','discover','-s',directory,'-p',pattern,'-v'],
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=180)
               pathlib.Path('audit-artifacts', pattern + '.log').write_text(run.stdout)
-              print('EXISTING_TEST_RESULT ' + json.dumps({'pattern':pattern,'exitCode':run.returncode}))
+              record = {'directory':directory,'pattern':pattern,'status':'PASS' if run.returncode == 0 else 'FAIL','exitCode':run.returncode}
+              print('EXISTING_TEST_RESULT ' + json.dumps(record))
               print(run.stdout[-12000:])
-              results.append({'pattern':pattern,'status':'PASS' if run.returncode == 0 else 'FAIL','exitCode':run.returncode})
+              results.append(record)
           pathlib.Path('audit-artifacts/existing-tests.json').write_text(json.dumps(results, indent=2))
-          print('EXISTING_QUEUE_TESTS ' + json.dumps(queue_tests))
-          sys.exit(0 if queue_tests and all(r['status']=='PASS' for r in results) else 1)
+          sys.exit(0 if all(r['status']=='PASS' for r in results) else 1)
           PY
+      - name: Reuse the existing Oracle admission ancestor
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: teslaeco/WORLDIFACT
+          ref: 2380a7e2dad05a40b3753faf06c2635ed444be51
+          path: .upstream/admission-ancestor
+          persist-credentials: false
+      - name: Reuse the existing Oracle transport revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: teslaeco/WORLDIFACT
+          ref: 496b8c9f2120346993720357c3f920a4e3e9f2ae
+          path: .upstream/admission-transport
+          persist-credentials: false
+      - name: Reuse existing model-completion source (no secrets)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: teslaeco/Froge-MPC-2-test
+          ref: d3f61b842dcfeda2ed794210caafc391919a75be
+          path: .upstream/model-completion
+          persist-credentials: false
+      - name: Reconstruct the exact previously observed Oracle source without installing it
+        run: |
+          python -B tools/model_construction/assemble_test_runtime.py --ancestor .upstream/admission-ancestor --source .upstream/model-completion/oracle_connector --destination .upstream/admission-context
+          python -B tools/oracle_admission/assemble_observed_runtime.py --context .upstream/admission-context --transport .upstream/admission-transport/tools/mcp_transport_repair/repair.py --destination .upstream/admission-observed
+      - name: Run existing actual HTTP handler and SQLite activation/recovery tests
+        env:
+          ORACLE_ADMISSION_SOURCE: .upstream/admission-observed
+          ORACLE_ADMISSION_PHOTO_SOURCE: .upstream/model-completion/oracle_connector
+          PYTHONDONTWRITEBYTECODE: '1'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s tools/oracle_admission -v 2>&1 | tee audit-artifacts/observed-oracle-http-sqlite-tests.log
       - name: Preserve public source snapshot for local reproduction
         if: always()
         run: |
