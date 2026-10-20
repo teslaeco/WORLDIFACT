@@ -1,0 +1,11 @@
+{
+  "release": "worldifact-rapper-v6-source-oracle-to-private-r2-once",
+  "baseCommit": "6db865abd5f13b870821cdf05b3fcd97be698a53",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "paidGpuCalls": 0,
+  "sourceUploadOnly": true,
+  "publicOriginalsUploaded": false
+}
