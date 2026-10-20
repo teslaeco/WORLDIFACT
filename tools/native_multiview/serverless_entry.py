@@ -5,7 +5,7 @@ print-ready or 8K from a geometry candidate. The GitHub operator is responsible
 for endpoint resource price, min=0, max=1 and targeted cleanup.
 """
 from __future__ import annotations
-import hashlib,io,json,os,re,signal,tempfile,time
+import hashlib,json,os,re,tempfile
 from pathlib import Path
 
 from source_contract import MODEL,prepare_archive,prepare_mask_bundle
@@ -79,11 +79,12 @@ def run_once(input,store,model_stage=prepare_local_checkpoint,inference=actual_l
     prefix="jobs/owner-native-rapper-v1/"+operation+"/"
     claim={"operation":"OWNER_RAPPER_NATIVE_GPU_ONE_SHOT","sourceSha256":SOURCE_SHA,
            "maskSha256":MASK_SHA,"maxModeledGpuUsd":data["maxModeledGpuUsd"],"noPaidRetry":True}
-    if not store.create_json(prefix+"gpu-claim.json",claim):raise Abort("GPU_DISPATCH_ALREADY_CLAIMED_NO_RETRY")
+    # Rejection for missing/invalid source must occur BEFORE irreversible GPU job claim.
     original=verified_blob(store,SOURCE_PREFIX+SOURCE_NAME,SOURCE_SHA,SOURCE_SIZE)
     masked=verified_blob(store,SOURCE_PREFIX+MASK_NAME,MASK_SHA,MASK_SIZE)
     source=prepare_archive(original,expected_sha256=SOURCE_SHA)
     masks=prepare_mask_bundle(source,masked)
+    if not store.create_json(prefix+"gpu-claim.json",claim):raise Abort("GPU_DISPATCH_ALREADY_CLAIMED_NO_RETRY")
     with tempfile.TemporaryDirectory(prefix="worldifact-rapper-native-") as root:
         folder=Path(root)
         model=folder/"model"
