@@ -20,6 +20,26 @@ def service(name):
         return value if value in ("active","inactive","failed","activating","deactivating") else "UNKNOWN"
     except (OSError,subprocess.SubprocessError):return "UNKNOWN"
 
+
+def admission_status(host, known, key):
+    """Sanitized operator-credential preflight. Never report secret contents."""
+    import ipaddress
+    import re
+    if not host:return "ORACLE_MAINTENANCE_HOST_MISSING"
+    if not known:return "ORACLE_MAINTENANCE_KNOWN_HOSTS_MISSING"
+    if not key:return "ORACLE_MAINTENANCE_SSH_KEY_MISSING"
+    try:
+        ip=ipaddress.ip_address(host)
+    except (ValueError,TypeError):
+        return "ORACLE_MAINTENANCE_HOST_NOT_IP"
+    if ip.version != 4 or not ip.is_global:
+        return "ORACLE_MAINTENANCE_HOST_NOT_GLOBAL_IPV4"
+    if re.fullmatch(re.escape(str(ip))+r' (ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/]+={0,2}\n?',known) is None:
+        return "ORACLE_MAINTENANCE_HOST_KEY_FORMAT_INVALID"
+    if not key.startswith('-----BEGIN OPENSSH PRIVATE KEY-----') or not key.rstrip().endswith('-----END OPENSSH PRIVATE KEY-----'):
+        return "ORACLE_MAINTENANCE_KEY_FORMAT_INVALID"
+    return "READY"
+
 def snapshot(root):
     path=Path(root)
     status={"revision":"ORACLE_FAST_QUALITY_READ_ONLY","worker":service("froge-worker.service"),

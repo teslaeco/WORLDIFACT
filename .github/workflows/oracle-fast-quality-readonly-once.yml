@@ -53,13 +53,12 @@ jobs:
           set -euo pipefail
           umask 077
           python3 - <<'PY'
-          import ipaddress,os,re
-          ip=ipaddress.ip_address(os.environ.get('HOST',''))
-          assert ip.version == 4 and ip.is_global, 'ORACLE_HOST_UNVERIFIED'
-          known=os.environ.get('KNOWN','')
-          assert re.fullmatch(re.escape(str(ip))+r' (ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/]+={0,2}\n?',known), 'HOST_KEY_UNVERIFIED'
-          key=os.environ.get('KEY','')
-          assert key.startswith('-----BEGIN OPENSSH PRIVATE KEY-----') and key.rstrip().endswith('-----END OPENSSH PRIVATE KEY-----'), 'SSH_KEY_UNVERIFIED'
+          import os,sys
+          sys.path.insert(0, 'tools/fast_quality_v2')
+          from oracle_readonly_status import admission_status
+          code=admission_status(os.environ.get('HOST',''),os.environ.get('KNOWN',''),os.environ.get('KEY',''))
+          print(code)
+          if code!='READY':sys.exit(2)
           PY
           keyfile="$(mktemp)"; knownfile="$(mktemp)"
           trap 'rm -f "$keyfile" "$knownfile"' EXIT
