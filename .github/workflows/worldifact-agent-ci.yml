@@ -1,0 +1,41 @@
+name: WORLDIFACT native Astra agent — no-spend tests
+on:
+  pull_request:
+    paths:
+      - 'server/worldifactAgent.ts'
+      - 'server/worker.ts'
+      - 'tests/worldifact-agent.test.ts'
+      - '.github/workflows/worldifact-agent-ci.yml'
+      - 'wrangler.jsonc'
+  push:
+    branches: [main]
+    paths:
+      - 'server/worldifactAgent.ts'
+      - 'server/worker.ts'
+      - 'tests/worldifact-agent.test.ts'
+      - '.github/workflows/worldifact-agent-ci.yml'
+permissions:
+  contents: read
+jobs:
+  agent-offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 24, cache: npm}
+      - run: npm ci --ignore-scripts
+      - run: node --test tests/worldifact-agent.test.ts
+      - run: npx tsc --noEmit --pretty false
+      - name: Refuse public/billable activation in this PR
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path('wrangler.jsonc').read_text())
+          assert config['vars'].get('WORLDIFACT_AGENT_PAID', 'false') == 'false'
+          assert config['vars']['ENABLE_PAID_GENERATION'] == 'false'
+          assert config['vars'].get('WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL', '') == ''
+          print('AGENT_PAID_DEFAULT_OFF')
+          PY
