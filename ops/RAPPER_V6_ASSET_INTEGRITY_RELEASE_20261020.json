@@ -1,0 +1,11 @@
+{
+  "release": "rapper-v6-detached-assets-offline-integrity-20261020",
+  "baseCommit": "16725e9f321c6b8b8f9fa82212262d682815a856",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "providerCalls": 0,
+  "gpuProvisioning": false,
+  "publicModelAssetUploaded": false
+}
