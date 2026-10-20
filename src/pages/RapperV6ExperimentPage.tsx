@@ -20,6 +20,7 @@ export default function RapperV6ExperimentPage(){
  const [status,setStatus]=useState('Select a real GLB model to open the 3D preview.')
  const [error,setError]=useState('')
  const [groups,setGroups]=useState(0)
+ const [modelRevision,setModelRevision]=useState(0)
  const [busy,setBusy]=useState(false)
  useEffect(()=>{rotate.current=autoRotate},[autoRotate])
  useEffect(()=>{
@@ -91,6 +92,7 @@ export default function RapperV6ExperimentPage(){
    })
    current.loaded={root:asset.scene,materials}
    current.scene.add(asset.scene)
+   setModelRevision(revision=>revision+1)
    setStatus('Loaded '+count+' actual 3D meshes. Add separate PBR ZIP materials if needed.')
   })().catch(e=>{if(!cancelled){setError(e instanceof Error?e.message:'Loading failed');setStatus('Load failed')}})
    .finally(()=>{if(!cancelled)setBusy(false)})
@@ -133,7 +135,7 @@ export default function RapperV6ExperimentPage(){
   })().catch(e=>{if(!cancelled)setError(e instanceof Error?e.message:'Texture failure')})
    .finally(()=>{if(!cancelled)setBusy(false)})
   return ()=>{cancelled=true}
- },[packs,model])
+ },[packs,model,modelRevision])
 
  return <main className="rapper-v6-page">
   <header className="rapper-v6-head"><Link to="/world">WORLDIFACT <span>/ EXPERIMENTS</span></Link><Link to="/account/models">My models</Link></header>
