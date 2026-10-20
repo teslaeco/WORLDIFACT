@@ -129,4 +129,32 @@ class ReceiverTests(unittest.TestCase):
                         m.SOURCE_NAME:expected[m.SOURCE_NAME],
                         m.MASK_NAME:{"bytes":len(changed),"sha256":m.sha(changed)}}}}))
 
+
+class AiQaReadinessTests(unittest.TestCase):
+    def test_new_aiqa_mask_probe_never_invents_ready_gpu(self):
+        import tempfile,os
+        import readiness_aiqa_readonly as q
+        self.assertEqual(q.QA_SHA,m.MASK_SHA)
+        self.assertEqual(q.QA_BYTES,m.MASK_SIZE)
+        with tempfile.TemporaryDirectory() as d:
+            start=os.getcwd()
+            os.chdir(d)
+            try:
+                def fake_main():
+                    Path("native-h100-readiness.json").write_text(json.dumps({
+                        "status":"NO_GO",
+                        "reasons":["IMMUTABLE_APACHE_GPU_BUNDLE_UNVERIFIED"],
+                        "input":{"source":"HASH_VERIFIED_FOUR_VIEW",
+                                 "mask":"HASH_VERIFIED_DRAFT","reviewed":True},
+                        "gpuCreation":0,"providerPost":0,"newModelGenerated":False}))
+                with patch.object(q.base,"main",side_effect=fake_main):
+                    q.main()
+                report=json.loads(Path("native-rapper-aiqa-readiness.json").read_text())
+                self.assertEqual(report["status"],"NO_GO")
+                self.assertEqual(report["maskAdmission"],"AI_VISUAL_QA_NOT_MANUFACTURING_APPROVED")
+                self.assertEqual(report["maskSha256"],m.MASK_SHA)
+                self.assertEqual(report["gpuCreation"],0)
+            finally:
+                os.chdir(start)
+
 if __name__=="__main__":unittest.main()
