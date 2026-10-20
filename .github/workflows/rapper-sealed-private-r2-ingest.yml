@@ -66,3 +66,24 @@ jobs:
           AWS_EC2_METADATA_DISABLED: 'true'
           PYTHONDONTWRITEBYTECODE: '1'
         run: python -B tools/native_multiview/receive_sealed_owner_sources.py
+      - name: Recheck REAL Runpod GPU catalogue and exact AI-QA Rapper source without provisioning
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          NATIVE_H100_APPROVED_IMAGE: ${{ vars.NATIVE_H100_APPROVED_IMAGE }}
+          NATIVE_H100_CHECKPOINT_SHA256: ${{ vars.NATIVE_H100_CHECKPOINT_SHA256 }}
+          NATIVE_H100_LICENSES_APPROVED: ${{ vars.NATIVE_H100_LICENSES_APPROVED }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -B tools/native_multiview/readiness_aiqa_readonly.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: rapper-r2-aiqa-readiness-${{ github.run_id }}
+          path: native-rapper-aiqa-readiness.json
+          retention-days: 7
+          if-no-files-found: ignore
