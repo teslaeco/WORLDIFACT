@@ -58,9 +58,9 @@ def prepare_meshy(images: list[PrivateImage], *, model: str = "meshy-7.1",
             raise MultiViewAdmissionError("Unsupported image mime")
         if not image.content or len(image.content) > MAX_SOURCE_BYTES:
             raise MultiViewAdmissionError("Invalid image size")
-        if image.mime_type == "image/png" and image.content[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        if image.mime_type == "image/png" and image.content[:8] != b"\x89PNG\r\n\x1a\n":
             raise MultiViewAdmissionError("Invalid PNG signature")
-        if image.mime_type == "image/jpeg" and image.content[:3] != b"\\xff\\xd8\\xff":
+        if image.mime_type == "image/jpeg" and image.content[:3] != b"\xff\xd8\xff":
             raise MultiViewAdmissionError("Invalid JPEG signature")
         if image.mime_type == "image/webp" and not (image.content[:4] == b"RIFF" and image.content[8:12] == b"WEBP"):
             raise MultiViewAdmissionError("Invalid WEBP signature")
