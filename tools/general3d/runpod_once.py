@@ -6,7 +6,7 @@ No startup without source. Never retry paid create/submit on ambiguous ACK.
 The durable artifacts are saved inside the Runpod worker BEFORE endpoint cleanup.
 """
 from __future__ import annotations
-import hashlib,json,math,os,re,sys,time
+import hashlib,io,json,math,os,re,sys,time
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -55,6 +55,7 @@ def read_prepared(store,identity,now_ms):
          value.get('scope')==identity['scope'],'GENERIC_SOURCE_IDENTITY_MISMATCH')
     # Source must be actual identical private PNG bytes. Never dispatch with
     # reference hashes that are only JSON declarations.
+    reference_size=None
     for kind in ('reference','mask'):
         claim=value.get(kind,{})
         need(type(claim) is dict and claim.get('key')==p+kind+'.png' and
@@ -63,6 +64,21 @@ def read_prepared(store,identity,now_ms):
         blob=store.read(claim['key'],12*1024*1024)
         need(blob is not None and hashlib.sha256(blob).hexdigest()==claim['sha256']
              and blob[:8]==b'\x89PNG\r\n\x1a\n','PRIVATE_SOURCE_FULL_HASH_MISMATCH')
+        from PIL import Image
+        try:
+            with Image.open(io.BytesIO(blob)) as img:
+                need(img.format=='PNG' and img.width*img.height <= 16_000_000
+                     and min(img.size)>=32,'SOURCE_IMAGE_DIMENSIONS_INVALID')
+                img.load()
+                if kind=='mask':
+                    hist=img.convert('L').histogram()
+                    frac=sum(hist[205:])/(img.width*img.height)
+                    need(0.01<frac<0.98,'SOURCE_MASK_EMPTY_OR_FULL')
+                if reference_size is not None:
+                    need(img.size==reference_size,'SOURCE_MASK_DIMENSIONS_MISMATCH')
+                reference_size=img.size
+        except (OSError,ValueError):
+            raise Refused('PRIVATE_SOURCE_PNG_DECODE_FAILED') from None
     for suffix in ('operator-run-claim.json','operator-dispatch-claim.json','claim.json','result.json'):
         need(store.read(p+suffix,262144) is None,'PREVIOUS_PROVIDER_OPERATION_RECONCILE_FIRST')
     return value,p
@@ -180,8 +196,9 @@ def main():
              'gpu':rate,'existingNetworkVolumesUntouched':volume_count,
              'maxModeledUsd':6,'actualProviderInvoiceUsd':None,
              'automaticPaidRetry':False,'startTime':int(time.time())}
-    created=None;stage='CREATE';deadline=time.monotonic()+2400
+    created=None;create_started=False;stage='CREATE';deadline=time.monotonic()+2400
     try:
+        create_started=True
         created=api.request(CONTROL,'POST','/v2/serverless',plan)
         endpoint_id=valid_created(created,plan)
         state={'endpointId':endpoint_id,'name':plan['name'],'image':plan['image'],
@@ -228,6 +245,20 @@ def main():
         receipt['failure']=code if isinstance(error,(Refused,Rejected)) and SAFE.fullmatch(code) else 'UNKNOWN_PHASE_RECONCILE'
         receipt['stage']=stage
     finally:
+        # A lost CREATE response is ambiguous, not permission for another POST.
+        # Look up only the deterministic name of this exact GitHub run.
+        if created is None and create_started:
+            try:
+                inventory=rows(api.request(CONTROL,'GET','/v2/serverless'),'endpoints')
+                matched=[ep for ep in inventory if ep.get('name')==plan['name']
+                         and ep.get('image')==plan['image']]
+                if len(matched)==1:
+                    created=matched[0]
+                    receipt['ambiguousCreateRecoveredByGet']=True
+                else:
+                    receipt['unconfirmedProviderCreate']=True
+            except Exception:
+                receipt['unconfirmedProviderCreate']=True
         if created is not None:
             try:
                 ident_created={'endpointId':created['id'],'name':plan['name'],'image':plan['image']}
@@ -241,6 +272,9 @@ def main():
         try:
             receipt['receiptDurable']=store.create_json(p+'operator-completion.json',receipt)
         except Exception:receipt['receiptDurable']=False
+        receipt_path=Path('general3d-gpu-receipt.json')
+        if not receipt_path.exists():
+            receipt_path.write_text(json.dumps(receipt,sort_keys=True)+'\n')
         print(json.dumps(receipt,sort_keys=True))
     if receipt['status']!='MODEL_SAVED_REVIEW_REQUIRED' or not receipt.get('receiptDurable'):
         raise SystemExit(2)
