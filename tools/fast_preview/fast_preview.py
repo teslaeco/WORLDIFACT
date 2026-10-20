@@ -14,8 +14,9 @@ FLAG = 'FROGE_FAST_DRAFT_V1'
 WORK_SECONDS = 110  # queue, startup/cleanup and transfer are measured separately
 MAX_REQUESTS = 6
 MAX_OUTPUT_TOKENS = 12000
-MAX_TRIANGLES = 300000
-MAX_BYTES = 12 * 1024 * 1024
+# No arbitrary FAST triangle budget: geometry fidelity is decided by the approved
+# Blender scene contract and by full artifact validation, not a 100k/300k face cap.
+MAX_BYTES = 128 * 1024 * 1024  # bounded file transport/memory, NOT a triangle target
 
 
 def read_profile(folder):
@@ -65,7 +66,11 @@ def task(prompt, instructions):
         'Use Code Mode exec and exact tools.mcp__blender__ names. Await every call and print its result. '
         'Store the parsed contract between calls. Use supported procedural surfaces and compact control points, '
         'not thousands of handwritten vertices. Preserve the requested silhouette, not a stock substitute. '
-        'Target at most 100000 triangles, simple UV/PBR materials and maps up to 2048 pixels. '
+        'Choose the number of actual mesh triangles from silhouette complexity and geometric detail; '
+        'never decimate to satisfy an arbitrary 100k triangle target. '
+        'Model fine silhouette, seams, layers and openings as true geometry where relevant. '
+        'Generate appropriately detailed UV/PBR materials at source-supported resolution; '
+        'never upscale a small bitmap and label it as native 4K/8K detail. '
         'This profile is for one simple object, NOT people, portraits, photo reconstruction or a full world. '
         'There is ONE build, at most six model requests, and a short enforced work deadline. '
         'Do not call edit_model, inspect_render or finish_model: the trusted host retains the structurally '
@@ -86,7 +91,7 @@ def checked_candidate(folder, execution_id=None):
     if current is None:
         return None
     count = current['result'].get('triangles')
-    if type(count) is not int or not 1 <= count <= MAX_TRIANGLES or current['identity'][0] > MAX_BYTES:
+    if type(count) is not int or count < 1 or current['identity'][0] > MAX_BYTES:
         return None
     if current['info'].get('revision') != 1:
         return None
@@ -125,8 +130,8 @@ def retain_fast(folder, execution_id, started):
 def fast_scene_guard(scene):
     if scene.get('subject_type') in ('person', 'portrait'):
         raise ValueError('FAST draft does not support people/portraits. Choose STANDARD explicitly.')
-    if len(scene.get('parts', [])) > 48 or len(scene.get('materials', [])) > 8:
-        raise ValueError('FAST draft needs a compact single-object scene.')
+    # Preserve the trusted Blender scene validator and runtime memory limits;
+    # do not add an independent part/material count ceiling in FAST.
 
 
 def finite_duration(value):
