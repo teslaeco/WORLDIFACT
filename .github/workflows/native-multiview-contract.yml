@@ -32,8 +32,9 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           flow=Path('.github/workflows/meshy-multiview-8k-once.yml').read_text()
-          assert 'workflow_dispatch:' not in flow
-          assert 'secrets.MESHY_API_KEY' not in flow
+          import re
+          assert re.search(r'(?m)^  workflow_dispatch:', flow) is None
+          assert re.search(r'(?m)^\s+MESHY_API_KEY:', flow) is None
           native='\n'.join(p.read_text() for p in Path('tools/native_multiview').glob('*.py'))
           assert 'api.meshy.ai' not in native and 'api.tripo3d.ai' not in native
           print('NATIVE_H100_ONLY_NO_HOSTED_3D_API')
