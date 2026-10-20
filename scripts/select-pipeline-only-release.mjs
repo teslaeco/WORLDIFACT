@@ -1240,7 +1240,46 @@ export const RAPPER_V6_ASSET_RELEASE_PATHS = Object.freeze([
  'tools/rapper_v6/verify_local_delivery.py',
 ].sort())
 
+
+export const GENERAL3D_SAFE_RELEASE_BASE = '7bbc6e37d8222fc112fad8f740dbb2932abfd034'
+export const GENERAL3D_SAFE_RELEASE_MARKER_PATH = 'ops/GENERAL3D_SAFE_SOURCE_RELEASE_20261020.json'
+export const GENERAL3D_SAFE_RELEASE_MARKER_CONTENT = JSON.stringify({
+  release:'worldifact-general3d-pbr-source-engine-v1',
+  baseCommit:GENERAL3D_SAFE_RELEASE_BASE,
+  preserveBilling:true,
+  preserveRemoteVars:true,
+  preserveSecrets:true,
+  aiShopUi:true,
+  providerCalls:0,
+  gpuProvisioning:false,
+  publicModelAssetUploaded:false,
+},null,2)+'\n'
+export const GENERAL3D_SAFE_RELEASE_PATHS = Object.freeze([
+ '.github/workflows/general3d-h100-once.yml',
+ '.github/workflows/general3d-private-image.yml',
+ 'docs/WORLDIFACT_GENERAL3D_H100_PBR_ENGINE.md',
+ 'ops/GENERAL3D_SAFE_SOURCE_RELEASE_20261020.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'tests/general3d-release.test.mjs',
+ 'tests/general3d-runpod-safety.test.mjs',
+ 'tests/general3d-split.test.mjs',
+ 'tests/general3d-worker-contract.test.mjs',
+ 'tests/test_general3d_runpod_once.py',
+ 'tests/test_general3d_split.py',
+ 'tests/test_general3d_worker_contract.py',
+ 'tools/general3d/prepare_private.py',
+ 'tools/general3d/runpod_once.py',
+ 'tools/general3d/split_assets.py',
+ 'tools/runpod_runtime/Dockerfile.general3d.dockerignore',
+ 'tools/runpod_runtime/Dockerfile.general3d',
+ 'tools/runpod_worker/blender_export.py',
+ 'tools/runpod_worker/contracts.py',
+ 'tools/runpod_worker/engine.py',
+ 'tools/runpod_worker/handler.py',
+].sort())
+
 const scopes = [
+  { base:GENERAL3D_SAFE_RELEASE_BASE, marker:GENERAL3D_SAFE_RELEASE_MARKER_PATH, content:GENERAL3D_SAFE_RELEASE_MARKER_CONTENT, paths:GENERAL3D_SAFE_RELEASE_PATHS, preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base:RAPPER_V6_ASSET_RELEASE_BASE, marker:RAPPER_V6_ASSET_RELEASE_MARKER_PATH, content:RAPPER_V6_ASSET_RELEASE_MARKER_CONTENT, paths:RAPPER_V6_ASSET_RELEASE_PATHS, preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base: RAPPER_V6_UI_RELEASE_BASE, marker: RAPPER_V6_UI_RELEASE_MARKER_PATH, content: RAPPER_V6_UI_RELEASE_MARKER_CONTENT, paths: RAPPER_V6_UI_RELEASE_REVIEWED_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
   { base: STANDARD_ADMISSION_SUCCESSOR_BASE, marker: STANDARD_ADMISSION_SUCCESSOR_MARKER, content: STANDARD_ADMISSION_SUCCESSOR_CONTENT, paths: STANDARD_ADMISSION_SUCCESSOR_PATHS, preserveRemoteVars: true, paidPointsAdmission: true, singleParent: true },

@@ -1,0 +1,11 @@
+{
+  "release": "worldifact-general3d-pbr-source-engine-v1",
+  "baseCommit": "7bbc6e37d8222fc112fad8f740dbb2932abfd034",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "providerCalls": 0,
+  "gpuProvisioning": false,
+  "publicModelAssetUploaded": false
+}

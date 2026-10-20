@@ -1,0 +1,9 @@
+**
+!tools/
+!tools/general3d/
+!tools/general3d/split_assets.py
+!tools/runpod_worker/
+!tools/runpod_worker/contracts.py
+!tools/runpod_worker/engine.py
+!tools/runpod_worker/handler.py
+!tools/runpod_worker/blender_export.py

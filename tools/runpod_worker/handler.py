@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib, io, json, os, tempfile, time
 from contextlib import contextmanager
 from pathlib import Path
-from contracts import Rejected,validate_job,fingerprint,H100_PRINT_REVISION
+from contracts import Rejected,validate_job,fingerprint,H100_PRINT_REVISION,GENERIC_REVISION
 from storage import S3Store,validate_glb
 
 @contextmanager
@@ -36,14 +36,19 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
     if type(envelope) is not dict or 'input' not in envelope:raise Rejected('INVALID_RUNPOD_ENVELOPE')
     j=validate_job(envelope['input'],now_ms);fp=fingerprint(j)
     h100_print=j['revision']==H100_PRINT_REVISION
+    generic=j['revision']==GENERIC_REVISION
     if h100_print and (os.environ.get('ENABLE_H100_PRINT_EXPERIMENT')!='true'
             or os.environ.get('WORLDIFACT_H100_PRINT_JOB_ID')!=j['jobId']
             or os.environ.get('WORLDIFACT_H100_PRINT_SCOPE')!=j['scope']):
         raise Rejected('H100_PRINT_EXPERIMENT_NOT_BOUND')
-    if h100_print:
+    if generic and (os.environ.get('ENABLE_GENERAL3D_EXPERIMENT')!='true'
+            or os.environ.get('WORLDIFACT_GENERAL3D_JOB_ID')!=j['jobId']
+            or os.environ.get('WORLDIFACT_GENERAL3D_SCOPE')!=j['scope']):
+        raise Rejected('GENERIC3D_NOT_IDENTITY_BOUND')
+    if h100_print or generic:
         from engine import require_h100_context
         require_h100_context(j)
-    durable_exports=j['revision'] in ('astra-runpod-blender-v3',H100_PRINT_REVISION)
+    durable_exports=j['revision'] in ('astra-runpod-blender-v3',H100_PRINT_REVISION,GENERIC_REVISION)
     prefix=f"jobs/{j['scope']}/{j['jobId']}/";result_key=prefix+'result.json'
     # CAS survives scale-to-zero and RunPod redelivery; no process-local lock illusion.
     created=store.create_json(prefix+'claim.json',{'fingerprint':fp,'revision':j['revision']})
@@ -79,7 +84,7 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
             stage='RECONSTRUCTION';progress(stage)
             saved=set()
             raw_types={'decoder.npz':'application/octet-stream','original.glb':'model/gltf-binary','engine.json':'application/json'}
-            if h100_print:raw_types['texture-evidence.json']='application/json'
+            if h100_print or generic:raw_types['texture-evidence.json']='application/json'
             def preserve(path):
                 if path.name not in raw_types or path.resolve().parent != (root/'neural').resolve() or path.name in saved:
                     raise Rejected('INVALID_CHECKPOINT_PATH')
@@ -90,12 +95,12 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
             # The native engine checkpoints shape+PBR BEFORE costly export.
             if raw.get('geometryEngine')!='microsoft/TRELLIS.2-4B':raise Rejected('UNAPPROVED_GEOMETRY_ENGINE')
             if saved != set(raw_types):raise Rejected('RAW_OUTPUT_MISSING')
-            if h100_print:
+            if h100_print or generic:
                 gpu=raw.get('gpu');texture=raw.get('textureEvidence')
                 if (type(gpu) is not dict or gpu.get('computeCapability')!=[9,0]
                         or type(gpu.get('vramBytes')) is not int or gpu['vramBytes']<75_000_000_000
                         or gpu.get('kernelPreflight',{}).get('status')!='PASS'
-                        or gpu.get('configuredImage')!=os.environ['WORLDIFACT_H100_PRINT_IMAGE']):
+                        or gpu.get('configuredImage')!=os.environ['WORLDIFACT_GENERAL3D_IMAGE' if generic else 'WORLDIFACT_H100_PRINT_IMAGE']):
                     raise Rejected('H100_RUNTIME_EVIDENCE_MISSING')
                 if (type(texture) is not dict or texture.get('status')!='VERIFIED_EXPORTED_TEXTURE_DIMENSIONS'
                         or texture!=json.loads((root/'neural'/'texture-evidence.json').read_text())):
@@ -120,7 +125,7 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                         or not path.is_file()):
                     raise Rejected('INVALID_EXPORT_CHECKPOINT_PATH')
                 if path.suffix=='.glb':validate_glb(path)
-                if h100_print and path.name=='game.glb':
+                if (h100_print or generic) and path.name=='game.glb':
                     from engine import inspect_glb_textures
                     game_texture=inspect_glb_textures(path,expected_size=8192)
                 if path.suffix=='.json':
@@ -144,12 +149,16 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                 if print_qa['makeArtifactsExported']:
                     required.update(make_types)
             elif durable_exports:
-                # The native Blender wrapper acknowledges each completed file
-                # only AFTER this callback has durably saved it and its receipt.
+                # Generic jobs use the actual native model in all 4 cameras,
+                # never adding a fixed robot or Halloween component.
                 profiles={'person':'halloween','robot':'robot'}
-                if j['plan']['subject'] not in profiles:raise Rejected('INVALID_OWNER_EXPORT_PROFILE')
+                if generic:
+                    profile='generic'
+                else:
+                    if j['plan']['subject'] not in profiles:raise Rejected('INVALID_OWNER_EXPORT_PROFILE')
+                    profile=profiles[j['plan']['subject']]
                 postprocess(root/'neural'/'original.glb',export_dir,remaining,
-                    preserve=preserve_export,profile=profiles[j['plan']['subject']])
+                    preserve=preserve_export,profile=profile)
             else:
                 postprocess(root/'neural'/'original.glb',export_dir,remaining)
             for filename,mime in required.items():
@@ -158,6 +167,29 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                 if filename not in exported:
                     if durable_exports:raise Rejected('EXPORT_CHECKPOINT_NOT_ACKNOWLEDGED')
                     preserve_export(p)
+            separate=None
+            if generic:
+                stage='DETACH_GEOMETRY_AND_PBR';progress(stage)
+                from general3d_split import detach,InvalidAsset
+                try:
+                    separate=detach(export_dir/'game.glb',root/'detached',require_8k=True)
+                except (InvalidAsset,OSError,ValueError):
+                    raise Rejected('GENERIC3D_SEPARATION_REQUIRES_REVIEW') from None
+                # Each detached object is independently persisted and rehashed
+                # before the final immutable job result may be committed.
+                parts=['model.geometry.glb','model.textured.gltf','geometry.bin','manifest.json']
+                parts += sorted(set(item['path'] for item in separate['images']))
+                for part in parts:
+                    asset=root/'detached'/part
+                    if part.endswith('.glb'):
+                        validate_glb(asset)
+                        mime='model/gltf-binary'
+                    elif part.endswith('.gltf') or part.endswith('.json'):
+                        mime='application/json'
+                    elif part.endswith('.png'):mime='image/png'
+                    elif part.endswith('.jpg'):mime='image/jpeg'
+                    else:mime='application/octet-stream'
+                    checkpoint('outputs/separate/'+part,asset,mime)
             qa=json.loads((export_dir/'qa.json').read_text())
             if qa.get('printReady') is not False or qa.get('visualAccepted') is not False:raise Rejected('FALSE_APPROVAL')
             receipt={'revision':j['revision'],'jobId':j['jobId'],'fingerprint':fp,'state':'REVIEW_REQUIRED',
@@ -166,6 +198,14 @@ def execute(envelope,store,engine,postprocess,progress=lambda *_:None,now_ms=Non
                 'planReviewCriteria':j['plan'],'visualAccepted':False,'printReady':False,'supplierAccepted':False,
                 'inferenceAttempts':1,'elapsedMs':round((time.monotonic()-started)*1000),
                 'actualBilledMicroUsd':None,'costState':'PROVIDER_INVOICE_NOT_RECONCILED'}
+            if generic:
+                receipt.update({'experiment':'GENERIC_3D_PBR_8K_V1','geometryArtifact':
+                    'outputs/separate/model.geometry.glb',
+                    'separatePbrManifest':'outputs/separate/manifest.json',
+                    'nativeTextureImages':separate['textureCount'],
+                    'authentic8192Maps':separate['actual8192Maps'],
+                    'engineConditioning':'SINGLE_REFERENCE_IMAGE_NOT_MULTIVIEW',
+                    'fidelityStatus':'REVIEW_REQUIRED'})
             if h100_print:
                 receipt.update({'experiment':'H100_PRINT_V1','printProfile':j['printProfile'],
                     'makeStatus':print_qa['status'],'makeArtifactsExported':print_qa['makeArtifactsExported'],

@@ -4,6 +4,7 @@ import copy, hashlib, json, math, re, time
 REVISION = 'astra-runpod-blender-v1'
 QUALITY_REVISION = 'astra-runpod-blender-v3'
 H100_PRINT_REVISION = 'astra-runpod-blender-h100-print-v1'
+GENERIC_REVISION = 'worldifact-general-3d-pbr-v1'
 H100_RETIRED_JOB_IDS = frozenset(('3b3b9cc5-8f43-4e48-bf56-ce2d3e2390c1',
                                 'af2fc596-68c7-44a7-a8a8-7e8d4fd2b7e8'))
 PRINT_PROFILE_FIELDS = ('process','material','units','heightMm','nozzleMm','lineWidthMm','layerHeightMm',
@@ -44,10 +45,11 @@ def validate_print_profile(profile):
 def validate_job(v, now_ms=None):
     now_ms = int(time.time()*1000) if now_ms is None else now_ms
     experimental=type(v) is dict and v.get('revision')==H100_PRINT_REVISION
+    generic=type(v) is dict and v.get('revision')==GENERIC_REVISION
     fields=('revision','jobId','scope','reference','mask','planner','plan','settings','budget')
     if not exact(v,fields+(('printProfile',) if experimental else ())):
         raise Rejected('INVALID_JOB_FIELDS')
-    if v['revision'] not in (REVISION,QUALITY_REVISION,H100_PRINT_REVISION) or not isinstance(v['jobId'],str) or not UUID.fullmatch(v['jobId']) or not isinstance(v['scope'],str) or not SHA.fullmatch(v['scope']):
+    if v['revision'] not in (REVISION,QUALITY_REVISION,H100_PRINT_REVISION,GENERIC_REVISION) or not isinstance(v['jobId'],str) or not UUID.fullmatch(v['jobId']) or not isinstance(v['scope'],str) or not SHA.fullmatch(v['scope']):
         raise Rejected('INVALID_JOB_IDENTITY')
     if experimental:
         if v['jobId'] in H100_RETIRED_JOB_IDS:raise Rejected('H100_FRESH_JOB_REQUIRED')
@@ -58,20 +60,29 @@ def validate_job(v, now_ms=None):
         if not exact(item, ('key','sha256')) or item['key'] != prefix+name+'.png' or not isinstance(item['sha256'],str) or not SHA.fullmatch(item['sha256']):
             raise Rejected('INVALID_SOURCE_OBJECT')
     evidence=v['planner']
-    if not exact(evidence,('model','responseId','referenceSha256')) or evidence['model']!='gpt-6-astra' or not isinstance(evidence['responseId'],str) or not re.fullmatch(r'resp_[a-zA-Z0-9_-]{1,120}',evidence['responseId']) or evidence['referenceSha256']!=v['reference']['sha256']:
+    if not exact(evidence,('model','responseId','referenceSha256')) or evidence['referenceSha256']!=v['reference']['sha256']:
+        raise Rejected('PLANNER_PROVENANCE_MISMATCH')
+    if generic:
+        # No invented paid Astra response ID; image-only TRELLIS conditioning
+        # is never misrepresented as a text or multi-view generator.
+        if evidence['model']!='no-astra-image-conditioned' or evidence['responseId']!='not-requested':
+            raise Rejected('GENERIC_PLANNER_PROVENANCE_INVALID')
+    elif evidence['model']!='gpt-6-astra' or not isinstance(evidence['responseId'],str) or not re.fullmatch(r'resp_[a-zA-Z0-9_-]{1,120}',evidence['responseId']):
         raise Rejected('PLANNER_PROVENANCE_MISMATCH')
     p=v['plan']
-    if not exact(p, ('subject','description','preserve','unseenSurfaces','makeStatus')) or p['subject'] not in ('robot','person','prop') or not text(p['description'],1200) or type(p['preserve']) is not list or not 1 <= len(p['preserve']) <= 16 or not all(text(s,200) for s in p['preserve']) or not text(p['unseenSurfaces'],800) or p['makeStatus']!='NOT_VALIDATED':
+    if not exact(p, ('subject','description','preserve','unseenSurfaces','makeStatus')) or p['subject'] not in (('robot','person','prop','vehicle','building') if generic else ('robot','person','prop')) or not text(p['description'],1200) or type(p['preserve']) is not list or not 1 <= len(p['preserve']) <= 16 or not all(text(s,200) for s in p['preserve']) or not text(p['unseenSurfaces'],800) or p['makeStatus']!='NOT_VALIDATED':
         raise Rejected('INVALID_CHARACTER_PLAN')
     s=v['settings']
     quality=v['revision']==QUALITY_REVISION
-    if not exact(s, ('seed','resolution','textureSize','targetFaces')) or not integer(s['seed'],0,2**31-1) or type(s['resolution']) is not int or s['resolution'] not in (512,1024,1536) or type(s['textureSize']) is not int or s['textureSize'] not in ((8192,) if experimental else (2048,4096)) or not integer(s['targetFaces'],100000,1000000 if quality or experimental else 500000):
+    if not exact(s, ('seed','resolution','textureSize','targetFaces')) or not integer(s['seed'],0,2**31-1) or type(s['resolution']) is not int or s['resolution'] not in (512,1024,1536) or type(s['textureSize']) is not int or s['textureSize'] not in ((8192,) if experimental or generic else (2048,4096)) or not integer(s['targetFaces'],100000,1000000 if quality or experimental or generic else 500000):
         raise Rejected('INVALID_SETTINGS')
     # A separate bounded owner profile; no expansion of legacy customer jobs.
     if quality and (s['resolution'],s['textureSize'],s['targetFaces'])!=(1536,4096,1000000):
         raise Rejected('INVALID_QUALITY_PROFILE')
     if experimental and (s['resolution'],s['textureSize'],s['targetFaces'])!=(1536,8192,1000000):
         raise Rejected('INVALID_H100_PRINT_PROFILE')
+    if generic and (s['resolution'],s['textureSize'],s['targetFaces'])!=(1536,8192,1000000):
+        raise Rejected('INVALID_GENERIC_3D_PROFILE')
     b=v['budget']
     limits={'maxGpuMicroUsd':(1,20000000),'rateMicroUsdPerSecond':(1,100000),'executionSeconds':(5,900),
             'coldStartAllowanceSeconds':(0,600),'idleSeconds':(0,5),'expiresAt':(now_ms+1,now_ms+3600000)}
@@ -80,6 +91,9 @@ def validate_job(v, now_ms=None):
                       rateMicroUsdPerSecond=(1,834))
     if experimental:
         limits.update(maxGpuMicroUsd=(1,4000000),executionSeconds=(5,1800),
+                      rateMicroUsdPerSecond=(1,1667))
+    if generic:
+        limits.update(maxGpuMicroUsd=(1,6000000),executionSeconds=(5,1800),
                       rateMicroUsdPerSecond=(1,1667))
     if not exact(b, limits) or not all(integer(b[k],*r) for k,r in limits.items()):
         raise Rejected('INVALID_OR_EXPIRED_BUDGET')

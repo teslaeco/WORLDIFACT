@@ -6,7 +6,7 @@ from __future__ import annotations
 import hashlib,io,json,math,os,re,signal,struct,subprocess,sys,time
 from contextlib import nullcontext
 from pathlib import Path
-from contracts import Rejected,QUALITY_REVISION,H100_PRINT_REVISION,integer,validate_print_profile
+from contracts import Rejected,QUALITY_REVISION,H100_PRINT_REVISION,GENERIC_REVISION,integer,validate_print_profile
 from storage import digest,MAX_ARTIFACT
 from trellis_mit_patch import audit as verify_commercial_upstream_patch
 MODEL='microsoft/TRELLIS.2-4B'
@@ -195,8 +195,8 @@ def inference_options(job):
     settings=job['settings']
     options={'pipeline_type':{512:'512',1024:'1024_cascade',1536:'1536_cascade'}[settings['resolution']]}
     revision=job.get('revision')
-    if revision in (QUALITY_REVISION,H100_PRINT_REVISION):
-        expected=(1536,8192,1000000) if revision==H100_PRINT_REVISION else (1536,4096,1000000)
+    if revision in (QUALITY_REVISION,H100_PRINT_REVISION,GENERIC_REVISION):
+        expected=(1536,8192,1000000) if revision in (H100_PRINT_REVISION,GENERIC_REVISION) else (1536,4096,1000000)
         if (settings['resolution'],settings['textureSize'],settings['targetFaces'])!=expected:
             raise Rejected('INVALID_H100_PRINT_PROFILE' if revision==H100_PRINT_REVISION else 'INVALID_QUALITY_PROFILE')
         # Guidance/rescale remain the pinned model defaults. More sampling steps
@@ -223,12 +223,16 @@ def require_quality_memory(total_bytes):
 def require_h100_context(job,environment=None):
     """An image build does not enable this paid experiment or legacy traffic."""
     environment=os.environ if environment is None else environment
-    if environment.get('ENABLE_H100_PRINT_EXPERIMENT')!='true':
-        raise Rejected('H100_PRINT_EXPERIMENT_DISABLED')
-    if (environment.get('WORLDIFACT_H100_PRINT_JOB_ID')!=job['jobId']
-            or environment.get('WORLDIFACT_H100_PRINT_SCOPE')!=job['scope']):
-        raise Rejected('H100_EXPERIMENT_IDENTITY_MISMATCH')
-    image=environment.get('WORLDIFACT_H100_PRINT_IMAGE','')
+    generic=job.get('revision')==GENERIC_REVISION
+    enabled='ENABLE_GENERAL3D_EXPERIMENT' if generic else 'ENABLE_H100_PRINT_EXPERIMENT'
+    job_key='WORLDIFACT_GENERAL3D_JOB_ID' if generic else 'WORLDIFACT_H100_PRINT_JOB_ID'
+    scope_key='WORLDIFACT_GENERAL3D_SCOPE' if generic else 'WORLDIFACT_H100_PRINT_SCOPE'
+    image_key='WORLDIFACT_GENERAL3D_IMAGE' if generic else 'WORLDIFACT_H100_PRINT_IMAGE'
+    if environment.get(enabled)!='true':
+        raise Rejected('GENERAL3D_EXPERIMENT_DISABLED' if generic else 'H100_PRINT_EXPERIMENT_DISABLED')
+    if environment.get(job_key)!=job['jobId'] or environment.get(scope_key)!=job['scope']:
+        raise Rejected('GENERIC3D_IDENTITY_MISMATCH' if generic else 'H100_EXPERIMENT_IDENTITY_MISMATCH')
+    image=environment.get(image_key,'')
     if not re.fullmatch(r'ghcr.io/teslaeco/worldifact-runpod3d@sha256:[a-f0-9]{64}',image):
         raise Rejected('H100_IMMUTABLE_IMAGE_REQUIRED')
     return image
@@ -477,7 +481,7 @@ class NativeEngine:
             pipeline=Trellis2ImageTo3DPipeline.from_pretrained(str(p),config_file='pipeline.json')
         pipeline.cuda();self.pipeline=pipeline
     def __call__(self,reference,mask,job,out,preserve):
-        experimental=job.get('revision')==H100_PRINT_REVISION
+        experimental=job.get('revision') in (H100_PRINT_REVISION,GENERIC_REVISION)
         # The new profile fails closed before loading model weights or calling
         # inference. Existing v1/v3 initialization ordering is unchanged.
         gpu_proof=h100_preflight(job) if experimental else None
@@ -486,7 +490,7 @@ class NativeEngine:
         import torch
         import o_voxel
         s=job['settings'];options=inference_options(job)
-        quality=job.get('revision') in (QUALITY_REVISION,H100_PRINT_REVISION)
+        quality=job.get('revision') in (QUALITY_REVISION,H100_PRINT_REVISION,GENERIC_REVISION)
         if quality:require_quality_memory(torch.cuda.get_device_properties(0).total_memory)
         image=prepare(reference,mask,1536 if quality else 1024)
         out.mkdir(parents=True,exist_ok=False)
@@ -512,7 +516,8 @@ class NativeEngine:
         if experimental:
             from PIL import Image
             with Image.open(reference) as source_image:reference_dimensions=list(source_image.size)
-            report.update(gpu=gpu_proof,printProfile=validate_print_profile(job['printProfile']),
+            report.update(gpu=gpu_proof,
+                          **({'printProfile':validate_print_profile(job['printProfile'])} if job.get('revision')==H100_PRINT_REVISION else {'general3DMode':'SINGLE_REFERENCE_IMAGE_CONDITIONING'}),
                           referenceImageDimensions=reference_dimensions,
                           textureEvidence={'status':'PENDING_EXPORT','requestedAtlasSize':8192,
                                            'observed8KDetailClaimed':False})
@@ -563,7 +568,7 @@ def _stop_process(process):
 
 def blender(source,out,seconds,preserve=None,profile=None,print_profile=None):
     experimental=profile=='h100_print'
-    if profile is not None and (profile not in ('robot','halloween','h100_print') or preserve is None):
+    if profile is not None and (profile not in ('robot','halloween','generic','h100_print') or preserve is None):
         raise Rejected('INVALID_OWNER_EXPORT_PROFILE')
     if experimental:print_profile=validate_print_profile(print_profile)
     elif print_profile is not None:raise Rejected('UNEXPECTED_PRINT_PROFILE')

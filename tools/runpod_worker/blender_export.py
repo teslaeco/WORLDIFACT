@@ -7,7 +7,7 @@ from pathlib import Path
 from mathutils import Vector
 arguments=sys.argv[sys.argv.index('--')+1:]
 if len(arguments) not in (2,4) or (len(arguments)==4 and
-        (arguments[2]!='--checkpoint-acks' or arguments[3] not in ('--owner-profile=robot','--owner-profile=halloween'))):
+        (arguments[2]!='--checkpoint-acks' or arguments[3] not in ('--owner-profile=robot','--owner-profile=halloween','--owner-profile=generic'))):
     raise ValueError('INVALID_EXPORT_ARGUMENTS')
 source,out=map(Path,arguments[:2])
 checkpoint_acks=len(arguments)==4
@@ -48,7 +48,7 @@ if checkpoint_acks:
     for mesh in {ob.data for ob in meshes}:
         for layer in mesh.uv_layers:
             for loop in layer.data:loop.uv.y=1-loop.uv.y
-scene_report={'profile':profile,'composition':'NATIVE_CHARACTER',
+scene_report={'profile':profile,'composition':'NATIVE_MODEL' if profile=='generic' else 'NATIVE_CHARACTER',
     'nativeOriginalPreservedSeparately':True,'visualAccepted':False,
     'printReady':False,'supplierAccepted':False,
     'nativeUvCorrection':'V_TO_ONE_MINUS_V_ONCE' if checkpoint_acks else 'NONE'}

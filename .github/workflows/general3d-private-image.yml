@@ -1,0 +1,120 @@
+name: WORLDIFACT generic 3D + 8K PBR — private image build (NO GPU)
+on:
+  push:
+    branches: ['main']
+    paths: ['ops/GENERAL3D_SAFE_SOURCE_RELEASE_20261020.json']
+  pull_request:
+    paths:
+      - 'tools/general3d/**'
+      - 'tools/runpod_worker/contracts.py'
+      - 'tools/runpod_worker/engine.py'
+      - 'tools/runpod_worker/handler.py'
+      - 'tools/runpod_worker/blender_export.py'
+      - 'tools/runpod_runtime/Dockerfile.general3d'
+      - '.github/workflows/general3d-private-image.yml'
+      - 'tests/general3d-*.test.mjs'
+      - 'tests/test_general3d_*.py'
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        required: true
+        type: string
+        description: 'BUILD-GENERAL3D-PRIVATE-V1 — CPU image build, NO paid GPU'
+      base_image:
+        required: true
+        type: string
+        description: 'Reviewed immutable private base ghcr.io/teslaeco/worldifact-runpod3d@sha256:...'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-generic3d-private-build
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Validate source contracts without GPU
+        run: |
+          python -m unittest discover -s tests -p test_general3d_split.py -v
+          python -m unittest discover -s tests -p test_general3d_worker_contract.py -v
+          python -m py_compile tools/general3d/*.py tools/runpod_worker/{contracts,engine,handler,blender_export}.py
+  build:
+    needs: review
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirmation == 'BUILD-GENERAL3D-PRIVATE-V1'))
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - name: Require exact reviewed immutable private base
+        shell: bash
+        env:
+          BASE_IMAGE: ${{ github.event_name == 'push' && 'ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc' || inputs.base_image }}
+          APPROVED_BASE: ${{ vars.GENERAL3D_APPROVED_BASE_IMAGE }}
+          EVENT: ${{ github.event_name }}
+          LICENSE_REVIEW: ${{ vars.GENERAL3D_COMMERCIAL_LICENSE_REVIEW }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_IMAGE" =~ ^ghcr\.io/teslaeco/worldifact-runpod3d@sha256:[a-f0-9]{64}$ ]]
+          if test "$EVENT" = push; then
+            test "$BASE_IMAGE" = "ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc"
+            test "$(git rev-parse HEAD^)" = "7bbc6e37d8222fc112fad8f740dbb2932abfd034"
+            node --input-type=module <<'NODE'
+          import {readFileSync} from 'node:fs'
+          import {execFileSync} from 'node:child_process'
+          import {GENERAL3D_SAFE_RELEASE_BASE,GENERAL3D_SAFE_RELEASE_PATHS,
+                  GENERAL3D_SAFE_RELEASE_MARKER_CONTENT} from './scripts/select-pipeline-only-release.mjs'
+          const files=execFileSync('git',['diff','--name-only','HEAD^','HEAD'],{encoding:'utf8'}).trim().split('\n').sort()
+          if(GENERAL3D_SAFE_RELEASE_BASE!=='7bbc6e37d8222fc112fad8f740dbb2932abfd034' ||
+             JSON.stringify(files)!==JSON.stringify([...GENERAL3D_SAFE_RELEASE_PATHS].sort()) ||
+             readFileSync('ops/GENERAL3D_SAFE_SOURCE_RELEASE_20261020.json','utf8')!==GENERAL3D_SAFE_RELEASE_MARKER_CONTENT)
+            process.exit(2)
+          NODE
+          else
+            test "$BASE_IMAGE" = "$APPROVED_BASE"
+            test "$LICENSE_REVIEW" = approved
+          fi
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+      - name: Ensure disposable GitHub runner has safe private-image build disk
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          test "$(df --output=avail -k / | tail -1)" -gt 50000000
+      - name: Build reviewed generic image without GPU allocation
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_IMAGE: ${{ github.event_name == 'push' && 'ghcr.io/teslaeco/worldifact-runpod3d@sha256:cba3ac8b5cd53f12cbfa0dc76cb25e35584c26c1595e78ca62ec1c575dd046fc' || inputs.base_image }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u teslaeco --password-stdin
+          docker buildx build --platform linux/amd64 --push \
+            --file tools/runpod_runtime/Dockerfile.general3d \
+            --build-arg H100_BASE_IMAGE="$BASE_IMAGE" \
+            --tag "ghcr.io/teslaeco/worldifact-runpod3d:general3d-${GITHUB_SHA}" \
+            --metadata-file /tmp/general3d-image.json --provenance=false .
+          digest=$(jq -er '."containerimage.digest" | select(test("^sha256:[a-f0-9]{64}$"))' /tmp/general3d-image.json)
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          docker pull "ghcr.io/teslaeco/worldifact-runpod3d@$digest"
+          mkdir -p general3d-image-receipt
+          jq -n --arg base "$BASE_IMAGE" --arg sha "$GITHUB_SHA" --arg digest "$digest" \
+            '{sourceSha:$sha,baseImage:$base,image:("ghcr.io/teslaeco/worldifact-runpod3d@" + $digest),private:true,gpuLaunched:false,paidProviderCalls:0}' \
+            > general3d-image-receipt/receipt.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: general3d-private-image-${{ github.sha }}
+          path: general3d-image-receipt/receipt.json
+          retention-days: 14
+      - name: Remove CI registry session
+        if: always()
+        run: docker logout ghcr.io
