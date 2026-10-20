@@ -1,0 +1,12 @@
+{
+  "release": "worldifact-rapper-private-relay-rsa-recipient-v1",
+  "baseCommit": "d2568b428b38ed22dd57082bc95d29621e2da2d6",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "providerGpuCalls": 0,
+  "privateOwnerR2KeyOnly": true,
+  "noSourceTransferred": true,
+  "publicOriginalsUploaded": false
+}
