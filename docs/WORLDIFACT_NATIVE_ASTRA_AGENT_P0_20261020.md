@@ -20,7 +20,7 @@ The model cannot directly start Runpod or install Oracle. That needs a separatel
 
 ## Deployment
 
-The existing wrangler.jsonc keeps WORLDIFACT_AGENT_PAID=false, WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL empty and ENABLE_PAID_GENERATION=false. No merge can enable paid calls. To activate after review and deployment, keep OPENAI_API_KEY in a Cloudflare secret (never a VITE variable), enable those two explicit paid gates and set a freshly reviewed price expiry, with the existing GenerationBudget and GenerationLimiter present.
+The immutable existing wrangler.jsonc keeps ENABLE_PAID_GENERATION=false. Agent paid gates are intentionally absent and therefore fail closed. No production config or release hash was changed. No merge can enable paid calls. To activate after review and deployment, keep OPENAI_API_KEY in a Cloudflare secret (never a VITE variable), enable WORLDIFACT_AGENT_PAID through a separately approved protected release and set a freshly reviewed price expiry, with the existing GenerationBudget and GenerationLimiter present.
 
 Example JSON body (owner must also supply same-origin Origin and X-WORLDIFACT-Owner headers):
 
