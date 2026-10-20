@@ -30,10 +30,12 @@ jobs:
       - run: npx tsc --noEmit --pretty false
       - name: Refuse public/billable activation in this PR
         run: |
-          node --input-type=module -e "
-          import {readFileSync} from 'node:fs';
-          const v=readFileSync('wrangler.jsonc','utf8');
-          if(!v.includes('"WORLDIFACT_AGENT_PAID": "false"')||
-             !v.includes('"ENABLE_PAID_GENERATION": "false"'))
-            process.exit(1);
-          console.log('AGENT_PAID_DEFAULT_OFF');"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          config = json.loads(Path('wrangler.jsonc').read_text())
+          assert config['vars']['WORLDIFACT_AGENT_PAID'] == 'false'
+          assert config['vars']['ENABLE_PAID_GENERATION'] == 'false'
+          assert config['vars']['WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL'] == ''
+          print('AGENT_PAID_DEFAULT_OFF')
+          PY
