@@ -7,7 +7,7 @@ import { RAPPER_V6, ROLE_BY_MATERIAL, readStoredTextureArchive, type TextureEntr
 import './RapperV6ExperimentPage.css'
 
 type ModelView={root:THREE.Object3D;materials:Map<string,THREE.MeshStandardMaterial[]>}
-type ViewState={scene:THREE.Scene;renderer:THREE.WebGLRenderer;loaded:ModelView|null;textures:THREE.Texture[]}
+type ViewState={scene:THREE.Scene;renderer:THREE.WebGLRenderer;camera:THREE.PerspectiveCamera;controls:OrbitControls;loaded:ModelView|null;textures:THREE.Texture[]}
 const MB=(size:number)=>(size/1_000_000).toFixed(1)+' MB'
 
 export default function RapperV6ExperimentPage(){
@@ -20,6 +20,7 @@ export default function RapperV6ExperimentPage(){
  const [status,setStatus]=useState('Select a real GLB model to open the 3D preview.')
  const [error,setError]=useState('')
  const [groups,setGroups]=useState(0)
+ const [loadedStats,setLoadedStats]=useState<{meshes:number;triangles:number;roles:number;sha256:string|null}|null>(null)
  const [modelRevision,setModelRevision]=useState(0)
  const [busy,setBusy]=useState(false)
  useEffect(()=>{rotate.current=autoRotate},[autoRotate])
@@ -49,7 +50,7 @@ export default function RapperV6ExperimentPage(){
   }
   resize()
   const observer=new ResizeObserver(resize);observer.observe(el)
-  const state:ViewState={scene,renderer,loaded:null,textures:[]};view.current=state
+  const state:ViewState={scene,renderer,camera,controls:control,loaded:null,textures:[]};view.current=state
   let id=0;const paint=()=>{
    control.autoRotate=rotate.current;control.update();renderer.render(scene,camera)
    id=requestAnimationFrame(paint)
@@ -66,7 +67,7 @@ export default function RapperV6ExperimentPage(){
   const current=view.current
   if(!current||!model)return
   let cancelled=false
-  setError('');setBusy(true);setGroups(0)
+  setError('');setBusy(true);setGroups(0);setLoadedStats(null)
   setStatus('Loading '+model.name+' ('+MB(model.size)+')…')
   void (async()=>{
    if(model.size>100*1024*1024)throw Error('Choose a GLB smaller than 100 MB')
@@ -78,10 +79,15 @@ export default function RapperV6ExperimentPage(){
    for(const texture of current.textures)texture.dispose()
    current.textures=[]
    const materials=new Map<string,THREE.MeshStandardMaterial[]>()
-   let count=0
+   let count=0,triangles=0
    asset.scene.traverse(node=>{
     if(!(node instanceof THREE.Mesh))return
     count++
+    const geometry=node.geometry
+    if(geometry){
+     const indexCount=geometry.index?.count ?? geometry.attributes.position?.count ?? 0
+     triangles+=Math.floor(indexCount/3)
+    }
     const list=Array.isArray(node.material)?node.material:[node.material]
     for(const material of list){
      if(!(material instanceof THREE.MeshStandardMaterial))continue
@@ -90,10 +96,24 @@ export default function RapperV6ExperimentPage(){
      materials.set(role,[...previous,material])
     }
    })
+   const bounds=new THREE.Box3().setFromObject(asset.scene)
+   if(!bounds.isEmpty()){
+    const center=bounds.getCenter(new THREE.Vector3())
+    const sphere=bounds.getBoundingSphere(new THREE.Sphere())
+    const distance=Math.max(3,sphere.radius*2.8)
+    current.controls.target.copy(center)
+    current.camera.position.set(center.x+distance*.35,center.y-distance,center.z+distance*.3)
+    current.camera.near=Math.max(.005,distance/500);current.camera.far=distance*30
+    current.camera.updateProjectionMatrix();current.controls.update()
+   }
+   const hash=globalThis.crypto?.subtle
+    ?Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('')
+    :null
    current.loaded={root:asset.scene,materials}
    current.scene.add(asset.scene)
+   setLoadedStats({meshes:count,triangles,roles:materials.size,sha256:hash})
    setModelRevision(revision=>revision+1)
-   setStatus('Loaded '+count+' actual 3D meshes. Add separate PBR ZIP materials if needed.')
+   setStatus('Loaded '+count+' real 3D meshes / '+triangles.toLocaleString('en-US')+' triangles. Select separate PBR ZIPs to add materials.')
   })().catch(e=>{if(!cancelled){setError(e instanceof Error?e.message:'Loading failed');setStatus('Load failed')}})
    .finally(()=>{if(!cancelled)setBusy(false)})
   return ()=>{cancelled=true}
@@ -152,8 +172,8 @@ export default function RapperV6ExperimentPage(){
     <div className="rapper-v6-controls"><label><input type="checkbox" checked={autoRotate} onChange={e=>setAutoRotate(e.target.checked)}/> Rotate automatically</label><span>Drag · Rotate · Zoom</span></div>
    </section>
    <aside className="rapper-v6-details"><h2>Experiment V6</h2>
-    <dl><div><dt>Separate meshes</dt><dd>{RAPPER_V6.meshCount}</dd></div>
-     <div><dt>Triangles</dt><dd>{RAPPER_V6.triangles.toLocaleString('en-US')}</dd></div>
+    <dl><div><dt>Separate meshes</dt><dd>{loadedStats?.meshes??RAPPER_V6.meshCount}</dd></div>
+     <div><dt>Triangles</dt><dd>{(loadedStats?.triangles??RAPPER_V6.triangles).toLocaleString('en-US')}</dd></div>
      <div><dt>PBR material groups</dt><dd>{RAPPER_V6.textureSets}</dd></div>
      <div><dt>Separate texture maps</dt><dd>{RAPPER_V6.textureMaps}</dd></div>
      <div><dt>Full-resolution materials</dt><dd>8K head &amp; hoodie</dd></div>
@@ -163,7 +183,7 @@ export default function RapperV6ExperimentPage(){
     <p role="status" className="rapper-v6-status">{busy?'Working · ':''}{status}</p>
     {error&&<p role="alert" className="rapper-v6-error">{error}</p>}
     {groups>0&&<p>{groups} / 10 texture groups active</p>}
-    <h3>Verified geometry SHA-256</h3><code>{RAPPER_V6.geometrySha256}</code>
+    <h3>{loadedStats?'Selected model SHA-256':'Reference geometry SHA-256'}</h3><code>{loadedStats?.sha256??(loadedStats?'SHA-256 unavailable in this browser':RAPPER_V6.geometrySha256)}</code>
     <p className="rapper-v6-small">Use the embedded 2K GLB on phones. The ten full PBR texture archives need significantly more GPU memory. Unverified hosted downloads are deliberately hidden.</p>
    </aside>
   </div>
