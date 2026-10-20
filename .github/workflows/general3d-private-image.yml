@@ -85,6 +85,11 @@ jobs:
             test "$LICENSE_REVIEW" = approved
           fi
           test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+      - name: Ensure disposable GitHub runner has safe private-image build disk
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          test "$(df --output=avail -k / | tail -1)" -gt 50000000
       - name: Build reviewed generic image without GPU allocation
         env:
           GH_TOKEN: ${{ github.token }}
