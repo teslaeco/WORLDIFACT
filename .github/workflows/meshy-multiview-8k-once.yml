@@ -25,8 +25,9 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           source = Path('.github/workflows/meshy-multiview-8k-once.yml').read_text()
-          assert 'workflow_dispatch:' not in source
-          assert 'secrets.MESHY_API_KEY' not in source
-          assert 'meshy_multiview_once.py\n' not in source
+          import re
+          assert re.search(r'(?m)^  workflow_dispatch:', source) is None
+          assert re.search(r'(?m)^\s+MESHY_API_KEY:', source) is None
+          assert re.search(r'(?m)^\s+run:\s*python -B tools/general3d/meshy_multiview_once.py', source) is None
           print('EXTERNAL_MESHY_PROVIDER_DISPATCH_DISABLED')
           PY
