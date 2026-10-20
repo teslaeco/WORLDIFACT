@@ -35,7 +35,7 @@ The owner-supplied rapper 4-view ZIP was inspected in local conversation runtime
 ## What the new code genuinely does
 
 - `tools/native_multiview/source_contract.py` verifies source archive full SHA, safe ZIP paths, CRC, exactly four unique image views and embedded image hashes/dimensions.
-- The same module verifies a **separate SHA-bound, owner-reviewed** PNG foreground mask archive, matched to each original image and with meaningful foreground coverage.
+- The same module verifies a **separate SHA-bound, owner-reviewed** PNG foreground mask archive, matched to each original image and with meaningful foreground coverage. `tools/native_multiview/segment_foreground_draft.py` now builds fast four-view silhouette drafts locally with pinned OpenCV, neutral-background tests and immutable output hashes; it always writes `reviewedForeground=false` until separately checked.
 - `tools/native_multiview/native_h100_mapanything.py` is a **local GPU executable prototype**. It enforces `WORLDIFACT_NATIVE_H100_ENABLE=OWNER_EXPLICIT_ENABLE`, an **H100 SM90** CUDA device and a locally staged, exact-file-hashed **Apache-2.0** MapAnything checkpoint; `HF_HUB_OFFLINE=1` prevents network model downloads at request time.
 - The GPU step uses the **four actual image inputs** to compute four sets of dense 3D points; it cross-checks predicted shapes, matches only reviewed mask foreground, bounds the point budget and reconstructs a coloured point cloud and Open3D Poisson mesh candidate.
 - Candidate artifacts: `multiview_points.ply`, `candidate_game_geometry.glb`, `receipt.json`. `receipt.json` explicitly says `GAME_CANDIDATE_NEEDS_VISUAL_QA`, `NOT_BAKED` for 8K, `NOT_GENERATED` for PBR, `NOT_VALIDATED_NOT_PRINT_READY` for MAKE, and `LOCAL_ONLY_NOT_PERSISTED`. **Do not publish these as final assets.**
@@ -57,7 +57,8 @@ The owner-supplied rapper 4-view ZIP was inspected in local conversation runtime
 | --- | --- |
 | Hosted Meshy billable workflow | DISABLED BY CODE CHANGE (pending merge) |
 | Original rapper four-view local archive SHA | VERIFIED LOCAL |
-| Source/mask CPU contracts and mocked reconstruction | IMPLEMENTED / pending CI |
+| Source/mask CPU contracts and mocked reconstruction | IMPLEMENTED / pending final CI |
+| Automated local segmentation draft (not approved) | IMPLEMENTED / pending final CI |
 | Apache license identity | VERIFIED upstream, runtime bundle NOT VERIFIED |
 | Private R2 archive+mask readback | NOT VERIFIED |
 | MapAnything inference on actual Runpod H100 | NOT RUN |
