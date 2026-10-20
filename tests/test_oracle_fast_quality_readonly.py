@@ -52,6 +52,22 @@ class ReadOnlyProbeTests(unittest.TestCase):
             self.assertFalse(r["readyToUpgrade"])
             self.assertEqual(r["sourceIdentity"],"MISSING_OR_UNSAFE")
 
+    def test_missing_operator_credentials_are_classified_without_values(self):
+        self.assertEqual(o.admission_status("", "", ""), "ORACLE_MAINTENANCE_HOST_MISSING")
+        self.assertEqual(o.admission_status("1.1.1.1", "", "a"), "ORACLE_MAINTENANCE_KNOWN_HOSTS_MISSING")
+        self.assertEqual(o.admission_status("1.1.1.1", "something", ""), "ORACLE_MAINTENANCE_SSH_KEY_MISSING")
+        self.assertEqual(o.admission_status("invalid-hostname", "something", "something"),
+                         "ORACLE_MAINTENANCE_HOST_NOT_IP")
+        self.assertEqual(o.admission_status("127.0.0.1", "something", "something"),
+                         "ORACLE_MAINTENANCE_HOST_NOT_GLOBAL_IPV4")
+
+    def test_incorrect_ssh_known_host_or_key_rejected(self):
+        self.assertEqual(o.admission_status("1.1.1.1", "untrusted", "untrusted"),
+                         "ORACLE_MAINTENANCE_HOST_KEY_FORMAT_INVALID")
+        known="1.1.1.1 ssh-ed25519 "+"A"*43
+        self.assertEqual(o.admission_status("1.1.1.1", known, "wrong"),
+                         "ORACLE_MAINTENANCE_KEY_FORMAT_INVALID")
+
     def test_no_secret_values_are_returned(self):
         with tempfile.TemporaryDirectory() as d:
             with patch.object(o,"service",return_value="active"):
