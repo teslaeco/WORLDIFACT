@@ -2,6 +2,7 @@ import { imageApi, type ImageEnv } from './imageGeneration.ts';
 import { BLUEPRINT_PROMPT_LIMIT, BLUEPRINT_REFERENCE_LIMIT, blueprintReferences, blueprintDelivery, blueprintFingerprint, blueprintRequestId, DETAILED_MESH_BLOCKED } from '../src/lib/blueprintRequest.ts';
 import { ORACLE_WORLD_IDS, platformApi } from "./platform.ts";
 import type { PlatformEnv } from "./platform.ts";
+import { worldifactAgentApi } from './worldifactAgent.ts';
 import { oracleJobApi } from "./oracle-jobs.ts";
 import { studioApi } from "./studio.ts";
 import { ownerUnusedPointsApi } from './ownerUnusedPoints.ts';
@@ -38,6 +39,8 @@ export interface Env extends ImageEnv, BudgetEnv, PlatformEnv, AccountEnv, Entit
   OPENAI_FAST_MODEL?: string;
   ENABLE_PAID_GENERATION?: string;
   PUBLIC_PILOT?: string;
+  WORLDIFACT_AGENT_PAID?: string;
+  WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL?: string;
   GENERATION_ACCESS_TOKEN?: string;
   GENERATION_BUDGET?: BudgetNamespace;
   GENERATION_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -93,6 +96,8 @@ export async function handle(request: Request, env: Env = {}, fetcher: typeof fe
   }
   // Short-lived owner-maintenance proof. Any unauthenticated request fails
   // before reading another account, provider receipt or changing points.
+  const agent = await worldifactAgentApi(request, env, fetcher);
+  if (agent) return agent;
   const ownerMaintenance = await ownerUnusedPointsApi(request, env, fetcher);
   if (ownerMaintenance) return ownerMaintenance;
   const images = await imageApi(request, env, fetcher);
