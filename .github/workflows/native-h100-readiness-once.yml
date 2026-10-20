@@ -1,0 +1,89 @@
+name: WORLDIFACT Native H100 exact source + live R2 readiness (NO GPU)
+on:
+  pull_request:
+    paths:
+      - 'tools/native_multiview/live_readiness_readonly.py'
+      - 'tests/test_native_h100_live_readiness.py'
+      - '.github/workflows/native-h100-readiness-once.yml'
+      - 'ops/NATIVE_H100_R2_READINESS_ONCE_20261020.json'
+  push:
+    branches: [main]
+    paths: ['ops/NATIVE_H100_R2_READINESS_ONCE_20261020.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-native-h100-no-spend-readonly-20261020
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m py_compile tools/native_multiview/live_readiness_readonly.py
+      - run: python -m unittest discover -s tests -p test_native_h100_live_readiness.py -v
+      - run: git diff --check
+  inspect:
+    needs: tests
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Guard exact audited source-only scope before secret exposure
+        run: |
+          python - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          names=subprocess.check_output(
+            ['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines()
+          allowed={
+            '.github/workflows/native-h100-readiness-once.yml',
+            'tools/native_multiview/live_readiness_readonly.py',
+            'tests/test_native_h100_live_readiness.py',
+            'ops/NATIVE_H100_R2_READINESS_ONCE_20261020.json',
+            'docs/CONTEST_STATUS.md',
+          }
+          assert set(names)==allowed, 'UNREVIEWED_SCOPE_REFUSED'
+          marker=json.loads(Path('ops/NATIVE_H100_R2_READINESS_ONCE_20261020.json').read_text())
+          assert marker=={
+            'schemaVersion':1,
+            'operation':'READ_ONLY_NATIVE_H100_R2',
+            'sourceSha256':'80571d593471f06e52635f544b280c2a63e9c490213c2473050fa89742e15e42',
+            'maskSha256':'c3c9817bff7785d3153cfc337e6c4187ab13790c03443b5ae7445d80a75a3187',
+            'maxModeledUsd':6,
+            'gpuWrites':0,
+            'r2Writes':0,
+            'productionDeployWrites':0,
+          }, 'RELEASE_MARKER_CHANGED'
+          print('SOURCE_SCOPE_READONLY_VERIFIED')
+          PY
+      - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66
+      - name: Read current H100 catalogue and exact private source hashes; NO writes
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          NATIVE_H100_APPROVED_IMAGE: ${{ vars.NATIVE_H100_APPROVED_IMAGE }}
+          NATIVE_H100_CHECKPOINT_SHA256: ${{ vars.NATIVE_H100_CHECKPOINT_SHA256 }}
+          NATIVE_H100_LICENSES_APPROVED: ${{ vars.NATIVE_H100_LICENSES_APPROVED }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python -B tools/native_multiview/live_readiness_readonly.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-h100-readiness-${{ github.run_id }}
+          path: native-h100-readiness.json
+          if-no-files-found: warn
+          retention-days: 7
