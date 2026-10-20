@@ -1270,6 +1270,7 @@ export const GENERAL3D_SAFE_RELEASE_PATHS = Object.freeze([
  'tools/general3d/prepare_private.py',
  'tools/general3d/runpod_once.py',
  'tools/general3d/split_assets.py',
+ 'tools/runpod_runtime/Dockerfile.general3d.dockerignore',
  'tools/runpod_runtime/Dockerfile.general3d',
  'tools/runpod_worker/blender_export.py',
  'tools/runpod_worker/contracts.py',
