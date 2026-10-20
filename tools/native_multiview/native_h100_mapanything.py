@@ -18,6 +18,7 @@ from source_contract import VIEWS, MODEL, SourceReceipt, Refused, require
 
 BUNDLE_PROOF = ".worldifact-checkpoint.json"
 SHA = re.compile(r"[a-f0-9]{64}")
+REVISION = re.compile(r"[a-f0-9]{40}")
 MAX_SAMPLES_PER_VIEW = 30000
 
 
@@ -28,7 +29,7 @@ def require_checkpoint(local_dir: Path):
         data = json.loads((local_dir / BUNDLE_PROOF).read_text(encoding="utf-8"))
         require(data.get("model") == MODEL and data.get("license") == "Apache-2.0",
                 "COMMERCIAL_MODEL_IDENTITY_UNVERIFIED")
-        require(SHA.fullmatch(data.get("revision", "")) is not None,
+        require(REVISION.fullmatch(data.get("revision", "")) is not None,
                 "PINNED_MODEL_REVISION_REQUIRED")
         files = data.get("files")
         require(type(files) is dict and 1 <= len(files) <= 1000, "MODEL_FILE_HASH_LIST_REQUIRED")
