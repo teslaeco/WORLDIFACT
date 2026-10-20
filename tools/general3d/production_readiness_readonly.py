@@ -21,11 +21,12 @@ def need(ok,name):
     if not ok:raise Refuse(name)
 
 def original_input_status(store):
-    from botocore.exceptions import ClientError
     try:head=store.client.head_object(Bucket=store.bucket,Key=SOURCE_KEY)
-    except ClientError as e:
-        status=e.response.get("ResponseMetadata",{}).get("HTTPStatusCode")
-        if status==404 and e.response.get("Error",{}).get("Code") in ("404","NotFound","NoSuchKey"):
+    except Exception as e:
+        details=getattr(e,"response",{})
+        status=details.get("ResponseMetadata",{}).get("HTTPStatusCode") if type(details) is dict else None
+        code=details.get("Error",{}).get("Code") if type(details) is dict else None
+        if status==404 and code in ("404","NotFound","NoSuchKey"):
             return {"exactOwnerArchive":"NOT_FOUND_AT_PINNED_R2_KEY","sha256Checked":False}
         raise Refuse("R2_SOURCE_HEAD_UNKNOWN") from None
     need(head.get("ContentLength")==SIZE,"R2_SOURCE_SIZE_CHANGED")
