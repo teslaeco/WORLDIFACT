@@ -1302,7 +1302,34 @@ export const GENERAL3D_PREFLIGHT_PATHS = Object.freeze([
  'tools/general3d/production_readiness_readonly.py',
 ].sort())
 
+
+export const GENERAL3D_STAGE_BASE = '6db865abd5f13b870821cdf05b3fcd97be698a53'
+export const GENERAL3D_STAGE_MARKER_PATH = 'ops/GENERAL3D_RAPPER_SOURCE_STAGE_ONCE_20261020.json'
+export const GENERAL3D_STAGE_MARKER_CONTENT = JSON.stringify({
+ release:'worldifact-rapper-v6-source-oracle-to-private-r2-once',
+ baseCommit:GENERAL3D_STAGE_BASE,
+ preserveBilling:true,
+ preserveRemoteVars:true,
+ preserveSecrets:true,
+ aiShopUi:true,
+ paidGpuCalls:0,
+ sourceUploadOnly:true,
+ publicOriginalsUploaded:false,
+},null,2)+'\n'
+export const GENERAL3D_STAGE_PATHS = Object.freeze([
+ '.github/workflows/general3d-owner-r2-stage-once.yml',
+ 'ops/GENERAL3D_RAPPER_SOURCE_STAGE_ONCE_20261020.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'tests/general3d-oracle-r2-stage.test.mjs',
+ 'tests/general3d-r2-stage-release.test.mjs',
+ 'tests/test_general3d_stage_owner_archive.py',
+ 'tools/general3d/stage_rapper_oracle_to_r2.py',
+].sort())
+
 const scopes = [
+  { base:GENERAL3D_STAGE_BASE, marker:GENERAL3D_STAGE_MARKER_PATH,
+    content:GENERAL3D_STAGE_MARKER_CONTENT, paths:GENERAL3D_STAGE_PATHS,
+    preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base: GENERAL3D_PREFLIGHT_BASE, marker: GENERAL3D_PREFLIGHT_MARKER_PATH,
     content: GENERAL3D_PREFLIGHT_MARKER_CONTENT, paths: GENERAL3D_PREFLIGHT_PATHS,
     preserveRemoteVars:true, aiShopUi:true, singleParent:true },
