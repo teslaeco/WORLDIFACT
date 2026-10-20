@@ -132,7 +132,7 @@ def extract_verified_inputs(bundle):
                 and len(mask_manifest.get("masks",[]))==4,"MASKS_NOT_SOURCE_BOUND_OR_AI_REVIEWED")
     return items
 
-def read_object(client,key,expected_size):
+def read_object(client,key,expected_size, *, max_only=False):
     from botocore.exceptions import ClientError
     try:
         v=client.get_object(Bucket=BUCKET,Key=key)
@@ -143,9 +143,11 @@ def read_object(client,key,expected_size):
         raise InvalidTransfer("R2_READ_STATE_UNKNOWN") from None
     body=v["Body"]
     try:
-        require(v.get("ContentLength")==expected_size,"R2_OBJECT_SIZE_MISMATCH")
+        content_length=v.get("ContentLength")
+        require(type(content_length) is int and (1 <= content_length <= expected_size if max_only else content_length == expected_size),
+                "R2_OBJECT_SIZE_MISMATCH")
         data=body.read(expected_size+1)
-        require(len(data)==expected_size,"R2_OBJECT_BYTES_MISMATCH")
+        require(len(data)==content_length,"R2_OBJECT_BYTES_MISMATCH")
         return data
     finally:body.close()
 
@@ -187,7 +189,7 @@ def main():
         aws_access_key_id=os.environ["ARTIFACT_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["ARTIFACT_SECRET_ACCESS_KEY"],
         config=Config(retries={"total_max_attempts":1},s3={"addressing_style":"path"}))
-    private=read_object(client,PRIVATE_KEY,16384)
+    private=read_object(client,PRIVATE_KEY,16384,max_only=True)
     require(private is not None,"PRIVATE_R2_RELAY_KEY_UNAVAILABLE")
     raw=SEALED.read_bytes()
     items=extract_verified_inputs(decrypt_sealed(raw,private))
