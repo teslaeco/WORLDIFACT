@@ -8,8 +8,11 @@ A missing source is an honest no-op, not permission to invent input.
 from __future__ import annotations
 import hashlib, io, json, os, re, zipfile
 from pathlib import Path
+import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+sys.path.insert(0,str(ROOT/"tools"/"runpod_worker"))
 SHA = "fb2a19cb749c21146af658746177fa9a893ea074ab978f5beb74b072fe4e4f52"
 SIZE = 7_956_749
 NAME = "WORLDIFACT_ULTRA_Rapper_References_20261019.zip"
