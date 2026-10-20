@@ -1278,7 +1278,34 @@ export const GENERAL3D_SAFE_RELEASE_PATHS = Object.freeze([
  'tools/runpod_worker/handler.py',
 ].sort())
 
+
+export const GENERAL3D_PREFLIGHT_BASE = '511f080f5b89dc1bcd01e3f72541a7a4ce8a658f'
+export const GENERAL3D_PREFLIGHT_MARKER_PATH = 'ops/GENERAL3D_PRODUCTION_READONLY_ONCE_20261020.json'
+export const GENERAL3D_PREFLIGHT_MARKER_CONTENT = JSON.stringify({
+ release:'worldifact-general3d-owner-source-runpod-live-get-v1',
+ baseCommit:GENERAL3D_PREFLIGHT_BASE,
+ preserveBilling:true,
+ preserveRemoteVars:true,
+ preserveSecrets:true,
+ aiShopUi:true,
+ paidGpuCalls:0,
+ providerWrites:false,
+ r2Writes:false,
+},null,2)+'\n'
+export const GENERAL3D_PREFLIGHT_PATHS = Object.freeze([
+ '.github/workflows/general3d-production-readiness-once.yml',
+ 'ops/GENERAL3D_PRODUCTION_READONLY_ONCE_20261020.json',
+ 'scripts/select-pipeline-only-release.mjs',
+ 'tests/general3d-production-readonly.test.mjs',
+ 'tests/general3d-production-release.test.mjs',
+ 'tests/test_general3d_production_readonly.py',
+ 'tools/general3d/production_readiness_readonly.py',
+].sort())
+
 const scopes = [
+  { base: GENERAL3D_PREFLIGHT_BASE, marker: GENERAL3D_PREFLIGHT_MARKER_PATH,
+    content: GENERAL3D_PREFLIGHT_MARKER_CONTENT, paths: GENERAL3D_PREFLIGHT_PATHS,
+    preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base:GENERAL3D_SAFE_RELEASE_BASE, marker:GENERAL3D_SAFE_RELEASE_MARKER_PATH, content:GENERAL3D_SAFE_RELEASE_MARKER_CONTENT, paths:GENERAL3D_SAFE_RELEASE_PATHS, preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base:RAPPER_V6_ASSET_RELEASE_BASE, marker:RAPPER_V6_ASSET_RELEASE_MARKER_PATH, content:RAPPER_V6_ASSET_RELEASE_MARKER_CONTENT, paths:RAPPER_V6_ASSET_RELEASE_PATHS, preserveRemoteVars:true, aiShopUi:true, singleParent:true },
   { base: RAPPER_V6_UI_RELEASE_BASE, marker: RAPPER_V6_UI_RELEASE_MARKER_PATH, content: RAPPER_V6_UI_RELEASE_MARKER_CONTENT, paths: RAPPER_V6_UI_RELEASE_REVIEWED_PATHS, preserveRemoteVars: true, aiShopUi: true, singleParent: true },
