@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1
+# WORLDIFACT native 4-view GPU candidate, Apache-only model (no baked weights).
+# This image cannot create a model without exact private R2 sources, reviewed masks,
+# a SHA-verified commercially licensed checkpoint and explicit owner job binding.
+FROM pytorch/pytorch:2.6.0-cuda12.4-cudnn9-devel@sha256:0cf3402e946b7c384ba943ee05c90b4c5a4a05227923921f2b0918c011cfaf56
+ENV DEBIAN_FRONTEND=noninteractive PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1 \
+    PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git ca-certificates libgl1 libglib2.0-0 libsm6 libxext6 libegl1 \
+    && rm -rf /var/lib/apt/lists/*
+# Exact Apache-2.0 public source revision — avoid unstable main/install-time imports.
+RUN git init /opt/map-anything \
+    && git -C /opt/map-anything fetch --depth=1 https://github.com/facebookresearch/map-anything.git 3d10cf7a3016fc0f9bb13a071ee66c47b10be0d9 \
+    && git -C /opt/map-anything checkout --detach FETCH_HEAD
+RUN python -m pip install --no-cache-dir -e /opt/map-anything \
+    open3d==0.19.0 boto3==1.43.66 runpod==1.7.6 Pillow==12.3.0
+RUN python -c "import torch, mapanything, open3d, boto3, runpod; assert torch.cuda.is_available() is False or torch.version.cuda == '12.4'"
+COPY tools/native_multiview/ /opt/worldifact/native/
+COPY tools/runpod_worker/contracts.py tools/runpod_worker/storage.py /opt/worldifact/worker/
+ENV PYTHONPATH=/opt/worldifact/native:/opt/worldifact/worker \
+    WORLDIFACT_NATIVE_H100_ENABLE=DISABLED
+WORKDIR /opt/worldifact/native
+RUN useradd --uid 10001 --create-home worldifact \
+    && mkdir -p /tmp/worldifact-weights /tmp/worldifact-outputs \
+    && chmod 1777 /tmp/worldifact-weights /tmp/worldifact-outputs
+USER 10001:10001
+CMD ["python","-u","serverless_entry.py"]
