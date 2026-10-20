@@ -25,7 +25,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 cryptography==50.0.2
       - run: python -m unittest discover -s tests -p test_rapper_sealed_r2_receiver.py -v
-      - run: python -m py_compile tools/native_multiview/receive_sealed_owner_sources.py
+      - run: python -m py_compile tools/native_multiview/receive_sealed_owner_sources.py tools/native_multiview/readiness_aiqa_readonly.py
       - run: git diff --check
   ingest:
     needs: offline
