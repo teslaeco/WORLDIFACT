@@ -91,7 +91,7 @@ def build_meshy_payload(prepared: PreparedMultiView, images: list[PrivateImage])
         texture_resolution=prepared.texture_resolution):
         raise MultiViewAdmissionError("Images or admission changed")
     urls = [f"data:{im.mime_type};base64,{base64.b64encode(im.content).decode('ascii')}" for im in images]
-    return {"image_urls": urls, "ai_model": MODEL, "geometry_resolution": "2k",
+    return {"image_urls": urls, "texture_image_urls": urls, "should_remesh": False, "ai_model": MODEL, "geometry_resolution": "2k",
             "texture_resolution": "8k", "should_texture": True, "enable_pbr": True,
             "image_enhancement": False, "remove_lighting": True,
             "multi_view_thumbnails": True, "target_formats": ["glb","obj","fbx","3mf"]}
