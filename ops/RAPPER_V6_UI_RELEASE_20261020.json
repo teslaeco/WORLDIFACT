@@ -1,0 +1,11 @@
+{
+  "release": "rapper-v6-experimental-local-viewer-20261020",
+  "baseCommit": "1b31c3181b4c57bdf8cc3151cb4f70c51881ffcd",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "providerCalls": 0,
+  "gpuProvisioning": false,
+  "publicModelAssetUploaded": false
+}
