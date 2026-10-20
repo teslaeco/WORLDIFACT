@@ -86,6 +86,30 @@ class NativePreflightTests(unittest.TestCase):
         self.assertEqual(result["mask"],"HASH_VERIFIED_DRAFT")
         self.assertFalse(result["reviewed"])
 
+    def test_review_flag_cannot_replace_missing_mask_files(self):
+        source=make_archive()
+        complete=make_archive(mask=True,reviewed=True)
+        with zipfile.ZipFile(io.BytesIO(complete)) as z:
+            content=io.BytesIO()
+            with zipfile.ZipFile(content,"w") as out:
+                for name in z.namelist():
+                    if name != "back_mask.png":
+                        out.writestr(name,z.read(name))
+        with self.assertRaises(ReadinessError):
+            classify_input(source,content.getvalue())
+
+    def test_review_flag_cannot_replace_correct_view_manifest(self):
+        source=make_archive()
+        content=io.BytesIO()
+        with zipfile.ZipFile(content,"w") as z:
+            for view in ("front","three_quarter","right","back"):
+                z.writestr(view+"_mask.png",b"fixture")
+            z.writestr("manifest.json",json.dumps({
+                "sourceSha256":SOURCE_SHA,"reviewedForeground":True,
+                "masks":[{"view":"front"}]*4}))
+        with self.assertRaises(ReadinessError):
+            classify_input(source,content.getvalue())
+
     def test_runpod_live_pricing_math_and_no_pods(self):
         p=FakeProvider()
         result=gpu_readiness(p)
