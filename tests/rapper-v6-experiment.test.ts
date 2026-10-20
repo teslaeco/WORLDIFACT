@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {RAPPER_V6, ROLE_BY_MATERIAL, readStoredTextureArchive, verifiedHostedAsset} from '../src/lib/rapperV6Experiment.ts'
-function storedArchive(role='stone',kinds=['baseColor','normal','metallicRoughness'] as const){
+function storedArchive(role='stone',kinds:readonly string[]=['baseColor','normal','metallicRoughness']){
  const chunks:Buffer[]=[]
  for(const kind of kinds){
   const filename=Buffer.from('textures/'+role+'/'+kind+'.jpg')
