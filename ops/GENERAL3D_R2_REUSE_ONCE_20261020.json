@@ -1,0 +1,12 @@
+{
+  "release": "worldifact-rapper-r2-owner-source-existing-reuse-v1",
+  "baseCommit": "d383e206de92af085acdad178cd78f7f9f2f04d5",
+  "preserveBilling": true,
+  "preserveRemoteVars": true,
+  "preserveSecrets": true,
+  "aiShopUi": true,
+  "providerGpuCalls": 0,
+  "newR2SourcesAllowed": 0,
+  "sourceCopyOnlyIfFullShaMatches": true,
+  "publicOriginalsUploaded": false
+}
