@@ -120,8 +120,11 @@ def actual_local_gpu_infer(image_paths, model_dir: Path):
     import torch
     from mapanything.models import MapAnything
     from mapanything.utils.image import load_images
-    require(torch.cuda.is_available() and torch.cuda.get_device_capability(0) >= (9,0),
-            "H100_SM90_GPU_REQUIRED")
+    require(torch.cuda.is_available(), "NATIVE_CUDA_REQUIRED")
+    capability = torch.cuda.get_device_capability(0)
+    memory_gib = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+    require(capability >= (8,0) and memory_gib >= 68,
+            "NATIVE_A100_OR_H100_80GB_GPU_REQUIRED")
     model = MapAnything.from_pretrained(str(model_dir)).to("cuda")
     model.eval()
     views = load_images([str(x) for x in image_paths])

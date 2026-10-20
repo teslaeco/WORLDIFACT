@@ -41,6 +41,14 @@ The owner-supplied rapper 4-view ZIP was inspected in local conversation runtime
 - Candidate artifacts: `multiview_points.ply`, `candidate_game_geometry.glb`, `receipt.json`. `receipt.json` explicitly says `GAME_CANDIDATE_NEEDS_VISUAL_QA`, `NOT_BAKED` for 8K, `NOT_GENERATED` for PBR, `NOT_VALIDATED_NOT_PRINT_READY` for MAKE, and `LOCAL_ONLY_NOT_PERSISTED`. **Do not publish these as final assets.**
 - The native prototype currently is **NOT wired to production Runpod dispatch or customer-facing generator**. A separate reviewed GPU image, checkpoint hashes, segmentation, bounded one-time H100 job, protected private-R2 persistence and actual GPU smoke test remain mandatory.
 
+## Adaptive owned-GPU choice (20 Oct 2026 update)
+
+WORLDIFACT also has real earlier A100 runtime evidence: [Runpod owner qualification 38964818698](https://github.com/teslaeco/WORLDIFACT/actions/runs/38964818698) measured **351.954 seconds** of native TRELLIS.2 on A100-SXM4-80GB; this was a **single-image** generation, not a real four-view MapAnything test. [Separate L4/A100/H100 trials](THREE_GPU_EPHEMERAL_QUALIFICATION_20261016.md) were procedural GLBs, not neural reconstruction.
+
+New `tools/native_multiview/gpu_selector.py` selects a **proposed** GPU from a fresh authenticated price catalog, rather than a fictional fixed price: L4 24 GB for masks/lightweight previews, A100 80 GB for four-view geometry if priced/qualified, H100 80 GB when A100 is unavailable or heavy requirements demand it. Native MapAnything no longer hardcodes SM90 H100; it admits compute capability 8.0+ and at least 68 GiB GPU RAM to permit A100 80 GB. L4 must not be selected for 4-view inference without separately measured VRAM proof.
+
+All results are `QUOTED_NO_PROVIDER_WRITE` and have no ability to start GPUs. Estimated cost includes 5 minutes startup/cleanup but is **not a bill cap**. Protected operator release must still confirm GPU tier, weight checksum, exact owner source bytes, mask QA, immutable image, protected limits, independent cleanup, and an actual owner-specific paid dispatch. PBR 4K/8K is still missing from this native pipeline.
+
 ## GPU readiness and commercial gates
 
 1. Build a separate digest-pinned Runpod image with CUDA SM90, tested MapAnything Apache checkpoint, Open3D, Blender and optionally SAM2. Audit all package and checkpoint licenses before using for EU B2B work. Do not install models on every user request.
