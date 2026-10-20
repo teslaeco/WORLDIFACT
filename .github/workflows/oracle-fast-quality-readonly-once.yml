@@ -1,0 +1,92 @@
+name: Oracle FAST Quality v2 production source audit — READ ONLY
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/oracle-fast-quality-readonly-once.yml'
+      - 'tools/fast_quality_v2/oracle_readonly_status.py'
+      - 'tests/test_oracle_fast_quality_readonly.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/oracle-fast-quality-readonly-once.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-oracle-fast-v2-live-readonly-20261020
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_oracle_fast_quality_readonly.py -v
+      - run: python -m py_compile tools/fast_quality_v2/oracle_readonly_status.py
+      - run: git diff --check
+  inspect:
+    needs: review
+    if: github.event_name == 'push' && github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - name: Check exact narrow release scope without exposing secrets
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          changed=set(subprocess.check_output(['git','diff','--name-only','HEAD^','HEAD'],text=True).splitlines())
+          required={'.github/workflows/oracle-fast-quality-readonly-once.yml','tools/fast_quality_v2/oracle_readonly_status.py','tests/test_oracle_fast_quality_readonly.py'}
+          assert required <= changed and changed <= required|{'docs/CONTEST_STATUS.md'}, 'UNREVIEWED_RELEASE_SCOPE'
+          print('EXACT_READONLY_RELEASE_SCOPE_ACCEPTED')
+          PY
+      - name: Read current Oracle source, queue and services (no restart)
+        env:
+          HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
+          KNOWN: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
+          KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import ipaddress,os,re
+          ip=ipaddress.ip_address(os.environ.get('HOST',''))
+          assert ip.version == 4 and ip.is_global, 'ORACLE_HOST_UNVERIFIED'
+          known=os.environ.get('KNOWN','')
+          assert re.fullmatch(re.escape(str(ip))+r' (ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/]+={0,2}\n?',known), 'HOST_KEY_UNVERIFIED'
+          key=os.environ.get('KEY','')
+          assert key.startswith('-----BEGIN OPENSSH PRIVATE KEY-----') and key.rstrip().endswith('-----END OPENSSH PRIVATE KEY-----'), 'SSH_KEY_UNVERIFIED'
+          PY
+          keyfile="$(mktemp)"; knownfile="$(mktemp)"
+          trap 'rm -f "$keyfile" "$knownfile"' EXIT
+          printf '%s\n' "$KEY" > "$keyfile"
+          printf '%s\n' "$KNOWN" > "$knownfile"
+          chmod 600 "$keyfile" "$knownfile"
+          result="$(base64 -w0 tools/fast_quality_v2/oracle_readonly_status.py | ssh -F /dev/null -T -i "$keyfile" \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$knownfile" \
+            -o GlobalKnownHostsFile=/dev/null -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o ForwardAgent=no -o ForwardX11=no -o ClearAllForwardings=yes \
+            -o ConnectTimeout=15 "opc@$HOST" 'base64 -d | python3 -B -')"
+          printf '%s\n' "$result" > oracle-readonly.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          value=json.loads(Path('oracle-readonly.json').read_text())
+          assert value['revision']=='ORACLE_FAST_QUALITY_READ_ONLY'
+          assert value['paidAstraCalls']==value['stateWrites']==value['serviceRestarts']==0
+          assert value['gpuJobsCreated']==0
+          allow={'revision','worker','tunnel','sourceIdentity','installedFastVariant','pendingJobs','readyToUpgrade','gpuJobsCreated','paidAstraCalls','stateWrites','serviceRestarts'}
+          assert set(value)==allow, 'UNEXPECTED_PRIVATE_DATA'
+          print(json.dumps(value,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: oracle-fast-v2-readonly-${{ github.run_id }}
+          path: oracle-readonly.json
+          if-no-files-found: ignore
+          retention-days: 7
