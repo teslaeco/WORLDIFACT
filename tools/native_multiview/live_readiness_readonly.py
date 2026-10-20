@@ -94,8 +94,13 @@ def classify_input(source: bytes | None, masks: bytes | None):
         with zipfile.ZipFile(io.BytesIO(masks)) as z:
             require(z.testzip() is None, "MASK_CRC_INVALID")
             manifest = json.loads(z.read("manifest.json"))
+            views = ("front", "three_quarter", "right", "back")
+            entries = manifest.get("masks")
             require(manifest.get("sourceSha256") == SOURCE_SHA
-                    and len(manifest.get("masks", [])) == 4,
+                    and isinstance(entries, list) and len(entries) == len(views)
+                    and all(isinstance(entry, dict) for entry in entries)
+                    and {entry.get("view") for entry in entries} == set(views)
+                    and all(view + "_mask.png" in z.namelist() for view in views),
                     "MASK_MANIFEST_OR_SOURCE_MISMATCH")
             return {"source": "HASH_VERIFIED_FOUR_VIEW", "mask": "HASH_VERIFIED_DRAFT",
                     "reviewed": manifest.get("reviewedForeground") is True}
