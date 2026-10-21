@@ -79,7 +79,7 @@ export function ownerBindingDiagnostics(bindings, ownerHash = OWNER_SCOPE_SHA256
   return { bindingsShapeValid: true, namesUnique: new Set(bindings.map(row => row?.name)).size === bindings.length, selectors,
     accountBinding: { present: !!account, typeMatches: account?.type === 'durable_object_namespace', classMatches: account?.class_name === 'AccountEntitlements',
       scriptMatches: !!account && (account.script_name === undefined || account.script_name === 'worldifact') },
-    ledgerMode: !ledger ? 'missing' : ledger.type !== 'plain_text' ? 'unreadable' : ledger.text === 'live' ? 'live' : ledger.text === 'sandbox' ? 'sandbox' : 'other' }
+    ledgerMode: !ledger ? 'missing' : ledger.type === 'secret_text' ? 'secret-runtime-unverified' : ledger.type !== 'plain_text' ? 'unreadable' : ledger.text === 'live' ? 'live' : ledger.text === 'sandbox' ? 'sandbox' : 'other' }
 }
 
 export function recipientKey(encoded) {
@@ -152,7 +152,11 @@ export async function main(env = process.env, { fetcher = fetch, startPreview, p
         binding.script_name !== undefined && binding.script_name !== 'worldifact') fail('ACCOUNT_BINDING_UNCONFIRMED')
     phase = 'LEDGER_MODE'
     const ledger = settings.result.bindings.find(row => row.name === 'ACCOUNT_LEDGER_MODE')
-    if (ledger && (ledger.type !== 'plain_text' || ledger.text !== 'live')) fail('ACCOUNT_BINDING_UNCONFIRMED')
+    // connect-billing.ts installs ACCOUNT_LEDGER_MODE through secret bulk. Its
+    // value cannot be read from settings metadata. The read-only preview still
+    // targets the fixed live account namespace; only the actual budget route
+    // may later verify runtime admission mode. Never extract or guess a secret.
+    if (ledger && ledger.type !== 'secret_text' && (ledger.type !== 'plain_text' || ledger.text !== 'live')) fail('ACCOUNT_BINDING_UNCONFIRMED')
     phase = 'START_PREVIEW'
     const proof = randomBytes(32).toString('hex')
     directory = await mkdtemp(join(tmpdir(), 'worldifact-owner-read-'))
@@ -176,6 +180,7 @@ export async function main(env = process.env, { fetcher = fetch, startPreview, p
     if (!object(snapshot) || snapshot.revision !== 'worldifact-owner-account-snapshot-v1' || snapshot.readOnly !== true || snapshot.ownerScopeSha256 !== ownerHash ||
         typeof snapshot.snapshotComplete !== 'boolean' || typeof snapshot.historicalLiabilitiesFullyKnown !== 'boolean' || !validPoints(snapshot.latestFunding?.customerPoints) ||
         !Number.isFinite(Date.parse(snapshot.readAt)) || Math.abs(now() - Date.parse(snapshot.readAt)) > 240000) fail('ACCOUNT_READ_UNCONFIRMED')
+    snapshot = { ...snapshot, readNamespace: 'account:v1', ledgerModeEvidence: bindingDiagnostics.ledgerMode, runtimeAdmissionVerified: false }
   } catch {
     snapshot = { revision: 'worldifact-owner-account-read-failure-v1', verified: false, phase, ...(bindingDiagnostics ? { bindingDiagnostics } : {}) }
   } finally {

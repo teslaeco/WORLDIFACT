@@ -192,6 +192,26 @@ test('runner keeps credentials private, tears down preview, then emits sealed sn
   assert.ok(!JSON.stringify(status).includes(UID)); assert.ok(!JSON.stringify(status).includes('950'))
   const snapshot = decrypt(value.written.get('owner-account-snapshot.sealed.json'))
   assert.equal(snapshot.latestFunding.customerPoints.available, 950)
+  assert.equal(snapshot.readNamespace, 'account:v1'); assert.equal(snapshot.ledgerModeEvidence, 'live'); assert.equal(snapshot.runtimeAdmissionVerified, false)
+})
+
+test('documented secret ledger binding permits only a fixed-namespace read and never claims runtime admission was verified', async () => {
+  const masked = { name: 'ACCOUNT_LEDGER_MODE', type: 'secret_text', text: 'PRIVATE_SECRET_VALUE_MUST_NOT_BE_READ' }
+  const value = await run({ settingsBindings: [bindings[0], bindings[1], masked] })
+  assert.equal(value.result, 0); assert.equal(value.started, 1); assert.equal(value.stopped, 1)
+  assert.deepEqual(value.outputs, [{ verified: true, encrypted: true }])
+  const snapshot = decrypt(value.written.get('owner-account-snapshot.sealed.json'))
+  assert.equal(snapshot.readNamespace, 'account:v1')
+  assert.equal(snapshot.ledgerModeEvidence, 'secret-runtime-unverified')
+  assert.equal(snapshot.runtimeAdmissionVerified, false)
+  assert.equal(snapshot.latestFunding.customerPoints.available, 950)
+  assert.ok(!JSON.stringify(snapshot).includes(masked.text))
+  assert.equal(ownerBindingDiagnostics([masked], HASH).ledgerMode, 'secret-runtime-unverified')
+  for (const text of ['sandbox', 'unknown-mode']) {
+    const denied = await run({ settingsBindings: [bindings[0], bindings[1], { ...bindings[2], text }] })
+    assert.equal(denied.result, 1); assert.equal(denied.started, 0)
+    assert.equal(decrypt(denied.written.get('owner-account-snapshot.sealed.json')).phase, 'LEDGER_MODE')
+  }
 })
 
 test('failed read or cleanup cannot create an admission status or expose private error messages', async () => {
