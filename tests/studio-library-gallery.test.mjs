@@ -60,7 +60,7 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     calls.push({ path, method: init.method || 'GET', headers: new Headers(init.headers), signal: init.signal, owner, init })
     assert.equal(init.method, 'GET', 'Gallery cannot invoke generation, recovery, settlement or financial POSTs')
     assert.equal(init.credentials, 'same-origin'); assert.equal(init.cache, 'no-store'); assert.equal(init.redirect, 'error')
-    assert.match(path, /^\/api\/studio\/(?:library(?:\?cursor=[A-Za-z0-9_.%-]+|\/[a-f0-9-]{36})?|jobs\/[a-f0-9-]{36}\/(?:model|exports\/(?:fbx|blend|pbr)|artifacts\/(?:geometry|manifest|source|original|texture-[a-f0-9]{64})))$/)
+    assert.match(path, /^\/api\/studio\/(?:library(?:\?cursor=[A-Za-z0-9_.%-]+|\/[a-f0-9-]{36})?|jobs\/[a-f0-9-]{36}\/(?:model|exports\/(?:fbx|blend|pbr)|artifacts\/(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})))$/)
     if (io) return io(path, init, owner)
     if (path === '/api/studio/library') return page([model()])
     if (path === `/api/studio/library/${id}`) return Response.json({ accountId: 'owner-a', model: model() })
@@ -109,10 +109,20 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     try { return await done.promise }
     finally { clearTimeout(timeout); downloadWaiters.splice(downloadWaiters.indexOf(waiter), 1) }
   }
+  const waitForPreview = async () => {
+    const deadline = Date.now() + 10000
+    while (Date.now() < deadline) {
+      await settle()
+      const selected = nodes(tree).find(node => node.type === preview)
+      if (selected) return selected
+      await new Promise(resolve => setTimeout(resolve, 10))
+    }
+    throw new Error('Verified preview did not become ready: ' + text(tree))
+  }
   const articles = () => nodes(tree).filter(node => node.type === 'article')
   const button = (label, article) => { const found = nodes(article || tree).find(node => node.type === 'button' && text(node) === label); assert.ok(found, `Missing ${label}`); return found }
   await settle()
-  return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, waitForDownload, text: () => text(tree), articles,
+  return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, waitForDownload, waitForPreview, text: () => text(tree), articles,
     sessionRefreshes: () => sessionRefreshes,
     preview: () => nodes(tree).find(node => node.type === preview),
     button, click(label, article) { button(label, article).props.onClick({ currentTarget: { focus() { focusEvents.push({ target: label, action: 'focus' }) } } }); return settle() },
@@ -797,5 +807,23 @@ test('cancel file loading aborts an interrupted texture without closing the exis
     pending.resolve(new Response(files.get(texture.id))); await h.settle()
     assert.equal(h.downloads.length, 0)
     assert.equal(h.button('Preview 3D', h.articles()[0]).props.disabled, false)
+  } finally { h.close() }
+})
+
+test('opening an imported model selects its colored derivative automatically while retaining the original downloads', async () => {
+  const { saved, geometry } = await importedFixture()
+  saved.imported.preview = 'downsampled-2k'
+  saved.imported.artifacts.push({ ...saved.imported.artifacts[0], id: 'preview-2k', name: 'model.preview-2K.glb' })
+  const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
+    : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
+      : path.endsWith('/artifacts/preview-2k') ? new Response(geometry) : Promise.reject(new Error('Must select the colored preview')) })
+  try {
+    await h.click('Preview 3D', h.articles()[0])
+    await h.waitForPreview()
+    assert.ok(h.preview())
+    assert.match(h.text(), /Colored preview · 2048×2048 textures downsampled from the original 8K materials/)
+    assert.match(h.text(), /Download original textured GLB/)
+    assert.doesNotMatch(h.text(), /Untextured geometry preview/)
+    assert.deepEqual(h.calls.filter(call => call.path.includes('/jobs/')).map(call => call.path), [`/api/studio/jobs/${id}/artifacts/preview-2k`])
   } finally { h.close() }
 })

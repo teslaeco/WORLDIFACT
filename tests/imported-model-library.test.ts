@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { importOwnerModel, importedModelRecord, importedModelDownload, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, IMPORTED_OWNER_SHA, type ImportedModelRecord, type ImportedArtifactBucket } from '../server/importedModelLibrary.ts'
+import { importOwnerModel, importedModelRecord, importedModelDownload, importedRange, publicImportedModel, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, IMPORTED_OWNER_SHA, type ImportedModelRecord, type ImportedArtifactBucket } from '../server/importedModelLibrary.ts'
 import { AccountEntitlements, type EntitlementStorage } from '../server/entitlements.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { detailedGLBFixture } from './detailed-studio-fixture.ts'
@@ -72,13 +72,13 @@ function fixture({ large = false } = {}) {
     images: [{ sha256: texture.sha256, bytes: texture.bytes, path: texturePath, width: 2048, height: 4096 }] }), 'application/json')
   const resultFile = put('result.json', jsonBytes(result), 'application/json')
   let corrupt = '', interrupted = '', calls = 0
-  const bucket: ImportedArtifactBucket = { async get(key) {
+  const bucket: ImportedArtifactBucket = { async get(key, options) {
     calls++; reads.push(key)
     const object = objects.get(key); if (!object) return null
     const bytes = object.raw.slice()
     if (corrupt === key) bytes[bytes.length - 1] ^= 1
-    let offset = 0
-    const payloadSize = object.total - (interrupted === key ? 1 : 0)
+    let offset = options?.range.offset ?? 0
+    const payloadSize = (options ? offset + options.range.length : object.total) - (interrupted === key ? 1 : 0)
     return { key, size: object.total, customMetadata: { sha256: object.hash }, httpMetadata: { contentType: object.mime }, body: new ReadableStream({ pull(controller) {
       if (offset === payloadSize) { controller.close(); return }
       const chunk = offset < bytes.length ? bytes.subarray(offset, Math.min(bytes.length, payloadSize)) : zeros.subarray(0, Math.min(zeros.length, payloadSize - offset))
@@ -204,8 +204,9 @@ test('existing authenticated library paginates imported rows and refuses another
     const account = new Headers(init?.headers).get('Authorization') === 'Bearer owner-token' ? owner : other
     return Response.json({ id: account, email: 'adult@example.test' })
   }
-  const call = (path: string, ticket?: string, token = 'owner-token') => studioApi(new Request(origin + path, { headers: {
-    Cookie: `__Host-worldifact-access=${token}`, ...(ticket ? { 'X-WORLDIFACT-Job': ticket } : {}) } }), env, fetcher)
+  const call = (path: string, ticket?: string, token = 'owner-token', extra: Record<string, string> = {}) => studioApi(new Request(origin + path, { headers: {
+    ...extra, Cookie: `__Host-worldifact-access=${token}`, ...(ticket ? { 'X-WORLDIFACT-Job': ticket } : {}) } }), env, fetcher)
+  const beforeListingReads = f.calls()
   const first = await (await call('/api/studio/library')).json() as StudioLibraryPage; assert.equal(first.hasMore, true)
   const seen = new Set<string>(); let cursor = first.nextCursor
   while (cursor) {
@@ -214,15 +215,56 @@ test('existing authenticated library paginates imported rows and refuses another
     cursor = page.nextCursor
   }
   assert.equal(seen.size, 67)
+  assert.equal(f.calls(), beforeListingReads, 'Pagination never fans out into per-model R2 reads')
   const detailResponse = await call('/api/studio/library/' + id), detail = await detailResponse.json() as { model: StudioLibraryModel }
   assert.equal(detailResponse.status, 200); assert.equal(detail.model.imported!.geometryEngine, 'microsoft/TRELLIS.2-4B')
   assert.equal(JSON.stringify(detail).includes('jobs/'), false, 'Private R2 keys must not reach the browser')
   const receipt = detail.model.receipt.ticket, reads = f.calls()
   assert.equal((await call('/api/studio/jobs/' + id + '/artifacts/geometry', receipt, 'other-token')).status, 401)
   assert.equal((await call('/api/studio/library/' + id, undefined, 'other-token')).status, 404)
+  assert.equal((await call('/api/studio/jobs/' + id + '/artifacts/original', receipt, 'other-token', { Range: 'bytes=0-23', 'If-Match': `"${original.files.original.sha256}"` })).status, 401)
   assert.equal(f.calls(), reads)
   assert.equal((await call('/api/studio/jobs/' + id + '/model', receipt)).status, 200)
   assert.equal((await call('/api/studio/jobs/' + id + '/artifacts/geometry', receipt)).status, 200)
   const refreshed = await (await call('/api/studio/library/' + id)).json() as { model: StudioLibraryModel }
   assert.equal(refreshed.model.id, id); assert.equal(refreshed.model.imported!.artifacts[0].sha256, detail.model.imported!.artifacts[0].sha256)
+})
+
+test('bounded authenticated ranges return exact immutable bytes and reject incomplete R2 before response headers', async () => {
+  const f = fixture({ large: true }); await f.run()
+  const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord
+  const file = model.files.original, size = 4 * 1024 * 1024
+  const request = (range: string, etag = file.sha256) => new Request(origin, { headers: { Range: range, 'If-Match': `"${etag}"` } })
+  const response = await importedModelDownload(f.bucket, model, 'original', request(`bytes=${size}-${2 * size - 1}`))
+  assert.equal(response.status, 206)
+  assert.equal(response.headers.get('Content-Range'), `bytes ${size}-${2 * size - 1}/${file.bytes}`)
+  assert.equal(response.headers.get('ETag'), `"${file.sha256}"`)
+  assert.deepEqual(new Uint8Array(await response.arrayBuffer()), new Uint8Array(size))
+  f.interrupt(file.key)
+  assert.equal((await importedModelDownload(f.bucket, model, 'original', request(`bytes=0-${size - 1}`))).status, 502)
+  for (const range of ['bytes=1-10', 'bytes=0-', 'bytes=-10', `bytes=0-${size}`, 'bytes=0-4,8-9', 'bytes=999999999-999999999']) {
+    assert.equal(importedRange(range), null)
+    assert.equal((await importedModelDownload(f.bucket, model, 'original', request(range))).status, 416)
+  }
+  assert.equal((await importedModelDownload(f.bucket, model, 'original', request('bytes=0-9', '0'.repeat(64)))).status, 412)
+})
+
+test('colored derivative is bound to the owned original and geometry without changing the durable model', async () => {
+  const f = fixture(); await f.run()
+  const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord, before = structuredClone(model)
+  const key = f.prefix + 'outputs/preview-2k/', raw = detailedGLBFixture()
+  const file = { key: key + 'model.glb', bytes: raw.length, sha256: sha(raw), mime: 'model/gltf-binary' }
+  const manifest = { revision: 'general3d-preview-2k-v1', jobId: id, resultSha256: model.resultSha256,
+    originalSha256: model.files.original.sha256, geometrySha256: model.files.geometry.sha256,
+    width: 2048, height: 2048, geometryChanged: false, newInference: false, file }
+  const saveManifest = () => { const raw = jsonBytes(manifest); f.objects.set(key + 'manifest.json', { raw, total: raw.length, mime: 'application/json', hash: sha(raw) }) }
+  f.objects.set(file.key, { raw, total: raw.length, mime: file.mime, hash: file.sha256 }); saveManifest()
+  const projected = await publicImportedModel(f.bucket, model)
+  assert.equal(projected.preview, 'downsampled-2k')
+  assert.equal(projected.artifacts.at(-1)?.sha256, file.sha256)
+  assert.deepEqual(new Uint8Array(await (await importedModelDownload(f.bucket, model, 'preview-2k')).arrayBuffer()), raw)
+  assert.deepEqual(model, before)
+  manifest.originalSha256 = '0'.repeat(64); saveManifest()
+  await assert.rejects(publicImportedModel(f.bucket, model), /UNVERIFIED/)
+  assert.equal((await importedModelDownload(f.bucket, model, 'model')).status, 502)
 })

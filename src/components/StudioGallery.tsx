@@ -300,7 +300,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       <p>These buttons download separate files; they do not apply textures to the preview. Texture dimensions describe each image; they do not measure mesh quality. GAME asset; physical use is unvalidated.</p>
       {item.model.imported.artifacts.map(artifact => <div key={artifact.id}>
         <button type="button" disabled={!!busyId} onClick={() => void open(item, true, undefined, { artifactId: artifact.id })}>
-          {artifact.id === 'geometry' ? 'Download geometry GLB' : artifact.id === 'original' ? 'Download original textured GLB' : artifact.id === 'manifest' ? 'Download texture manifest'
+          {artifact.id === 'preview-2k' ? 'Download colored preview GLB (2K)' : artifact.id === 'geometry' ? 'Download geometry GLB' : artifact.id === 'original' ? 'Download original textured GLB' : artifact.id === 'manifest' ? 'Download texture manifest'
             : artifact.id === 'source' ? 'Download source BLEND' : `Download texture ${artifact.sha256.slice(0, 8)} · ${artifact.width}×${artifact.height}`}
         </button>
         <small>{(artifact.bytes / 1048576).toFixed(2)} MB · SHA-256: {artifact.sha256}</small>
@@ -328,6 +328,8 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         {currentSelection.row.origin === 'account' && <small>{generatedWith(currentSelection.row.model)}</small>}
         {currentSelection.row.origin === 'account' && currentSelection.row.model.imported?.preview === 'untextured-geometry' &&
           <small>Untextured geometry preview. Use the separate downloads for preserved original files.</small>}
+        {currentSelection.row.origin === 'account' && currentSelection.row.model.imported?.preview === 'downsampled-2k' &&
+          <small>Colored preview · 2048×2048 textures downsampled from the original 8K materials. Original geometry preserved; full 8K model available below.</small>}
         <small>Recorded worker generation time: {formatStudioGenerationDuration(currentSelection.row.origin === 'account' ? currentSelection.row.model.generationTiming : undefined)} · Excludes upload and queue time.</small>
         <small>{(currentSelection.byteLength / 1048576).toFixed(1)} MB · GLB · UNREVIEWED · {currentSelection.row.origin === 'account' ? 'Account model' : 'Device copy'}</small>
       </div>

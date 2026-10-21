@@ -11,12 +11,12 @@ export type ImportedStudioModel = {
   geometryEngine: 'microsoft/TRELLIS.2-4B'
   planner: 'no-astra-image-conditioned'
   conditioning: 'single-image'
-  preview: 'textured' | 'untextured-geometry'
+  preview: 'textured' | 'untextured-geometry' | 'downsampled-2k'
   artifacts: ImportedStudioArtifact[]
 }
 const object = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value)
 const hash = /^[a-f0-9]{64}$/
-export const isImportedStudioArtifactId = (value: string) => /^(?:geometry|manifest|source|original|texture-[a-f0-9]{64})$/.test(value)
+export const isImportedStudioArtifactId = (value: string) => /^(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})$/.test(value)
 const exact = (value: Record<string, unknown>, fields: string[]) => Object.keys(value).length === fields.length && fields.every(field => Object.hasOwn(value, field))
 
 /** Public metadata contains immutable file identities, never storage keys or URLs. */
@@ -24,7 +24,7 @@ export function readImportedStudioModel(value: unknown): ImportedStudioModel | u
   if (!object(value) || !exact(value, ['revision', 'geometryEngine', 'planner', 'conditioning', 'preview', 'artifacts']) ||
     value.revision !== IMPORTED_STUDIO_REVISION || value.geometryEngine !== 'microsoft/TRELLIS.2-4B' ||
     value.planner !== 'no-astra-image-conditioned' || value.conditioning !== 'single-image' ||
-    !['textured', 'untextured-geometry'].includes(String(value.preview)) ||
+    !['textured', 'untextured-geometry', 'downsampled-2k'].includes(String(value.preview)) ||
     !Array.isArray(value.artifacts) || value.artifacts.length < 3 || value.artifacts.length > 68) return
   const seen = new Set<string>(), artifacts: ImportedStudioArtifact[] = []
   for (const item of value.artifacts) {
@@ -37,7 +37,8 @@ export function readImportedStudioModel(value: unknown): ImportedStudioModel | u
       if (item.id !== `texture-${item.sha256}` || !Number.isSafeInteger(item.width) || !Number.isSafeInteger(item.height) ||
         Number(item.width) < 1 || Number(item.height) < 1 || Number(item.width) > 16384 || Number(item.height) > 16384 ||
         !(item.mime === 'image/png' && item.name === `${item.sha256}.png` || item.mime === 'image/jpeg' && item.name === `${item.sha256}.jpg`)) return
-    } else if (item.id === 'geometry' ? item.name !== 'model.geometry.glb' || item.mime !== 'model/gltf-binary' || Number(item.bytes) < 20 || Number(item.bytes) > IMPORTED_STUDIO_GEOMETRY_LIMIT
+    } else if (item.id === 'preview-2k' ? item.name !== 'model.preview-2K.glb' || item.mime !== 'model/gltf-binary' || Number(item.bytes) < 20 || Number(item.bytes) > IMPORTED_STUDIO_GEOMETRY_LIMIT
+      : item.id === 'geometry' ? item.name !== 'model.geometry.glb' || item.mime !== 'model/gltf-binary' || Number(item.bytes) < 20 || Number(item.bytes) > IMPORTED_STUDIO_GEOMETRY_LIMIT
       : item.id === 'original' ? item.name !== 'model.textured.glb' || item.mime !== 'model/gltf-binary' || Number(item.bytes) < 20
       : item.id === 'manifest' ? item.name !== 'manifest.json' || item.mime !== 'application/json' || Number(item.bytes) > 262144
       : item.name !== 'source.blend' || item.mime !== 'application/octet-stream') return
@@ -45,6 +46,7 @@ export function readImportedStudioModel(value: unknown): ImportedStudioModel | u
     artifacts.push({ id: item.id, name: String(item.name), mime: String(item.mime), bytes: Number(item.bytes), sha256: item.sha256,
       ...(texture ? { width: Number(item.width), height: Number(item.height) } : {}) })
   }
+  if ((value.preview === 'downsampled-2k') !== seen.has('preview-2k')) return
   if (!seen.has('geometry') || !seen.has('manifest') || !seen.has('original')) return
   return { revision: IMPORTED_STUDIO_REVISION, geometryEngine: 'microsoft/TRELLIS.2-4B', planner: 'no-astra-image-conditioned', conditioning: 'single-image', preview: value.preview as ImportedStudioModel['preview'], artifacts }
 }
@@ -82,7 +84,7 @@ export async function validateImportedStudioArtifact(blob: Blob, artifact: Impor
   const data = await blob.arrayBuffer(), bytes = new Uint8Array(data)
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), byte => byte.toString(16).padStart(2, '0')).join('')
   if (digest !== artifact.sha256) throw new Error('The saved artifact hash does not match its account record.')
-  if (artifact.id === 'geometry' || artifact.id === 'original' || artifact.id === 'source') {
+  if (artifact.id === 'geometry' || artifact.id === 'preview-2k' || artifact.id === 'original' || artifact.id === 'source') {
     if (!hasStudioArtifactHeader(artifact.id === 'source' ? 'blend' : 'model', bytes.subarray(0, 1024), bytes.length))
       throw new Error('The saved artifact does not match its recorded format.')
   } else if (artifact.id.startsWith('texture-')) {

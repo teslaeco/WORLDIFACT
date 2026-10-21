@@ -2,7 +2,7 @@ import { STUDIO_MODEL_LIMIT, readStudioGenerationTiming, type StudioLibraryModel
 import { validateStudioArtifactHeader, type StudioArtifactFormat } from './studioArtifact.ts'
 import { isStudioExecution } from './studioExecution.ts'
 import { isStudioProviderEvidence } from './studioProviderEvidence.ts'
-import { isImportedStudioArtifactId, readImportedStudioModel, validateImportedStudioArtifact } from './studioImportedModel.ts'
+import { isImportedStudioArtifactId, readImportedStudioModel, validateImportedStudioArtifact, type ImportedStudioArtifact } from './studioImportedModel.ts'
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/
 const cursorPattern = /^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/
@@ -138,6 +138,12 @@ export async function getStudioLibraryModel(accountId: string, id: string, signa
 
 /** Fetch only the explicitly selected GLB. Local records never prove ownership. */
 export async function readStudioLibraryModel(accountId: string, model: StudioLibraryModel, signal: AbortSignal, fetcher: Fetcher = browserFetch, maximum = STUDIO_MODEL_LIMIT): Promise<Blob> {
+  if (model.imported?.preview === 'downsampled-2k') {
+    const id = 'preview-2k'
+    const file = model.imported.artifacts.find(value => value.id === id)
+    if (!file || file.bytes > Math.min(maximum, STUDIO_MODEL_LIMIT)) throw new Error('This model exceeds the preview file limit.')
+    return readStudioLibraryArtifact(accountId, model, id, signal, fetcher)
+  }
   return readLibraryArtifact(accountId, model, 'model', signal, fetcher, Math.min(maximum, STUDIO_MODEL_LIMIT))
 }
 
@@ -156,6 +162,7 @@ export async function readStudioLibraryArtifact(accountId: string, model: Studio
   let verified = parseModel(model)
   const artifact = verified.imported?.artifacts.find(item => item.id === artifactId)
   if (!artifact) throw new Error('This artifact is not recorded for the selected model.')
+  if (artifact.bytes > LIBRARY_CHUNK_BYTES) return readChunkedLibraryArtifact(accountId, verified, artifact, signal, fetcher)
   for (let attempt = 0; attempt < 2; attempt++) {
     signal.throwIfAborted()
     const current = verified.imported?.artifacts.find(item => item.id === artifactId)
@@ -181,6 +188,61 @@ export async function readStudioLibraryArtifact(accountId: string, model: Studio
     return blob
   }
   throw new Error('The account model receipt expired. Refresh the gallery and try again.')
+}
+
+const LIBRARY_CHUNK_BYTES = 4 * 1024 * 1024
+
+/** Only retries a bounded GET of the same immutable byte range. Completed
+ * ranges survive an expired receipt or interrupted subsequent response. */
+async function readChunkedLibraryArtifact(accountId: string, model: StudioLibraryModel, artifact: ImportedStudioArtifact, signal: AbortSignal, fetcher: Fetcher): Promise<Blob> {
+  let verified = model, renewed = false
+  const chunks: Blob[] = []
+  for (let offset = 0; offset < artifact.bytes; offset += LIBRARY_CHUNK_BYTES) {
+    const size = Math.min(LIBRARY_CHUNK_BYTES, artifact.bytes - offset), end = offset + size - 1
+    let completed = false
+    for (let attempt = 0; attempt < 3; attempt++) {
+      signal.throwIfAborted()
+      const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(180_000)])
+      let response: Response
+      try {
+        response = await fetcher(`/api/studio/jobs/${verified.id}/artifacts/${artifact.id}`, {
+          ...options(requestSignal), headers: { 'X-WORLDIFACT-Job': verified.receipt.ticket,
+            'Range': `bytes=${offset}-${end}`, 'If-Match': `"${artifact.sha256}"` },
+        })
+      } catch (error) { signal.throwIfAborted(); if (attempt < 2) continue; throw error }
+      if (response.status === 401) {
+        try { await json(response, requestSignal) } catch (error) {
+          if (!renewed && error instanceof LibraryError && error.code === 'STUDIO_LIBRARY_RECEIPT_EXPIRED') {
+            verified = await getStudioLibraryModel(accountId, verified.id, signal, fetcher)
+            const current = verified.imported?.artifacts.find(item => item.id === artifact.id)
+            if (!current || JSON.stringify(current) !== JSON.stringify(artifact)) throw new Error('The saved artifact identity changed. Refresh the library.')
+            renewed = true; continue
+          }
+          throw error
+        }
+      }
+      if (response.status >= 500 && response.status <= 599) {
+        await response.body?.cancel().catch(() => {})
+        if (attempt < 2) continue
+        throw new Error('The saved file service is temporarily unavailable. Retry this file, not generation.')
+      }
+      if (response.status !== 206 || response.headers.get('Content-Range') !== `bytes ${offset}-${end}/${artifact.bytes}` ||
+        response.headers.get('ETag') !== `"${artifact.sha256}"`) {
+        await response.body?.cancel().catch(() => {})
+        throw new Error(response.status === 429 ? 'Please wait a minute before retrying this saved file.' : `The saved file range could not be verified (HTTP ${response.status}). Retry this file, not generation.`)
+      }
+      try {
+        const chunk = new Blob(await bytes(response, size, requestSignal))
+        if (chunk.size !== size) throw new Error('The saved file range was interrupted.')
+        signal.throwIfAborted(); chunks.push(chunk); completed = true; break
+      } catch (error) { signal.throwIfAborted(); if (attempt === 2) throw error }
+    }
+    if (!completed) throw new Error('The saved file range could not be completed. Retry this file, not generation.')
+  }
+  const blob = new Blob(chunks, { type: artifact.mime })
+  await validateImportedStudioArtifact(blob, artifact)
+  signal.throwIfAborted()
+  return blob
 }
 
 async function readLibraryArtifact(accountId: string, model: StudioLibraryModel, format: StudioArtifactFormat, signal: AbortSignal, fetcher: Fetcher, maximum: number): Promise<Blob> {
