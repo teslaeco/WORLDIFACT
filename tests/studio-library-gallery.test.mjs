@@ -829,9 +829,10 @@ async function importedFixture() {
 test('imported account model exposes separate verified geometry and real map dimensions without invented export formats', async () => {
   const { saved, geometry, files } = await importedFixture()
   const gates = new Map(saved.imported.artifacts.map(artifact => [artifact.id, deferred()]))
+  let geometryReads = 0
   const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
     : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
-      : path.endsWith('/model') ? new Response(geometry)
+      : path.endsWith('/artifacts/geometry') && ++geometryReads === 1 ? new Response(geometry)
         : gates.get(path.split('/').at(-1)).promise.then(() => new Response(files.get(path.split('/').at(-1)))) })
   try {
     assert.match(h.text(), /General3D · TRELLIS\.2-4B geometry · No AI planning call · Single reference image/)
@@ -840,6 +841,8 @@ test('imported account model exposes separate verified geometry and real map dim
     assert.match(h.text(), /Download original textured GLB/)
     assert.doesNotMatch(h.text(), /Download texture ZIP|Download FBX|Oracle-confirmed/)
     await h.click('Preview 3D', h.articles()[0])
+    await h.waitForPreview()
+    assert.equal(geometryReads, 1)
     const previewUrl = h.preview().props.url
     for (const artifact of saved.imported.artifacts) {
       const label = artifact.id === 'geometry' ? 'Download geometry GLB' : artifact.id === 'original' ? 'Download original textured GLB' : artifact.id === 'manifest' ? 'Download texture manifest'
@@ -857,6 +860,7 @@ test('imported account model exposes separate verified geometry and real map dim
       assert.equal(h.preview().props.url, previewUrl)
     }
     assert.equal(h.downloads.length, 4)
+    assert.equal(geometryReads, 2, 'The manual geometry download must retain its separate completion gate')
     assert.ok(h.calls.every(call => call.method === 'GET'))
     assert.ok(h.calls.filter(call => call.path.includes('/artifacts/')).every(call => call.headers.has('X-WORLDIFACT-Job')))
   } finally { h.close() }
@@ -868,7 +872,7 @@ test('same-account refresh preserves active texture downloads and previews in co
     const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
     const h = await harness({ fullPage, compact: !fullPage, io: path => path === '/api/studio/library' ? page([saved])
       : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
-        : path.endsWith('/model') ? new Response(geometry) : pending.promise })
+        : path.endsWith('/artifacts/geometry') ? new Response(geometry) : pending.promise })
     try {
       await h.click('Preview 3D', h.articles()[0]); await h.waitForPreview()
       const previewUrl = h.preview().props.url, previewKey = h.preview().key
@@ -900,7 +904,7 @@ test('logout or a changed account during refresh aborts imported downloads and r
     const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
     const h = await harness({ fullPage, compact: !fullPage, io: (path, init, owner) => path === '/api/studio/library' ? page(owner === 'owner-a' ? [saved] : [], null, owner)
       : path === `/api/studio/library/${id}` ? Response.json({ accountId: owner, model: saved })
-        : path.endsWith('/model') ? new Response(geometry) : pending.promise })
+        : path.endsWith('/artifacts/geometry') ? new Response(geometry) : pending.promise })
     try {
       await h.click('Preview 3D', h.articles()[0]); await h.waitForPreview()
       const previewUrl = h.preview().props.url
@@ -925,10 +929,11 @@ test('truncated texture preserves the preview and allows same-file retry and ren
   let attempts = 0
   const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
     : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
-      : path.endsWith('/model') ? new Response(geometry)
+      : path.endsWith('/artifacts/geometry') ? new Response(geometry)
         : new Response(++attempts === 1 ? new Uint8Array(5) : files.get(texture.id)) })
   try {
     await h.click('Preview 3D', h.articles()[0])
+    await h.waitForPreview()
     const url = h.preview().props.url, key = h.preview().key
     const label = `Download texture ${texture.sha256.slice(0, 8)} · 8192×4096`
     await h.click(label, h.articles()[0]); await h.settle()
@@ -952,9 +957,10 @@ test('cancel file loading aborts an interrupted texture without closing the exis
   const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
   const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
     : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
-      : path.endsWith('/model') ? new Response(geometry) : pending.promise })
+      : path.endsWith('/artifacts/geometry') ? new Response(geometry) : pending.promise })
   try {
-    await h.click('Preview 3D', h.articles()[0]); const url = h.preview().props.url
+    await h.click('Preview 3D', h.articles()[0]); await h.waitForPreview()
+    const url = h.preview().props.url
     await h.click(`Download texture ${texture.sha256.slice(0, 8)} · 8192×4096`, h.articles()[0])
     await h.click('Cancel file loading')
     assert.equal(h.calls.at(-1).signal.aborted, true)

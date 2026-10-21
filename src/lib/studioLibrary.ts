@@ -138,11 +138,16 @@ export async function getStudioLibraryModel(accountId: string, id: string, signa
 
 /** Fetch only the explicitly selected GLB. Local records never prove ownership. */
 export async function readStudioLibraryModel(accountId: string, model: StudioLibraryModel, signal: AbortSignal, fetcher: Fetcher = browserFetch, maximum = STUDIO_MODEL_LIMIT): Promise<Blob> {
-  if (model.imported?.preview === 'downsampled-2k') {
-    const id = 'preview-2k'
-    const file = model.imported.artifacts.find(value => value.id === id)
+  if (model.imported) {
+    if (!accountId) throw new Error('Sign in to open an account model.')
+    signal.throwIfAborted()
+    const verified = parseModel(model), imported = verified.imported!
+    // List metadata must select its recorded file, not a larger server derivative.
+    const id = imported.preview === 'downsampled-2k' ? 'preview-2k'
+      : imported.preview === 'untextured-geometry' ? 'geometry' : 'original'
+    const file = imported.artifacts.find(value => value.id === id)
     if (!file || file.bytes > Math.min(maximum, STUDIO_MODEL_LIMIT)) throw new Error('This model exceeds the preview file limit.')
-    return readStudioLibraryArtifact(accountId, model, id, signal, fetcher)
+    return readStudioLibraryArtifact(accountId, verified, id, signal, fetcher)
   }
   return readLibraryArtifact(accountId, model, 'model', signal, fetcher, Math.min(maximum, STUDIO_MODEL_LIMIT))
 }
