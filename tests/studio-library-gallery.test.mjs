@@ -109,10 +109,20 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     try { return await done.promise }
     finally { clearTimeout(timeout); downloadWaiters.splice(downloadWaiters.indexOf(waiter), 1) }
   }
+  const waitForPreview = async () => {
+    const deadline = Date.now() + 10000
+    while (Date.now() < deadline) {
+      await settle()
+      const selected = nodes(tree).find(node => node.type === preview)
+      if (selected) return selected
+      await new Promise(resolve => setTimeout(resolve, 10))
+    }
+    throw new Error('Verified preview did not become ready: ' + text(tree))
+  }
   const articles = () => nodes(tree).filter(node => node.type === 'article')
   const button = (label, article) => { const found = nodes(article || tree).find(node => node.type === 'button' && text(node) === label); assert.ok(found, `Missing ${label}`); return found }
   await settle()
-  return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, waitForDownload, text: () => text(tree), articles,
+  return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, waitForDownload, waitForPreview, text: () => text(tree), articles,
     sessionRefreshes: () => sessionRefreshes,
     preview: () => nodes(tree).find(node => node.type === preview),
     button, click(label, article) { button(label, article).props.onClick({ currentTarget: { focus() { focusEvents.push({ target: label, action: 'focus' }) } } }); return settle() },
@@ -809,6 +819,7 @@ test('opening an imported model selects its colored derivative automatically whi
       : path.endsWith('/artifacts/preview-2k') ? new Response(geometry) : Promise.reject(new Error('Must select the colored preview')) })
   try {
     await h.click('Preview 3D', h.articles()[0])
+    await h.waitForPreview()
     assert.ok(h.preview())
     assert.match(h.text(), /Colored preview · 2048×2048 textures downsampled from the original 8K materials/)
     assert.match(h.text(), /Download original textured GLB/)
