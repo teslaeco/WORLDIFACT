@@ -35,7 +35,7 @@ export async function executeOperatorBudgetRelease(env, {
   now = Date.now,
   output = value => console.log(JSON.stringify(value)),
 } = {}) {
-  let phase = 'VALIDATE_CONTEXT', recipient, receipt, preview, promotionAttempted = false, rollbackAttempted = false
+  let phase = 'VALIDATE_CONTEXT', recipient, receipt, preview, uploadOutput, currentInspection, promotionAttempted = false, rollbackAttempted = false
   let evidenceNumber = 0, evidenceComplete = true, rollbackVerified = false, productionUnchanged = null
   const save = async value => {
     if (!recipient) throw new Error('RELEASE_RECIPIENT_UNVERIFIED')
@@ -56,8 +56,13 @@ export async function executeOperatorBudgetRelease(env, {
     await save({ receipt, productionUnchanged: true, promotionAttempted: false })
     phase = 'UPLOAD_VERSION'
     await run(receipt.uploadArgv, env, 12 * 60 * 1000)
+    uploadOutput = await read(UPLOAD, 'utf8')
+    if (typeof uploadOutput !== 'string' || uploadOutput.length > 262144) throw new Error('RELEASE_UPLOAD_UNVERIFIED')
+    // Retain the acknowledgement privately before interpreting it. A preview
+    // failure must not erase the only identity of the uploaded version.
+    await save({ receipt, uploadOutput, promotionAttempted: false })
     phase = 'VERIFY_PREVIEW'
-    preview = await verifyPreview(await read(UPLOAD, 'utf8'), receipt, env)
+    preview = await verifyPreview(uploadOutput, receipt, env)
     await save({ receipt, preview, productionUnchanged: true })
     // The full preview verification ends with a fresh deployment/settings/
     // deployment sandwich. Persist the immutable intent before the sole call.
@@ -79,12 +84,16 @@ export async function executeOperatorBudgetRelease(env, {
     output({ verified: true, phase, versionId: verification.versionId, deploymentId: verification.deploymentId,
       providerCalls: 0, customerRecordsChanged: false, encryptedEvidence: true })
     return 0
-  } catch {
+  } catch (error) {
     const failedPhase = phase
+    // Only fixed failure codes may leave this process; never log provider
+    // responses, URLs, arbitrary exception messages or private CLI output.
+    const reason = /^RELEASE_[A-Z_]{1,80}$/.test(error?.message ?? '') ? error.message : 'RELEASE_STEP_UNCONFIRMED'
     if (receipt) {
       try {
         phase = 'RECONCILE_PRODUCTION'
         const current = await inspect(receipt, env)
+        currentInspection = current
         productionUnchanged = current.versionId === receipt.previous.versionId && current.settingsUnchanged && current.ownerLibraryBindingPresent === receipt.previousLibraryBinding
         if (promotionAttempted && preview && current.versionId === preview.versionId && current.settingsUnchanged && current.ownerLibraryBindingPresent === true) {
           phase = 'ROLLBACK_VERSION'
@@ -104,9 +113,9 @@ export async function executeOperatorBudgetRelease(env, {
       } catch { productionUnchanged = null }
     }
     phase = 'RELEASE_FAILED'
-    try { await save({ receipt, preview, failedPhase, promotionAttempted, rollbackAttempted, rollbackVerified, productionUnchanged, evidenceComplete }) }
+    try { await save({ receipt, preview, currentInspection, failedPhase, reason, promotionAttempted, rollbackAttempted, rollbackVerified, productionUnchanged, evidenceComplete }) }
     catch { evidenceComplete = false }
-    output({ verified: false, phase: failedPhase, promotionAttempted, rollbackAttempted, rollbackVerified,
+    output({ verified: false, phase: failedPhase, reason, promotionAttempted, rollbackAttempted, rollbackVerified,
       productionUnchanged, encryptedEvidence: evidenceComplete && !!recipient, providerCalls: 0, customerRecordsChanged: false })
     return 1
   }

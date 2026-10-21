@@ -94,7 +94,17 @@ function libraryBindings(bindings) {
   return { present: !!library, preserved: bindings.filter(row => row.name !== LIBRARY_BINDING.name) }
 }
 function settingsHash(settings) {
-  return hash(canonical({ ...settings, bindings: libraryBindings(settings.bindings).preserved.sort((a, b) => a.name.localeCompare(b.name)) }))
+  // /settings combines script settings with the latest uploaded version, which
+  // may not serve traffic. --tag intentionally changes version annotations.
+  // Preserve every other field, including unknown annotations, placement and
+  // cache. The exact new workers/tag is checked on the immutable candidate.
+  const { annotations, ...preserved } = settings
+  if (annotations !== undefined) {
+    if (!object(annotations)) fail('RELEASE_SETTINGS_UNVERIFIED')
+    const { 'workers/tag': _reviewedVersionTag, ...unchangedAnnotations } = annotations
+    if (Object.keys(unchangedAnnotations).length) preserved.annotations = unchangedAnnotations
+  }
+  return hash(canonical({ ...preserved, bindings: libraryBindings(settings.bindings).preserved.sort((a, b) => a.name.localeCompare(b.name)) }))
 }
 function verifyBindings(bindings, config, ownerHash) {
   bindingHash(bindings)
@@ -141,7 +151,10 @@ export async function prepareOperatorBudgetRelease(baseBytes, env, { fetcher = f
   const previousVersion = await readJson(endpoint + '/versions/' + previous.versionId, env, fetcher)
   if (previousVersion.id !== previous.versionId || !object(previousVersion.resources?.script_runtime) ||
       previousVersion.resources.script_runtime.compatibility_date !== config.compatibility_date ||
-      bindingHash(previousVersion.resources?.bindings) !== bindingHash(settings.bindings)) fail('RELEASE_PREVIOUS_VERSION_UNVERIFIED')
+      canonical(previousVersion.resources.script_runtime.compatibility_flags ?? []) !== canonical(config.compatibility_flags ?? []) ||
+      bindingHash(libraryBindings(previousVersion.resources?.bindings).preserved) !== bindingHash(libraryBindings(settings.bindings).preserved)) fail('RELEASE_PREVIOUS_VERSION_UNVERIFIED')
+  verifyBindings(previousVersion.resources.bindings, config, ownerHash)
+  const scriptSettings = await readJson(endpoint + '/script-settings', env, fetcher)
   const subdomain = await readJson(endpoint + '/subdomain', env, fetcher)
   if (subdomain.enabled !== true || subdomain.previews_enabled !== true) fail('RELEASE_PREVIEW_NOT_ENABLED')
   const current = activeDeployment(await readJson(endpoint + '/deployments', env, fetcher))
@@ -149,9 +162,10 @@ export async function prepareOperatorBudgetRelease(baseBytes, env, { fetcher = f
   const preparedAt = now()
   if (!Number.isSafeInteger(preparedAt) || preparedAt < Date.parse(previous.createdAt)) fail('RELEASE_CLOCK_UNVERIFIED')
   const receipt = { revision: 'worldifact-operator-budget-release-v1', worker: 'worldifact', origin: ORIGIN,
-    releaseIntent: RELEASE_INTENT, previousLibraryBinding: libraryBindings(settings.bindings).present,
+    releaseIntent: RELEASE_INTENT, previousLibraryBinding: libraryBindings(previousVersion.resources.bindings).present,
+    settingsBasis: 'active-version-and-script-settings-v1', scriptSettingsSha256: hash(canonical(scriptSettings)),
     githubSha: env.GITHUB_SHA, githubRunId: env.GITHUB_RUN_ID, preparedAt, expiresAt: preparedAt + 30 * 60 * 1000,
-    previous, settingsSha256: settingsHash(settings), bindingsSha256: bindingHash(libraryBindings(settings.bindings).preserved),
+    previous, settingsSha256: settingsHash(settings), bindingsSha256: bindingHash(libraryBindings(previousVersion.resources.bindings).preserved),
     runtimeSha256: hash(canonical(previousVersion.resources.script_runtime)),
     originalConfigSha256: CONFIG_SHA, preservingConfigSha256: hash(canonical(config)), migrationsSha256: hash(canonical(config.migrations)),
     previewEnabled: true, productionUnchanged: true, generationStarted: false, customerRecordsChanged: false, runtimeLedgerModeVerified: false,
@@ -175,6 +189,7 @@ function requireReceipt(receipt, env, now, config, allowExpired = false) {
       receipt.migrationsSha256 !== hash(canonical(config.migrations)) ||
       receipt.previewEnabled !== true || receipt.productionUnchanged !== true || receipt.generationStarted !== false || receipt.customerRecordsChanged !== false ||
       receipt.runtimeLedgerModeVerified !== false ||
+      receipt.settingsBasis !== 'active-version-and-script-settings-v1' || !HASH.test(receipt.scriptSettingsSha256 ?? '') ||
       canonical(receipt.uploadArgv) !== canonical(uploadArgv(env.GITHUB_SHA)) ||
       canonical(receipt.rollbackArgv) !== canonical(trafficArgv(receipt.previous.versionId)) ||
       !HASH.test(receipt.settingsSha256 ?? '') || !HASH.test(receipt.bindingsSha256 ?? '') || !HASH.test(receipt.runtimeSha256 ?? '')) fail('RELEASE_RECEIPT_UNVERIFIED')
@@ -187,10 +202,16 @@ export async function inspectOperatorRelease(receipt, env, { fetcher = fetch, no
   const endpoint = api(env)
   const before = activeDeployment(await readJson(endpoint + '/deployments', env, fetcher))
   const settings = await readJson(endpoint + '/settings', env, fetcher)
+  const version = await readJson(endpoint + '/versions/' + before.versionId, env, fetcher)
+  if (version.id !== before.versionId || !object(version.resources?.script_runtime)) fail('RELEASE_ACTIVE_VERSION_UNVERIFIED')
+  const activeBindings = libraryBindings(version.resources.bindings)
+  const scriptSettings = await readJson(endpoint + '/script-settings', env, fetcher)
   const after = activeDeployment(await readJson(endpoint + '/deployments', env, fetcher))
   if (canonical(before) !== canonical(after)) fail('RELEASE_PRODUCTION_CHANGED')
-  return { ...after, settingsUnchanged: settingsHash(settings) === receipt.settingsSha256,
-    ownerLibraryBindingPresent: libraryBindings(settings.bindings).present, runtimeLedgerModeVerified: false, readOnly: true }
+  return { ...after, settingsUnchanged: settingsHash(settings) === receipt.settingsSha256 &&
+    hash(canonical(scriptSettings)) === receipt.scriptSettingsSha256 &&
+    bindingHash(activeBindings.preserved) === receipt.bindingsSha256 && hash(canonical(version.resources.script_runtime)) === receipt.runtimeSha256,
+    ownerLibraryBindingPresent: activeBindings.present, runtimeLedgerModeVerified: false, readOnly: true }
 }
 
 /** Verify an exact promoted version; this never exercises paid generation. */
@@ -235,11 +256,10 @@ export async function verifyOperatorBudgetPreview(ndjson, receipt, env, { fetche
   requireReceipt(receipt, env, now(), config)
   const candidate = readUploadedVersion(ndjson, receipt), endpoint = api(env)
   const verifyUnchanged = async () => {
-    const active = activeDeployment(await readJson(endpoint + '/deployments', env, fetcher))
-    const settings = await readJson(endpoint + '/settings', env, fetcher)
-    const after = activeDeployment(await readJson(endpoint + '/deployments', env, fetcher))
-    if (canonical(active) !== canonical(receipt.previous) || canonical(after) !== canonical(active) ||
-        settingsHash(settings) !== receipt.settingsSha256 || libraryBindings(settings.bindings).present !== receipt.previousLibraryBinding)
+    const active = await inspectOperatorRelease(receipt, env, { fetcher, now })
+    const identity = { deploymentId: active.deploymentId, versionId: active.versionId, createdAt: active.createdAt }
+    if (canonical(identity) !== canonical(receipt.previous) || !active.settingsUnchanged ||
+        active.ownerLibraryBindingPresent !== receipt.previousLibraryBinding)
       fail('RELEASE_PRODUCTION_CHANGED')
   }
   await verifyUnchanged()

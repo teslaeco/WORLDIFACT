@@ -26,12 +26,15 @@ const bindings = [
   ...base.durable_objects.bindings.map(row => ({ ...row, type: 'durable_object_namespace', namespace_id: 'b'.repeat(32) })),
   ...base.ratelimits.map(row => ({ ...row, type: 'ratelimit' })),
 ]
-const settings = { bindings, compatibility_date: base.compatibility_date, compatibility_flags: [], observability: { enabled: false } }
+const settings = { bindings, compatibility_date: base.compatibility_date, compatibility_flags: [], observability: { enabled: false },
+  annotations: { 'workers/tag': 'previous-version-tag' } }
+const scriptSettings = { observability: { enabled: false }, logpush: false, tail_consumers: [], tags: ['preserved-owner-tag'] }
 const libraryBinding = { name: 'OWNER_MODEL_ARTIFACTS', type: 'r2_bucket', bucket_name: 'worldifact-artifacts' }
 const deployment = { deployments: [{ id: id(1), strategy: 'percentage', created_on: '2026-10-21T09:00:00Z',
   versions: [{ version_id: id(2), percentage: 100 }] }] }
 const clone = value => structuredClone(value)
-function metadata({ changeSettings, changeDeployment, changeSubdomain, changeVersion, publicFiles, libraryInitiallyExists = false, ledgerSecret = false } = {}) {
+function metadata({ changeSettings, changeScriptSettings, changeDeployment, changeSubdomain, changeVersion, changeActiveVersion,
+  publicFiles, libraryInitiallyExists = false, latestUploaded = false, ledgerSecret = false } = {}) {
   const calls = []; let reads = 0
   return { calls, async fetcher(url, init) {
     const target = new URL(url); calls.push({ url: target.toString(), init })
@@ -54,15 +57,19 @@ function metadata({ changeSettings, changeDeployment, changeSubdomain, changeVer
     else if (target.pathname.endsWith('/settings')) {
       result = clone(settings)
       if (ledgerSecret) result.bindings[1] = { name: 'ACCOUNT_LEDGER_MODE', type: 'secret_text' }
-      if (libraryInitiallyExists) result.bindings.push(clone(libraryBinding)); changeSettings?.(result)
+      if (libraryInitiallyExists || latestUploaded) result.bindings.push(clone(libraryBinding))
+      if (latestUploaded) result.annotations['workers/tag'] = 'operator-budget-' + env.GITHUB_SHA
+      changeSettings?.(result)
     }
+    else if (target.pathname.endsWith('/script-settings')) { result = clone(scriptSettings); changeScriptSettings?.(result) }
     else if (target.pathname.endsWith('/subdomain')) { result = { enabled: true, previews_enabled: true }; changeSubdomain?.(result) }
-    else if (target.pathname.endsWith('/versions/' + id(2)) || target.pathname.endsWith('/versions/' + id(3))) {
+    else if (/\/versions\/[a-f0-9-]{36}$/.test(target.pathname)) {
       result = { id: target.pathname.split('/').at(-1), resources: { bindings: clone(bindings), script_runtime: { compatibility_date: base.compatibility_date } },
         metadata: { created_on: '2026-10-21T10:00:00Z' }, annotations: { 'workers/tag': 'operator-budget-' + env.GITHUB_SHA } }
       if (ledgerSecret) result.resources.bindings[1] = { name: 'ACCOUNT_LEDGER_MODE', type: 'secret_text' }
       if (result.id === id(3) || libraryInitiallyExists) result.resources.bindings.push(clone(libraryBinding))
-      changeVersion?.(result)
+      if (result.id === id(3)) changeVersion?.(result)
+      else changeActiveVersion?.(result)
     }
     else assert.fail('Unexpected metadata route')
     return Response.json({ success: true, result })
@@ -87,7 +94,9 @@ test('prepare performs only GETs, omits vars, preserves bindings and records exa
   assert.equal(receipt.productionUnchanged, true)
   assert.equal(receipt.generationStarted, false)
   assert.equal(receipt.runtimeLedgerModeVerified, false)
-  assert.equal(fixture.calls.length, 5)
+  assert.equal(fixture.calls.length, 6)
+  assert.equal(receipt.settingsBasis, 'active-version-and-script-settings-v1')
+  assert.match(receipt.scriptSettingsSha256, /^[a-f0-9]{64}$/)
   const persisted = JSON.stringify({ config, receipt })
   assert.ok(!persisted.includes(UID)); assert.ok(!persisted.includes('private-value-must-not-be-copied'))
   assert.ok(!persisted.includes(env.CLOUDFLARE_API_TOKEN))
@@ -147,13 +156,21 @@ test('uploaded preview verifies real HTTP response bytes while production remain
       foundation.push({ path: '/' + path, bytes: Buffer.byteLength(bytes), sha256: createHash('sha256').update(bytes).digest('hex') })
     }
     await add('foundation-release.json', JSON.stringify({ files: foundation }), 'application/json')
-    const fixture = metadata({ publicFiles: files, ledgerSecret: true }), { receipt } = await prepare(fixture)
+    const { receipt } = await prepare(metadata({ ledgerSecret: true }))
+    // The mixed settings endpoint now describes an uploaded candidate, while
+    // /deployments still routes all traffic to the immutable previous version.
+    const fixture = metadata({ publicFiles: files, ledgerSecret: true, latestUploaded: true })
     const verified = await verifyOperatorBudgetPreview(uploaded(), receipt, env, { fetcher: fixture.fetcher, now, dist: dir })
     assert.equal(verified.verifiedAssets, 8)
     assert.equal(verified.productionUnchanged, true)
     assert.equal(verified.liveOperatorRouteVerified, false)
     assert.equal(verified.runtimeLedgerModeVerified, false)
     assert.equal(verified.promoteArgv[3], id(3) + '@100%')
+    const active = await inspectOperatorRelease(receipt, env, { fetcher: fixture.fetcher, now })
+    assert.equal(active.versionId, id(2)); assert.equal(active.ownerLibraryBindingPresent, false)
+    assert.equal(active.settingsUnchanged, true)
+    const rollback = await verifyOperatorRelease(receipt, id(2), env, { fetcher: fixture.fetcher, now, rollback: true })
+    assert.equal(rollback.verified, true, 'An uploaded candidate does not invalidate read-only rollback verification')
     assert.ok(fixture.calls.every(call => call.init.method === 'GET'))
     files.set('/assets/app.js', { bytes: 'wrong bytes', type: 'text/javascript' })
     await assert.rejects(verifyOperatorBudgetPreview(uploaded(), receipt, env, { fetcher: fixture.fetcher, now, dist: dir }), /bytes or MIME/)
@@ -206,7 +223,7 @@ test('only the exact existing private bucket binding is admitted or excluded fro
   const added = metadata({ changeSettings: value => { value.bindings.unshift(clone(libraryBinding)); value.bindings.reverse() } })
   const inspected = await inspectOperatorRelease(receipt, env, { now, fetcher: added.fetcher })
   assert.equal(inspected.settingsUnchanged, true)
-  assert.equal(inspected.ownerLibraryBindingPresent, true)
+  assert.equal(inspected.ownerLibraryBindingPresent, false, 'Latest uploaded bindings are not active production bindings')
   for (const corrupt of [
     { ...libraryBinding, bucket_name: 'another-private-bucket' },
     { ...libraryBinding, type: 'plain_text', text: 'wrong-type' },
@@ -239,4 +256,39 @@ test('secret ledger-mode metadata is preserved through release and rollback with
     await assert.rejects(prepare(metadata({ changeSettings: value => { value.bindings[1] = row } })), /LIVE_LEDGER_UNVERIFIED/)
   }
   await assert.rejects(inspectOperatorRelease({ ...receipt, runtimeLedgerModeVerified: true }, env, { now, fetcher: fixture.fetcher }), /RECEIPT_UNVERIFIED/)
+})
+test('a previous unpromoted upload can be prepared again while rollback stays bound to the active version', async () => {
+  const before = await prepare(metadata()), afterUpload = await prepare(metadata({ latestUploaded: true }))
+  assert.equal(afterUpload.receipt.previous.versionId, id(2))
+  assert.equal(afterUpload.receipt.previousLibraryBinding, false)
+  assert.equal(afterUpload.receipt.settingsSha256, before.receipt.settingsSha256)
+  assert.equal(afterUpload.receipt.bindingsSha256, before.receipt.bindingsSha256)
+  assert.equal(afterUpload.receipt.scriptSettingsSha256, before.receipt.scriptSettingsSha256)
+  const promoted = metadata({ latestUploaded: true, changeDeployment: value => { value.deployments[0].versions[0].version_id = id(3) } })
+  const current = await inspectOperatorRelease(before.receipt, env, { fetcher: promoted.fetcher, now })
+  assert.equal(current.versionId, id(3)); assert.equal(current.ownerLibraryBindingPresent, true)
+  assert.equal(current.settingsUnchanged, true)
+})
+test('global, unknown and runtime drift still blocks after an otherwise expected version upload', async () => {
+  const { receipt } = await prepare(metadata())
+  const cases = [
+    { changeScriptSettings: value => { value.observability.enabled = true } },
+    { changeScriptSettings: value => { value.tags = [] } },
+    { changeScriptSettings: value => { value.future_global_option = { enabled: true } } },
+    { changeSettings: value => { value.placement = { mode: 'smart' } } },
+    { changeSettings: value => { value.cache_options = { enabled: true } } },
+    { changeSettings: value => { value.future_setting = 'changed' } },
+    { changeSettings: value => { value.annotations['unreviewed/annotation'] = 'changed' } },
+    { changeSettings: value => { value.bindings.find(row => row.name === 'OPENAI_API_KEY').name = 'MISSING_SECRET' } },
+    { changeActiveVersion: value => { value.resources.bindings.find(row => row.name === 'PRIVATE_CONFIG').text = 'changed-active-value' } },
+    { changeActiveVersion: value => { value.resources.script_runtime.limits = { cpu_ms: 300000 } } },
+  ]
+  for (const changes of cases) {
+    const fixture = metadata({ latestUploaded: true, ...changes })
+    const active = await inspectOperatorRelease(receipt, env, { fetcher: fixture.fetcher, now })
+    assert.equal(active.settingsUnchanged, false)
+    await assert.rejects(verifyOperatorBudgetPreview(uploaded(), receipt, env, { fetcher: fixture.fetcher, now }), /PRODUCTION_CHANGED/)
+  }
+  const oldReceipt = { ...receipt }; delete oldReceipt.settingsBasis
+  await assert.rejects(inspectOperatorRelease(oldReceipt, env, { fetcher: metadata().fetcher, now }), /RECEIPT_UNVERIFIED/)
 })
