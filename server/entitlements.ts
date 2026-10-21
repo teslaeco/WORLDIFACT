@@ -28,6 +28,7 @@ import { PAID_POINTS_ROUTE_PREFIX, generationPath, paidPointsStorage } from './p
 import { heldPointsForfeitApi, heldPointsForfeitLedgerRoute } from './heldPointsForfeit.ts'
 import { failedHoldWaiverApi, failedHoldWaiverLedgerRoute } from './failedHoldWaiver.ts'
 import { ownerReserveAdjustmentApi, ownerReserveAdjustmentLedgerRoute } from './ownerReserveAdjustment.ts'
+import { OPERATOR_RUN_PATH, operatorRunBudgetRoute } from './operatorRunBudget.ts'
 
 export interface EntitlementEnv extends AdminEnv, PromotionEnv {
   ACCOUNT_ENTITLEMENTS?: BudgetNamespace
@@ -663,7 +664,7 @@ async function pendingCostReviews(storage: Pick<EntitlementStorage, 'get' | 'lis
 }
 
 /** This projection can only read; it deliberately cannot call lazy initialization, settlement or provider services. */
-async function generationFundingSnapshot(storage: Pick<EntitlementStorage, 'get' | 'list'>, accountId: string | null, now: number, invoices?: string[], pendingAfter?: string, includePending = false): Promise<GenerationFundingSnapshot> {
+export async function generationFundingSnapshot(storage: Pick<EntitlementStorage, 'get' | 'list'>, accountId: string | null, now: number, invoices?: string[], pendingAfter?: string, includePending = false): Promise<GenerationFundingSnapshot> {
   const [rawBalance, rawHeld, rawBudget, originalClaim, supplementalClaim] = await Promise.all([
     storage.get('balance'), storage.get(CUSTOMER_RESERVED_CREDITS), storage.get(PROVIDER_BUDGET),
     storage.get(ASTRA_SUPPORT_ONCE_KEY), storage.get(ASTRA_SUPPLEMENTAL_KEY),
@@ -934,6 +935,12 @@ export class AccountEntitlements {
       return bound ? adminAllocation(this.supportEnv, verifiedAccount, this.now()) : null
     }
     try {
+      if (requestedPath === OPERATOR_RUN_PATH) {
+        const matches = !!verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && !!this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&
+          this.durableObjectId === String(this.supportEnv.ACCOUNT_ENTITLEMENTS.idFromName(`account:v1:${verifiedAccount.toLowerCase()}`))
+        return await operatorRunBudgetRoute(request, this.storage, this.supportEnv, matches,
+          (tx, account, at) => generationFundingSnapshot(paidPointsStorage(tx, paidPointsJob), account, at), this.now)
+      }
       if (requestedPath === '/images' || requestedPath.startsWith('/images/')) {
         const prefix = this.supportEnv.ACCOUNT_LEDGER_MODE === 'sandbox' ? 'account:sandbox:v1' : 'account:v1'
         const bound = verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&
