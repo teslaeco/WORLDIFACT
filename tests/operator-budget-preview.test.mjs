@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { generationFundingSnapshot } from '../server/entitlements.ts'
 import { evaluateOperatorRunBudget } from '../server/operatorRunBudget.ts'
-import { operatorBudgetBridge, RUN_ID, APPROVAL_ID, IMAGE } from '../tools/operator_budget_bridge/worker.mjs'
+import { operatorBudgetBridge, hasEmptyBridgeBody, RUN_ID, APPROVAL_ID, IMAGE } from '../tools/operator_budget_bridge/worker.mjs'
 import { main, readPrivateRequest, RECEIPT_FILE, SEALED_FILE } from '../scripts/reserve-operator-budget-preview.mjs'
 
 // Entirely inert account/transport fixtures. No live identity, provider or login.
@@ -57,6 +57,18 @@ async function invoke(f, currentScope = scope(), method = 'POST', path = '/reser
   return operatorBudgetBridge(new Request('https://temporary.invalid' + path, { method, headers: { 'X-WORLDIFACT-Operator-Budget-Proof': PROOF, ...headers } }),
     f.namespace, currentScope, { ownerHash: OWNER, now: f.now })
 }
+
+test('empty HTTP body validation rejects bytes, misleading length, broken and stalled streams', async () => {
+  const request = (body, headers = {}) => new Request('https://temporary.invalid/reserve', { method: 'POST', body, headers, duplex: 'half' })
+  assert.equal(await hasEmptyBridgeBody(request('')), true)
+  assert.equal(await hasEmptyBridgeBody(request('{}')), false)
+  assert.equal(await hasEmptyBridgeBody(request('x', { 'Content-Length': '0' })), false)
+  assert.equal(await hasEmptyBridgeBody(request('', { 'Content-Length': '1' })), false)
+  assert.equal(await hasEmptyBridgeBody(request(new ReadableStream({ start(controller) { controller.error(new Error('read failed')) } }))), false)
+  let cancelled = false
+  assert.equal(await hasEmptyBridgeBody(request(new ReadableStream({ cancel() { cancelled = true } })), 10), false)
+  assert.equal(cancelled, true)
+})
 
 test('fresh single reservation includes a final live account read, even when it consumes the full remaining cap', async () => {
   const f = ledger(), result = await (await invoke(f)).json()

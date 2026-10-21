@@ -19,6 +19,25 @@ const exact = (value, keys) => object(value) && Object.keys(value).length === ke
 const fail = () => { throw new Error('OPERATOR_BUDGET_UNVERIFIED') }
 const json = (value, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer' } })
 
+/** HTTP runtimes expose even an empty POST as a stream. Require actual EOF,
+ * not a null body object, before touching the account. Never accept caller data.
+ */
+export async function hasEmptyBridgeBody(request, timeoutMs = 1000) {
+  const length = request.headers.get('Content-Length')
+  if (length !== null && length !== '0') return false
+  if (request.body === null) return true
+  let reader, timer
+  try {
+    reader = request.body.getReader()
+    const first = await Promise.race([reader.read(), new Promise(resolve => { timer = setTimeout(() => resolve(null), timeoutMs) })])
+    return first?.done === true
+  } catch { return false }
+  finally {
+    clearTimeout(timer)
+    if (reader) void reader.cancel().catch(() => {})
+  }
+}
+
 export function same(a, b) {
   if (a === b) return true
   if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((value, index) => same(value, b[index]))
@@ -94,10 +113,10 @@ export async function operatorBudgetBridge(request, namespace, scope, { ownerHas
       !integer(scope.expiresAt) || startedAt >= scope.expiresAt || scope.expiresAt - startedAt > 180000 ||
       !integer(scope.jobExpiresAt) || scope.jobExpiresAt <= startedAt || scope.jobExpiresAt > startedAt + 86400000 ||
       url.search || !(['GET', 'POST'].includes(request.method)) ||
-      request.method === 'GET' && url.pathname !== '/status' || request.method === 'POST' && url.pathname !== '/reserve' || request.body !== null)
+      request.method === 'GET' && url.pathname !== '/status' || request.method === 'POST' && url.pathname !== '/reserve')
     return json({ fresh: false, error: 'OPERATOR_BRIDGE_DENIED' }, 403)
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope.uid)))].map(byte => byte.toString(16).padStart(2, '0')).join('')
-  if (hash !== ownerHash) return json({ fresh: false, error: 'OPERATOR_BRIDGE_DENIED' }, 403)
+  if (hash !== ownerHash || !await hasEmptyBridgeBody(request)) return json({ fresh: false, error: 'OPERATOR_BRIDGE_DENIED' }, 403)
   let latest = null, phase = 'READ_BEFORE', postAttempted = false, repeated = false
   const envelope = (fresh = false, reservation = null) => ({ revision: 'worldifact-operator-budget-bridge-v1', ownerScopeSha256: ownerHash,
     fresh, repeated, readOnly: !fresh, postAttempted, phase, readAt: new Date(now()).toISOString(),
@@ -108,7 +127,7 @@ export async function operatorBudgetBridge(request, namespace, scope, { ownerHas
       if (now() >= scope.expiresAt || now() >= scope.jobExpiresAt) fail()
       // Fixed internal route only; no external provider or caller-supplied URL.
       const result = await boundedJson(await stub.fetch(new Request('https://entitlements.internal/operator-run-budget', {
-        method, redirect: 'error', headers: { 'X-WORLDIFACT-Verified-Account': scope.uid, ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
+        method, redirect: 'manual', headers: { 'X-WORLDIFACT-Verified-Account': scope.uid, ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
         ...(method === 'POST' ? { body: JSON.stringify(scope.terms) } : {}), signal: AbortSignal.timeout(Math.min(12000, scope.expiresAt - now())),
       })))
       latest = result.body
