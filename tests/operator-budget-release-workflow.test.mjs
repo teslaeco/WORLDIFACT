@@ -54,6 +54,7 @@ test('release persists rollback before uploading and verifies preview before the
   assert.deepEqual(f.commands(), ['upload', 'promote'])
   assert.ok(f.calls.findIndex(call => call[0] === 'write' && call[1] === '.operator-budget-release.private.json') < f.calls.findIndex(call => call[0] === 'run'))
   assert.ok(f.calls.findIndex(call => call[0] === 'preview') < f.calls.findIndex(call => call[1] === 'promote'))
+  assert.equal(f.evidence.find(row => row.phase === 'UPLOAD_VERSION').uploadOutput, 'synthetic-upload-receipt')
   assert.equal(f.outputs[0].verified, true)
   assert.equal(f.outputs[0].providerCalls, 0)
   assert.equal(f.evidence.at(-1).verification.versionId, candidate)
@@ -77,7 +78,22 @@ test('failed upload or preview never promotes or changes production traffic', as
     assert.deepEqual(f.commands(), ['upload'])
     assert.equal(f.outputs[0].promotionAttempted, false)
     assert.equal(f.outputs[0].productionUnchanged, true)
+    assert.equal(f.outputs[0].reason, 'RELEASE_STEP_UNCONFIRMED')
+    assert.equal(f.evidence.at(-1).currentInspection.versionId, previous)
   }
+})
+test('fixed preview failure codes survive reconciliation without exposing arbitrary exception text', async () => {
+  const f = fixture()
+  f.dependencies.verifyPreview = async () => { throw new Error('RELEASE_PRODUCTION_CHANGED') }
+  assert.equal(await executeOperatorBudgetRelease(env, f.dependencies), 1)
+  assert.equal(f.outputs[0].reason, 'RELEASE_PRODUCTION_CHANGED')
+  assert.equal(f.evidence.at(-1).reason, 'RELEASE_PRODUCTION_CHANGED')
+  assert.equal(f.evidence.find(row => row.phase === 'UPLOAD_VERSION').uploadOutput, 'synthetic-upload-receipt')
+  const privateError = fixture()
+  privateError.dependencies.verifyPreview = async () => { throw new Error('RELEASE_PRODUCTION_CHANGED private URL token') }
+  assert.equal(await executeOperatorBudgetRelease(env, privateError.dependencies), 1)
+  assert.equal(privateError.outputs[0].reason, 'RELEASE_STEP_UNCONFIRMED')
+  assert.ok(!JSON.stringify(privateError.evidence).includes('private URL token'))
 })
 test('changed production immediately before promotion blocks every traffic write', async () => {
   const f = fixture({ inspections: [unrelated, unrelated] })
