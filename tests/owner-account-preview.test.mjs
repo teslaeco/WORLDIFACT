@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { constants, createDecipheriv, createHash, generateKeyPairSync, privateDecrypt } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import test from 'node:test'
-import { main, recipientKey, sealSnapshot, selectOwnerAccount } from '../scripts/read-owner-account-preview.mjs'
+import { main, recipientKey, sealSnapshot, selectOwnerAccount, ownerBindingDiagnostics } from '../scripts/read-owner-account-preview.mjs'
 import { ownerAccountSnapshot } from '../tools/owner_account_read/worker.mjs'
 
 const UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -73,6 +73,30 @@ test('owner identity is pinned and conflicting or secret-only candidates fail be
   assert.throws(() => selectOwnerAccount([...bindings, bindings[0]], HASH))
 })
 
+test('actual deployed grant selector names and Cloudflare JSON bindings identify only the pinned owner', () => {
+  const names = ['WORLDIFACT_ASTRA_SUPPORT_ONCE', 'WORLDIFACT_ASTRA_SUPPLEMENTAL_GRANT', 'WORLDIFACT_ASTRA_REPAIRED_MCC_GRANT',
+    'WORLDIFACT_OVERNIGHT_TEST_BUDGET', 'WORLDIFACT_ASTRA_PROJECT_BUDGET', 'WORLDIFACT_ADMIN_ALLOCATION']
+  for (const name of names) {
+    assert.equal(selectOwnerAccount([{ name, type: 'plain_text', text: JSON.stringify({ accountId: UID.toUpperCase(), expiresAt: '2026-10-01T00:00:00Z' }) }], HASH), UID)
+    assert.equal(selectOwnerAccount([{ name, type: 'json', json: { accountId: UID } }], HASH), UID)
+    assert.equal(selectOwnerAccount([{ name, type: 'json', json: JSON.stringify({ accountId: UID }) }], HASH), UID)
+    assert.throws(() => selectOwnerAccount([...bindings, { name, type: 'json', json: { accountId: OTHER } }], HASH))
+  }
+  for (const name of ['OWNER_POINTS_GRANT', 'WORLDIFACT_OWNER_POINTS_GRANT', 'UNRELATED_SETTING'])
+    assert.throws(() => selectOwnerAccount([{ name, type: 'plain_text', text: JSON.stringify({ accountId: UID }) }], HASH))
+})
+
+test('email-only, empty and masked settings cannot manufacture owner identity or override conflicting visible IDs', () => {
+  const email = { name: 'WORLDIFACT_ASTRA_REPAIRED_MCC_GRANT', type: 'plain_text', text: JSON.stringify({ accountEmail: 'inert@example.test' }) }
+  assert.throws(() => selectOwnerAccount([email], HASH))
+  assert.equal(selectOwnerAccount([...bindings, email], HASH), UID)
+  assert.equal(selectOwnerAccount([...bindings, { name: 'WORLDIFACT_ASTRA_SUPPORT_ONCE', type: 'plain_text', text: '' }], HASH), UID)
+  assert.equal(selectOwnerAccount([...bindings, { name: 'WORLDIFACT_ASTRA_SUPPORT_ONCE', type: 'secret_text' }], HASH), UID)
+  for (const json of [null, [], { accountId: UID, accountEmail: 'inert@example.test' }, { accountId: UID, padding: 'x'.repeat(4096) }])
+    assert.throws(() => selectOwnerAccount([{ name: 'WORLDIFACT_ADMIN_ALLOCATION', type: 'json', json }], HASH))
+  assert.throws(() => selectOwnerAccount([{ name: 'WORLDIFACT_ADMIN_ALLOCATION', type: 'json', value: { accountId: UID } }], HASH))
+})
+
 test('wrong owner, expired proof, arbitrary path and unsigned requests cannot touch a ledger', async () => {
   const denied = { get() { assert.fail('No ledger access permitted') }, idFromName() { assert.fail('No ledger access permitted') } }
   for (const [req, input, options] of [
@@ -127,13 +151,13 @@ test('sealed snapshots use authenticated encryption and reveal no private balanc
   assert.throws(() => decrypt(tampered))
 })
 
-async function run({ badRead = false, badStop = false, badOwner = false } = {}) {
+async function run({ badRead = false, badStop = false, badOwner = false, settingsBindings } = {}) {
   const written = new Map(), outputs = []; let stopped = 0, configPath, entryPath, started = 0
   const result = await main(env, { ownerHash: HASH, now: () => NOW, stopTimeoutMs: 10,
     fetcher: async (url, options) => {
       assert.equal(url, `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/worldifact/settings`)
       assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error')
-      return Response.json({ success: true, result: { bindings: badOwner ? [{ ...bindings[0], text: JSON.stringify({ accountId: OTHER }) }, ...bindings.slice(1)] : bindings } })
+      return Response.json({ success: true, result: { bindings: settingsBindings ?? (badOwner ? [{ ...bindings[0], text: JSON.stringify({ accountId: OTHER }) }, ...bindings.slice(1)] : bindings) } })
     },
     startPreview: async (entry, options) => {
       started++; configPath = options.config; entryPath = entry
@@ -175,14 +199,38 @@ test('failed read or cleanup cannot create an admission status or expose private
     const value = await run(options)
     assert.equal(value.result, 1)
     assert.equal(value.written.has('owner-account-read-status.json'), false)
-    assert.deepEqual(value.outputs, [{ verified: false, encrypted: true }])
+    assert.deepEqual(value.outputs, [{ verified: false, encrypted: true, failurePhase: options.badOwner ? 'OWNER_IDENTITY' : options.badStop ? 'STOP_PREVIEW' : 'READ_ACCOUNT' }])
     assert.equal(value.stopped, options.badOwner ? 0 : 1)
     assert.ok(!JSON.stringify(value.outputs).includes('PRIVATE'))
     const failure = decrypt(value.written.get('owner-account-snapshot.sealed.json'))
     assert.equal(failure.verified, false)
-    assert.equal(failure.phase, options.badOwner ? 'OWNER_BINDING' : options.badStop ? 'STOP_PREVIEW' : 'READ_ACCOUNT')
+    assert.equal(failure.phase, options.badOwner ? 'OWNER_IDENTITY' : options.badStop ? 'STOP_PREVIEW' : 'READ_ACCOUNT')
     assert.ok(!JSON.stringify(failure).includes('PRIVATE'))
   }
+})
+
+test('encrypted binding diagnostics distinguish identity, namespace and ledger failures without raw identities or settings', async () => {
+  for (const [phase, settingsBindings] of [
+    ['OWNER_IDENTITY', [{ name: 'WORLDIFACT_ASTRA_SUPPORT_ONCE', type: 'secret_text', text: 'PRIVATE_SECRET_NEVER_READ' }, ...bindings.slice(1)]],
+    ['ACCOUNT_BINDING', [bindings[0], { ...bindings[1], script_name: 'PRIVATE_SCRIPT' }, bindings[2]]],
+    ['LEDGER_MODE', [bindings[0], bindings[1], { ...bindings[2], text: 'sandbox' }]],
+  ]) {
+    const value = await run({ settingsBindings })
+    assert.deepEqual(value.outputs, [{ verified: false, encrypted: true, failurePhase: phase }])
+    assert.equal(value.started, 0); assert.equal(value.written.has('owner-account-read-status.json'), false)
+    const failure = decrypt(value.written.get('owner-account-snapshot.sealed.json'))
+    assert.equal(failure.phase, phase); assert.equal(failure.bindingDiagnostics.bindingsShapeValid, true)
+    assert.ok(!JSON.stringify(value.outputs).includes('bindingDiagnostics'))
+    for (const text of [UID, OTHER, 'PRIVATE_SCRIPT', 'PRIVATE_SECRET_NEVER_READ']) assert.ok(!JSON.stringify(failure).includes(text))
+    if (phase === 'ACCOUNT_BINDING') {
+      assert.equal(failure.bindingDiagnostics.accountBinding.scriptMatches, false)
+      assert.equal(failure.bindingDiagnostics.selectors[0].candidateSha256, HASH)
+    }
+    if (phase === 'LEDGER_MODE') assert.equal(failure.bindingDiagnostics.ledgerMode, 'sandbox')
+  }
+  const diagnostics = ownerBindingDiagnostics([{ name: 'WORLDIFACT_ASTRA_SUPPORT_ONCE', type: 'json', json: { accountEmail: 'private@example.test' } }], HASH)
+  assert.equal(diagnostics.selectors[0].emailOnly, true); assert.equal(diagnostics.selectors[0].candidateSha256, null)
+  assert.ok(!JSON.stringify(diagnostics).includes('private@example.test'))
 })
 
 test('invalid recipient and untrusted workflow context fail before credentials or remote operations are used', async () => {

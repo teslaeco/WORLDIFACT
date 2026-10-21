@@ -11,26 +11,75 @@ import { OWNER_SCOPE_SHA256, validPoints } from '../tools/owner_account_read/wor
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const AAD = Buffer.from('WORLDIFACT_OWNER_ACCOUNT_SNAPSHOT_V1')
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
-const SELECTORS = ['OWNER_POINTS_GRANT', 'WORLDIFACT_OWNER_POINTS_GRANT', 'WORLDIFACT_ASTRA_PROJECT_BUDGET', 'WORLDIFACT_ADMIN_ALLOCATION']
+// Existing account selectors declared by EntitlementEnv/AdminEnv. These names
+// identify a pinned account only; no old grant is renewed or used for spending.
+const SELECTORS = ['WORLDIFACT_ASTRA_PROJECT_BUDGET', 'WORLDIFACT_ADMIN_ALLOCATION', 'WORLDIFACT_ASTRA_SUPPORT_ONCE',
+  'WORLDIFACT_ASTRA_SUPPLEMENTAL_GRANT', 'WORLDIFACT_ASTRA_REPAIRED_MCC_GRANT', 'WORLDIFACT_OVERNIGHT_TEST_BUDGET']
+const EMAIL_SELECTORS = new Set(['WORLDIFACT_ASTRA_SUPPORT_ONCE', 'WORLDIFACT_ASTRA_SUPPLEMENTAL_GRANT', 'WORLDIFACT_ASTRA_REPAIRED_MCC_GRANT'])
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
 const fail = code => { throw new Error(code) }
+const PUBLIC_FAILURE_PHASES = new Set(['VALIDATE_CONTEXT', 'GET_SETTINGS', 'OWNER_BINDING', 'OWNER_IDENTITY', 'ACCOUNT_BINDING', 'LEDGER_MODE', 'START_PREVIEW', 'READ_ACCOUNT', 'STOP_PREVIEW'])
+function publicStatus(value) {
+  process.stdout.write(JSON.stringify(value) + '\n')
+  if (PUBLIC_FAILURE_PHASES.has(value.failurePhase)) {
+    process.stdout.write('::error title=Private owner account read::OWNER_ACCOUNT_READ_FAILED_' + value.failurePhase + '\n')
+  }
+}
 
 export function selectOwnerAccount(bindings, ownerHash = OWNER_SCOPE_SHA256) {
   if (!Array.isArray(bindings) || bindings.length > 100 || new Set(bindings.map(row => row?.name)).size !== bindings.length) fail('OWNER_IDENTITY_UNAVAILABLE')
   const accounts = new Set()
   for (const binding of bindings.filter(row => SELECTORS.includes(row?.name))) {
-    if (binding.type !== 'plain_text') continue
-    if (typeof binding.text !== 'string' || binding.text.length > 4096) fail('OWNER_IDENTITY_UNAVAILABLE')
+    // Settings never expose secret_text values. Do not pretend a secret name
+    // supplies an account ID. Cloudflare JSON bindings use the documented `json`
+    // field (also emitted by the pinned Wrangler implementation).
+    if (binding.type !== 'plain_text' && binding.type !== 'json') continue
+    const raw = binding.type === 'plain_text' ? binding.text : binding.json
     let value
-    try { value = JSON.parse(binding.text) } catch { fail('OWNER_IDENTITY_UNAVAILABLE') }
-    if (!object(value) || typeof value.accountId !== 'string' || !UUID.test(value.accountId)) fail('OWNER_IDENTITY_UNAVAILABLE')
-    accounts.add(value.accountId)
+    try {
+      if (typeof raw === 'string') {
+        if (raw.length > 4096) fail('OWNER_IDENTITY_UNAVAILABLE')
+        if (raw.trim() === '') continue
+        value = JSON.parse(raw)
+      } else if (binding.type === 'json' && object(raw) && JSON.stringify(raw).length <= 4096) value = raw
+      else fail('OWNER_IDENTITY_UNAVAILABLE')
+    } catch { fail('OWNER_IDENTITY_UNAVAILABLE') }
+    if (!object(value)) fail('OWNER_IDENTITY_UNAVAILABLE')
+    if (!Object.hasOwn(value, 'accountId') && EMAIL_SELECTORS.has(binding.name) && typeof value.accountEmail === 'string' &&
+        value.accountEmail.length <= 254 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,63}$/i.test(value.accountEmail)) continue
+    if (typeof value.accountId !== 'string' || !UUID.test(value.accountId.toLowerCase()) || Object.hasOwn(value, 'accountEmail')) fail('OWNER_IDENTITY_UNAVAILABLE')
+    accounts.add(value.accountId.toLowerCase())
   }
   if (accounts.size !== 1) fail('OWNER_IDENTITY_UNAVAILABLE')
   const uid = [...accounts][0]
   if (createHash('sha256').update(uid).digest('hex') !== ownerHash) fail('OWNER_IDENTITY_UNAVAILABLE')
   // Expired grants can identify the owner; they never authorize a new expense.
   return uid
+}
+
+/** Encrypted failure evidence only. No raw IDs, emails, settings, tokens, script
+ * names or unknown strings are copied into this deliberately narrow projection. */
+export function ownerBindingDiagnostics(bindings, ownerHash = OWNER_SCOPE_SHA256) {
+  if (!Array.isArray(bindings) || bindings.length > 100) return { bindingsShapeValid: false }
+  const selectors = bindings.filter(row => SELECTORS.includes(row?.name)).map(binding => {
+    const type = ['plain_text', 'json', 'secret_text'].includes(binding.type) ? binding.type : 'other'
+    let value
+    try {
+      const raw = type === 'plain_text' ? binding.text : type === 'json' ? binding.json : undefined
+      if (typeof raw === 'string' && raw.length <= 4096 && raw.trim() !== '') value = JSON.parse(raw)
+      else if (type === 'json' && object(raw) && JSON.stringify(raw).length <= 4096) value = raw
+    } catch { /* A fixed shape flag is enough; never retain parser errors. */ }
+    const hasAccountId = object(value) && Object.hasOwn(value, 'accountId')
+    const emailOnly = object(value) && !hasAccountId && typeof value.accountEmail === 'string'
+    const validId = hasAccountId && typeof value.accountId === 'string' && UUID.test(value.accountId.toLowerCase())
+    const candidateSha256 = validId ? createHash('sha256').update(value.accountId.toLowerCase()).digest('hex') : null
+    return { name: binding.name, type, readableObject: object(value), hasAccountId, emailOnly, candidateSha256, matchesPinnedOwner: candidateSha256 === ownerHash }
+  })
+  const account = bindings.find(row => row?.name === 'ACCOUNT_ENTITLEMENTS'), ledger = bindings.find(row => row?.name === 'ACCOUNT_LEDGER_MODE')
+  return { bindingsShapeValid: true, namesUnique: new Set(bindings.map(row => row?.name)).size === bindings.length, selectors,
+    accountBinding: { present: !!account, typeMatches: account?.type === 'durable_object_namespace', classMatches: account?.class_name === 'AccountEntitlements',
+      scriptMatches: !!account && (account.script_name === undefined || account.script_name === 'worldifact') },
+    ledgerMode: !ledger ? 'missing' : ledger.type !== 'plain_text' ? 'unreadable' : ledger.text === 'live' ? 'live' : ledger.text === 'sandbox' ? 'sandbox' : 'other' }
 }
 
 export function recipientKey(encoded) {
@@ -80,8 +129,8 @@ async function deadline(promise, milliseconds, code) {
 }
 
 export async function main(env = process.env, { fetcher = fetch, startPreview, persist = async (name, value) => writeFile(name, JSON.stringify(value) + '\n', { flag: 'wx', mode: 0o600 }),
-  output = value => process.stdout.write(JSON.stringify(value) + '\n'), now = Date.now, ownerHash = OWNER_SCOPE_SHA256, stopTimeoutMs = 10000 } = {}) {
-  let directory, preview, recipient, snapshot, cleanupConfirmed = false, expiredStart = false
+  output = publicStatus, now = Date.now, ownerHash = OWNER_SCOPE_SHA256, stopTimeoutMs = 10000 } = {}) {
+  let directory, preview, recipient, snapshot, bindingDiagnostics, cleanupConfirmed = false, expiredStart = false
   let phase = 'VALIDATE_CONTEXT'
   try {
     recipient = recipientKey(env.RECEIPT_PUBLIC_KEY_B64)
@@ -94,11 +143,14 @@ export async function main(env = process.env, { fetcher = fetch, startPreview, p
       method: 'GET', redirect: 'error', headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, Accept: 'application/json' }, signal: AbortSignal.timeout(20000),
     }))
     if (!object(settings) || settings.success !== true || !object(settings.result)) fail('READ_UNCONFIRMED')
-    phase = 'OWNER_BINDING'
+    phase = 'OWNER_IDENTITY'
+    bindingDiagnostics = ownerBindingDiagnostics(settings.result.bindings, ownerHash)
     const uid = selectOwnerAccount(settings.result.bindings, ownerHash)
+    phase = 'ACCOUNT_BINDING'
     const binding = settings.result.bindings.find(row => row.name === 'ACCOUNT_ENTITLEMENTS')
     if (binding?.type !== 'durable_object_namespace' || binding.class_name !== 'AccountEntitlements' ||
         binding.script_name !== undefined && binding.script_name !== 'worldifact') fail('ACCOUNT_BINDING_UNCONFIRMED')
+    phase = 'LEDGER_MODE'
     const ledger = settings.result.bindings.find(row => row.name === 'ACCOUNT_LEDGER_MODE')
     if (ledger && (ledger.type !== 'plain_text' || ledger.text !== 'live')) fail('ACCOUNT_BINDING_UNCONFIRMED')
     phase = 'START_PREVIEW'
@@ -125,11 +177,11 @@ export async function main(env = process.env, { fetcher = fetch, startPreview, p
         typeof snapshot.snapshotComplete !== 'boolean' || typeof snapshot.historicalLiabilitiesFullyKnown !== 'boolean' || !validPoints(snapshot.latestFunding?.customerPoints) ||
         !Number.isFinite(Date.parse(snapshot.readAt)) || Math.abs(now() - Date.parse(snapshot.readAt)) > 240000) fail('ACCOUNT_READ_UNCONFIRMED')
   } catch {
-    snapshot = { revision: 'worldifact-owner-account-read-failure-v1', verified: false, phase }
+    snapshot = { revision: 'worldifact-owner-account-read-failure-v1', verified: false, phase, ...(bindingDiagnostics ? { bindingDiagnostics } : {}) }
   } finally {
     if (preview) {
       try { await deadline(preview.stop(), stopTimeoutMs, 'PREVIEW_STOP_UNCONFIRMED'); cleanupConfirmed = true }
-      catch { snapshot = { revision: 'worldifact-owner-account-read-failure-v1', verified: false, phase: 'STOP_PREVIEW', cleanupConfirmed: false } }
+      catch { snapshot = { revision: 'worldifact-owner-account-read-failure-v1', verified: false, phase: 'STOP_PREVIEW', cleanupConfirmed: false, ...(bindingDiagnostics ? { bindingDiagnostics } : {}) } }
     }
     if (directory) await rm(directory, { recursive: true, force: true }).catch(() => {})
   }
@@ -140,7 +192,8 @@ export async function main(env = process.env, { fetcher = fetch, startPreview, p
     if (verified) await persist('owner-account-read-status.json', { revision: 'worldifact-owner-account-read-status-v1', verified: true, ownerScopeSha256: ownerHash,
       snapshotComplete: snapshot.snapshotComplete, readAt: snapshot.readAt, githubRunId: env.GITHUB_RUN_ID,
       githubRepository: env.GITHUB_REPOSITORY, githubRef: env.GITHUB_REF, githubSha: env.GITHUB_SHA })
-    output({ verified, encrypted: true })
+    const failurePhase = PUBLIC_FAILURE_PHASES.has(snapshot?.phase) ? snapshot.phase : 'READ_ACCOUNT'
+    output({ verified, encrypted: true, ...(!verified ? { failurePhase } : {}) })
     return verified ? 0 : 1
   } catch { output({ verified: false, encrypted: false }); return 1 }
 }
