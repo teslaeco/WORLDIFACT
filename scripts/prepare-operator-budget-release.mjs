@@ -9,6 +9,7 @@ import { buildAiShopUiConfig } from './build-compatible-mcc-config.mjs'
 import { selectOwnerAccount } from './read-owner-account-preview.mjs'
 import { checkCompatibleMccRelease } from './check-compatible-mcc-release.mjs'
 import { OWNER_SCOPE_SHA256 } from '../tools/owner_account_read/worker.mjs'
+import { verifyOperatorReleaseStaging } from './verify-operator-release-staging.mjs'
 
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 const SHA = /^[a-f0-9]{40}$/
@@ -94,8 +95,8 @@ function libraryBindings(bindings) {
   return { present: !!library, preserved: bindings.filter(row => row.name !== LIBRARY_BINDING.name) }
 }
 function settingsHash(settings) {
-  // /settings combines script settings with the latest uploaded version, which
-  // may not serve traffic. --tag intentionally changes version annotations.
+  // /settings combines script and version settings; it does not identify the
+  // version serving traffic. --tag intentionally changes version annotations.
   // Preserve every other field, including unknown annotations, placement and
   // cache. The exact new workers/tag is checked on the immutable candidate.
   const { annotations, ...preserved } = settings
@@ -246,12 +247,14 @@ export function readUploadedVersion(ndjson, receipt) {
   const row = uploads[0]
   if (row.version !== 1 || row.worker_name !== 'worldifact' || row.worker_name_overridden !== false ||
       !UUID.test(row.version_id ?? '') || row.version_id === receipt.previous.versionId || row.wrangler_environment || row.preview_alias_url ||
-      row.preview_url !== `https://${row.version_id.slice(0, 8)}-worldifact.xodobrox.workers.dev`) fail('RELEASE_UPLOAD_UNVERIFIED')
-  return { versionId: row.version_id, previewOrigin: row.preview_url }
+      row.preview_url !== undefined && row.preview_url !== `https://${row.version_id.slice(0, 8)}-worldifact.xodobrox.workers.dev`) fail('RELEASE_UPLOAD_UNVERIFIED')
+  // Cloudflare does not generate version URLs for Workers implementing Durable
+  // Objects. Absence requires actual isolated staging, never an invented URL.
+  return { versionId: row.version_id, previewOrigin: row.preview_url ?? null }
 }
 
 /** Uploaded preview checks prove HTTP/assets only, not an upgraded live DO. */
-export async function verifyOperatorBudgetPreview(ndjson, receipt, env, { fetcher = fetch, now = Date.now, dist = 'dist' } = {}) {
+export async function verifyOperatorBudgetPreview(ndjson, receipt, env, { fetcher = fetch, now = Date.now, dist = 'dist', verifyStaging = verifyOperatorReleaseStaging } = {}) {
   const config = preservingConfig(await readFile(new URL('../wrangler.jsonc', import.meta.url)))
   requireReceipt(receipt, env, now(), config)
   const candidate = readUploadedVersion(ndjson, receipt), endpoint = api(env)
@@ -272,17 +275,32 @@ export async function verifyOperatorBudgetPreview(ndjson, receipt, env, { fetche
   const createdAt = Date.parse(version.metadata?.created_on)
   if (!Number.isFinite(createdAt) || createdAt < receipt.preparedAt - 60000 || createdAt > now() + 60000 ||
       version.annotations?.['workers/tag'] !== 'operator-budget-' + receipt.githubSha) fail('RELEASE_UPLOAD_PROVENANCE_UNVERIFIED')
-  const previewFetch = (url, init) => {
-    const target = new URL(url)
-    if (target.origin !== ORIGIN || target.search || target.hash || init?.method !== 'GET' ||
-        target.pathname.startsWith('/api/') && target.pathname !== '/api/health') fail('RELEASE_PREVIEW_ROUTE_REFUSED')
-    return fetcher(new URL(target.pathname, candidate.previewOrigin), init)
+  let verified, staging = null
+  if (candidate.previewOrigin) {
+    const previewFetch = (url, init) => {
+      const target = new URL(url)
+      if (target.origin !== ORIGIN || target.search || target.hash || init?.method !== 'GET' ||
+          target.pathname.startsWith('/api/') && target.pathname !== '/api/health') fail('RELEASE_PREVIEW_ROUTE_REFUSED')
+      return fetcher(new URL(target.pathname, candidate.previewOrigin), init)
+    }
+    verified = await checkCompatibleMccRelease({ origin: ORIGIN, versionId: candidate.versionId },
+      { dist, fetcher: previewFetch, retryDelaysMs: [] })
+  } else {
+    staging = await verifyStaging(env, { dist, versionId: candidate.versionId })
+    if (staging?.revision !== 'worldifact-operator-release-staging-v1' || staging.verified !== true ||
+        staging.githubSha !== receipt.githubSha || staging.githubRunId !== receipt.githubRunId ||
+        staging.versionId !== candidate.versionId || staging.previewStopped !== true ||
+        staging.mode !== 'DEMO' || staging.generationReady !== false || staging.providerCalls !== 0 ||
+        staging.productionBindings !== false || staging.uploadedVersionHttpVerified !== false ||
+        !Number.isSafeInteger(staging.verifiedAssets) || staging.verifiedAssets < 1 ||
+        !Number.isSafeInteger(staging.htmlRoutes) || staging.htmlRoutes < 1) fail('RELEASE_STAGING_UNVERIFIED')
+    verified = staging
   }
-  const verified = await checkCompatibleMccRelease({ origin: ORIGIN, versionId: candidate.versionId },
-    { dist, fetcher: previewFetch, retryDelaysMs: [] })
   await verifyUnchanged()
   requireReceipt(receipt, env, now(), config)
   return { revision: 'worldifact-operator-budget-preview-v1', ...candidate, githubSha: receipt.githubSha,
+    verificationMethod: staging ? 'isolated-remote-staging' : 'version-url', staging,
+    uploadedVersionHttpVerified: !staging,
     previous: receipt.previous, verifiedAssets: verified.verifiedAssets, htmlRoutes: verified.htmlRoutes,
     ownerLibraryBinding: LIBRARY_BINDING.name, ownerLibraryBucket: LIBRARY_BINDING.bucket_name,
     productionUnchanged: true, readOnly: true, liveOperatorRouteVerified: false, runtimeLedgerModeVerified: false,
