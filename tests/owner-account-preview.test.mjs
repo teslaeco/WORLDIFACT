@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict'
+import { constants, createDecipheriv, createHash, generateKeyPairSync, privateDecrypt } from 'node:crypto'
+import { readFile, stat } from 'node:fs/promises'
+import test from 'node:test'
+import { main, recipientKey, sealSnapshot, selectOwnerAccount } from '../scripts/read-owner-account-preview.mjs'
+import { ownerAccountSnapshot } from '../tools/owner_account_read/worker.mjs'
+
+const UID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+const OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
+const HASH = createHash('sha256').update(UID).digest('hex')
+const NOW = Date.parse('2026-10-21T07:00:00Z')
+const PROOF = 'e'.repeat(64)
+const scope = { uid: UID, proof: PROOF, expiresAt: NOW + 240000 }
+const recipient = generateKeyPairSync('rsa', { modulusLength: 3072 })
+const pem = recipient.publicKey.export({ format: 'pem', type: 'spki' })
+const encoded = Buffer.from(pem).toString('base64')
+const id = number => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`
+const bindings = [
+  { name: 'WORLDIFACT_ASTRA_PROJECT_BUDGET', type: 'plain_text', text: JSON.stringify({ accountId: UID, expiresAt: '2026-10-01T00:00:00Z' }) },
+  { name: 'ACCOUNT_ENTITLEMENTS', type: 'durable_object_namespace', class_name: 'AccountEntitlements' },
+  { name: 'ACCOUNT_LEDGER_MODE', type: 'plain_text', text: 'live' },
+]
+const env = {
+  OWNER_ACCOUNT_READ_APPROVAL: 'OWNER-ACCOUNT-READ-ONLY', RECEIPT_PUBLIC_KEY_B64: encoded,
+  GITHUB_REPOSITORY: 'teslaeco/WORLDIFACT', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_RUN_ATTEMPT: '1',
+  GITHUB_REF: 'refs/heads/codex/owner-read', GITHUB_RUN_ID: '12345678', GITHUB_SHA: 'f'.repeat(40),
+  CLOUDFLARE_ACCOUNT_ID: 'a'.repeat(32), CLOUDFLARE_API_TOKEN: 'inert-token-never-sent-to-cloudflare',
+}
+function funding({ after = false, unknown = false } = {}) {
+  return { version: 1, readOnly: true, currency: 'USD', customerPoints: { status: 'known', balance: 1200, held: 250, available: 950 },
+    providerBudget: { status: 'uninitialized', unreservedCents: null },
+    jobs: { scanned: 2, partial: false, scanStatus: 'complete', states: { unknown: unknown ? 1 : 0 }, fundingEvidence: { unknownAmountRecords: unknown ? 1 : 0 } },
+    paidMembershipLiability: { version: 1, jobs: 1, unresolvedJobs: 1, maximumLiabilityCents: 175 },
+    pendingCostReviews: { version: 1, items: after ? [] : [{ id: id(1), channel: 'studio', model: 'astra', state: 'pending-cost', at: NOW - 1000, heldPoints: 250 }],
+      nextCursor: after ? null : id(1), hasMore: !after, scanStatus: after ? 'complete' : 'partial' } }
+}
+function namespace({ endless = false, corrupt = false, unknown = false } = {}) {
+  const calls = []; let generated = 0
+  return { calls, idFromName(name) { assert.equal(name, 'account:v1:' + UID); return name }, get(name) {
+    assert.equal(name, 'account:v1:' + UID)
+    return { async fetch(request) {
+      const url = new URL(request.url)
+      calls.push({ path: url.pathname + url.search, method: request.method, ...(request.method === 'POST' ? { body: await request.json() } : {}) })
+      assert.equal(request.headers.get('X-WORLDIFACT-Verified-Account'), UID)
+      if (url.pathname === '/generation-v3/generation-funding') {
+        const value = funding({ after: url.searchParams.has('pendingAfter'), unknown })
+        if (corrupt) value.customerPoints.available++
+        if (endless) value.pendingCostReviews = { version: 1, items: [], nextCursor: id(++generated), hasMore: true, scanStatus: 'partial' }
+        return Response.json(value)
+      }
+      if (url.pathname === '/generation-v3/provider-reconciliation-pending')
+        return Response.json({ ids: [id(2)], blueprintIds: [], nextCursor: null, hasMore: false })
+      if (url.pathname === '/generation-v3/admin-history') return Response.json({ costsAreInvoices: false, history: [], truncated: false })
+      throw new Error('Unexpected route must never execute')
+    } }
+  } }
+}
+function request(headers = { 'X-WORLDIFACT-Owner-Read-Proof': PROOF }, path = '/snapshot') {
+  return new Request('https://preview.invalid' + path, { headers })
+}
+function decrypt(envelope) {
+  const key = privateDecrypt({ key: recipient.privateKey, padding: constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, Buffer.from(envelope.wrappedKey, 'base64'))
+  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(envelope.iv, 'base64'))
+  decipher.setAAD(Buffer.from(envelope.aad, 'base64')); decipher.setAuthTag(Buffer.from(envelope.tag, 'base64'))
+  return JSON.parse(Buffer.concat([decipher.update(Buffer.from(envelope.ciphertext, 'base64')), decipher.final()]))
+}
+
+test('owner identity is pinned and conflicting or secret-only candidates fail before access', () => {
+  assert.equal(selectOwnerAccount(bindings, HASH), UID)
+  assert.throws(() => selectOwnerAccount(bindings), /OWNER_IDENTITY_UNAVAILABLE/)
+  assert.throws(() => selectOwnerAccount([...bindings, { name: 'WORLDIFACT_ADMIN_ALLOCATION', type: 'plain_text', text: JSON.stringify({ accountId: OTHER }) }], HASH))
+  assert.throws(() => selectOwnerAccount([{ name: 'WORLDIFACT_ADMIN_ALLOCATION', type: 'secret_text' }], HASH))
+  assert.throws(() => selectOwnerAccount([...bindings, bindings[0]], HASH))
+})
+
+test('wrong owner, expired proof, arbitrary path and unsigned requests cannot touch a ledger', async () => {
+  const denied = { get() { assert.fail('No ledger access permitted') }, idFromName() { assert.fail('No ledger access permitted') } }
+  for (const [req, input, options] of [
+    [request({}), scope, {}], [request(undefined, '/reserve'), scope, {}],
+    [request(), { ...scope, expiresAt: NOW }, {}], [request(), scope, { ownerHash: 'b'.repeat(64) }],
+  ]) assert.equal((await ownerAccountSnapshot(req, denied, input, { now: () => NOW, ownerHash: HASH, ...options })).status, 403)
+})
+
+test('actual reader scans existing held jobs with only allowlisted read operations and retains unknown costs', async () => {
+  const store = namespace()
+  const response = await ownerAccountSnapshot(request(), store, scope, { now: () => NOW, ownerHash: HASH })
+  assert.equal(response.status, 200)
+  const value = await response.json()
+  assert.equal(value.snapshotComplete, true)
+  assert.equal(value.historicalLiabilitiesFullyKnown, false)
+  assert.deepEqual(value.latestFunding.customerPoints, { status: 'known', balance: 1200, held: 250, available: 950 })
+  assert.equal(value.latestFunding.providerBudget.unreservedCents, null)
+  assert.equal(value.latestFunding.paidMembershipLiability.unresolvedJobs, 1)
+  assert.equal(value.heldJobs[0].heldPoints, 250)
+  assert.equal(value.heldScan.pages, 2)
+  assert.deepEqual(value.pendingStudioIds, [id(2)])
+  assert.deepEqual(store.calls.filter(call => call.method === 'POST'), [{ path: '/generation-v3/provider-reconciliation-pending', method: 'POST', body: { cursor: null } }])
+  assert.ok(!JSON.stringify(value).includes(UID))
+})
+
+test('bounded scans distinguish missing pages from enumerated historical cost uncertainty', async () => {
+  for (const options of [{ endless: true }, { unknown: true }]) {
+    const store = namespace(options)
+    const response = await ownerAccountSnapshot(request(), store, scope, { now: () => NOW, ownerHash: HASH })
+    assert.equal(response.status, 200)
+    const value = await response.json()
+    assert.equal(value.snapshotComplete, !options.endless)
+    assert.equal(value.historicalLiabilitiesFullyKnown, false)
+    if (options.endless) { assert.equal(value.heldScan.pages, 16); assert.equal(value.heldScan.complete, false) }
+    assert.ok(store.calls.length <= 35)
+  }
+})
+
+test('inconsistent point balance fails closed without returning financial data', async () => {
+  const response = await ownerAccountSnapshot(request(), namespace({ corrupt: true }), scope, { now: () => NOW, ownerHash: HASH })
+  assert.equal(response.status, 503)
+  assert.deepEqual(await response.json(), { error: 'ACCOUNT_READ_UNAVAILABLE' })
+})
+
+test('sealed snapshots use authenticated encryption and reveal no private balances or IDs', () => {
+  const payload = { balance: 950, job: id(1), uid: UID }
+  const sealed = sealSnapshot(payload, recipientKey(encoded))
+  assert.deepEqual(decrypt(sealed), payload)
+  assert.ok(!JSON.stringify(sealed).includes(UID))
+  assert.notEqual(sealSnapshot(payload, recipient.publicKey).iv, sealed.iv)
+  const tampered = { ...sealed, tag: Buffer.alloc(16).toString('base64') }
+  assert.throws(() => decrypt(tampered))
+})
+
+async function run({ badRead = false, badStop = false, badOwner = false } = {}) {
+  const written = new Map(), outputs = []; let stopped = 0, configPath, entryPath, started = 0
+  const result = await main(env, { ownerHash: HASH, now: () => NOW, stopTimeoutMs: 10,
+    fetcher: async (url, options) => {
+      assert.equal(url, `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/worldifact/settings`)
+      assert.equal(options.method, 'GET'); assert.equal(options.redirect, 'error')
+      return Response.json({ success: true, result: { bindings: badOwner ? [{ ...bindings[0], text: JSON.stringify({ accountId: OTHER }) }, ...bindings.slice(1)] : bindings } })
+    },
+    startPreview: async (entry, options) => {
+      started++; configPath = options.config; entryPath = entry
+      const config = JSON.parse(await readFile(configPath, 'utf8')), source = await readFile(entry, 'utf8')
+      assert.equal((await stat(entry)).mode & 0o777, 0o600)
+      assert.equal((await stat(configPath)).mode & 0o777, 0o600)
+      assert.equal(config.vars, undefined); assert.equal(config.migrations, undefined)
+      assert.deepEqual(config.durable_objects.bindings, [{ name: 'ACCOUNT_ENTITLEMENTS', class_name: 'AccountEntitlements', script_name: 'worldifact' }])
+      assert.equal(options.local, false); assert.equal(options.logLevel, 'none')
+      assert.ok(!JSON.stringify(config).includes(UID)); assert.ok(!source.includes(env.CLOUDFLARE_API_TOKEN))
+      const injected = JSON.parse(source.match(/const scope=(.*);\n/)[1])
+      return { fetch: async (url, init) => {
+        assert.equal(url, '/snapshot')
+        if (badRead) throw new Error('PRIVATE ERROR ' + UID)
+        return ownerAccountSnapshot(new Request('https://preview.invalid' + url, init), namespace(), injected, { now: () => NOW, ownerHash: HASH })
+      }, stop: async () => { stopped++; if (badStop === 'hang') return new Promise(() => {}); if (badStop) throw new Error('PRIVATE CLEANUP ERROR') } }
+    },
+    persist: async (name, data) => { assert.ok(!written.has(name)); written.set(name, data) }, output: value => outputs.push(value),
+  })
+  if (configPath) await assert.rejects(stat(configPath))
+  if (entryPath) await assert.rejects(stat(entryPath))
+  return { result, written, outputs, stopped, started }
+}
+
+test('runner keeps credentials private, tears down preview, then emits sealed snapshot and same-run status', async () => {
+  const value = await run()
+  assert.equal(value.result, 0); assert.equal(value.stopped, 1)
+  assert.deepEqual(value.outputs, [{ verified: true, encrypted: true }])
+  const status = value.written.get('owner-account-read-status.json')
+  assert.equal(status.githubRunId, env.GITHUB_RUN_ID); assert.equal(status.githubSha, env.GITHUB_SHA)
+  assert.equal(status.ownerScopeSha256, HASH); assert.equal(status.snapshotComplete, true)
+  assert.ok(!JSON.stringify(status).includes(UID)); assert.ok(!JSON.stringify(status).includes('950'))
+  const snapshot = decrypt(value.written.get('owner-account-snapshot.sealed.json'))
+  assert.equal(snapshot.latestFunding.customerPoints.available, 950)
+})
+
+test('failed read or cleanup cannot create an admission status or expose private error messages', async () => {
+  for (const options of [{ badRead: true }, { badStop: true }, { badStop: 'hang' }, { badOwner: true }]) {
+    const value = await run(options)
+    assert.equal(value.result, 1)
+    assert.equal(value.written.has('owner-account-read-status.json'), false)
+    assert.deepEqual(value.outputs, [{ verified: false, encrypted: true }])
+    assert.equal(value.stopped, options.badOwner ? 0 : 1)
+    assert.ok(!JSON.stringify(value.outputs).includes('PRIVATE'))
+    const failure = decrypt(value.written.get('owner-account-snapshot.sealed.json'))
+    assert.equal(failure.verified, false)
+    assert.equal(failure.phase, options.badOwner ? 'OWNER_BINDING' : options.badStop ? 'STOP_PREVIEW' : 'READ_ACCOUNT')
+    assert.ok(!JSON.stringify(failure).includes('PRIVATE'))
+  }
+})
+
+test('invalid recipient and untrusted workflow context fail before credentials or remote operations are used', async () => {
+  for (const changed of [{ RECEIPT_PUBLIC_KEY_B64: 'invalid' }, { GITHUB_EVENT_NAME: 'pull_request' }, { GITHUB_RUN_ATTEMPT: '2' }]) {
+    const outputs = []
+    const result = await main({ ...env, ...changed }, { ownerHash: HASH,
+      fetcher: () => assert.fail('No API call permitted'), startPreview: () => assert.fail('No preview permitted'),
+      persist: async (name, envelope) => {
+        assert.equal(name, 'owner-account-snapshot.sealed.json')
+        const failure = decrypt(envelope)
+        assert.equal(failure.verified, false); assert.equal(failure.phase, 'VALIDATE_CONTEXT')
+      },
+      output: value => outputs.push(value),
+    })
+    assert.equal(result, 1); assert.equal(outputs[0].verified, false)
+  }
+})
