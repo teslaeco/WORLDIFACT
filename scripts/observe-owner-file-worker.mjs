@@ -1,4 +1,4 @@
-/** One bounded, read-only analytics query for the existing production Worker.
+/** Two bounded, read-only observations of the existing production Worker.
  * These are whole-Worker aggregates, never proof about one account or request.
  * Only an encrypted response and fixed public classifications leave the runner.
  */
@@ -8,23 +8,24 @@ import { pathToFileURL } from 'node:url'
 import { recipientKey, sealSnapshot } from './read-owner-account-preview.mjs'
 
 export const GRAPHQL_ENDPOINT = 'https://api.cloudflare.com/client/v4/graphql'
-export const WINDOW_START = '2026-10-21T12:04:00Z'
-export const WINDOW_END = '2026-10-21T12:10:00Z'
+export const WINDOW_START = '2026-10-21T12:57:00Z'
+export const WINDOW_END = '2026-10-21T13:01:00Z'
 export const RESPONSE_LIMIT_BYTES = 128 * 1024
 export const REPORT_FILE = 'owner-file-worker-observation.sealed.json'
 // Documented fields only; no introspection, duration estimate or broader query.
 // https://developers.cloudflare.com/analytics/graphql-api/tutorials/querying-workers-metrics/
+// https://developers.cloudflare.com/changelog/post/2026-06-30-memory-usage-metrics/
 export const WORKER_QUERY = `query WorldifactOutcomes($accountTag: string!) {
   viewer {
     accounts(filter: {accountTag: $accountTag}) {
       workersInvocationsAdaptive(limit: 100, filter: {
         scriptName: "worldifact",
-        datetime_geq: "2026-10-21T12:04:00Z",
-        datetime_leq: "2026-10-21T12:10:00Z"
+        datetime_geq: "2026-10-21T12:57:00Z",
+        datetime_leq: "2026-10-21T13:01:00Z"
       }) {
         dimensions { status }
-        sum { requests errors }
-        quantiles { cpuTimeP99 }
+        sum { requests errors subrequests }
+        quantiles { cpuTimeP99 memoryUsageBytesP99 }
       }
     }
   }
@@ -66,14 +67,42 @@ export function observationSummary(body) {
   const rows = source.map(row => {
     if (!object(row) || !object(row.dimensions) || typeof row.dimensions.status !== 'string' ||
         !/^[A-Za-z][A-Za-z0-9_-]{0,127}$/.test(row.dimensions.status) || !object(row.sum) ||
-        !numeric(row.sum.requests) || !numeric(row.sum.errors) || !object(row.quantiles) ||
-        row.quantiles.cpuTimeP99 !== null && !numeric(row.quantiles.cpuTimeP99)) fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED')
-    return { status: row.dimensions.status, requests: row.sum.requests, errors: row.sum.errors, cpuTimeP99: row.quantiles.cpuTimeP99 }
+        !numeric(row.sum.requests) || !numeric(row.sum.errors) || !numeric(row.sum.subrequests) || !object(row.quantiles) ||
+        row.quantiles.cpuTimeP99 !== null && !numeric(row.quantiles.cpuTimeP99) ||
+        row.quantiles.memoryUsageBytesP99 !== null && !numeric(row.quantiles.memoryUsageBytesP99)) fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED')
+    return { status: row.dimensions.status, requests: row.sum.requests, errors: row.sum.errors, subrequests: row.sum.subrequests,
+      cpuTimeP99: row.quantiles.cpuTimeP99, memoryUsageBytesP99: row.quantiles.memoryUsageBytesP99 }
   })
   const totalRequests = rows.reduce((sum, row) => sum + row.requests, 0)
   const totalErrors = rows.reduce((sum, row) => sum + row.errors, 0)
   if (!numeric(totalRequests) || !numeric(totalErrors)) fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED')
   return { rowCount: rows.length, totalRequests, totalErrors, rows, rowLimit: ROW_LIMIT, mayBeTruncated: rows.length === ROW_LIMIT }
+}
+
+const unavailableSettings = status => ({ status, verified: false,
+  limits: { cpu_ms: { status: 'UNAVAILABLE', value: null }, subrequests: { status: 'UNAVAILABLE', value: null } },
+  compatibility_date: null, compatibility_flags: null })
+
+/** Project only known settings fields. Raw settings, bindings and variables are never evidence. */
+export function settingsSummary(body) {
+  if (!object(body) || body.success !== true || !object(body.result) ||
+      body.errors !== undefined && (!Array.isArray(body.errors) || body.errors.length)) fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED')
+  const source = body.result
+  const limit = name => {
+    if (source.limits === undefined || object(source.limits) && !Object.hasOwn(source.limits, name)) return { status: 'NOT_EXPLICIT', value: null }
+    const value = object(source.limits) ? source.limits[name] : undefined
+    return Number.isSafeInteger(value) && value >= 0 ? { status: 'EXPLICIT', value } : { status: 'INVALID', value: null }
+  }
+  const limits = { cpu_ms: limit('cpu_ms'), subrequests: limit('subrequests') }
+  const date = source.compatibility_date, flags = source.compatibility_flags
+  const validDate = date === undefined || typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+    Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date
+  const validFlags = flags === undefined || Array.isArray(flags) && flags.length <= 128 &&
+    flags.every(flag => typeof flag === 'string' && /^[a-z][a-z0-9_]{0,127}$/.test(flag))
+  const verified = validDate && validFlags && Object.values(limits).every(value => value.status !== 'INVALID')
+  return { status: verified ? 'OWNER_FILE_WORKER_OBSERVED' : 'OWNER_FILE_WORKER_RESPONSE_UNVERIFIED', verified, limits,
+    compatibility_date: validDate && date !== undefined ? date : null,
+    compatibility_flags: validFlags && flags !== undefined ? [...flags] : null }
 }
 
 function untilAbort(read, signal) {
@@ -129,12 +158,49 @@ async function boundedResponse(response, signal) {
   return evidence
 }
 
+function responseJson(response) {
+  if (response.httpStatus === 401 || response.httpStatus === 403) fail('OWNER_FILE_WORKER_ACCESS_UNAVAILABLE')
+  if (response.readFailure) fail(response.readFailure)
+  if (response.httpStatus !== 200) fail('OWNER_FILE_WORKER_HTTP_UNAVAILABLE')
+  if (!response.complete || response.contentType !== 'JSON') fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED')
+  try { return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(response.bodyBase64, 'base64'))) }
+  catch { fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED') }
+}
+
+async function readAnalytics(env, fetcher, signal) {
+  let response = null
+  try {
+    const fetched = await untilAbort(() => fetcher(GRAPHQL_ENDPOINT, {
+      method: 'POST', redirect: 'error', credentials: 'omit', signal,
+      headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, Accept: 'application/json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: WORKER_QUERY, variables: { accountTag: env.CLOUDFLARE_ACCOUNT_ID } }),
+    }), signal)
+    response = await boundedResponse(fetched, signal)
+    const summary = observationSummary(responseJson(response))
+    return { status: summary.rowCount ? 'OWNER_FILE_WORKER_OBSERVED' : 'OWNER_FILE_WORKER_NO_DATA', verified: true, response, summary }
+  } catch (error) {
+    return { status: safeCode(error, 'OWNER_FILE_WORKER_REQUEST_UNAVAILABLE'), verified: false, response, summary: null }
+  }
+}
+
+async function readSettings(env, fetcher, signal) {
+  try {
+    const fetched = await untilAbort(() => fetcher(`https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/workers/scripts/worldifact/settings`, {
+      method: 'GET', redirect: 'error', credentials: 'omit', signal,
+      headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, Accept: 'application/json' },
+    }), signal)
+    // This bounded raw body is transient: only settingsSummary may enter the report.
+    return settingsSummary(responseJson(await boundedResponse(fetched, signal)))
+  } catch (error) { return unavailableSettings(safeCode(error, 'OWNER_FILE_WORKER_REQUEST_UNAVAILABLE')) }
+}
+
 export async function main(env = process.env, {
   fetcher = fetch,
   persist = async (name, value) => writeFile(name, JSON.stringify(value) + '\n', { flag: 'wx', mode: 0o600 }),
   output = publicStatus, now = Date.now,
 } = {}) {
-  let recipient, contextVerified = false, observedAt = null, response = null, summary = null, analyticsRequests = 0
+  let recipient, contextVerified = false, observedAt = null, response = null, summary = null, settings = null
+  let analyticsRequests = 0, settingsRequests = 0
   let status = 'OWNER_FILE_WORKER_CONTEXT_INVALID', verified = false
   try {
     recipient = recipientKey(env.RECEIPT_PUBLIC_KEY_B64)
@@ -144,37 +210,28 @@ export async function main(env = process.env, {
     observedAt = new Date(time).toISOString()
     contextVerified = true
     status = 'OWNER_FILE_WORKER_REQUEST_UNAVAILABLE'
+    // One shared deadline bounds both requests and their complete response bodies.
     const signal = AbortSignal.timeout(25_000)
-    const fetched = await untilAbort(() => {
-      analyticsRequests++
-      return fetcher(GRAPHQL_ENDPOINT, {
-        method: 'POST', redirect: 'error', credentials: 'omit', signal,
-        headers: { Authorization: 'Bearer ' + env.CLOUDFLARE_API_TOKEN, Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: WORKER_QUERY, variables: { accountTag: env.CLOUDFLARE_ACCOUNT_ID } }),
-      })
-    }, signal)
-    response = await boundedResponse(fetched, signal)
-    if (response.httpStatus === 401 || response.httpStatus === 403) fail('OWNER_FILE_WORKER_ACCESS_UNAVAILABLE')
-    if (response.readFailure) fail(response.readFailure)
-    if (response.httpStatus !== 200) fail('OWNER_FILE_WORKER_HTTP_UNAVAILABLE')
-    if (!response.complete || response.contentType !== 'JSON') fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED')
-    let body
-    try { body = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.from(response.bodyBase64, 'base64'))) }
-    catch { fail('OWNER_FILE_WORKER_RESPONSE_UNVERIFIED') }
-    summary = observationSummary(body)
-    status = summary.rowCount ? 'OWNER_FILE_WORKER_OBSERVED' : 'OWNER_FILE_WORKER_NO_DATA'
-    // Verified means a bounded, valid analytics response, not a proven cause.
-    verified = true
+    const [analytics, projectedSettings] = await Promise.all([
+      readAnalytics(env, (url, init) => { analyticsRequests++; return fetcher(url, init) }, signal),
+      readSettings(env, (url, init) => { settingsRequests++; return fetcher(url, init) }, signal),
+    ])
+    response = analytics.response; summary = analytics.summary; settings = projectedSettings
+    status = !analytics.verified ? analytics.status : !settings.verified ? settings.status : analytics.status
+    // Verified means both bounded responses were valid, not a proven cause.
+    verified = analytics.verified && settings.verified
   } catch (error) {
     status = recipient ? safeCode(error, status) : 'OWNER_FILE_WORKER_EVIDENCE_UNAVAILABLE'
   }
-  const report = { revision: 'worldifact-owner-file-worker-observation-v1', status, verified, readOnly: true,
+  const report = { revision: 'worldifact-owner-file-worker-observation-v2', status, verified, readOnly: true,
     scope: 'whole-worker-aggregates; not per-account or per-request evidence',
-    diagnosisConfirmed: false, samplingAndAggregationMayApply: true,
+    diagnosisConfirmed: false, resourceCause: 'NOT_ESTABLISHED', samplingAndAggregationMayApply: true,
+    memoryMetricScope: 'shared-isolate memory; not per-request evidence', cpuTimeP99Unit: 'NOT_CONFIRMED',
+    settingsScope: 'script-settings; active-version identity not verified',
     githubRepository: 'teslaeco/WORLDIFACT', githubRunId: contextVerified ? env.GITHUB_RUN_ID : null,
     githubSha: contextVerified ? env.GITHUB_SHA : null, observedAt,
     window: { start: WINDOW_START, end: WINDOW_END }, query: { name: 'WorldifactOutcomes', sha256: QUERY_SHA256, scriptName: 'worldifact' },
-    analyticsRequests, providerCalls: 0, customerRecordsChanged: false, resourcesChanged: false, response, summary }
+    analyticsRequests, settingsRequests, providerCalls: 0, customerRecordsChanged: false, resourcesChanged: false, response, summary, settings }
   let encryptedEvidence = false
   try {
     if (!recipient) fail('OWNER_FILE_WORKER_EVIDENCE_UNAVAILABLE')

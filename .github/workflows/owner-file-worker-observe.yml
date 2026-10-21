@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: Type READ-OWNER-FILE-WORKER for one read-only aggregate analytics query
+        description: Type READ-OWNER-FILE-WORKER for one aggregate analytics query and one settings read
         required: true
         type: string
       reviewed_sha:
@@ -65,7 +65,7 @@ jobs:
         env:
           REVIEWED_SHA: ${{ inputs.reviewed_sha }}
           GITHUB_TOKEN: ${{ github.token }}
-      - name: Read one fixed Worker analytics window without changing resources
+      - name: Read fixed Worker outcomes and whitelisted runtime settings without changes
         id: observe
         run: node scripts/observe-owner-file-worker.mjs
         env:
@@ -74,7 +74,7 @@ jobs:
           RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      - name: Retain encrypted bounded analytics evidence only
+      - name: Retain encrypted bounded observation evidence only
         if: always() && (steps.observe.outcome == 'success' || steps.observe.outcome == 'failure')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
