@@ -288,7 +288,28 @@ test('saved-file range failures expose fixed categories without object keys, met
   assert.deepEqual(f.values, before); assert.equal(f.writes.length, writes)
 })
 
-test('the Worker preserves original range headers and distinguishes read-service failures without bypassing account checks', async () => {
+test('saved-artifact configuration failures have a fixed code only on the exact GET route', async () => {
+  const error = 'The job receipt service is not configured.'
+  const call = (path: string, method = 'GET') => handle(new Request(origin + path, { method, headers: { Origin: origin } }), {},
+    async () => { throw new Error('Configuration failures must not contact an upstream service') })
+  for (const artifact of ['original', `texture-${'a'.repeat(64)}`]) {
+    const response = await call(`/api/studio/jobs/${id}/artifacts/${artifact}`)
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { error, code: 'SAVED_FILE_REQUEST_UNAVAILABLE' })
+  }
+  for (const [path, method] of [
+    [`/api/studio/jobs/${id}/model`, 'GET'], [`/api/studio/jobs/${id}/exports/pbr`, 'GET'],
+    [`/api/studio/library/${id}`, 'GET'], [`/api/studio/jobs/${id}/artifacts/original/extra`, 'GET'],
+    [`/api/studio/jobs/${id}/artifacts/unknown`, 'GET'], ['/api/studio/jobs/not-a-uuid/artifacts/original', 'GET'],
+    [`/api/studio/jobs/${id}/artifacts/original`, 'HEAD'], [`/api/studio/jobs/${id}/artifacts/original`, 'POST'],
+  ]) {
+    const response = await call(path, method)
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { error }, `${method} ${path} keeps its existing response`)
+  }
+})
+
+test('the Worker preserves original range headers and distinguishes read-service failures without bypassing account checks', async t => {
   const f = fixture(); await f.run()
   const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord, file = model.files.original
   const before = new Map(f.values), writes = f.writes.length, sensitive = 'upstream-private-key-and-session-token'
@@ -307,6 +328,7 @@ test('the Worker preserves original range headers and distinguishes read-service
       assert.equal(request.method, 'GET', 'Only existing account metadata may be read')
       if (failure === 'library') throw new Error(sensitive)
       if (failure === 'library-response') return new Response(sensitive, { status: 503 })
+      if (failure === 'library-shape') return Response.json(null)
       if (failure === 'revoked') return Response.json({ model: null })
       return accountObject.fetch(request)
     } } } } }
@@ -332,7 +354,7 @@ test('the Worker preserves original range headers and distinguishes read-service
   const reads = f.calls()
   for (const [mode, code] of [['auth', 'SAVED_FILE_AUTH_UNAVAILABLE'], ['auth-response', 'SAVED_FILE_AUTH_UNAVAILABLE'],
     ['library', 'SAVED_FILE_LIBRARY_UNAVAILABLE'], ['library-response', 'SAVED_FILE_LIBRARY_UNAVAILABLE'],
-    ['limiter', 'SAVED_FILE_LIMITER_UNAVAILABLE']]) {
+    ['limiter', 'SAVED_FILE_LIMITER_UNAVAILABLE'], ['library-shape', 'SAVED_FILE_REQUEST_UNAVAILABLE']]) {
     failure = mode
     const response = await call(path, headers), raw = await response.text()
     assert.equal(response.status, 503, mode)
@@ -350,6 +372,21 @@ test('the Worker preserves original range headers and distinguishes read-service
     assert.equal(f.calls(), reads)
   }
   failure = ''
+  const genericError = 'The request could not be confirmed. Preserve your inputs and receipt; never automatically resubmit a paid job.'
+  const receiptFailure = t.mock.method(crypto.subtle, 'verify', async () => { throw new Error(sensitive) })
+  try {
+    const response = await call(path, headers)
+    assert.equal(response.status, 503)
+    assert.deepEqual(await response.json(), { error: genericError, code: 'SAVED_FILE_REQUEST_UNAVAILABLE' })
+    assert.equal(f.calls(), reads, 'Unexpected receipt failures cannot read R2')
+    const otherRoute = await call('/api/studio/jobs/' + id + '/model', headers)
+    assert.equal(otherRoute.status, 503)
+    assert.deepEqual(await otherRoute.json(), { error: genericError }, 'Other routes keep the existing generic response')
+  } finally { receiptFailure.mock.restore() }
+  const invalidReceipt = await call(path, { ...headers, 'X-WORLDIFACT-Job': 'invalid-receipt' })
+  assert.equal(invalidReceipt.status, 401)
+  assert.equal((await invalidReceipt.text()).includes('SAVED_FILE_'), false)
+  assert.equal(f.calls(), reads)
   const wrongHash = await call(path, { ...headers, 'If-Match': `"${'0'.repeat(64)}"` })
   assert.equal(wrongHash.status, 412); assert.equal(f.calls(), reads)
   assert.deepEqual(f.values, before); assert.equal(f.writes.length, writes)
