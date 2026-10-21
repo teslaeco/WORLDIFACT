@@ -1,0 +1,84 @@
+name: Observe existing Worker outcomes for the saved-file incident
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type READ-OWNER-FILE-WORKER for one read-only aggregate analytics query
+        required: true
+        type: string
+      reviewed_sha:
+        description: Exact reviewed main commit with successful current main push CI
+        required: true
+        type: string
+      receipt_public_key_b64:
+        description: Base64 RSA public key for encrypted evidence; never a private key
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: worldifact-owner-file-worker-observe
+  cancel-in-progress: false
+
+jobs:
+  reviewed_head:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'READ-OWNER-FILE-WORKER' && inputs.reviewed_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Require exact reviewed main CI before production credentials
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  observe:
+    needs: reviewed_head
+    if: needs.reviewed_head.result == 'success' && github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'READ-OWNER-FILE-WORKER' && inputs.reviewed_sha == github.sha
+    environment:
+      name: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify bounded read and encrypted evidence guards without credentials
+        run: node --test --test-isolation=none tests/owner-file-worker-observe.test.mjs
+      - name: Recheck exact current CI immediately before the read
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Read one fixed Worker analytics window without changing resources
+        id: observe
+        run: node scripts/observe-owner-file-worker.mjs
+        env:
+          OWNER_FILE_WORKER_CONFIRMATION: ${{ inputs.confirmation }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Retain encrypted bounded analytics evidence only
+        if: always() && (steps.observe.outcome == 'success' || steps.observe.outcome == 'failure')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-file-worker-observation-encrypted-${{ github.run_id }}
+          path: owner-file-worker-observation.sealed.json
+          if-no-files-found: error
+          retention-days: 7
