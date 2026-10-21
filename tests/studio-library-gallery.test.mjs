@@ -38,7 +38,7 @@ function local(jobId = otherId, prompt = 'Older MCC saved locally', source) {
 // Actual component hooks/events with the real library transport/parser and real
 // archive reads. HTTP, React scheduling and object URLs are deterministic adapters;
 // this does not claim browser, WebGL or physical mobile verification.
-async function harness({ locals = [], owner = 'owner-a', loading = false, requestedModelId = '', compact = false, io, localBlob } = {}) {
+async function harness({ locals = [], owner = 'owner-a', loading = false, requestedModelId = '', compact = false, fullPage = false, io, localBlob, refreshSession } = {}) {
   const storage = archiveStorage(), slots = [], effects = [], calls = [], localReads = [], urls = new Map(), revoked = [], downloads = [], downloadWaiters = [], timers = [], focusEvents = []
   const archived = locals.map(entry => ({ ...entry }))
   for (const entry of archived) { storage.stores.get('metadata').set(entry.id, entry); storage.stores.get('models').set(entry.id, fixtureGLB(entry.prompt)) }
@@ -46,11 +46,12 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
   const failedReceipt = JSON.stringify({ receipt: { id: '44c03fa4-1234-4234-8234-123456789abc' }, rejection: 'Old failed receipt', prompt: 'Older failed model' })
   const localState = new Map([['worldifact-studio-current-v1', failedReceipt]])
   globalThis.window.localStorage = { getItem() { throw new Error('Gallery must not consult the old current receipt') }, setItem() { throw new Error('Gallery must not mutate local receipts') }, removeItem() { throw new Error('Gallery must not clear local receipts') } }
-  let cursor = 0, dirty = true, tree, closed = false, serial = 0
+  let cursor = 0, dirty = true, tree, closed = false, serial = 0, mountEpoch = 0, galleryMounted = false
   let sessionRefreshes = 0
-  const refresh = async () => { sessionRefreshes++; return owner ? { id: owner } : null }
+  // Failed-auth fixtures remain revoked unless they explicitly verify renewal.
+  const refresh = async () => { sessionRefreshes++; return refreshSession ? refreshSession() : null }
   const react = { ...React,
-    useState(initial) { const index = cursor++; if (!slots[index]) slots[index] = { value: typeof initial === 'function' ? initial() : initial }; return [slots[index].value, action => { if (closed) return; const next = typeof action === 'function' ? action(slots[index].value) : action; if (!Object.is(next, slots[index].value)) { slots[index].value = next; dirty = true } }] },
+    useState(initial) { const index = cursor++, epoch = mountEpoch; if (!slots[index]) slots[index] = { value: typeof initial === 'function' ? initial() : initial }; return [slots[index].value, action => { if (closed || epoch !== mountEpoch) return; const next = typeof action === 'function' ? action(slots[index].value) : action; if (!Object.is(next, slots[index].value)) { slots[index].value = next; dirty = true } }] },
     useRef(initial) { const index = cursor++; if (!slots[index]) slots[index] = { ref: { current: initial } }; return slots[index].ref },
     useMemo(create, deps) { const index = cursor++, prior = slots[index]; if (!prior || deps.some((value, i) => !Object.is(value, prior.deps?.[i]))) slots[index] = { value: create(), deps }; return slots[index].value },
     useCallback(fn, deps) { return react.useMemo(() => fn, deps) },
@@ -91,8 +92,34 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
   const source = await readFile(sourceUrl, 'utf8'), code = ts.transpileModule(source, { fileName: sourceUrl.pathname, compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText
   runInNewContext(code, { ...globals, module, exports: module.exports, require(key) { return modules[key] || (key.endsWith('.css') ? {} : require(key)) } })
   const Component = module.exports.default
+  let Page = null
+  if (fullPage) {
+    const pageUrl = new URL('../src/pages/ModelsPage.tsx', import.meta.url), pageModule = { exports: {} }
+    const pageCode = ts.transpileModule(await readFile(pageUrl, 'utf8'), { fileName: pageUrl.pathname, compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText
+    runInNewContext(pageCode, { ...globals, module: pageModule, exports: pageModule.exports, require(key) {
+      if (key === '../components/StudioGallery') return Component
+      if (key === 'react-router-dom') return { Link: 'a', useSearchParams: () => [new URLSearchParams(requestedModelId ? { model: requestedModelId } : {})] }
+      return modules[key] || require(key)
+    } })
+    Page = pageModule.exports.default
+  }
   const render = () => {
-    dirty = false; cursor = 0; tree = Component({ requestedModelId, compact })
+    dirty = false; cursor = 0
+    const pageTree = Page?.(), child = Page ? nodes(pageTree).find(node => node.type === Component) : null
+    if (Page && !child) {
+      if (galleryMounted) {
+        galleryMounted = false; mountEpoch++
+        for (const slot of slots) slot?.cleanup?.()
+        slots.length = 0; effects.length = 0
+      }
+      tree = pageTree
+      return
+    }
+    galleryMounted = true
+    const galleryTree = Component(child ? child.props : { requestedModelId, compact })
+    const replaceGallery = node => node === child ? galleryTree : Array.isArray(node) ? node.map(replaceGallery)
+      : React.isValidElement(node) ? React.cloneElement(node, undefined, replaceGallery(node.props.children)) : node
+    tree = Page ? replaceGallery(pageTree) : galleryTree
     for (const node of nodes(tree)) if (node.props.ref) node.props.ref.current = {
       focus(options) { focusEvents.push({ target: 'preview', action: 'focus', options }) },
       scrollIntoView(options) { focusEvents.push({ target: 'preview', action: 'scroll', options }) },
@@ -392,15 +419,102 @@ test('verified response ownership must match current context despite cross-tab c
   }
 })
 
-test('account loading masks old records immediately and duplicate target/page records remain one account row', async () => {
+test('same-account refresh retains the preview and one deduplicated target/page row', async () => {
   const h = await harness({ requestedModelId: id })
   try {
     assert.equal(h.articles().length, 1); assert.equal(h.calls.length, 2)
     await h.click('Preview 3D', h.articles()[0]); assert.ok(h.preview())
+    const previewUrl = h.preview().props.url, requests = h.calls.length
     const loading = await h.account('owner-a', true)
-    assert.doesNotMatch(loading.beforeEffects, /Completed MCC on this account/); assert.equal(loading.hadPreview, false)
-    assert.equal(h.articles().length, 0); assert.equal(h.urls.size, 0)
+    assert.match(loading.beforeEffects, /Completed MCC on this account/); assert.equal(loading.hadPreview, true)
+    assert.equal(h.articles().length, 1); assert.equal(h.preview().props.url, previewUrl)
+    await h.account('owner-a', false)
+    assert.equal(h.articles().length, 1); assert.equal(h.preview().props.url, previewUrl)
+    assert.equal(h.revoked.length, 0); assert.equal(h.calls.length, requests)
   } finally { h.close() }
+})
+
+test('full models page keeps initial session checking and signed-out access gated', async () => {
+  const h = await harness({ fullPage: true, owner: null, loading: true })
+  try {
+    assert.match(h.text(), /Checking your account/); assert.equal(h.calls.length, 0)
+    assert.equal(h.articles().length, 0)
+    await h.account(null, false)
+    assert.match(h.text(), /Sign in to open the model gallery/); assert.equal(h.calls.length, 0)
+    await h.account('owner-a')
+    assert.equal(h.articles().length, 1)
+    await h.account(null, true)
+    assert.match(h.text(), /Checking your account/); assert.equal(h.articles().length, 0)
+    assert.doesNotMatch(h.text(), /Completed MCC on this account/)
+  } finally { h.close() }
+})
+
+test('same-owner renewal restores older deep-link metadata once without restoring a revoked preview or download', async () => {
+  const renewal = deferred()
+  let rejectFile = false, lists = 0, files = 0
+  const h = await harness({ requestedModelId: id, refreshSession: () => renewal.promise, io: path => {
+    if (path === '/api/studio/library') { lists++; return page([]) }
+    if (path === `/api/studio/library/${id}`) return Response.json({ accountId: 'owner-a', model: model() })
+    files++
+    return rejectFile ? Response.json({ error: 'Sign in again.' }, { status: 401 }) : new Response(fixtureGLB())
+  } })
+  try {
+    await h.click('Preview 3D', h.articles()[0]); const previewUrl = h.preview().props.url
+    rejectFile = true
+    await h.click('Download GLB', h.articles()[0])
+    assert.equal(h.sessionRefreshes(), 1); assert.equal(lists, 1)
+    assert.equal(h.articles().length, 0); assert.equal(h.preview(), undefined)
+    assert.ok(h.revoked.includes(previewUrl)); assert.equal(h.downloads.length, 0)
+    renewal.resolve({ id: 'owner-a' }); await h.settle()
+    assert.equal(lists, 2); assert.equal(h.articles().length, 1)
+    assert.equal(h.sessionRefreshes(), 1); assert.equal(files, 2)
+    assert.equal(h.preview(), undefined); assert.equal(h.downloads.length, 0)
+    assert.doesNotMatch(h.text(), /Sign in again/)
+  } finally { h.close() }
+})
+
+test('a persistent listing or target 401 stops after one session refresh and one metadata recovery', async () => {
+  for (const failureSource of ['listing', 'target']) {
+    let lists = 0, refreshes = 0, renewed = false
+    const unauthorized = () => Response.json({ error: 'Sign in again.' }, { status: 401 })
+    const h = await harness({ requestedModelId: failureSource === 'target' ? id : '', refreshSession: () => {
+      assert.equal(++refreshes, 1, 'Persistent authentication failures must not loop')
+      renewed = true
+      return { id: 'owner-a' }
+    }, io: path => {
+      if (path === '/api/studio/library') {
+        lists++
+        return failureSource === 'target' ? page([]) : renewed ? unauthorized() : page([model()])
+      }
+      if (path === `/api/studio/library/${id}`) return renewed && failureSource === 'target' ? unauthorized() : Response.json({ accountId: 'owner-a', model: model() })
+      return unauthorized()
+    } })
+    try {
+      await h.click('Download GLB', h.articles()[0]); await h.settle()
+      assert.equal(refreshes, 1); assert.equal(h.sessionRefreshes(), 1); assert.equal(lists, 2)
+      assert.equal(h.articles().length, 0); assert.equal(h.preview(), undefined)
+      assert.equal(h.downloads.length, 0); assert.match(h.text(), /Sign in again/)
+    } finally { h.close() }
+  }
+})
+
+test('a late renewal cannot reload the revoked owner after logout or an account switch', async () => {
+  for (const nextOwner of [null, 'owner-b']) {
+    const renewal = deferred()
+    const h = await harness({ fullPage: true, refreshSession: () => renewal.promise, io: (path, init, owner) =>
+      path === '/api/studio/library' ? page(owner === 'owner-a' ? [model()] : [], null, owner)
+        : path === `/api/studio/library/${id}` ? Response.json({ accountId: owner, model: model() })
+          : Response.json({ error: 'Sign in again.' }, { status: 401 }) })
+    try {
+      await h.click('Download GLB', h.articles()[0]); assert.equal(h.sessionRefreshes(), 1)
+      await h.account(nextOwner)
+      const requests = h.calls.length
+      renewal.resolve({ id: 'owner-a' }); await h.settle()
+      assert.equal(h.calls.length, requests); assert.equal(h.articles().length, 0)
+      assert.equal(h.preview(), undefined); assert.equal(h.downloads.length, 0)
+      assert.doesNotMatch(h.text(), /Completed MCC on this account/)
+    } finally { h.close() }
+  }
 })
 
 test('proven cookie ownership change clears prior account rows and preview while preserving every local original', async () => {
@@ -748,20 +862,61 @@ test('imported account model exposes separate verified geometry and real map dim
   } finally { h.close() }
 })
 
-test('account switch cancels an imported geometry download before any file is saved', async () => {
-  const { saved, geometry } = await importedFixture(), pending = deferred()
-  const h = await harness({ io: (path, init, owner) => path === '/api/studio/library' ? page(owner === 'owner-a' ? [saved] : [], null, owner)
-    : path === `/api/studio/library/${id}` ? Response.json({ accountId: owner, model: saved }) : pending.promise })
-  try {
-    await h.click('Download geometry GLB', h.articles()[0])
-    const download = h.calls.find(call => call.path.endsWith('/artifacts/geometry'))
-    assert.ok(download)
-    await h.account('owner-b')
-    pending.resolve(new Response(geometry)); await h.settle()
-    assert.equal(download.signal.aborted, true)
-    assert.equal(h.downloads.length, 0)
-    assert.doesNotMatch(h.text(), /General3D/)
-  } finally { h.close() }
+test('same-account refresh preserves active texture downloads and previews in compact galleries and the full models page', async () => {
+  for (const fullPage of [false, true]) {
+    const { saved, geometry, files } = await importedFixture(), pending = deferred()
+    const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
+    const h = await harness({ fullPage, compact: !fullPage, io: path => path === '/api/studio/library' ? page([saved])
+      : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
+        : path.endsWith('/model') ? new Response(geometry) : pending.promise })
+    try {
+      await h.click('Preview 3D', h.articles()[0]); await h.waitForPreview()
+      const previewUrl = h.preview().props.url, previewKey = h.preview().key
+      const label = `Download texture ${texture.sha256.slice(0, 8)} · 8192×4096`
+      await h.click(label, h.articles()[0])
+      const download = h.calls.find(call => call.path.endsWith(`/artifacts/${texture.id}`)), requests = h.calls.length
+      assert.ok(download); assert.equal(h.downloads.length, 0)
+      for (const loading of [true, false]) {
+        await h.account('owner-a', loading)
+        assert.equal(download.signal.aborted, false, 'A session refresh must not revoke unchanged ownership')
+        assert.equal(h.preview().props.url, previewUrl); assert.equal(h.preview().key, previewKey)
+        assert.equal(h.button(label, h.articles()[0]).props.disabled, true)
+        assert.equal(h.calls.length, requests, 'Refresh must retain the mounted gallery and its metadata')
+      }
+      pending.resolve(new Response(files.get(texture.id)))
+      const downloaded = await h.waitForDownload(1); await h.settle()
+      assert.equal(downloaded.name, `WORLDIFACT-${id}-${texture.name}`)
+      assert.deepEqual(new Uint8Array(await h.urls.get(downloaded.url).arrayBuffer()), new Uint8Array(files.get(texture.id)))
+      assert.equal(h.downloads.length, 1); assert.equal(h.preview().props.url, previewUrl)
+      assert.equal(h.button(label, h.articles()[0]).props.disabled, false)
+      assert.equal(h.revoked.length, 0)
+    } finally { h.close() }
+  }
+})
+
+test('logout or a changed account during refresh aborts imported downloads and revokes the existing preview', async () => {
+  for (const fullPage of [false, true]) for (const nextOwner of [null, 'owner-b']) {
+    const { saved, geometry, files } = await importedFixture(), pending = deferred()
+    const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
+    const h = await harness({ fullPage, compact: !fullPage, io: (path, init, owner) => path === '/api/studio/library' ? page(owner === 'owner-a' ? [saved] : [], null, owner)
+      : path === `/api/studio/library/${id}` ? Response.json({ accountId: owner, model: saved })
+        : path.endsWith('/model') ? new Response(geometry) : pending.promise })
+    try {
+      await h.click('Preview 3D', h.articles()[0]); await h.waitForPreview()
+      const previewUrl = h.preview().props.url
+      await h.click(`Download texture ${texture.sha256.slice(0, 8)} · 8192×4096`, h.articles()[0])
+      const download = h.calls.find(call => call.path.endsWith(`/artifacts/${texture.id}`))
+      assert.ok(download)
+      await h.account('owner-a', true)
+      assert.equal(download.signal.aborted, false)
+      await h.account(nextOwner, true)
+      assert.equal(download.signal.aborted, true)
+      assert.equal(h.preview(), undefined); assert.ok(h.revoked.includes(previewUrl))
+      pending.resolve(new Response(files.get(texture.id))); await h.settle()
+      assert.equal(h.downloads.length, 0); assert.equal(h.urls.size, 0)
+      assert.doesNotMatch(h.text(), /General3D/)
+    } finally { h.close() }
+  }
 })
 
 test('truncated texture preserves the preview and allows same-file retry and renderer restart without another model request', async () => {

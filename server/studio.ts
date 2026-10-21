@@ -562,6 +562,8 @@ async function modelOrExport(env: StudioEnv, id: string, format: string, fetcher
 export interface StudioExecutionContext { waitUntil(promise: Promise<unknown>): void }
 export async function studioApi(request: Request, env: StudioEnv, fetcher: typeof fetch = fetch, overnightTest = false, context?: StudioExecutionContext): Promise<Response> {
   const url = new URL(request.url)
+  const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)|artifacts/(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})))?$`).exec(url.pathname)
+  const savedArtifactRequest = request.method === 'GET' && match?.[2]?.startsWith('artifacts/') === true
   try {
     if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) throw new StudioError('Same-origin request required.', 403)
     if (url.pathname === '/api/studio/approved-test/activate' && request.method === 'POST') {
@@ -854,7 +856,6 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       context?.waitUntil(submission.then(() => undefined, () => undefined))
       return await submission
     }
-    const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)|artifacts/(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})))?$`).exec(url.pathname)
     if (match && request.method === 'GET') {
       const savedArtifact = match[2]?.startsWith('artifacts/') === true
       const user = await savedFileService(savedArtifact, 'SAVED_FILE_AUTH_UNAVAILABLE', () => accountIdentity(request, env, fetcher))
@@ -965,9 +966,10 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
   } catch (e) {
     if (e instanceof StudioError || e instanceof EntitlementError) return json({ error: e.message,
       ...(e instanceof StudioLibraryReceiptExpiredError ? { code: 'STUDIO_LIBRARY_RECEIPT_EXPIRED' } : {}),
-      ...(e instanceof SavedFileServiceError ? { code: e.code } : {}),
+      ...(e instanceof SavedFileServiceError ? { code: e.code } : savedArtifactRequest && e.status === 503 ? { code: 'SAVED_FILE_REQUEST_UNAVAILABLE' } : {}),
       ...(e instanceof StudioError && e.failureCode ? { failureCode: e.failureCode } : {}),
       ...(e instanceof StudioError && e.pointSettlement ? { pointSettlement: e.pointSettlement, requestId: e.requestId, state: e.pointSettlement.state === 'held' ? 'pending' : 'failed' } : {}) }, e.status, e instanceof StudioRequestRateLimitError ? 60 : undefined)
-    return json({ error: 'The request could not be confirmed. Preserve your inputs and receipt; never automatically resubmit a paid job.' }, 503)
+    return json({ error: 'The request could not be confirmed. Preserve your inputs and receipt; never automatically resubmit a paid job.',
+      ...(savedArtifactRequest ? { code: 'SAVED_FILE_REQUEST_UNAVAILABLE' } : {}) }, 503)
   }
 }

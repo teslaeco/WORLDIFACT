@@ -39,8 +39,10 @@ function downloadBlob(blob: Blob, name: string) {
 }
 
 export default function StudioGallery({ compact = false, requestedModelId = '' }: Props) {
-  const { user, loading: accountLoading, refresh: refreshAccount } = useAccount()
-  const owner = !accountLoading ? user?.id || '' : ''
+  const { user, refresh: refreshAccount } = useAccount()
+  // Background session refreshes retain the verified user. Revoke active work
+  // only when that user is removed or its identity changes.
+  const owner = user?.id || ''
   const currentOwner = useRef(owner)
   currentOwner.current = owner
   const scope = useRef<CloudScope | null>(null)
@@ -49,6 +51,8 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
   const previewTrigger = useRef<HTMLButtonElement | null>(null)
   const returnPreviewFocus = useRef(false)
   const operation = useRef<{ owner: string; controller: AbortController } | null>(null)
+  const reloadAccountMetadata = useRef<((active: CloudScope) => Promise<void>) | null>(null)
+  const targetRequest = useRef<AbortController | null>(null)
   const refreshVersion = useRef({ value: 0 })
   const [entries, setEntries] = useState<StudioArchiveEntry[]>([])
   const [cloud, setCloud] = useState<CloudState>(emptyCloud)
@@ -61,7 +65,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
   const [localError, setLocalError] = useState('')
   const [loading, setLoading] = useState(true)
 
-  const invalidateAccount = useCallback((activeOwner: string, message: string) => {
+  const invalidateAccount = useCallback((activeOwner: string, message: string, recoverAccount = true) => {
     const active = scope.current
     if (!active || active.owner !== activeOwner || currentOwner.current !== activeOwner) return
     active.controller.abort(); active.page?.abort(); active.version++
@@ -73,7 +77,16 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     setSelected(null); setTarget(null)
     setActivity({ owner: activeOwner, busyId: '', error: '' })
     setCloud({ ...emptyCloud(activeOwner), error: message })
-    void refreshAccount()
+    if (recoverAccount) {
+      const controller = active.controller, version = active.version
+      void refreshAccount().then(user => {
+        if (user?.id !== activeOwner || currentOwner.current !== activeOwner || scope.current !== active ||
+          active.controller !== controller || controller.signal.aborted || active.version !== version) return
+        // Renewed sessions may reload metadata once, never revoked file work.
+        // A repeated account error must not start another refresh loop.
+        return reloadAccountMetadata.current?.(active)
+      }).catch(() => {})
+    }
   }, [refreshAccount])
 
   const refreshLocal = useCallback(async () => {
@@ -87,7 +100,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     finally { if (version === refreshVersion.current.value) setLoading(false) }
   }, [])
 
-  const loadAccountPage = useCallback(async (replace = false) => {
+  const loadAccountPage = useCallback(async (replace = false, recoverAccount = true) => {
     const active = scope.current
     if (!active || active.owner !== currentOwner.current || active.controller.signal.aborted || (!replace && active.loading)) return
     active.page?.abort()
@@ -108,7 +121,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       setCloud({ owner: active.owner, models: active.models, cursor: active.cursor, loading: false, error: '' })
     } catch (e) {
       if (valid()) {
-        if (e instanceof StudioLibraryAccountError) invalidateAccount(active.owner, e.message)
+        if (e instanceof StudioLibraryAccountError) invalidateAccount(active.owner, e.message, recoverAccount)
         else setCloud({ owner: active.owner, models: active.models, cursor: active.cursor, loading: false,
           error: e instanceof Error ? e.message : 'Account models are temporarily unavailable. Device copies are still available.' })
       }
@@ -133,25 +146,39 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     }
   }, [owner, loadAccountPage])
 
-  useEffect(() => {
-    setTarget(null)
-    if (!owner || !requestedModelId) return
-    if (!isStudioLibraryId(requestedModelId)) {
-      setTarget({ owner, id: requestedModelId, error: 'This account model link is invalid.' })
-      return
-    }
+  const loadRequestedModel = useCallback((activeOwner: string, modelId: string, recoverAccount = true) => {
+    targetRequest.current?.abort()
     const controller = new AbortController()
-    const signal = scope.current?.owner === owner ? AbortSignal.any([controller.signal, scope.current.controller.signal]) : controller.signal
-    void getStudioLibraryModel(owner, requestedModelId, signal).then(model => {
-      if (!signal.aborted && currentOwner.current === owner) setTarget({ owner, id: requestedModelId, model })
+    targetRequest.current = controller
+    setTarget(null)
+    if (!activeOwner || !modelId) return controller
+    if (!isStudioLibraryId(modelId)) {
+      setTarget({ owner: activeOwner, id: modelId, error: 'This account model link is invalid.' })
+      return controller
+    }
+    const signal = scope.current?.owner === activeOwner ? AbortSignal.any([controller.signal, scope.current.controller.signal]) : controller.signal
+    const valid = () => !signal.aborted && currentOwner.current === activeOwner && targetRequest.current === controller
+    void getStudioLibraryModel(activeOwner, modelId, signal).then(model => {
+      if (valid()) setTarget({ owner: activeOwner, id: modelId, model })
     }).catch(e => {
-      if (!signal.aborted && currentOwner.current === owner) {
-        if (e instanceof StudioLibraryAccountError) invalidateAccount(owner, e.message)
-        else setTarget({ owner, id: requestedModelId, error: e instanceof Error ? e.message : 'This account model is unavailable.' })
+      if (valid()) {
+        if (e instanceof StudioLibraryAccountError) invalidateAccount(activeOwner, e.message, recoverAccount)
+        else setTarget({ owner: activeOwner, id: modelId, error: e instanceof Error ? e.message : 'This account model is unavailable.' })
       }
     })
+    return controller
+  }, [invalidateAccount])
+
+  useEffect(() => {
+    const controller = loadRequestedModel(owner, requestedModelId)
     return () => controller.abort()
-  }, [owner, requestedModelId, invalidateAccount])
+  }, [owner, requestedModelId, loadRequestedModel])
+
+  reloadAccountMetadata.current = active => {
+    const listing = loadAccountPage(true, false)
+    if (requestedModelId) loadRequestedModel(active.owner, requestedModelId, false)
+    return listing
+  }
 
   useEffect(() => {
     const refreshState = refreshVersion.current

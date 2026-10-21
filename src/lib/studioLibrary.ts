@@ -197,22 +197,60 @@ const SAVED_FILE_DIAGNOSTIC_CODES = new Set([
   'SAVED_FILE_METADATA_HASH_MISMATCH', 'SAVED_FILE_METADATA_MIME_MISMATCH',
   'SAVED_FILE_RANGE_READ_FAILED', 'SAVED_FILE_RANGE_INCOMPLETE', 'SAVED_FILE_RANGE_OVERFLOW',
   'SAVED_FILE_AUTH_UNAVAILABLE', 'SAVED_FILE_LIBRARY_UNAVAILABLE', 'SAVED_FILE_LIMITER_UNAVAILABLE',
+  'SAVED_FILE_REQUEST_UNAVAILABLE',
 ])
+type SavedFileDiagnostic = {
+  attempt: number; status: number
+  diagnosticKind: 'known-code' | 'non-json' | 'unreadable-json' | 'missing-or-unknown-code'
+  code: string | null
+  cloudflare: 'CLOUDFLARE_WORKER_EXCEPTION' | 'CLOUDFLARE_WORKER_RESOURCE_LIMIT' | null
+}
 
 /** Only a bounded, known category can reach the download error. Upstream HTML,
  * exception text, storage keys and credentials must never be shown here. */
-async function savedFileDiagnosticCode(response: Response, signal: AbortSignal): Promise<string | null> {
-  if (!response.headers.get('content-type')?.includes('application/json')) {
+async function savedFileDiagnostic(response: Response, attempt: number, readSignal: AbortSignal, signal: AbortSignal): Promise<SavedFileDiagnostic> {
+  signal.throwIfAborted()
+  const edge = response.headers.get('cf-error-type')
+  const base = { attempt: attempt + 1, status: response.status,
+    cloudflare: edge === '1101' ? 'CLOUDFLARE_WORKER_EXCEPTION' as const : edge === '1102' ? 'CLOUDFLARE_WORKER_RESOURCE_LIMIT' as const : null }
+  if (response.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
     await response.body?.cancel().catch(() => {})
-    return null
+    signal.throwIfAborted()
+    return { ...base, diagnosticKind: 'non-json', code: null }
   }
   try {
-    const value: unknown = JSON.parse(await new Blob(await bytes(response, 2048, signal)).text())
-    return object(value) && typeof value.code === 'string' && SAVED_FILE_DIAGNOSTIC_CODES.has(value.code) ? value.code : null
+    const value: unknown = JSON.parse(await new Blob(await bytes(response, 2048, readSignal)).text())
+    signal.throwIfAborted()
+    const code = object(value) && typeof value.code === 'string' && SAVED_FILE_DIAGNOSTIC_CODES.has(value.code) ? value.code : null
+    return { ...base, diagnosticKind: code ? 'known-code' : 'missing-or-unknown-code', code }
   } catch {
     signal.throwIfAborted()
-    return null
+    return { ...base, diagnosticKind: 'unreadable-json', code: null }
   }
+}
+
+function savedFileHistory(diagnostics: SavedFileDiagnostic[]): string {
+  return diagnostics.length ? ` Attempts: ${diagnostics.map(item => `${item.attempt}: HTTP ${item.status}; ${item.diagnosticKind}${item.code ? `; ${item.code}` : ''}${item.cloudflare ? `; ${item.cloudflare}` : ''}`).join(' | ')}.` : ''
+}
+
+/** Back off only an existing immutable GET; caller cancellation also cancels
+ * the wait. Retry-After cannot shorten the base delay or exceed thirty seconds. */
+async function waitForSavedFileRetry(attempt: number, signal: AbortSignal, response?: Response): Promise<void> {
+  signal.throwIfAborted()
+  let delay = attempt === 0 ? 1000 : 3000
+  const value = response?.headers.get('retry-after')
+  if (value && value.length <= 128) {
+    const date = Date.parse(value)
+    const requested = /^\d{1,10}$/.test(value) ? Number(value) * 1000
+      : Number.isFinite(date) && new Date(date).toUTCString() === value ? date - Date.now() : NaN
+    if (Number.isFinite(requested) && requested > 0) delay = Math.max(delay, Math.min(30_000, requested))
+  }
+  await new Promise<void>((resolve, reject) => {
+    const abort = () => { clearTimeout(timer); signal.removeEventListener('abort', abort); reject(signal.reason) }
+    const timer = setTimeout(() => { signal.removeEventListener('abort', abort); resolve() }, delay)
+    signal.addEventListener('abort', abort, { once: true })
+  })
+  signal.throwIfAborted()
 }
 
 /** Only retries a bounded GET of the same immutable byte range. Completed
@@ -223,6 +261,7 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
   for (let offset = 0; offset < artifact.bytes; offset += LIBRARY_CHUNK_BYTES) {
     const size = Math.min(LIBRARY_CHUNK_BYTES, artifact.bytes - offset), end = offset + size - 1
     let completed = false
+    const diagnostics: SavedFileDiagnostic[] = []
     for (let attempt = 0; attempt < 3; attempt++) {
       signal.throwIfAborted()
       const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(180_000)])
@@ -232,7 +271,11 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
           ...options(requestSignal), headers: { 'X-WORLDIFACT-Job': verified.receipt.ticket,
             'Range': `bytes=${offset}-${end}`, 'If-Match': `"${artifact.sha256}"` },
         })
-      } catch (error) { signal.throwIfAborted(); if (attempt < 2) continue; throw error }
+      } catch {
+        signal.throwIfAborted()
+        if (attempt < 2) { await waitForSavedFileRetry(attempt, signal); continue }
+        throw new Error(`The saved file connection failed (bytes ${offset}-${end}/${artifact.bytes}).${savedFileHistory(diagnostics)} Retry this file, not generation.`)
+      }
       if (response.status === 401) {
         try { await json(response, requestSignal) } catch (error) {
           if (!renewed && error instanceof LibraryError && error.code === 'STUDIO_LIBRARY_RECEIPT_EXPIRED') {
@@ -245,10 +288,10 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
         }
       }
       if (response.status >= 500 && response.status <= 599) {
-        if (attempt < 2) { await response.body?.cancel().catch(() => {}); continue }
-        const code = await savedFileDiagnosticCode(response, requestSignal)
-        requestSignal.throwIfAborted()
-        throw new Error(`The saved file service is temporarily unavailable (HTTP ${response.status}${code ? `; ${code}` : ''}; bytes ${offset}-${end}/${artifact.bytes}). Retry this file, not generation.`)
+        const diagnostic = await savedFileDiagnostic(response, attempt, requestSignal, signal)
+        diagnostics.push(diagnostic)
+        if (attempt < 2) { await waitForSavedFileRetry(attempt, signal, response); continue }
+        throw new Error(`The saved file service is temporarily unavailable (HTTP ${response.status}${diagnostic.code ? `; ${diagnostic.code}` : ''}; bytes ${offset}-${end}/${artifact.bytes}).${savedFileHistory(diagnostics)} Retry this file, not generation.`)
       }
       if (response.status !== 206 || response.headers.get('Content-Range') !== `bytes ${offset}-${end}/${artifact.bytes}` ||
         response.headers.get('ETag') !== `"${artifact.sha256}"`) {
@@ -259,7 +302,11 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
         const chunk = new Blob(await bytes(response, size, requestSignal))
         if (chunk.size !== size) throw new Error('The saved file range was interrupted.')
         signal.throwIfAborted(); chunks.push(chunk); completed = true; break
-      } catch (error) { signal.throwIfAborted(); if (attempt === 2) throw error }
+      } catch {
+        signal.throwIfAborted()
+        if (attempt === 2) throw new Error(`The saved file range was interrupted (bytes ${offset}-${end}/${artifact.bytes}).${savedFileHistory(diagnostics)} Retry this file, not generation.`)
+        await waitForSavedFileRetry(attempt, signal, response)
+      }
     }
     if (!completed) throw new Error('The saved file range could not be completed. Retry this file, not generation.')
   }

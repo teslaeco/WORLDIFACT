@@ -16,7 +16,7 @@ export default function ModelsPage() {
         <Link to="/lab">Game Lab</Link>
       </nav>
     </header>
-    {loading ? <p role="status">Checking your account…</p> : !user ? <section className="studio-gallery">
+    {loading && !user ? <p role="status">Checking your account…</p> : !user ? <section className="studio-gallery">
       <h1>My 3D models</h1>
       <p>Sign in to open the model gallery from your WORLDIFACT account.</p>
       <Link to={`/login?next=${encodeURIComponent(`/account/models${requestedModelId ? `?model=${encodeURIComponent(requestedModelId)}` : ''}`)}`}>Sign in →</Link>

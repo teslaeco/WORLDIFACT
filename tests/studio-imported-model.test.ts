@@ -1,6 +1,7 @@
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { setImmediate as nextTick } from 'node:timers/promises'
 import { readImportedStudioModel, validateImportedStudioArtifact, IMPORTED_STUDIO_ARTIFACT_LIMIT, type ImportedStudioModel } from '../src/lib/studioImportedModel.ts'
 import { getStudioLibraryModel, readStudioLibraryArtifact, readStudioLibraryModel, StudioLibraryAccountError } from '../src/lib/studioLibrary.ts'
 import { STUDIO_MODEL_LIMIT } from '../src/lib/studioProtocol.ts'
@@ -128,22 +129,33 @@ function rangeResponse(data: Uint8Array, file: { sha256: string }, init?: Reques
   return new Response(data.slice(start, short ? start + 7 : end + 1), { status: 206,
     headers: { 'Content-Range': `bytes ${start}-${end}/${data.length}`, ETag: `"${file.sha256}"` } })
 }
-test('large private texture resumes a short range and keeps completed ranges without resubmitting generation', async () => {
+async function settleReads() { for (let i = 0; i < 8; i++) await nextTick() }
+async function throughRetries<T>(t: TestContext, pending: Promise<T>): Promise<T> {
+  const settled = pending.then(value => ({ ok: true as const, value }), error => ({ ok: false as const, error }))
+  await settleReads(); t.mock.timers.tick(1000)
+  await settleReads(); t.mock.timers.tick(3000)
+  const result = await settled
+  if (!result.ok) throw result.error
+  return result.value
+}
+test('large private texture resumes a short range and keeps completed ranges without resubmitting generation', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { saved, data, file } = largeTextureModel(), ranges: string[] = []
-  const blob = await readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (path, init) => {
+  const blob = await throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (path, init) => {
     assert.equal(init?.method, 'GET'); assert.equal(path, `/api/studio/jobs/${id}/artifacts/${file.id}`)
     ranges.push(new Headers(init?.headers).get('Range')!)
     return rangeResponse(data, file, init, ranges.length === 2)
-  })
+  }))
   assert.deepEqual(ranges, ['bytes=0-4194303', 'bytes=4194304-8388607', 'bytes=4194304-8388607', 'bytes=8388608-8388640'])
   assert.equal(sha(new Uint8Array(await blob.arrayBuffer())), file.sha256)
 })
-test('range errors, changed identity, and full-file corruption cannot yield a download', async () => {
+test('range errors, changed identity, and full-file corruption cannot yield a download', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { saved, data, file } = largeTextureModel()
   let calls = 0
-  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => {
+  await assert.rejects(throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => {
     calls++; return new Response('upstream unavailable', { status: 502 })
-  }), /temporarily unavailable/)
+  })), /temporarily unavailable/)
   assert.equal(calls, 3)
   await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => new Response('wrong full response')), /range could not be verified/)
   const corrupted = data.slice(); corrupted[100] ^= 1
@@ -164,16 +176,17 @@ test('colored preview reads the owned derivative instead of the white geometry',
   assert.deepEqual(paths, [`/api/studio/jobs/${id}/artifacts/preview-2k`])
 })
 
-test('failed saved-file ranges identify the HTTP status and safe stage without repeating completed parts', async () => {
+test('failed saved-file ranges identify the HTTP status and safe stage without repeating completed parts', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   for (const [status, code] of [[502, 'SAVED_FILE_RANGE_INCOMPLETE'], [503, 'SAVED_FILE_AUTH_UNAVAILABLE']] as const) {
     const { saved, data, file } = largeTextureModel(), ranges: string[] = []
-    await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => {
+    await assert.rejects(throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => {
       assert.equal(init?.method, 'GET')
       const range = new Headers(init?.headers).get('Range')!
       ranges.push(range)
       return ranges.length === 1 ? rangeResponse(data, file, init)
         : Response.json({ code, error: 'Do not expose private storage/key or secret-token' }, { status })
-    }), error => {
+    })), error => {
       assert.ok(error instanceof Error)
       assert.match(error.message, new RegExp(`HTTP ${status}; ${code}; bytes 4194304-8388607/8388641`))
       assert.doesNotMatch(error.message, /storage\/key|secret-token|Do not expose/)
@@ -183,7 +196,8 @@ test('failed saved-file ranges identify the HTTP status and safe stage without r
   }
 })
 
-test('download diagnostics discard unknown, oversized, malformed and non-JSON upstream errors', async () => {
+test('download diagnostics discard unknown, oversized, malformed and non-JSON upstream errors', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const responses = [
     () => Response.json({ code: 'PRIVATE_SECRET_TOKEN', error: 'private-message' }, { status: 503 }),
     () => Response.json({ code: 'SAVED_FILE_RANGE_READ_FAILED', error: 'x'.repeat(2049) }, { status: 502 }),
@@ -192,7 +206,7 @@ test('download diagnostics discard unknown, oversized, malformed and non-JSON up
   ]
   for (const response of responses) {
     const { saved, file } = largeTextureModel()
-    await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => response()), error => {
+    await assert.rejects(throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => response())), error => {
       assert.ok(error instanceof Error)
       assert.match(error.message, /HTTP 50[23]; bytes 0-4194303\/8388641/)
       assert.doesNotMatch(error.message, /PRIVATE_SECRET_TOKEN|private-message|SAVED_FILE_RANGE_READ_FAILED|<html>/)
@@ -201,14 +215,136 @@ test('download diagnostics discard unknown, oversized, malformed and non-JSON up
   }
 })
 
-test('cancellation while discarding the final error body retains the caller abort', async () => {
+test('cancellation while discarding the final error body retains the caller abort', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
   const { saved, file } = largeTextureModel(), controller = new AbortController()
   const cancelled = new DOMException('Cancelled by owner', 'AbortError')
   let calls = 0
-  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, controller.signal, async () => {
+  await assert.rejects(throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, controller.signal, async () => {
     calls++
     return new Response(new ReadableStream({ cancel() { if (calls === 3) controller.abort(cancelled) } }),
       { status: 503, headers: { 'Content-Type': 'text/html' } })
-  }), error => error === cancelled)
+  })), error => error === cancelled)
   assert.equal(calls, 3)
+})
+
+test('network and interrupted-read retries wait one then three seconds and preserve the immutable range', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.now() })
+  const { saved, data, file } = largeTextureModel(), ranges: string[] = [], times: number[] = []
+  const start = Date.now()
+  const pending = readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (path, init) => {
+    assert.equal(init?.method, 'GET'); assert.equal(path, `/api/studio/jobs/${id}/artifacts/${file.id}`)
+    assert.equal(new Headers(init?.headers).get('X-WORLDIFACT-Job'), saved.receipt.ticket)
+    ranges.push(new Headers(init?.headers).get('Range')!); times.push(Date.now() - start)
+    if (ranges.length === 1) throw new Error('Synthetic transport failure')
+    return rangeResponse(data, file, init, ranges.length === 2)
+  })
+  await settleReads(); assert.equal(ranges.length, 1)
+  t.mock.timers.tick(999); await settleReads(); assert.equal(ranges.length, 1)
+  t.mock.timers.tick(1); await settleReads(); assert.equal(ranges.length, 2)
+  t.mock.timers.tick(2999); await settleReads(); assert.equal(ranges.length, 2)
+  t.mock.timers.tick(1)
+  const blob = await pending
+  assert.deepEqual(times.slice(0, 3), [0, 1000, 4000])
+  assert.deepEqual(ranges, [...Array(3).fill('bytes=0-4194303'), 'bytes=4194304-8388607', 'bytes=8388608-8388640'])
+  assert.equal(sha(new Uint8Array(await blob.arrayBuffer())), file.sha256)
+})
+
+test('caller cancellation during network, read or service backoff prevents every later request', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const failure of ['network', 'read', 'service']) {
+    const { saved, data, file } = largeTextureModel(), controller = new AbortController()
+    const cancelled = new DOMException('Cancelled by owner', 'AbortError')
+    let calls = 0
+    const rejected = assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, controller.signal, async (_, init) => {
+      calls++
+      if (failure === 'network') throw new Error('Synthetic network failure')
+      return failure === 'read' ? rangeResponse(data, file, init, true)
+        : Response.json({ code: 'SAVED_FILE_REQUEST_UNAVAILABLE' }, { status: 503 })
+    }), error => error === cancelled)
+    await settleReads(); assert.equal(calls, 1)
+    controller.abort(cancelled); await rejected
+    t.mock.timers.tick(30_000); await settleReads(); assert.equal(calls, 1)
+  }
+})
+
+test('Retry-After accepts seconds and HTTP dates, caps the wait and ignores invalid values', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: Date.parse('2026-10-21T12:00:00Z') })
+  for (const [value, delay] of [['7', 7000], ['90', 30_000], ['date', 9000], ['private/invalid', 1000], ['0', 1000]] as const) {
+    const { saved, data, file } = largeTextureModel()
+    const retryAfter = value === 'date' ? new Date(Date.now() + delay).toUTCString() : value
+    let calls = 0
+    const pending = readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => {
+      if (++calls === 1) return Response.json({ code: 'SAVED_FILE_REQUEST_UNAVAILABLE' }, { status: 503, headers: { 'Retry-After': retryAfter } })
+      return rangeResponse(data, file, init)
+    })
+    await settleReads(); assert.equal(calls, 1)
+    t.mock.timers.tick(delay - 1); await settleReads(); assert.equal(calls, 1)
+    t.mock.timers.tick(1)
+    const blob = await pending
+    assert.equal(calls, 4); assert.equal(blob.size, data.length)
+  }
+})
+
+test('each service attempt keeps safe evidence, including an earlier code and only exact Cloudflare error types', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const [edge, label] of [['1101', 'CLOUDFLARE_WORKER_EXCEPTION'], ['1102', 'CLOUDFLARE_WORKER_RESOURCE_LIMIT'],
+    ['1101 PRIVATE_HEADER', null], ['1102,1101', null], ['__proto__', null]] as const) {
+    const { saved, file } = largeTextureModel()
+    let calls = 0
+    await assert.rejects(throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => {
+      calls++
+      if (calls === 1) return new Response(JSON.stringify({ code: 'SAVED_FILE_REQUEST_UNAVAILABLE', error: 'PRIVATE_BODY storage/key' }),
+        { status: 503, headers: { 'Content-Type': 'Application/JSON; charset=utf-8', 'cf-error-type': edge,
+          'cf-error-origin': 'PRIVATE_ORIGIN', 'Retry-After': 'PRIVATE_RETRY' } })
+      if (calls === 2) return new Response('{PRIVATE_BROKEN_JSON', { status: 502, headers: { 'Content-Type': 'application/json' } })
+      return new Response('<html>PRIVATE_FINAL_BODY</html>', { status: 503 })
+    })), error => {
+      assert.ok(error instanceof Error)
+      assert.match(error.message, /1: HTTP 503; known-code; SAVED_FILE_REQUEST_UNAVAILABLE/)
+      assert.match(error.message, /2: HTTP 502; unreadable-json/)
+      assert.match(error.message, /3: HTTP 503; non-json/)
+      if (label) assert.ok(error.message.includes(label))
+      else assert.doesNotMatch(error.message, /CLOUDFLARE_WORKER_/)
+      assert.doesNotMatch(error.message, /PRIVATE_|storage\/key|<html>|__proto__|1102,1101/)
+      return true
+    })
+    assert.equal(calls, 3)
+  }
+})
+
+test('a final network or read error retains earlier safe diagnostics without exposing exception text', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  for (const failure of ['network', 'read']) {
+    const { saved, data, file } = largeTextureModel()
+    let calls = 0
+    await assert.rejects(throughRetries(t, readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => {
+      if (++calls === 1) return Response.json({ code: 'SAVED_FILE_AUTH_UNAVAILABLE' }, { status: 503 })
+      if (failure === 'network') throw new Error('PRIVATE_NETWORK_KEY')
+      const response = rangeResponse(data, file, init)
+      return new Response(new ReadableStream({ pull() { throw new Error('PRIVATE_READ_KEY') } }), { status: 206, headers: response.headers })
+    })), error => {
+      assert.ok(error instanceof Error)
+      assert.match(error.message, /1: HTTP 503; known-code; SAVED_FILE_AUTH_UNAVAILABLE/)
+      assert.doesNotMatch(error.message, /PRIVATE_/)
+      return true
+    })
+    assert.equal(calls, 3)
+  }
+})
+
+test('access denials and rate limits never enter saved-file retry backoff', async () => {
+  for (const status of [403, 429]) {
+    const { saved, file } = largeTextureModel()
+    let calls = 0
+    await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => {
+      calls++; return Response.json({ error: 'PRIVATE_DENIAL' }, { status, headers: { 'Retry-After': '30' } })
+    }), error => {
+      assert.ok(error instanceof Error)
+      assert.match(error.message, status === 429 ? /wait a minute/ : /HTTP 403/)
+      assert.doesNotMatch(error.message, /PRIVATE_|Attempts:/)
+      return true
+    })
+    assert.equal(calls, 1)
+  }
 })
