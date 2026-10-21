@@ -135,8 +135,9 @@ test('HTTP failure, non-JSON and oversized settings fail before output', async (
 test('upload receipt rejects redirected host, unrelated worker, previous version and duplicates', async () => {
   const { receipt } = await prepare(metadata())
   assert.equal(readUploadedVersion(uploaded(), receipt).versionId, id(3))
+  assert.deepEqual(readUploadedVersion(uploaded({ preview_url: undefined }), receipt), { versionId: id(3), previewOrigin: null })
   for (const changes of [{ preview_url: 'https://evil.example' }, { worker_name: 'other' }, { version_id: id(2) },
-    { worker_name_overridden: true }, { wrangler_environment: 'staging' }])
+    { preview_url: null }, { preview_url: '' }, { worker_name_overridden: true }, { wrangler_environment: 'staging' }])
     assert.throws(() => readUploadedVersion(uploaded(changes), receipt), /UPLOAD_UNVERIFIED/)
   assert.throws(() => readUploadedVersion(uploaded() + uploaded(), receipt), /UPLOAD_UNVERIFIED/)
 })
@@ -175,6 +176,41 @@ test('uploaded preview verifies real HTTP response bytes while production remain
     files.set('/assets/app.js', { bytes: 'wrong bytes', type: 'text/javascript' })
     await assert.rejects(verifyOperatorBudgetPreview(uploaded(), receipt, env, { fetcher: fixture.fetcher, now, dist: dir }), /bytes or MIME/)
   } finally { await rm(dir, { recursive: true, force: true }) }
+})
+test('a DO-bearing version without a version URL requires verified and stopped isolated remote staging', async () => {
+  const { receipt } = await prepare(metadata())
+  const evidence = { revision: 'worldifact-operator-release-staging-v1', verified: true,
+    githubSha: env.GITHUB_SHA, githubRunId: env.GITHUB_RUN_ID, versionId: id(3),
+    previewStopped: true, mode: 'DEMO', generationReady: false, verifiedAssets: 8, htmlRoutes: 20,
+    providerCalls: 0, productionBindings: false, uploadedVersionHttpVerified: false }
+  let calls = 0
+  const fixture = metadata({ latestUploaded: true })
+  const verifyStaging = async (givenEnv, options) => {
+    calls++; assert.equal(givenEnv, env); assert.equal(options.versionId, id(3)); assert.equal(options.dist, 'dist')
+    return evidence
+  }
+  const preview = await verifyOperatorBudgetPreview(uploaded({ preview_url: undefined }), receipt, env,
+    { fetcher: fixture.fetcher, now, verifyStaging })
+  assert.equal(calls, 1); assert.equal(preview.previewOrigin, null)
+  assert.equal(preview.verificationMethod, 'isolated-remote-staging')
+  assert.equal(preview.uploadedVersionHttpVerified, false)
+  assert.deepEqual(preview.staging, evidence)
+  assert.equal(preview.promoteArgv[3], id(3) + '@100%')
+  for (const change of [{ verified: false }, { previewStopped: false }, { githubSha: 'a'.repeat(40) },
+    { versionId: id(9) }, { generationReady: true }, { mode: 'READY' }, { providerCalls: 1 },
+    { productionBindings: true }, { uploadedVersionHttpVerified: true }, { verifiedAssets: 0 }]) {
+    await assert.rejects(verifyOperatorBudgetPreview(uploaded({ preview_url: undefined }), receipt, env,
+      { fetcher: fixture.fetcher, now, verifyStaging: async () => ({ ...evidence, ...change }) }), /STAGING_UNVERIFIED/)
+  }
+  let forbiddenStagingCalls = 0
+  const changed = metadata({ changeVersion: value => { value.resources.bindings[2].text = 'changed' } })
+  await assert.rejects(verifyOperatorBudgetPreview(uploaded({ preview_url: undefined }), receipt, env,
+    { fetcher: changed.fetcher, now, verifyStaging: async () => { forbiddenStagingCalls++; return evidence } }), /UPLOADED_BINDINGS_CHANGED/)
+  assert.equal(forbiddenStagingCalls, 0, 'Candidate metadata must be verified before any staging session')
+  let stagingDone = false
+  const raced = metadata({ changeDeployment: value => { if (stagingDone) value.deployments[0].id = id(99) } })
+  await assert.rejects(verifyOperatorBudgetPreview(uploaded({ preview_url: undefined }), receipt, env,
+    { fetcher: raced.fetcher, now, verifyStaging: async () => { stagingDone = true; return evidence } }), /PRODUCTION_CHANGED/)
 })
 test('expired or changed settings receipt cannot authorize preview promotion', async () => {
   const { receipt } = await prepare(metadata())
