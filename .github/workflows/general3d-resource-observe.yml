@@ -1,4 +1,4 @@
-name: Observe existing General3D resources and prices without provider mutations
+name: Observe existing General3D resources, billing and prices without provider mutations
 
 on:
   workflow_dispatch:
@@ -11,6 +11,10 @@ on:
         type: string
         required: true
         description: Exact reviewed main commit with successful Verify WORLDIFACT CI
+      receipt_public_key_b64:
+        type: string
+        required: true
+        description: Base64 RSA public key for encrypted private billing evidence; never a private key
 
 permissions:
   contents: read
@@ -39,18 +43,19 @@ jobs:
           REVIEWED_SHA: ${{ inputs.reviewed_sha }}
       - name: Verify bounded read-only observation and redaction contracts
         run: node --test tests/general3d-resource-observe.test.mjs
-      - name: Read only the existing two endpoints, their workers and current catalogue
+      - name: Read only the two fixed endpoints, workers, current catalogue and bounded billing history
         timeout-minutes: 4
         run: node scripts/general3d-resource-observe.mjs
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
           REVIEWED_SHA: ${{ inputs.reviewed_sha }}
           GENERAL3D_RESOURCE_CONFIRMATION: ${{ inputs.confirmation }}
-      - name: Retain only the safe resource and price projection
+          RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
+      - name: Retain only encrypted private resource and billing evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: general3d-resource-observation-${{ github.run_id }}
-          path: general3d-resource-observation.json
+          path: general3d-resource-observation.sealed.json
           if-no-files-found: ignore
           retention-days: 7
