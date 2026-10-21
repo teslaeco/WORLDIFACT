@@ -78,7 +78,7 @@ function imageDimensions(bytes: Uint8Array, mime: string): [number, number] | un
 /** Byte identity and container checks do not certify visual or physical quality. */
 export async function validateImportedStudioArtifact(blob: Blob, artifact: ImportedStudioArtifact): Promise<void> {
   if (blob.size !== artifact.bytes || blob.size > IMPORTED_STUDIO_ARTIFACT_LIMIT || artifact.id === 'geometry' && blob.size > IMPORTED_STUDIO_GEOMETRY_LIMIT)
-    throw new Error('The saved artifact download is incomplete. Retry this file, not generation.')
+    throw new Error(`The saved artifact download is incomplete (${blob.size} of ${artifact.bytes} bytes). Retry this file, not generation.`)
   const data = await blob.arrayBuffer(), bytes = new Uint8Array(data)
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data)), byte => byte.toString(16).padStart(2, '0')).join('')
   if (digest !== artifact.sha256) throw new Error('The saved artifact hash does not match its account record.')

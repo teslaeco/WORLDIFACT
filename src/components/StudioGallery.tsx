@@ -57,6 +57,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
   const [expanded, setExpanded] = useState(false)
   const [selected, setSelected] = useState<{ owner: string; row: Row; url: string; byteLength: number } | null>(null)
   const [activity, setActivity] = useState({ owner: '', busyId: '', error: '' })
+  const [previewRevision, setPreviewRevision] = useState(0)
   const [localError, setLocalError] = useState('')
   const [loading, setLoading] = useState(true)
 
@@ -203,6 +204,12 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     }
   }, [selectedPreviewUrl])
 
+  function cancelDownload() {
+    operation.current?.controller.abort()
+    operation.current = null
+    setActivity({ owner, busyId: '', error: '' })
+  }
+
   function closePreview() {
     operation.current?.controller.abort()
     operation.current = null
@@ -290,7 +297,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     if (item.origin !== 'account' || !item.model.imported) return null
     return <details>
       <summary>Geometry and extracted textures</summary>
-      <p>Separate files from this saved model. Texture dimensions describe each image; they do not measure mesh quality. GAME asset; physical use is unvalidated.</p>
+      <p>These buttons download separate files; they do not apply textures to the preview. Texture dimensions describe each image; they do not measure mesh quality. GAME asset; physical use is unvalidated.</p>
       {item.model.imported.artifacts.map(artifact => <div key={artifact.id}>
         <button type="button" disabled={!!busyId} onClick={() => void open(item, true, undefined, { artifactId: artifact.id })}>
           {artifact.id === 'geometry' ? 'Download geometry GLB' : artifact.id === 'original' ? 'Download original textured GLB' : artifact.id === 'manifest' ? 'Download texture manifest'
@@ -334,11 +341,13 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
           <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true, undefined, 'pbr')}>Download texture ZIP</button>
         </details>}
         {importedFiles(currentSelection.row)}
+        <button type="button" onClick={() => setPreviewRevision(value => value + 1)}>Restart preview</button>
         <button type="button" onClick={closePreview}>Close preview</button>
       </div>
-      <OracleModelPreview url={currentSelection.url} label={currentSelection.row.model.prompt} customerMode />
+      <OracleModelPreview key={`${currentSelection.url}:${previewRevision}`} url={currentSelection.url} label={currentSelection.row.model.prompt} customerMode />
     </div>}
 
+    {busyId && <button type="button" onClick={cancelDownload}>Cancel file loading</button>}
     <details className="shop-gallery-details" open={!compact}><summary>Find a creation</summary><label className="studio-gallery-search">Find a saved model
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search descriptions" />
     </label></details>
