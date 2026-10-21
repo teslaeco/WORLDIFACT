@@ -1,0 +1,56 @@
+name: Observe existing General3D resources and prices without provider mutations
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        type: string
+        required: true
+        description: Type OBSERVE-GENERAL3D-RESOURCES-GET-ONLY
+      reviewed_sha:
+        type: string
+        required: true
+        description: Exact reviewed main commit with successful Verify WORLDIFACT CI
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: worldifact-general3d-resource-observation
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'OBSERVE-GENERAL3D-RESOURCES-GET-ONLY' && inputs.reviewed_sha == github.sha
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {ref: '${{ github.sha }}', persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24'}
+      - name: Require green CI on the exact reviewed main before credentials
+        timeout-minutes: 1
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - name: Verify bounded read-only observation and redaction contracts
+        run: node --test tests/general3d-resource-observe.test.mjs
+      - name: Read only the existing two endpoints, their workers and current catalogue
+        timeout-minutes: 4
+        run: node scripts/general3d-resource-observe.mjs
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GENERAL3D_RESOURCE_CONFIRMATION: ${{ inputs.confirmation }}
+      - name: Retain only the safe resource and price projection
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: general3d-resource-observation-${{ github.run_id }}
+          path: general3d-resource-observation.json
+          if-no-files-found: ignore
+          retention-days: 7
