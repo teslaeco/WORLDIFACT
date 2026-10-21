@@ -294,7 +294,7 @@ export async function importedModelDownload(bucket: ImportedArtifactBucket | und
     }
     const name = artifactId === 'model' ? 'model.glb' : model.imported.artifacts.find(file => file.id === artifactId)!.name
     return new Response(body, { headers: { 'Content-Type': file.mime, 'Content-Length': String(file.bytes),
-      'Content-Disposition': `attachment; filename="WORLDIFACT-${model.id}-${name}"`, 'Cache-Control': 'private, no-store',
+      'Content-Disposition': `attachment; filename="WORLDIFACT-${model.id}-${name}"`, 'Cache-Control': 'private, no-store, no-transform',
       'X-Content-Type-Options': 'nosniff', 'X-WORLDIFACT-Provenance': 'GENERAL3D-IMPORTED-UNREVIEWED' } })
   } catch { return json({ error: 'This saved artifact could not be verified. Retry the download; generation was not requested.' }, 502) }
 }

@@ -147,7 +147,9 @@ test('download rehashes immutable bytes and refuses interrupted or corrupted sto
   const f = fixture(); await f.run()
   const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord
   const response = await importedModelDownload(f.bucket, model, 'geometry')
-  assert.equal(response.status, 200); assert.equal(sha(new Uint8Array(await response.arrayBuffer())), model.files.geometry.sha256)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('Cache-Control'), 'private, no-store, no-transform')
+  assert.equal(sha(new Uint8Array(await response.arrayBuffer())), model.files.geometry.sha256)
   f.corrupt(model.files.geometry.key)
   assert.equal((await importedModelDownload(f.bucket, model, 'geometry')).status, 502)
   f.corrupt(''); f.interrupt(model.files.geometry.key)
@@ -170,6 +172,7 @@ test('large immutable original and texture stream fully while a bounded geometry
   for (const artifactId of ['original', texture.id]) {
     const response = await importedModelDownload(f.bucket, model, artifactId)
     assert.equal(response.status, 200)
+    assert.equal(response.headers.get('Cache-Control'), 'private, no-store, no-transform')
     const checksum = createHash('sha256'); let received = 0
     await response.body!.pipeTo(new WritableStream({ write(chunk) { assert.ok(chunk.length <= 1024 * 1024); received += chunk.length; checksum.update(chunk) } }))
     assert.equal(received, model.files[artifactId].bytes); assert.equal(checksum.digest('hex'), model.files[artifactId].sha256)

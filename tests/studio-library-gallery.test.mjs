@@ -753,3 +753,49 @@ test('account switch cancels an imported geometry download before any file is sa
     assert.doesNotMatch(h.text(), /General3D/)
   } finally { h.close() }
 })
+
+test('truncated texture preserves the preview and allows same-file retry and renderer restart without another model request', async () => {
+  const { saved, geometry, files } = await importedFixture()
+  const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
+  let attempts = 0
+  const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
+    : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
+      : path.endsWith('/model') ? new Response(geometry)
+        : new Response(++attempts === 1 ? new Uint8Array(5) : files.get(texture.id)) })
+  try {
+    await h.click('Preview 3D', h.articles()[0])
+    const url = h.preview().props.url, key = h.preview().key
+    const label = `Download texture ${texture.sha256.slice(0, 8)} · 8192×4096`
+    await h.click(label, h.articles()[0]); await h.settle()
+    assert.match(h.text(), /incomplete \(5 of 33 bytes\)/)
+    assert.equal(h.preview().props.url, url)
+    assert.equal(h.downloads.length, 0)
+    const requests = h.calls.length
+    await h.click('Restart preview')
+    assert.equal(h.preview().props.url, url)
+    assert.notEqual(h.preview().key, key)
+    assert.equal(h.calls.length, requests, 'Restart reuses verified local bytes')
+    await h.click(label, h.articles()[0]); await h.waitForDownload(1); await h.settle()
+    assert.equal(attempts, 2)
+    assert.equal(h.preview().props.url, url)
+    assert.doesNotMatch(h.text(), /incomplete/)
+  } finally { h.close() }
+})
+
+test('cancel file loading aborts an interrupted texture without closing the existing preview or saving a late response', async () => {
+  const { saved, geometry, files } = await importedFixture(), pending = deferred()
+  const texture = saved.imported.artifacts.find(item => item.id.startsWith('texture-'))
+  const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
+    : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
+      : path.endsWith('/model') ? new Response(geometry) : pending.promise })
+  try {
+    await h.click('Preview 3D', h.articles()[0]); const url = h.preview().props.url
+    await h.click(`Download texture ${texture.sha256.slice(0, 8)} · 8192×4096`, h.articles()[0])
+    await h.click('Cancel file loading')
+    assert.equal(h.calls.at(-1).signal.aborted, true)
+    assert.equal(h.preview().props.url, url)
+    pending.resolve(new Response(files.get(texture.id))); await h.settle()
+    assert.equal(h.downloads.length, 0)
+    assert.equal(h.button('Preview 3D', h.articles()[0]).props.disabled, false)
+  } finally { h.close() }
+})
