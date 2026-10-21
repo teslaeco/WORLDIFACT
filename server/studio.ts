@@ -48,6 +48,23 @@ class StudioLibraryReceiptExpiredError extends StudioError {
 class StudioRequestRateLimitError extends StudioError {
   constructor() { super('Please wait before checking or submitting again.', 429) }
 }
+type SavedFileServiceCode = 'SAVED_FILE_AUTH_UNAVAILABLE' | 'SAVED_FILE_LIBRARY_UNAVAILABLE' | 'SAVED_FILE_LIMITER_UNAVAILABLE'
+class SavedFileServiceError extends StudioError {
+  readonly code: SavedFileServiceCode
+  constructor(code: SavedFileServiceCode) {
+    super('The saved file service is temporarily unavailable. Retry this file, not generation.', 503)
+    this.code = code
+  }
+}
+/** Keep diagnostic categories fixed; upstream exception text can contain secrets.
+ * Existing account/receipt denials and rate limits retain their status. */
+async function savedFileService<T>(enabled: boolean, code: SavedFileServiceCode, read: () => Promise<T>): Promise<T> {
+  try { return await read() }
+  catch (error) {
+    if (!enabled || (error instanceof StudioError || error instanceof EntitlementError) && error.status < 500) throw error
+    throw new SavedFileServiceError(code)
+  }
+}
 const json = (data: unknown, status = 200, retryAfter?: number) => Response.json(data, { status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff', ...(retryAfter ? { 'Retry-After': String(retryAfter) } : {}) } })
 type StudioDiagnosticReason = NonNullable<StudioJob['failureCode']> |
   'PREFLIGHT_ACCEPTED' | 'EXISTING_ACCOUNT_RESERVATION' | 'STUDIO_ALLOWANCE_UNAVAILABLE' |
@@ -839,7 +856,8 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
     }
     const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)|artifacts/(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})))?$`).exec(url.pathname)
     if (match && request.method === 'GET') {
-      const user = await accountIdentity(request, env, fetcher)
+      const savedArtifact = match[2]?.startsWith('artifacts/') === true
+      const user = await savedFileService(savedArtifact, 'SAVED_FILE_AUTH_UNAVAILABLE', () => accountIdentity(request, env, fetcher))
       // The HMAC receipt is account-bound. If the entitlement Durable Object lost
       // only its job row, keep recovery tied to this exact signed UUID instead of
       // spinning forever or starting another paid generation.
@@ -847,11 +865,11 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       if (auth.library) {
         // A library ticket only reads the existing completed artifact. Losing or
         // changing the owned row revokes it; never enter legacy Oracle recovery.
-        const { model } = await userStudioLibraryModel(env, user!.id, auth.id)
+        const { model } = await savedFileService(savedArtifact, 'SAVED_FILE_LIBRARY_UNAVAILABLE', () => userStudioLibraryModel(env, user!.id, auth.id))
         if (!model || model.fingerprint !== auth.hash) throw new StudioError('This saved model is not available in your account library.', 403)
         if (!model.downloadAllowed) throw new StudioError('This saved model requires eligible account access to download.', 403)
         const range = model.importedRecord ? importedRange(request.headers.get('Range')) : null
-        await limit(request, env, `artifact:${auth.id}:${match[2].replace('exports/', '')}${range ? `:chunk:${range.offset}` : ''}`)
+        await savedFileService(savedArtifact, 'SAVED_FILE_LIMITER_UNAVAILABLE', () => limit(request, env, `artifact:${auth.id}:${match[2].replace('exports/', '')}${range ? `:chunk:${range.offset}` : ''}`))
         if (model.importedRecord) return await importedModelDownload(env.OWNER_MODEL_ARTIFACTS, model.importedRecord, match[2].replace('artifacts/', ''), request)
         if (match[2].startsWith('artifacts/')) throw new StudioError('This saved artifact is not available.', 404)
         return await modelOrExport(env, auth.id, match[2].replace('exports/', ''), fetcher)
@@ -947,6 +965,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
   } catch (e) {
     if (e instanceof StudioError || e instanceof EntitlementError) return json({ error: e.message,
       ...(e instanceof StudioLibraryReceiptExpiredError ? { code: 'STUDIO_LIBRARY_RECEIPT_EXPIRED' } : {}),
+      ...(e instanceof SavedFileServiceError ? { code: e.code } : {}),
       ...(e instanceof StudioError && e.failureCode ? { failureCode: e.failureCode } : {}),
       ...(e instanceof StudioError && e.pointSettlement ? { pointSettlement: e.pointSettlement, requestId: e.requestId, state: e.pointSettlement.state === 'held' ? 'pending' : 'failed' } : {}) }, e.status, e instanceof StudioRequestRateLimitError ? 60 : undefined)
     return json({ error: 'The request could not be confirmed. Preserve your inputs and receipt; never automatically resubmit a paid job.' }, 503)

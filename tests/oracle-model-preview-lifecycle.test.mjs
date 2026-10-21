@@ -12,8 +12,8 @@ import { createModelSlot } from '../src/lib/modelSlot.ts'
 import { frameModel } from '../src/lib/modelFraming.ts'
 import { disposeObject } from '../src/lib/worldGeometry.ts'
 
-function bytes(triangles = 1) {
-  const size = triangles * 36
+function bytes(triangles = 1, binaryPadding = 0) {
+  const size = triangles * 36 + binaryPadding
   const json = { asset: { version: '2.0' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ mesh: 0 }], meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }], accessors: [{ bufferView: 0, count: triangles * 3, componentType: 5126, type: 'VEC3' }], bufferViews: [{ buffer: 0, byteLength: size }], buffers: [{ byteLength: size }] }
   const encoded = new TextEncoder().encode(JSON.stringify(json)), n = Math.ceil(encoded.length / 4) * 4
   const result = new Uint8Array(n + 28 + size), v = new DataView(result.buffer)
@@ -143,6 +143,31 @@ test('WebGL constructor and partial setup failures produce clearly labelled dema
   }
 })
 
+test('a file above the software limit retains the WebGL path and explains why its fallback cannot load', async () => {
+  const url = URL.createObjectURL(new Blob([bytes(1, softwareHelpers.SOFTWARE_PREVIEW_LIMITS.bytes)]))
+  try {
+    for (const mode of ['webgl', 'constructor-failure']) {
+      const h = await harness({ mode, url, source: softwareHelpers.readModelPreviewBytes })
+      try {
+        assert.equal(h.built.length, 0)
+        if (mode === 'webgl') {
+          assert.equal(h.parses.length, 1)
+          assert.match(h.text(), /Preview ready.*Drag to rotate/)
+          assert.equal(h.button('Front').props.disabled, false)
+          assert.doesNotMatch(h.text(), /WebGL.*unavailable|file limit/)
+        } else {
+          const alert = nodes(h.tree()).find(node => node.props.role === 'alert')
+          assert.match(content(alert), /Interactive 3D \(WebGL\) is unavailable in this browser\. The simplified preview could not be loaded\./)
+          assert.match(content(alert), /This model exceeds the preview file limit\. The original file is still available\./)
+          assert.equal(h.parses.length, 0)
+          assert.equal(h.button('Front').props.disabled, true)
+          assert.equal(nodes(h.tree()).find(node => node.props.className === 'oracle-model-canvas').props.hidden, true)
+        }
+      } finally { h.close() }
+    }
+  } finally { URL.revokeObjectURL(url) }
+})
+
 test('context loss tears down WebGL and switches to actual bounded source geometry', async () => {
   const h = await harness()
   try {
@@ -233,6 +258,7 @@ test('an invalid model stops an otherwise healthy WebGL loop while retaining the
   try {
     assert.equal(h.webgl.length, 1); assert.equal(h.webgl[0].loop, null)
     assert.match(h.text(), /Invalid GLB container.*original file is still available/)
+    assert.doesNotMatch(h.text(), /WebGL.*unavailable/)
     assert.equal(h.button('Front').props.disabled, true)
   } finally { h.close() }
 })

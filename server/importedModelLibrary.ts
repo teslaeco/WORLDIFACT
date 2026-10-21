@@ -27,6 +27,16 @@ export interface ImportedArtifactBucket { get(key: string, options?: { range: { 
 export interface ImportedLibraryEnv { OWNER_MODEL_ARTIFACTS?: ImportedArtifactBucket }
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store' } })
 function requireValue(condition: unknown): asserts condition { if (!condition) throw new Error('IMPORTED_ARTIFACT_UNVERIFIED') }
+type SavedFileReadCode = 'SAVED_FILE_OBJECT_MISSING' | 'SAVED_FILE_METADATA_KEY_MISMATCH' |
+  'SAVED_FILE_METADATA_SIZE_MISMATCH' | 'SAVED_FILE_METADATA_HASH_MISMATCH' | 'SAVED_FILE_METADATA_MIME_MISMATCH' |
+  'SAVED_FILE_RANGE_READ_FAILED' | 'SAVED_FILE_RANGE_INCOMPLETE' | 'SAVED_FILE_RANGE_OVERFLOW'
+class SavedFileReadError extends Error {
+  readonly code: SavedFileReadCode
+  constructor(code: SavedFileReadCode) { super('Saved file read could not be verified.'); this.code = code }
+}
+function requireSavedFile(condition: unknown, code: SavedFileReadCode): asserts condition {
+  if (!condition) throw new SavedFileReadError(code)
+}
 function artifact(value: unknown, prefix: string): value is StoredArtifact {
   return record(value) && typeof value.key === 'string' && value.key.startsWith(prefix) && !value.key.includes('..') &&
     integer(value.bytes, MAX_BYTES) && typeof value.sha256 === 'string' && HASH.test(value.sha256) && typeof value.mime === 'string'
@@ -45,7 +55,7 @@ export function importedModelRecord(value: unknown, now: number): value is Impor
       return artifact(stored, prefix) && stored.bytes === file.bytes && stored.sha256 === file.sha256 && stored.mime === file.mime
     })
 }
-async function bytes(object: ImportedArtifactObject, limit: number) {
+async function bytes(object: ImportedArtifactObject, limit: number, savedRange = false) {
   requireValue(integer(object.size, limit))
   const result = new Uint8Array(object.size), reader = object.body.getReader()
   let offset = 0
@@ -53,10 +63,12 @@ async function bytes(object: ImportedArtifactObject, limit: number) {
     for (;;) {
       const next = await reader.read()
       if (next.done) break
-      requireValue(next.value.byteLength <= result.length - offset)
+      if (savedRange) requireSavedFile(next.value.byteLength <= result.length - offset, 'SAVED_FILE_RANGE_OVERFLOW')
+      else requireValue(next.value.byteLength <= result.length - offset)
       result.set(next.value, offset); offset += next.value.byteLength
     }
-    requireValue(offset === result.length)
+    if (savedRange) requireSavedFile(offset === result.length, 'SAVED_FILE_RANGE_INCOMPLETE')
+    else requireValue(offset === result.length)
     return result.buffer
   } catch (error) { await reader.cancel().catch(() => {}); throw error }
 }
@@ -315,11 +327,25 @@ export async function importedModelDownload(bucket: ImportedArtifactBucket | und
       const range = importedRange(request.headers.get('Range'))
       if (!range || range.offset + range.length > file.bytes) return json({ error: 'Invalid saved-file byte range.' }, 416)
       if (request.headers.get('If-Match') !== `"${file.sha256}"`) return json({ error: 'The saved file identity changed.' }, 412)
-      const object = await bucket.get(file.key, { range })
-      requireValue(object && object.key === file.key && object.size === file.bytes && object.customMetadata?.sha256 === file.sha256 && object.httpMetadata?.contentType === file.mime)
+      let object: ImportedArtifactObject | null
+      try { object = await bucket.get(file.key, { range }) }
+      catch { throw new SavedFileReadError('SAVED_FILE_RANGE_READ_FAILED') }
+      requireSavedFile(object, 'SAVED_FILE_OBJECT_MISSING')
+      try {
+        requireSavedFile(object.key === file.key, 'SAVED_FILE_METADATA_KEY_MISMATCH')
+        // R2 reports the total object size even when its body is a range.
+        requireSavedFile(object.size === file.bytes, 'SAVED_FILE_METADATA_SIZE_MISMATCH')
+        requireSavedFile(object.customMetadata?.sha256 === file.sha256, 'SAVED_FILE_METADATA_HASH_MISMATCH')
+        requireSavedFile(object.httpMetadata?.contentType === file.mime, 'SAVED_FILE_METADATA_MIME_MISMATCH')
+      } catch (error) { await object.body?.cancel().catch(() => {}); throw error }
       // Complete the bounded R2 read BEFORE sending successful HTTP headers.
       // A short upstream read becomes a retryable 502, never a truncated 200.
-      const chunk = await bytes({ key: object.key, body: object.body, size: range.length }, IMPORTED_CHUNK_BYTES)
+      let chunk: ArrayBuffer
+      try { chunk = await bytes({ key: object.key, body: object.body, size: range.length }, IMPORTED_CHUNK_BYTES, true) }
+      catch (error) {
+        if (error instanceof SavedFileReadError) throw error
+        throw new SavedFileReadError('SAVED_FILE_RANGE_READ_FAILED')
+      }
       return new Response(chunk, { status: 206, headers: { 'Content-Type': file.mime,
         'Content-Range': `bytes ${range.offset}-${range.offset + range.length - 1}/${file.bytes}`,
         'Content-Length': String(range.length), 'ETag': `"${file.sha256}"`,
@@ -343,5 +369,6 @@ export async function importedModelDownload(bucket: ImportedArtifactBucket | und
     return new Response(body, { headers: { 'Content-Type': file.mime, 'Content-Length': String(file.bytes),
       'Content-Disposition': `attachment; filename="WORLDIFACT-${model.id}-${name}"`, 'Cache-Control': 'private, no-store, no-transform',
       'X-Content-Type-Options': 'nosniff', 'X-WORLDIFACT-Provenance': 'GENERAL3D-IMPORTED-UNREVIEWED' } })
-  } catch { return json({ error: 'This saved artifact could not be verified. Retry the download; generation was not requested.' }, 502) }
+  } catch (error) { return json({ error: 'This saved artifact could not be verified. Retry the download; generation was not requested.',
+    code: error instanceof SavedFileReadError ? error.code : 'SAVED_FILE_UNVERIFIED' }, 502) }
 }

@@ -163,3 +163,52 @@ test('colored preview reads the owned derivative instead of the white geometry',
   await readStudioLibraryModel('owner-a', saved, signal(), async path => { paths.push(String(path)); return new Response(geometry) })
   assert.deepEqual(paths, [`/api/studio/jobs/${id}/artifacts/preview-2k`])
 })
+
+test('failed saved-file ranges identify the HTTP status and safe stage without repeating completed parts', async () => {
+  for (const [status, code] of [[502, 'SAVED_FILE_RANGE_INCOMPLETE'], [503, 'SAVED_FILE_AUTH_UNAVAILABLE']] as const) {
+    const { saved, data, file } = largeTextureModel(), ranges: string[] = []
+    await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => {
+      assert.equal(init?.method, 'GET')
+      const range = new Headers(init?.headers).get('Range')!
+      ranges.push(range)
+      return ranges.length === 1 ? rangeResponse(data, file, init)
+        : Response.json({ code, error: 'Do not expose private storage/key or secret-token' }, { status })
+    }), error => {
+      assert.ok(error instanceof Error)
+      assert.match(error.message, new RegExp(`HTTP ${status}; ${code}; bytes 4194304-8388607/8388641`))
+      assert.doesNotMatch(error.message, /storage\/key|secret-token|Do not expose/)
+      return true
+    })
+    assert.deepEqual(ranges, ['bytes=0-4194303', ...Array(3).fill('bytes=4194304-8388607')])
+  }
+})
+
+test('download diagnostics discard unknown, oversized, malformed and non-JSON upstream errors', async () => {
+  const responses = [
+    () => Response.json({ code: 'PRIVATE_SECRET_TOKEN', error: 'private-message' }, { status: 503 }),
+    () => Response.json({ code: 'SAVED_FILE_RANGE_READ_FAILED', error: 'x'.repeat(2049) }, { status: 502 }),
+    () => new Response('{"code":"SAVED_FILE_RANGE_READ_FAILED",', { status: 502, headers: { 'Content-Type': 'application/json' } }),
+    () => new Response('<html>PRIVATE_SECRET_TOKEN</html>', { status: 502, headers: { 'Content-Type': 'text/html' } }),
+  ]
+  for (const response of responses) {
+    const { saved, file } = largeTextureModel()
+    await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => response()), error => {
+      assert.ok(error instanceof Error)
+      assert.match(error.message, /HTTP 50[23]; bytes 0-4194303\/8388641/)
+      assert.doesNotMatch(error.message, /PRIVATE_SECRET_TOKEN|private-message|SAVED_FILE_RANGE_READ_FAILED|<html>/)
+      return true
+    })
+  }
+})
+
+test('cancellation while discarding the final error body retains the caller abort', async () => {
+  const { saved, file } = largeTextureModel(), controller = new AbortController()
+  const cancelled = new DOMException('Cancelled by owner', 'AbortError')
+  let calls = 0
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, controller.signal, async () => {
+    calls++
+    return new Response(new ReadableStream({ cancel() { if (calls === 3) controller.abort(cancelled) } }),
+      { status: 503, headers: { 'Content-Type': 'text/html' } })
+  }), error => error === cancelled)
+  assert.equal(calls, 3)
+})
