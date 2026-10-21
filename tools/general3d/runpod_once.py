@@ -79,7 +79,7 @@ def read_prepared(store,identity,now_ms):
                 reference_size=img.size
         except (OSError,ValueError):
             raise Refused('PRIVATE_SOURCE_PNG_DECODE_FAILED') from None
-    for suffix in ('operator-run-claim.json','operator-dispatch-claim.json','claim.json','result.json'):
+    for suffix in ('operator-run-claim.json','operator-dispatch-claim.json','operator-accepted.json','claim.json','result.json'):
         need(store.read(p+suffix,262144) is None,'PREVIOUS_PROVIDER_OPERATION_RECONCILE_FIRST')
     return value,p
 
@@ -145,6 +145,22 @@ def save_local(value):
     with LOCAL.open('x') as f:
         os.chmod(LOCAL,0o600);json.dump(value,f);f.flush();os.fsync(f.fileno())
 
+def save_acceptance(store,prefix,state,provider_id):
+    # Record the acknowledged ID before polling. Preserve the original claims
+    # and any uncertain write; neither a conflict nor a lost ACK permits POST.
+    accepted={**state,'revision':'general3d-provider-accepted-v1','providerId':provider_id}
+    need(not LOCAL.is_symlink() and json.loads(LOCAL.read_text())==state,
+         'LOCAL_PROVIDER_STATE_CHANGED_RECONCILE')
+    pending=LOCAL.with_name(LOCAL.name+'.accepted')
+    with pending.open('x') as f:
+        os.chmod(pending,0o600);json.dump(accepted,f);f.flush();os.fsync(f.fileno())
+    os.replace(pending,LOCAL)
+    need(store.create_json(prefix+'operator-accepted.json',accepted),
+         'PROVIDER_ACCEPTANCE_ALREADY_RECORDED_RECONCILE')
+    raw=store.read(prefix+'operator-accepted.json',262144)
+    need(raw is not None and json.loads(raw)==accepted,
+         'PROVIDER_ACCEPTANCE_READBACK_UNCONFIRMED')
+
 def cleanup_provider(api,state):
     need(state.get('name','').startswith('WORLDIFACT-GENERAL3D-') and
          re.fullmatch(r'[A-Za-z0-9_-]{5,100}',state.get('endpointId','')) is not None,
@@ -202,7 +218,8 @@ def main():
         created=api.request(CONTROL,'POST','/v2/serverless',plan)
         endpoint_id=valid_created(created,plan)
         state={'endpointId':endpoint_id,'name':plan['name'],'image':plan['image'],
-               'githubRunId':ident_data['githubRunId'],'jobId':job['jobId']}
+               'githubRunId':ident_data['githubRunId'],'jobId':job['jobId'],
+               'scope':job['scope'],'fingerprint':fingerprint_value}
         save_local(state)
         require_readback=api.request(CONTROL,'GET','/v2/serverless/'+endpoint_id)
         valid_created(require_readback,plan)
@@ -215,6 +232,8 @@ def main():
         need(isinstance(accepted,dict) and re.fullmatch(r'[A-Za-z0-9_-]{5,100}',accepted.get('id','')) is not None,
              'PROVIDER_SUBMISSION_ACK_UNKNOWN_NO_RETRY')
         receipt['providerId']=accepted['id']
+        stage='SAVE_ACCEPTANCE'
+        save_acceptance(store,p,state,accepted['id'])
         stage='POLL'
         terminal=None
         while time.monotonic()<deadline:
