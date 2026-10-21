@@ -23,7 +23,7 @@ export async function recoveryBudgetBridge(request, namespace, scope, { ownerHas
   if (digest !== ownerHash) return json({ verified: false, readOnly: true }, 403)
   try {
     const stub = namespace.get(namespace.idFromName('account:v1:' + scope.uid))
-    const response = await stub.fetch(new Request('https://entitlements.internal/operator-run-budget', { method: 'GET', redirect: 'error',
+    const response = await stub.fetch(new Request('https://entitlements.internal/operator-run-budget', { method: 'GET', redirect: 'manual',
       headers: { 'X-WORLDIFACT-Verified-Account': scope.uid }, signal: AbortSignal.timeout(Math.min(15000, scope.expiresAt - now())) }))
     if (response.status !== 200 || !response.headers.get('content-type')?.includes('application/json')) throw new Error('READ_UNAVAILABLE')
     const reader = response.body?.getReader(); if (!reader) throw new Error('READ_UNAVAILABLE')

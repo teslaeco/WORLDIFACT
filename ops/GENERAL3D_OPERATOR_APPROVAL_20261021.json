@@ -101,7 +101,7 @@
     "tools/general3d/prepare_owner_existing_r2.py": "d7dee8baadc64695b441572bc1af7369d51397ed",
     "tools/general3d/prepare_private.py": "86e64efc6b183f7734f416757920a93c9a41ce86",
     "scripts/reserve-operator-budget-preview.mjs": "ef8b6ad24dd386762c4ac5b22df1f775050cadea",
-    "tools/operator_budget_bridge/worker.mjs": "717cf72969bc317cc3a8c869fe721050681eca3f",
+    "tools/operator_budget_bridge/worker.mjs": "45c1b9a4c72b74e2323964bdd08a88cb37719292",
     "scripts/read-owner-account-preview.mjs": "3772356f72fc309cc5e311864dfe7565d0b27dda",
     "tools/owner_account_read/worker.mjs": "541081b00a8ca1c9542140d120da5fc96f558e89",
     "server/operatorRunBudget.ts": "84c508875fe95884d3d78da35df472ac7b8745ff",

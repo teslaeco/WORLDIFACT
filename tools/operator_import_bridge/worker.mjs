@@ -1,7 +1,7 @@
 /** One reviewed owner asset, one import POST. This bridge cannot generate,
  * reserve, settle, refund, accept arbitrary keys, or call an external provider. */
 import { OWNER_SCOPE_SHA256 } from '../owner_account_read/worker.mjs'
-import { IMAGE, RUN_ID, APPROVAL_ID, validSummary, same } from '../operator_budget_bridge/worker.mjs'
+import { IMAGE, RUN_ID, APPROVAL_ID, validSummary, same, hasEmptyBridgeBody } from '../operator_budget_bridge/worker.mjs'
 import { readImportedStudioModel } from '../../src/lib/studioImportedModel.ts'
 
 export const JOB_ID = 'd36f2ef3-0dc8-4a60-bcec-8362b4cab896'
@@ -80,11 +80,11 @@ export async function operatorImportBridge(request, namespace, scope, { ownerHas
   const startedAt = now(), url = new URL(request.url)
   if (!exact(scope, ['uid', 'proof', 'expiresAt', 'expectedResultSha256']) || !UUID.test(scope.uid ?? '') || !HASH.test(scope.proof ?? '') ||
       !HASH.test(scope.expectedResultSha256 ?? '') || request.headers.get('X-WORLDIFACT-Operator-Import-Proof') !== scope.proof ||
-      !integer(scope.expiresAt) || startedAt >= scope.expiresAt || scope.expiresAt - startedAt > 180000 || request.body !== null || url.search ||
+      !integer(scope.expiresAt) || startedAt >= scope.expiresAt || scope.expiresAt - startedAt > 180000 || url.search ||
       !(request.method === 'POST' && url.pathname === '/import' || request.method === 'GET' && url.pathname === '/status'))
     return json({ verified: false, error: 'OPERATOR_IMPORT_DENIED' }, 403)
   const actualOwner = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(scope.uid)))].map(byte => byte.toString(16).padStart(2, '0')).join('')
-  if (actualOwner !== ownerHash) return json({ verified: false, error: 'OPERATOR_IMPORT_DENIED' }, 403)
+  if (actualOwner !== ownerHash || !await hasEmptyBridgeBody(request)) return json({ verified: false, error: 'OPERATOR_IMPORT_DENIED' }, 403)
   let budget = null, model = null, phase = 'READ_BUDGET', postAttempted = false
   const envelope = verified => ({ revision: 'worldifact-operator-import-bridge-v1', ownerScopeSha256: ownerHash, jobId: JOB_ID,
     verified, phase, postAttempted, readOnly: !postAttempted, readAt: new Date(now()).toISOString(), model, budget })
@@ -95,7 +95,7 @@ export async function operatorImportBridge(request, namespace, scope, { ownerHas
       const remaining = scope.expiresAt - now(); if (remaining <= 0) fail()
       const body = method === 'POST' ? JSON.stringify({ jobId: JOB_ID, prompt: PROMPT, resultSha256: scope.expectedResultSha256 }) : undefined
       return boundedJson(await stub.fetch(new Request('https://entitlements.internal' + path, {
-        method, redirect: 'error', headers: { 'X-WORLDIFACT-Verified-Account': scope.uid, ...(body ? {
+        method, redirect: 'manual', headers: { 'X-WORLDIFACT-Verified-Account': scope.uid, ...(body ? {
           'X-WORLDIFACT-Import-Approval': 'IMPORT-VERIFIED-OWNER-MODEL', 'Content-Type': 'application/json',
           'Content-Length': String(new TextEncoder().encode(body).byteLength),
         } : {}) }, ...(body ? { body } : {}), signal: AbortSignal.timeout(Math.min(method === 'POST' ? 120000 : 15000, remaining)),
