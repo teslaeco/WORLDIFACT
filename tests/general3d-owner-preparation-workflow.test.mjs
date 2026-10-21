@@ -23,7 +23,7 @@ function admission(name) {
   // their actual expressions so dropping a mode/ref/confirmation check fails.
   assert.match(condition, /^[A-Za-z0-9_. '/=&|()-]+$/)
   const script = new Script(`Boolean(${condition})`)
-  return (inputs, overrides = {}) => script.runInNewContext({ github: { ...github, ...overrides }, inputs },
+  return (inputs, overrides = {}) => script.runInNewContext({ github: { ...github, ...overrides }, inputs, always: () => true },
     { timeout: 100, contextCodeGeneration: { strings: false, wasm: false } })
 }
 
@@ -46,20 +46,20 @@ test('existing paid admission still requires main, manual first attempt, own rep
     assert.equal(starts({ ...inputs, confirmation: readConfirmation }), false)
   }
   assert.equal(starts({ operation: 'unrecognized', confirmation: paidConfirmation }), false)
-  assert.match(job('start'), /EXPECTED_SCRIPT_SHA: \$\{\{ vars\.GENERAL3D_APPROVED_DISPATCH_SCRIPT_SHA \}\}/)
-  assert.ok(job('start').indexOf('git hash-object tools/general3d/runpod_once.py') < job('start').indexOf('secrets.RUNPOD_API_KEY'))
+  assert.match(job('start'), /node scripts\/check-general3d-operator-approval\.mjs/)
+  assert.ok(job('start').indexOf('node scripts/check-general3d-operator-approval.mjs') < job('start').indexOf('secrets.RUNPOD_API_KEY'))
 })
 
 test('owner reads require their separate confirmation and exact-head CI before private credentials', () => {
   const reads = admission('owner_read')
-  for (const operation of ['owner-account-snapshot', 'owner-reference-prepare']) {
+  for (const operation of ['owner-account-snapshot']) {
     const inputs = { operation, confirmation: readConfirmation }
     assert.equal(reads(inputs, { ref: 'refs/heads/codex/owner-preparation' }), true)
     for (const change of [{ event_name: 'pull_request' }, { event_name: 'push' }, { run_attempt: 2 }, { repository: 'fork/WORLDIFACT' }])
       assert.equal(reads(inputs, change), false)
     assert.equal(reads({ ...inputs, confirmation: paidConfirmation }), false)
   }
-  for (const operation of ['generate', '', 'unrecognized'])
+  for (const operation of ['generate', 'owner-reference-prepare', '', 'unrecognized'])
     assert.equal(reads({ operation, confirmation: readConfirmation }), false)
   const body = job('owner_read'), gate = body.indexOf('node scripts/require-reviewed-ci-head.mjs')
   assert.ok(gate >= 0 && gate < body.indexOf('secrets.CLOUDFLARE_API_TOKEN'))
@@ -71,10 +71,26 @@ test('owner read job has no generation credentials or commands and uploads only 
   const body = job('owner_read')
   assert.doesNotMatch(body, /RUNPOD_API_KEY|OPENAI_API_KEY|ORACLE_API_TOKEN|runpod_once\.py|wrangler deploy/)
   assert.deepEqual([...body.matchAll(/^          path: (.+)$/gm)].map(match => match[1]), ['owner-account-snapshot.sealed.json'])
-  const preparation = body.slice(body.indexOf('- name: Prepare the same owner'))
-  assert.match(preparation, /^        if: inputs\.operation == 'owner-reference-prepare'$/m)
-  assert.match(preparation, /--owner-read-status owner-account-read-status\.json/)
-  assert.match(preparation, /--job-id "\$GENERAL3D_JOB_ID"/)
+  assert.doesNotMatch(body, /ARTIFACT_ACCESS_KEY_ID|ARTIFACT_SECRET_ACCESS_KEY|prepare_owner_existing_r2/);
+})
+
+test('independent cleanup survives a failed start without artifacts, R2 or a new CI availability dependency', () => {
+  const cleanup = admission('cleanup'), inputs = { operation: 'generate', confirmation: paidConfirmation }
+  assert.equal(cleanup(inputs), true)
+  for (const change of [{ ref: 'refs/heads/foreign' }, { event_name: 'pull_request' },
+    { event_name: 'push' }, { run_attempt: 2 }, { repository: 'fork/WORLDIFACT' }])
+    assert.equal(cleanup(inputs, change), false)
+  for (const operation of ['owner-account-snapshot', 'owner-reference-prepare', 'unrecognized'])
+    assert.equal(cleanup({ ...inputs, operation }), false)
+  assert.equal(cleanup({ ...inputs, confirmation: readConfirmation }), false)
+  const body = job('cleanup')
+  assert.match(body, /^    needs: start$/m)
+  assert.match(body, /^    if: always\(\)/m)
+  assert.match(body, /^    environment: Production$/m)
+  assert.match(body, /runpod_once\.py --reconcile-cleanup/)
+  assert.ok(body.indexOf('node scripts/check-general3d-operator-approval.mjs') < body.indexOf('secrets.RUNPOD_API_KEY'))
+  assert.doesNotMatch(body, /require-reviewed-ci-head|download-artifact|hashFiles|ARTIFACT_|CLOUDFLARE_API_TOKEN|OPENAI_API_KEY|npm ci|pip install/)
+  assert.deepEqual([...body.matchAll(/^          path: (.+)$/gm)].map(match => match[1]), ['general3d-gpu-cleanup.json'])
 })
 
 test('historical Astra read-only workflow remains byte-identical to its reviewed source commitment', () => {

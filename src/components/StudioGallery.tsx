@@ -4,7 +4,7 @@ import OracleModelPreview from './OracleModelPreview'
 import StudioModelThumbnail from './StudioModelThumbnail'
 import { useAccount } from '../lib/account'
 import { listStudioModels, readStudioModel, STUDIO_ARCHIVE_EVENT, STUDIO_ARCHIVE_SIGNAL_KEY, type StudioArchiveEntry } from '../lib/studioArchive'
-import { getStudioLibraryModel, isStudioLibraryTemporaryError, isStudioLibraryId, listStudioLibrary, readStudioLibraryModel, readStudioLibraryExport, StudioLibraryAccountError } from '../lib/studioLibrary'
+import { getStudioLibraryModel, isStudioLibraryTemporaryError, isStudioLibraryId, listStudioLibrary, readStudioLibraryModel, readStudioLibraryExport, readStudioLibraryArtifact, StudioLibraryAccountError } from '../lib/studioLibrary'
 import { formatStudioGenerationDuration, type StudioLibraryModel } from '../lib/studioProtocol'
 import { inspectGLB } from '../lib/glb'
 import { previewFileName } from '../lib/studioView'
@@ -17,6 +17,7 @@ type CloudScope = { owner: string; controller: AbortController; page: AbortContr
 const emptyCloud = (owner = ''): CloudState => ({ owner, models: [], cursor: null, loading: false, error: '' })
 
 function generatedWith(model: StudioLibraryModel): string {
+  if (model.imported) return 'General3D · TRELLIS.2-4B geometry · No AI planning call · Single reference image'
   const execution = model.studioExecution
   if (!execution) return 'Legacy model · original AI provider not recorded'
   const provider = { astra: 'GPT-6 Astra', sol: 'GPT-6.1 Sol', luna: 'GPT-6 Luna' }[execution.model]
@@ -212,7 +213,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     setActivity({ owner, busyId: '', error: '' })
   }
 
-  async function open(item: Row, download: boolean, trigger?: HTMLButtonElement, format: 'model' | 'fbx' | 'blend' | 'pbr' = 'model') {
+  async function open(item: Row, download: boolean, trigger?: HTMLButtonElement, format: 'model' | 'fbx' | 'blend' | 'pbr' | { artifactId: string } = 'model') {
     const activeOwner = owner
     if (currentOwner.current !== activeOwner || (item.origin === 'account' && !activeOwner)) return
     if (format !== 'model' && (item.origin !== 'account' || !download)) return
@@ -249,7 +250,9 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         }
       }
       const blob = selectedItem.origin === 'account'
-        ? format === 'model'
+        ? typeof format === 'object'
+          ? await readStudioLibraryArtifact(activeOwner, selectedItem.model, format.artifactId, active.controller.signal)
+          : format === 'model'
           ? await readStudioLibraryModel(activeOwner, selectedItem.model, active.controller.signal)
           : await readStudioLibraryExport(activeOwner, selectedItem.model, format, active.controller.signal)
         : await readStudioModel(selectedItem.model.id)
@@ -261,7 +264,9 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       }
       if (download) downloadBlob(blob, format === 'model'
         ? previewFileName({ id: item.model.id, origin: 'archive', label: item.model.prompt })
-        : `WORLDIFACT-${item.model.id}-${format === 'pbr' ? 'textures.zip' : `model.${format}`}`)
+        : `WORLDIFACT-${item.model.id}-${typeof format === 'object' && selectedItem.origin === 'account'
+          ? selectedItem.model.imported!.artifacts.find(artifact => artifact.id === format.artifactId)!.name
+          : format === 'pbr' ? 'textures.zip' : `model.${format}`}`)
       else {
         if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
         const url = URL.createObjectURL(blob)
@@ -279,6 +284,21 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         setActivity(previous => ({ ...previous, busyId: '' }))
       }
     }
+  }
+
+  function importedFiles(item: Row) {
+    if (item.origin !== 'account' || !item.model.imported) return null
+    return <details>
+      <summary>Geometry and extracted textures</summary>
+      <p>Separate files from this saved model. Texture dimensions describe each image; they do not measure mesh quality. GAME asset; physical use is unvalidated.</p>
+      {item.model.imported.artifacts.map(artifact => <div key={artifact.id}>
+        <button type="button" disabled={!!busyId} onClick={() => void open(item, true, undefined, { artifactId: artifact.id })}>
+          {artifact.id === 'geometry' ? 'Download geometry GLB' : artifact.id === 'original' ? 'Download original textured GLB' : artifact.id === 'manifest' ? 'Download texture manifest'
+            : artifact.id === 'source' ? 'Download source BLEND' : `Download texture ${artifact.sha256.slice(0, 8)} · ${artifact.width}×${artifact.height}`}
+        </button>
+        <small>{(artifact.bytes / 1048576).toFixed(2)} MB · SHA-256: {artifact.sha256}</small>
+      </div>)}
+    </details>
   }
 
   return <section className={`studio-gallery ${compact ? 'studio-gallery-compact' : ''}`} aria-labelledby="studio-gallery-title">
@@ -299,18 +319,21 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       <div className="studio-gallery-preview-copy">
         <strong>{currentSelection.row.model.prompt}</strong>
         {currentSelection.row.origin === 'account' && <small>{generatedWith(currentSelection.row.model)}</small>}
+        {currentSelection.row.origin === 'account' && currentSelection.row.model.imported?.preview === 'untextured-geometry' &&
+          <small>Untextured geometry preview. Use the separate downloads for preserved original files.</small>}
         <small>Recorded worker generation time: {formatStudioGenerationDuration(currentSelection.row.origin === 'account' ? currentSelection.row.model.generationTiming : undefined)} · Excludes upload and queue time.</small>
         <small>{(currentSelection.byteLength / 1048576).toFixed(1)} MB · GLB · UNREVIEWED · {currentSelection.row.origin === 'account' ? 'Account model' : 'Device copy'}</small>
       </div>
       <div className="studio-gallery-actions">
-        <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true)}>Download original GLB</button>
-        {currentSelection.row.origin === 'account' && <details>
+        <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true)}>{currentSelection.row.origin === 'account' && currentSelection.row.model.imported ? 'Download preview GLB' : 'Download original GLB'}</button>
+        {currentSelection.row.origin === 'account' && !currentSelection.row.model.imported && <details>
           <summary>Other original files</summary>
           <p>Downloads are available when the original generation saved this format.</p>
           <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true, undefined, 'fbx')}>Download FBX</button>
           <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true, undefined, 'blend')}>Download BLEND</button>
           <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true, undefined, 'pbr')}>Download texture ZIP</button>
         </details>}
+        {importedFiles(currentSelection.row)}
         <button type="button" onClick={closePreview}>Close preview</button>
       </div>
       <OracleModelPreview url={currentSelection.url} label={currentSelection.row.model.prompt} customerMode />
@@ -332,6 +355,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         <strong>{item.model.prompt}</strong>
         <small>{item.origin === 'account' ? 'Account model · Studio · UNREVIEWED' : item.model.source === 'blueprint' ? `Device copy · Procedural blueprint · ${item.model.generation.model} · UNREVIEWED` : 'Device copy · Studio · UNREVIEWED'}</small>
         {item.origin === 'account' && <small>{generatedWith(item.model)}</small>}
+        {item.origin === 'account' && item.model.imported?.preview === 'untextured-geometry' && <small>Untextured geometry preview · Separate files below</small>}
         <details className="shop-gallery-details" open={!compact}><summary>File details</summary>
         {item.origin === 'account' ? <>
           {item.model.id === requestedModelId && <small>Requested model</small>}
@@ -345,8 +369,9 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         </>}</details>
         <div className="studio-gallery-actions">
           <button type="button" disabled={!!busyId} onClick={event => void open(item, false, event.currentTarget)}>{busyId === item.key ? 'Opening…' : 'Preview 3D'}</button>
-          <button type="button" disabled={!!busyId} onClick={() => void open(item, true)}>Download GLB</button>
+          <button type="button" disabled={!!busyId} onClick={() => void open(item, true)}>{item.origin === 'account' && item.model.imported ? 'Download preview GLB' : 'Download GLB'}</button>
         </div>
+        {importedFiles(item)}
       </article>)}
     </div>
     {cloudVisible && cloud.cursor && (!compact || expanded) && <button type="button" disabled={cloud.loading} onClick={() => void loadAccountPage()}>{cloud.loading ? 'Loading…' : 'Load more account models'}</button>}

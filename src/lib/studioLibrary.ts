@@ -2,6 +2,7 @@ import { STUDIO_MODEL_LIMIT, readStudioGenerationTiming, type StudioLibraryModel
 import { validateStudioArtifactHeader, type StudioArtifactFormat } from './studioArtifact.ts'
 import { isStudioExecution } from './studioExecution.ts'
 import { isStudioProviderEvidence } from './studioProviderEvidence.ts'
+import { isImportedStudioArtifactId, readImportedStudioModel, validateImportedStudioArtifact } from './studioImportedModel.ts'
 
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/
 const cursorPattern = /^[A-Za-z0-9_-]+\.[a-f0-9]{64}$/
@@ -34,11 +35,15 @@ function parseModel(value: unknown): StudioLibraryModel {
   if (value.studioExecution !== undefined && !isStudioExecution(value.studioExecution)) throw new Error('Invalid model provenance. Refresh the library.')
   if (value.providerEvidence !== undefined && !isStudioProviderEvidence(value.providerEvidence, value.studioExecution))
     throw new Error('Oracle provider evidence does not match this model. Refresh the library.')
+  const imported = readImportedStudioModel(value.imported)
+  if (value.imported !== undefined && (!imported || value.studioExecution !== undefined || value.providerEvidence !== undefined || value.generationTiming !== undefined))
+    throw new Error('Imported model provenance could not be verified. Refresh the library.')
   const generationTiming = readStudioGenerationTiming(value.generationTiming)
   return { id: value.id, prompt: value.prompt, createdAt: value.createdAt, completedAt: value.completedAt,
     ...(isStudioExecution(value.studioExecution) ? { studioExecution: value.studioExecution } : {}),
     ...(isStudioProviderEvidence(value.providerEvidence, value.studioExecution) ? { providerEvidence: value.providerEvidence } : {}),
     ...(generationTiming ? { generationTiming } : {}),
+    ...(imported ? { imported } : {}),
     review: 'UNREVIEWED', downloadAllowed: value.downloadAllowed,
     receipt: { id: value.id, ticket: value.receipt.ticket, createdAt: value.receipt.createdAt } }
 }
@@ -141,6 +146,41 @@ export async function readStudioLibraryModel(accountId: string, model: StudioLib
 export async function readStudioLibraryExport(accountId: string, model: StudioLibraryModel, format: Exclude<StudioArtifactFormat, 'model'>, signal: AbortSignal, fetcher: Fetcher = browserFetch): Promise<Blob> {
   if (!['fbx', 'blend', 'pbr'].includes(format)) throw new Error('Unsupported saved model export format.')
   return readLibraryArtifact(accountId, model, format, signal, fetcher, 512 * 1024 * 1024)
+}
+
+/** Read an allowlisted immutable imported file. Receipt renewal retains the
+ * original artifact identity; a metadata change cannot substitute another file. */
+export async function readStudioLibraryArtifact(accountId: string, model: StudioLibraryModel, artifactId: string, signal: AbortSignal, fetcher: Fetcher = browserFetch): Promise<Blob> {
+  if (!accountId) throw new Error('Sign in to open an account model.')
+  if (!isImportedStudioArtifactId(artifactId)) throw new Error('Unsupported saved model artifact.')
+  let verified = parseModel(model)
+  const artifact = verified.imported?.artifacts.find(item => item.id === artifactId)
+  if (!artifact) throw new Error('This artifact is not recorded for the selected model.')
+  for (let attempt = 0; attempt < 2; attempt++) {
+    signal.throwIfAborted()
+    const current = verified.imported?.artifacts.find(item => item.id === artifactId)
+    if (!current || JSON.stringify(current) !== JSON.stringify(artifact)) throw new Error('The saved artifact identity changed. Refresh the library.')
+    const requestSignal = AbortSignal.any([signal, AbortSignal.timeout(180_000)])
+    const response = await fetcher(`/api/studio/jobs/${verified.id}/artifacts/${artifactId}`, {
+      ...options(requestSignal), headers: { 'X-WORLDIFACT-Job': verified.receipt.ticket },
+    })
+    if (!response.ok) {
+      try { await json(response, requestSignal) }
+      catch (error) {
+        if (attempt === 0 && error instanceof LibraryError && error.status === 401 && error.code === 'STUDIO_LIBRARY_RECEIPT_EXPIRED') {
+          verified = await getStudioLibraryModel(accountId, verified.id, signal, fetcher)
+          continue
+        }
+        throw error
+      }
+      throw new Error('This saved artifact is unavailable.')
+    }
+    const blob = new Blob(await bytes(response, artifact.bytes, requestSignal), { type: artifact.mime })
+    await validateImportedStudioArtifact(blob, artifact)
+    signal.throwIfAborted()
+    return blob
+  }
+  throw new Error('The account model receipt expired. Refresh the gallery and try again.')
 }
 
 async function readLibraryArtifact(accountId: string, model: StudioLibraryModel, format: StudioArtifactFormat, signal: AbortSignal, fetcher: Fetcher, maximum: number): Promise<Blob> {

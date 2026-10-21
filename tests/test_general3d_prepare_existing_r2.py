@@ -1,6 +1,7 @@
 """Inert full-preparation persistence tests; no site packages or provider calls."""
 from contextlib import ExitStack
 from datetime import datetime, timezone
+import copy
 import json
 import os
 from pathlib import Path
@@ -28,8 +29,10 @@ class InertStore:
         self.writes = []
         self.fail = None
         self.hide = None
+        self.reads = []
 
     def read(self, key, limit):
+        self.reads.append(key)
         if key == self.hide:
             return None
         raw = self.data.get(key)
@@ -80,15 +83,32 @@ class ExistingSourcePreparation(unittest.TestCase):
                                                return_value=(self.reference, self.mask)))
         self.stack.enter_context(patch.object(preparation.prepare_private, 'check_image', return_value=(256, 256)))
         self.stack.enter_context(patch('socket.create_connection', side_effect=AssertionError('No network in tests')))
+        self.frozen_job = None
 
-    def prepare(self, **kwargs):
-        return preparation.prepare_existing(self.store, SCOPE, JOB, timestamp_ms=NOW, **kwargs)
+    def authority(self, job=None):
+        authority = {'revision': 'general3d-verified-budget-v1', 'jobId': JOB, 'scope': SCOPE,
+                     'admissionFingerprint': preparation.admission_fingerprint(SCOPE, JOB),
+                     'capCents': 2000, 'gpuCents': 600, 'storageCents': 1400}
+        if job is not None:
+            authority['runtimeFingerprint'] = preparation.prepare_private.fingerprint(job)
+        return authority
+
+    def stage(self, *, now=NOW, scope=SCOPE, authority=None):
+        return preparation.stage_existing_source(self.store, scope, JOB, timestamp_ms=now,
+            budget_authority=self.authority() if authority is None else authority)
+
+    def prepare(self, *, now=NOW):
+        with self.stage(now=now) as staged:
+            if self.frozen_job is None:
+                self.frozen_job = copy.deepcopy(staged.job)
+            return preparation.commit_staged_source(self.store, staged, self.frozen_job,
+                budget_authority=self.authority(self.frozen_job), timestamp_ms=now)
 
     def test_complete_preparation_binds_source_and_is_read_only_on_rerun(self):
         original_sources = dict(self.store.data)
         result = self.prepare()
         self.assertEqual(result['r2Writes'], 4)
-        self.assertFalse(result['budgetAdmissionGranted'])
+        self.assertTrue(result['budgetAdmissionGranted'])
         self.assertFalse(result['gpuStarted'])
         self.assertFalse(result['trueMultiviewConditioning'])
         self.assertEqual(self.store.data[PREFIX + 'reference.png'], self.reference)
@@ -103,7 +123,7 @@ class ExistingSourcePreparation(unittest.TestCase):
         writes = list(self.store.writes)
         # Even after the historical preparation budget expires, reconciliation
         # leaves its terms untouched; live dispatch must make a new quote.
-        again = preparation.prepare_existing(self.store, SCOPE, JOB, timestamp_ms=NOW + 7200000)
+        again = self.prepare(now=NOW + 7200000)
         self.assertTrue(again['readOnlyReconciliation'])
         self.assertEqual(again['r2Writes'], 0)
         self.assertEqual(again['fingerprint'], result['fingerprint'])
@@ -114,8 +134,90 @@ class ExistingSourcePreparation(unittest.TestCase):
         with patch.object(self.store, 'read', side_effect=AssertionError('Must fail before storage')):
             for scope in ('a' * 64, preparation.SOURCE_SHA, None):
                 with self.assertRaisesRegex(preparation.PreparationRefused, 'AUTHENTICATED_OWNER_JOB_REQUIRED'):
-                    preparation.prepare_existing(self.store, scope, JOB, timestamp_ms=NOW)
+                    with self.stage(scope=scope):
+                        self.fail('Invalid owner must not stage')
         self.assertEqual(self.store.writes, [])
+
+    def test_stage_has_no_r2_writes_and_private_files_are_removed_after_context(self):
+        with self.stage() as staged:
+            self.assertEqual(staged.reference_file.read_bytes(), self.reference)
+            self.assertEqual(staged.mask_file.read_bytes(), self.mask)
+            self.assertEqual(staged.reference_file.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(staged.mask_file.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(staged.receipt['r2Writes'], 0)
+            paths = (staged.reference_file, staged.mask_file)
+        self.assertTrue(all(not path.exists() for path in paths))
+        self.assertEqual(self.store.writes, [])
+
+    def test_unreserved_or_changed_authority_cannot_read_private_r2(self):
+        for authority in ({}, {**self.authority(), 'scope': 'b' * 64},
+                          {**self.authority(), 'admissionFingerprint': 'a' * 64},
+                          {**self.authority(), 'capCents': 1999},
+                          {**self.authority(), 'gpuCents': True}):
+            with self.subTest(authority=authority):
+                with self.assertRaisesRegex(preparation.PreparationRefused, 'AUTHORITATIVE_BUDGET_RESERVATION_REQUIRED'):
+                    with self.stage(authority=authority):
+                        self.fail('No unreserved R2 read')
+        self.assertEqual(self.store.reads, [])
+        self.assertEqual(self.store.writes, [])
+
+    def test_legacy_prepare_has_no_storage_access_or_write(self):
+        with self.assertRaisesRegex(preparation.PreparationRefused, 'BUDGETED_STAGED_COMMIT_REQUIRED'):
+            preparation.prepare_existing(self.store, SCOPE, JOB, timestamp_ms=NOW)
+        self.assertEqual(self.store.reads, [])
+        self.assertEqual(self.store.writes, [])
+
+    def test_frozen_quoted_runtime_commits_only_under_matching_budget_authority(self):
+        with self.stage() as staged:
+            quoted = copy.deepcopy(staged.job)
+            quoted['budget']['rateMicroUsdPerSecond'] = 1334
+            quoted['budget']['expiresAt'] = NOW + 3500000
+            with self.assertRaisesRegex(preparation.PreparationRefused, 'AUTHORITATIVE_BUDGET_RESERVATION_REQUIRED'):
+                preparation.commit_staged_source(self.store, staged, quoted,
+                    budget_authority=self.authority(staged.job), timestamp_ms=NOW)
+            self.assertEqual(self.store.writes, [])
+            result = preparation.commit_staged_source(self.store, staged, quoted,
+                budget_authority=self.authority(quoted), timestamp_ms=NOW)
+            self.assertEqual(result['fingerprint'], preparation.prepare_private.fingerprint(quoted))
+            self.assertEqual(json.loads(self.store.data[PREFIX + 'prepared-general3d.json']), quoted)
+            self.assertNotEqual(result['admissionFingerprint'], result['fingerprint'])
+
+    def test_mutated_staged_geometry_settings_or_private_pixels_are_refused(self):
+        with self.stage() as staged:
+            # Even simultaneous mutation of the exposed stage and submitted
+            # envelope cannot alter the immutable staged intent.
+            staged.job['plan']['description'] = 'A different object after admission.'
+            with self.assertRaisesRegex(preparation.PreparationRefused, 'PREPARATION_SCOPE_CHANGED'):
+                preparation.commit_staged_source(self.store, staged, staged.job,
+                    budget_authority=self.authority(staged.job), timestamp_ms=NOW)
+            original = json.loads(staged.immutable_job_json)
+            staged.reference_file.write_bytes(b'x' * len(self.reference))
+            with self.assertRaisesRegex(preparation.PreparationRefused, 'STAGED_IMAGE_CHANGED'):
+                preparation.commit_staged_source(self.store, staged, original,
+                    budget_authority=self.authority(original), timestamp_ms=NOW)
+        self.assertEqual(self.store.writes, [])
+
+    def test_reservation_does_not_allow_changed_execution_bounds_or_expired_new_commit(self):
+        with self.stage() as staged:
+            changed = copy.deepcopy(staged.job)
+            changed['budget']['executionSeconds'] = 900
+            with self.assertRaisesRegex(preparation.PreparationRefused, 'RESERVED_EXECUTION_BOUNDS_CHANGED'):
+                preparation.commit_staged_source(self.store, staged, changed,
+                    budget_authority=self.authority(changed), timestamp_ms=NOW)
+            with self.assertRaisesRegex(ValueError, 'INVALID_OR_EXPIRED_BUDGET'):
+                preparation.commit_staged_source(self.store, staged, staged.job,
+                    budget_authority=self.authority(staged.job), timestamp_ms=NOW + 3600001)
+        self.assertEqual(self.store.writes, [])
+
+    def test_admission_intent_is_pure_complete_and_independent_of_runtime_quote(self):
+        intent = preparation.admission_intent(SCOPE, JOB)
+        expected = preparation.digest(json.dumps(intent, sort_keys=True, separators=(',', ':')).encode())
+        self.assertEqual(expected, preparation.admission_fingerprint(SCOPE, JOB))
+        self.assertEqual(intent['sourceArchive']['sha256'], preparation.SOURCE_SHA)
+        self.assertEqual(intent['maskArchive']['sha256'], preparation.MASK_SHA)
+        self.assertEqual(sum(intent['breakdown'].values()), intent['capCents'])
+        self.assertEqual((intent['pointDebit'], intent['pointHold']), (0, 0))
+        self.assertEqual(self.store.reads, [])
 
     def test_source_hash_mismatch_blocks_before_decoding_and_claiming(self):
         self.store.data[preparation.PREFIX + preparation.SOURCE_NAME] = b'x' * len(self.source)
