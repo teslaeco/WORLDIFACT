@@ -237,7 +237,8 @@ function ModelPreviewSession({ url, label, targetDimensionsMm, customerMode, ren
         model = null
         bounds = null
         setReady(false)
-        setError(cause instanceof ModelPreviewError ? `${cause.message} The original file is still available.` : customerMode ? 'Your model preview could not be rendered. The original file is still available.' : 'The generated GLB could not be rendered. The artifact remains available for explicit download.')
+        const message = cause instanceof ModelPreviewError ? `${cause.message} The original file is still available.` : customerMode ? 'Your model preview could not be rendered. The original file is still available.' : 'The generated GLB could not be rendered. The artifact remains available for explicit download.'
+        setError(software ? `Interactive 3D (WebGL) is unavailable in this browser. The simplified preview could not be loaded. ${message}` : message)
       }
     })()
     return cleanup

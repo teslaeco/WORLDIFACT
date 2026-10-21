@@ -1,9 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { importOwnerModel, importedModelRecord, importedModelDownload, importedRange, publicImportedModel, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, IMPORTED_OWNER_SHA, type ImportedModelRecord, type ImportedArtifactBucket } from '../server/importedModelLibrary.ts'
+import { importOwnerModel, importedModelRecord, importedModelDownload, importedRange, publicImportedModel, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, IMPORTED_OWNER_SHA, type ImportedModelRecord, type ImportedArtifactBucket, type ImportedArtifactObject } from '../server/importedModelLibrary.ts'
 import { AccountEntitlements, type EntitlementStorage } from '../server/entitlements.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
+import { handle } from '../server/worker.ts'
 import { detailedGLBFixture } from './detailed-studio-fixture.ts'
 import type { StudioLibraryPage, StudioLibraryModel } from '../src/lib/studioProtocol.ts'
 
@@ -247,6 +248,111 @@ test('bounded authenticated ranges return exact immutable bytes and reject incom
     assert.equal((await importedModelDownload(f.bucket, model, 'original', request(range))).status, 416)
   }
   assert.equal((await importedModelDownload(f.bucket, model, 'original', request('bytes=0-9', '0'.repeat(64)))).status, 412)
+})
+
+test('saved-file range failures expose fixed categories without object keys, metadata values or upstream exceptions', async t => {
+  const f = fixture(); await f.run()
+  const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord, file = model.files.original
+  const before = new Map(f.values), writes = f.writes.length, sensitive = 'private-key-or-token-must-not-be-returned'
+  const request = () => new Request(origin, { headers: { Range: 'bytes=0-23', 'If-Match': `"${file.sha256}"` } })
+  let cancelled = 0
+  const object = (length = 24): ImportedArtifactObject => ({ key: file.key, size: file.bytes,
+    customMetadata: { sha256: file.sha256 }, httpMetadata: { contentType: file.mime },
+    body: new ReadableStream({ start(controller) { controller.enqueue(new Uint8Array(length)); controller.close() }, cancel() { cancelled++ } }) })
+  const cases: { name: string; code: string; get: ImportedArtifactBucket['get'] }[] = [
+    { name: 'missing object', code: 'SAVED_FILE_OBJECT_MISSING', get: async () => null },
+    { name: 'private object key mismatch', code: 'SAVED_FILE_METADATA_KEY_MISMATCH', get: async () => ({ ...object(), key: sensitive }) },
+    { name: 'total size is not range size', code: 'SAVED_FILE_METADATA_SIZE_MISMATCH', get: async () => ({ ...object(), size: 24 }) },
+    { name: 'hash metadata mismatch', code: 'SAVED_FILE_METADATA_HASH_MISMATCH', get: async () => ({ ...object(), customMetadata: { sha256: sensitive } }) },
+    { name: 'MIME mismatch', code: 'SAVED_FILE_METADATA_MIME_MISMATCH', get: async () => ({ ...object(), httpMetadata: { contentType: sensitive } }) },
+    { name: 'R2 get throws sensitive text', code: 'SAVED_FILE_RANGE_READ_FAILED', get: async () => { throw new Error(sensitive) } },
+    { name: 'range body read throws sensitive text', code: 'SAVED_FILE_RANGE_READ_FAILED', get: async () => ({ ...object(), body: new ReadableStream({ pull() { throw new Error(sensitive) } }) }) },
+    { name: 'range ends early', code: 'SAVED_FILE_RANGE_INCOMPLETE', get: async () => object(23) },
+    { name: 'range returns extra bytes', code: 'SAVED_FILE_RANGE_OVERFLOW', get: async () => object(25) },
+  ]
+  for (const entry of cases) await t.test(entry.name, async () => {
+    const response = await importedModelDownload({ get: entry.get }, model, 'original', request())
+    assert.equal(response.status, 502)
+    const raw = await response.text(), payload = JSON.parse(raw)
+    assert.deepEqual(Object.keys(payload).sort(), ['code', 'error'])
+    assert.equal(payload.code, entry.code)
+    assert.equal(response.headers.get('Content-Range'), null, 'Failed reads never emit successful range headers')
+    assert.equal(raw.includes(sensitive), false)
+    assert.equal(raw.includes(file.key), false)
+    assert.equal(raw.includes(file.sha256), false)
+  })
+  assert.ok(cancelled >= 4, 'Rejected metadata cancels the unread R2 response')
+  const invalid = await importedModelDownload(f.bucket, model, '../private-key', request())
+  assert.equal(invalid.status, 502)
+  assert.equal((await invalid.json() as { code: string }).code, 'SAVED_FILE_UNVERIFIED')
+  assert.deepEqual(f.values, before); assert.equal(f.writes.length, writes)
+})
+
+test('the Worker preserves original range headers and distinguishes read-service failures without bypassing account checks', async () => {
+  const f = fixture(); await f.run()
+  const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord, file = model.files.original
+  const before = new Map(f.values), writes = f.writes.length, sensitive = 'upstream-private-key-and-session-token'
+  const accountObject = new AccountEntitlements({ storage: f.storage }, {}, () => Date.now())
+  const ranges: { offset: number; length: number }[] = []
+  let failure = ''
+  const env: StudioEnv = { OWNER_ACCESS_TOKEN: 'diagnostic-test-secret-'.repeat(3), ENFORCE_ACCOUNT_ENTITLEMENTS: 'true',
+    OWNER_MODEL_ARTIFACTS: { get(key, options) { if (options) ranges.push(options.range); return f.bucket.get(key, options) } },
+    ACCOUNT_LIMITER: { async limit() { return { success: true } } },
+    GENERATION_LIMITER: { async limit() {
+      if (failure === 'limiter') throw new Error(sensitive)
+      return { success: failure !== 'rate-limit' }
+    } },
+    GENERATION_BUDGET: { idFromName() { throw new Error('Saved-file reads cannot access the generation budget') }, get() { throw new Error('Saved-file reads cannot access the generation budget') } },
+    ACCOUNT_ENTITLEMENTS: { idFromName: name => name, get() { return { async fetch(request) {
+      assert.equal(request.method, 'GET', 'Only existing account metadata may be read')
+      if (failure === 'library') throw new Error(sensitive)
+      if (failure === 'library-response') return new Response(sensitive, { status: 503 })
+      if (failure === 'revoked') return Response.json({ model: null })
+      return accountObject.fetch(request)
+    } } } } }
+  const fetcher: typeof fetch = async input => {
+    assert.equal(new URL(String(input)).pathname, '/auth/v1/user', 'No provider request is allowed')
+    if (failure === 'auth') throw new Error(sensitive)
+    if (failure === 'auth-response') return new Response(sensitive, { status: 503 })
+    if (failure === 'signed-out') return Response.json({}, { status: 401 })
+    return Response.json({ id: owner, email: 'owner@example.test' })
+  }
+  const call = (path: string, headers: Record<string, string> = {}) => handle(new Request(origin + path, { headers: {
+    Cookie: '__Host-worldifact-access=owner-token', ...headers,
+  } }), env, fetcher)
+  const detail = await (await call('/api/studio/library/' + id)).json() as { model: StudioLibraryModel }
+  const headers = { 'X-WORLDIFACT-Job': detail.model.receipt.ticket, Range: 'bytes=0-23', 'If-Match': `"${file.sha256}"` }
+  const path = '/api/studio/jobs/' + id + '/artifacts/original'
+  const valid = await call(path, headers)
+  assert.equal(valid.status, 206)
+  assert.equal(valid.headers.get('Content-Range'), `bytes 0-23/${file.bytes}`)
+  assert.equal(valid.headers.get('ETag'), `"${file.sha256}"`)
+  assert.equal((await valid.arrayBuffer()).byteLength, 24)
+  assert.deepEqual(ranges, [{ offset: 0, length: 24 }])
+  const reads = f.calls()
+  for (const [mode, code] of [['auth', 'SAVED_FILE_AUTH_UNAVAILABLE'], ['auth-response', 'SAVED_FILE_AUTH_UNAVAILABLE'],
+    ['library', 'SAVED_FILE_LIBRARY_UNAVAILABLE'], ['library-response', 'SAVED_FILE_LIBRARY_UNAVAILABLE'],
+    ['limiter', 'SAVED_FILE_LIMITER_UNAVAILABLE']]) {
+    failure = mode
+    const response = await call(path, headers), raw = await response.text()
+    assert.equal(response.status, 503, mode)
+    assert.equal(JSON.parse(raw).code, code, mode)
+    assert.equal(raw.includes(sensitive), false, mode)
+    assert.equal(raw.includes(file.key), false, mode)
+    assert.equal(raw.includes(detail.model.receipt.ticket), false, mode)
+    assert.equal(f.calls(), reads, 'A failed authority check cannot read R2')
+  }
+  for (const [mode, status] of [['signed-out', 401], ['revoked', 403], ['rate-limit', 429]] as const) {
+    failure = mode
+    const response = await call(path, headers)
+    assert.equal(response.status, status)
+    assert.equal((await response.text()).includes('SAVED_FILE_'), false, 'Authority denials retain their existing meaning')
+    assert.equal(f.calls(), reads)
+  }
+  failure = ''
+  const wrongHash = await call(path, { ...headers, 'If-Match': `"${'0'.repeat(64)}"` })
+  assert.equal(wrongHash.status, 412); assert.equal(f.calls(), reads)
+  assert.deepEqual(f.values, before); assert.equal(f.writes.length, writes)
 })
 
 test('colored derivative is bound to the owned original and geometry without changing the durable model', async () => {

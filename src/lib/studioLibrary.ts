@@ -191,6 +191,29 @@ export async function readStudioLibraryArtifact(accountId: string, model: Studio
 }
 
 const LIBRARY_CHUNK_BYTES = 4 * 1024 * 1024
+const SAVED_FILE_DIAGNOSTIC_CODES = new Set([
+  'SAVED_FILE_UNVERIFIED', 'SAVED_FILE_OBJECT_MISSING',
+  'SAVED_FILE_METADATA_KEY_MISMATCH', 'SAVED_FILE_METADATA_SIZE_MISMATCH',
+  'SAVED_FILE_METADATA_HASH_MISMATCH', 'SAVED_FILE_METADATA_MIME_MISMATCH',
+  'SAVED_FILE_RANGE_READ_FAILED', 'SAVED_FILE_RANGE_INCOMPLETE', 'SAVED_FILE_RANGE_OVERFLOW',
+  'SAVED_FILE_AUTH_UNAVAILABLE', 'SAVED_FILE_LIBRARY_UNAVAILABLE', 'SAVED_FILE_LIMITER_UNAVAILABLE',
+])
+
+/** Only a bounded, known category can reach the download error. Upstream HTML,
+ * exception text, storage keys and credentials must never be shown here. */
+async function savedFileDiagnosticCode(response: Response, signal: AbortSignal): Promise<string | null> {
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    await response.body?.cancel().catch(() => {})
+    return null
+  }
+  try {
+    const value: unknown = JSON.parse(await new Blob(await bytes(response, 2048, signal)).text())
+    return object(value) && typeof value.code === 'string' && SAVED_FILE_DIAGNOSTIC_CODES.has(value.code) ? value.code : null
+  } catch {
+    signal.throwIfAborted()
+    return null
+  }
+}
 
 /** Only retries a bounded GET of the same immutable byte range. Completed
  * ranges survive an expired receipt or interrupted subsequent response. */
@@ -222,9 +245,10 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
         }
       }
       if (response.status >= 500 && response.status <= 599) {
-        await response.body?.cancel().catch(() => {})
-        if (attempt < 2) continue
-        throw new Error('The saved file service is temporarily unavailable. Retry this file, not generation.')
+        if (attempt < 2) { await response.body?.cancel().catch(() => {}); continue }
+        const code = await savedFileDiagnosticCode(response, requestSignal)
+        requestSignal.throwIfAborted()
+        throw new Error(`The saved file service is temporarily unavailable (HTTP ${response.status}${code ? `; ${code}` : ''}; bytes ${offset}-${end}/${artifact.bytes}). Retry this file, not generation.`)
       }
       if (response.status !== 206 || response.headers.get('Content-Range') !== `bytes ${offset}-${end}/${artifact.bytes}` ||
         response.headers.get('ETag') !== `"${artifact.sha256}"`) {
