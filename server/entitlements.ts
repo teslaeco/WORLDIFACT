@@ -28,8 +28,10 @@ import { PAID_POINTS_ROUTE_PREFIX, generationPath, paidPointsStorage } from './p
 import { heldPointsForfeitApi, heldPointsForfeitLedgerRoute } from './heldPointsForfeit.ts'
 import { failedHoldWaiverApi, failedHoldWaiverLedgerRoute } from './failedHoldWaiver.ts'
 import { ownerReserveAdjustmentApi, ownerReserveAdjustmentLedgerRoute } from './ownerReserveAdjustment.ts'
+import { OPERATOR_RUN_PATH, operatorRunBudgetRoute } from './operatorRunBudget.ts'
+import { importOwnerModel, importedModelRecord, importedLibraryPage, IMPORTED_MODEL_PATH, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, type ImportedModelRecord, type ImportedLibraryEnv } from './importedModelLibrary.ts'
 
-export interface EntitlementEnv extends AdminEnv, PromotionEnv {
+export interface EntitlementEnv extends AdminEnv, PromotionEnv, ImportedLibraryEnv {
   ACCOUNT_ENTITLEMENTS?: BudgetNamespace
   ENFORCE_ACCOUNT_ENTITLEMENTS?: string
   ACCOUNT_LEDGER_MODE?: string
@@ -58,7 +60,7 @@ type Job = { studioExecution?: StudioExecution; adminFunding?: AdminFunding; adm
 export type Reservation = { pointSettlement?: PointSettlement; fundingSource?: typeof PAID_POINTS_FUNDING | typeof OVERNIGHT_TEST_APPROVAL; providerModel?: string; pricing?: StudioPricing; allowed: boolean; repeated?: boolean; cost?: number; kind?: 'free' | 'credits'; reason?: string; state?: Job['state']; held?: boolean; supportEligible?: boolean; supplementalEligible?: boolean; repairedMccEligible?: boolean; projectBudgetEligible?: boolean }
 export type JobAccess = { studioExecution?: StudioExecution; channel?: 'studio' | 'blueprint'; model?: GenerationModel; pointSettlement?: PointSettlement; fingerprint?: string; pricing?: StudioPricing; owned: boolean; downloadAllowed: boolean; previewOnly: boolean; profile?: GenerationKind; qualityProfile?: StudioQualityProfile; failureCode?: StudioFailureCode; state?: Job['state']; at?: number; updatedAt?: number; cost?: number; held?: boolean; studioDispatchUntil?: number; providerBudgetPending?: true }
 export type StudioProviderReconciliationPage = { ids: string[]; blueprintIds: string[]; nextCursor: string | null; hasMore: boolean }
-export type OwnedStudioLibraryModel = { id: string; fingerprint: string; prompt: string; at: number; completedAt: number; downloadAllowed: boolean; studioExecution?: StudioExecution; providerEvidence?: StudioProviderEvidence }
+export type OwnedStudioLibraryModel = { id: string; fingerprint: string; prompt: string; at: number; completedAt: number; downloadAllowed: boolean; studioExecution?: StudioExecution; providerEvidence?: StudioProviderEvidence; importedRecord?: ImportedModelRecord }
 type OwnedStudioLibraryPage = { models: OwnedStudioLibraryModel[]; nextCursor: string | null; hasMore: boolean; recentModels?: OwnedStudioLibraryModel[] }
 export const STUDIO_LIBRARY_SCAN_LIMIT = 64
 export type StudioProviderReconciliationResult = { pointSettlement?: PointSettlement; reconciled: boolean; repeated?: boolean; releasedCents?: number; retainedCents?: number; reason?: string }
@@ -104,7 +106,11 @@ const grantId = (value: unknown): value is string => typeof value === 'string' &
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' } })
 const active = (subscription: Subscription | undefined, now: number) => !!subscription?.active && subscription.until > now
 const validInteger = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value)
-const libraryCursorKey = (value: unknown): value is string => typeof value === 'string' && value.startsWith('job:') && value.length <= 2048
+const libraryCursorKey = (value: unknown): value is string => typeof value === 'string' && (value.startsWith('job:') || value.startsWith(IMPORTED_MODEL_PREFIX)) && value.length <= 2048
+function importedLibraryModel(model: ImportedModelRecord, clear: boolean): OwnedStudioLibraryModel {
+  return { id: model.id, fingerprint: model.fingerprint, prompt: model.prompt, at: model.at, completedAt: model.completedAt,
+    downloadAllowed: clear, importedRecord: model }
+}
 function completedLibraryJob(value: unknown, now: number): value is Job & { fingerprint: string } {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   const job = value as Job
@@ -663,7 +669,7 @@ async function pendingCostReviews(storage: Pick<EntitlementStorage, 'get' | 'lis
 }
 
 /** This projection can only read; it deliberately cannot call lazy initialization, settlement or provider services. */
-async function generationFundingSnapshot(storage: Pick<EntitlementStorage, 'get' | 'list'>, accountId: string | null, now: number, invoices?: string[], pendingAfter?: string, includePending = false): Promise<GenerationFundingSnapshot> {
+export async function generationFundingSnapshot(storage: Pick<EntitlementStorage, 'get' | 'list'>, accountId: string | null, now: number, invoices?: string[], pendingAfter?: string, includePending = false): Promise<GenerationFundingSnapshot> {
   const [rawBalance, rawHeld, rawBudget, originalClaim, supplementalClaim] = await Promise.all([
     storage.get('balance'), storage.get(CUSTOMER_RESERVED_CREDITS), storage.get(PROVIDER_BUDGET),
     storage.get(ASTRA_SUPPORT_ONCE_KEY), storage.get(ASTRA_SUPPLEMENTAL_KEY),
@@ -934,6 +940,18 @@ export class AccountEntitlements {
       return bound ? adminAllocation(this.supportEnv, verifiedAccount, this.now()) : null
     }
     try {
+      if (requestedPath === IMPORTED_MODEL_PATH) {
+        const matches = !!verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && !!this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&
+          (this.supportEnv.ACCOUNT_LEDGER_MODE === undefined || this.supportEnv.ACCOUNT_LEDGER_MODE === 'live') &&
+          this.durableObjectId === String(this.supportEnv.ACCOUNT_ENTITLEMENTS.idFromName(`account:v1:${verifiedAccount.toLowerCase()}`))
+        return await importOwnerModel(request, this.storage, this.supportEnv, verifiedAccount?.toLowerCase() ?? null, matches, now)
+      }
+      if (requestedPath === OPERATOR_RUN_PATH) {
+        const matches = !!verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && !!this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&
+          this.durableObjectId === String(this.supportEnv.ACCOUNT_ENTITLEMENTS.idFromName(`account:v1:${verifiedAccount.toLowerCase()}`))
+        return await operatorRunBudgetRoute(request, this.storage, this.supportEnv, matches,
+          (tx, account, at) => generationFundingSnapshot(paidPointsStorage(tx, paidPointsJob), account, at), this.now)
+      }
       if (requestedPath === '/images' || requestedPath.startsWith('/images/')) {
         const prefix = this.supportEnv.ACCOUNT_LEDGER_MODE === 'sandbox' ? 'account:sandbox:v1' : 'account:v1'
         const bound = verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&
@@ -991,7 +1009,10 @@ export class AccountEntitlements {
           const id = path.slice('/studio-library/'.length)
           if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id) || params.size) return json({ error: 'Invalid library model.' }, 400)
           const job = await storage.get<unknown>(`job:${id}`)
-          return json({ model: completedLibraryJob(job, now) ? libraryModel(id, job, await libraryPermissions(storage, now)) : null })
+          const permissions = await libraryPermissions(storage, now)
+          if (completedLibraryJob(job, now)) return json({ model: libraryModel(id, job, permissions) })
+          const imported = await this.storage.get<unknown>(IMPORTED_MODEL_PREFIX + id)
+          return json({ model: importedModelRecord(imported, now) && imported.id === id ? importedLibraryModel(imported, permissions.clear) : null })
         }
         if ([...params.keys()].some(key => key !== 'after') || params.getAll('after').length > 1 ||
             params.has('after') && !libraryCursorKey(params.get('after'))) return json({ error: 'Invalid library cursor.' }, 400)
@@ -999,8 +1020,13 @@ export class AccountEntitlements {
         // Read existing account rows only. No current-job pointer, migration,
         // status projection, funding seed, reconciliation or provider request.
         const after = params.get('after')
-        const entries = await storage.list<unknown>({ prefix: 'job:', ...(after ? { startAfter: after } : {}), limit: STUDIO_LIBRARY_SCAN_LIMIT })
         const permissions = await libraryPermissions(storage, now)
+        if (after?.startsWith(IMPORTED_MODEL_PREFIX)) {
+          const page = await importedLibraryPage(this.storage, after, now)
+          return json({ ...page, models: page.models.map(model => importedLibraryModel(model, permissions.clear)) })
+        }
+        const entries = await storage.list<unknown>({ prefix: 'job:', ...(after ? { startAfter: after } : {}), limit: STUDIO_LIBRARY_SCAN_LIMIT })
+        const hasImports = await this.storage.get(IMPORTED_MODEL_INDEX) === true
         const models: OwnedStudioLibraryModel[] = []
         let cursor: string | null = null
         for (const [key, value] of entries) {
@@ -1010,7 +1036,7 @@ export class AccountEntitlements {
             models.push(libraryModel(key.slice(4), value, permissions))
         }
         models.sort((a, b) => b.completedAt - a.completedAt || b.id.localeCompare(a.id))
-        const hasMore = entries.size === STUDIO_LIBRARY_SCAN_LIMIT
+        const hasMore = entries.size === STUDIO_LIBRARY_SCAN_LIMIT || hasImports
         // UUID pagination is not chronological. On the first page, inspect at
         // most two further account-owned pages to surface recent completed models
         // from later UUID ranges. Preserve the original signed page cursor and
@@ -1045,10 +1071,14 @@ export class AccountEntitlements {
             scanCursor = finalKey
           }
           }
+          if (hasImports) {
+            const imported = await importedLibraryPage(this.storage, null, now)
+            for (const model of imported.models) recent.set(model.id, importedLibraryModel(model, permissions.clear))
+          }
           if (hasMore || recent.size > models.length)
             recentModels = [...recent.values()].sort((a, b) => b.completedAt - a.completedAt || b.id.localeCompare(a.id)).slice(0, 6)
         }
-        return json({ models, nextCursor: hasMore ? cursor : null, hasMore,
+        return json({ models, nextCursor: entries.size === STUDIO_LIBRARY_SCAN_LIMIT ? cursor : hasImports ? IMPORTED_MODEL_PREFIX : null, hasMore,
           ...(recentModels ? { recentModels } : {}) } satisfies OwnedStudioLibraryPage)
       }
       if (path === '/generation-funding') {

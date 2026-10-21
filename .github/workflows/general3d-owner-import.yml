@@ -1,0 +1,95 @@
+name: Import the reviewed existing owner model into the private library
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type IMPORT-VERIFIED-OWNER-MODEL after reviewing the fixed existing result
+        required: true
+        type: string
+      reviewed_sha:
+        description: Exact reviewed main commit with successful current main push CI
+        required: true
+        type: string
+      result_sha256:
+        description: Exact SHA-256 of the reviewed existing result.json
+        required: true
+        type: string
+      receipt_public_key_b64:
+        description: Base64 RSA public key for encrypted private import evidence; never a private key
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: worldifact-production
+  cancel-in-progress: false
+
+jobs:
+  reviewed_head:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'IMPORT-VERIFIED-OWNER-MODEL' && inputs.reviewed_sha == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Require latest successful CI on the exact reviewed main commit before credentials
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+
+  owner_import:
+    needs: reviewed_head
+    if: needs.reviewed_head.result == 'success' && github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'IMPORT-VERIFIED-OWNER-MODEL' && inputs.reviewed_sha == github.sha
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify the private import runner and workflow contracts
+        run: node --test tests/operator-import-preview.test.mjs tests/general3d-owner-import-workflow.test.mjs
+      - name: Recheck exact main CI immediately before private credentials
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Import the fixed reviewed result once and reconcile any lost acknowledgement by reading
+        id: owner_import
+        timeout-minutes: 5
+        run: node scripts/import-operator-model-preview.mjs
+        env:
+          OPERATOR_IMPORT_CONFIRMATION: ${{ inputs.confirmation }}
+          OPERATOR_IMPORT_APPROVED_SHA: ${{ inputs.reviewed_sha }}
+          OPERATOR_IMPORT_RESULT_SHA256: ${{ inputs.result_sha256 }}
+          RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_LOG: none
+          WRANGLER_WRITE_LOGS: false
+          WRANGLER_SEND_METRICS: false
+          WRANGLER_SEND_ERROR_REPORTS: false
+      - name: Retain encrypted private import evidence only
+        if: always() && (steps.owner_import.outcome == 'success' || steps.owner_import.outcome == 'failure')
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-import-encrypted-${{ github.run_id }}
+          path: operator-import-snapshot.sealed.json
+          if-no-files-found: error
+          retention-days: 7

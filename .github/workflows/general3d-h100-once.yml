@@ -8,20 +8,32 @@ on:
       - 'tests/general3d-*.test.mjs'
   workflow_dispatch:
     inputs:
+      operation:
+        type: choice
+        default: generate
+        options: [generate, owner-account-snapshot]
+        description: 'Owner-funded pilot with cumulative reservation, or private ledger read'
+      reviewed_sha:
+        type: string
+        description: 'Exact reviewed commit with successful Verify WORLDIFACT CI; required for either operation'
+      receipt_public_key_b64:
+        type: string
+        description: 'Ephemeral RSA public key (base64 PEM) for encrypted private account evidence'
       confirmation:
         type: string
         required: true
-        description: 'ONE-GENERAL3D-H100-MAX-6USD — immutable one job, no paid retry'
+        description: 'ONE-GENERAL3D-H100-MAX-6USD GPU, within total USD20 operator reservation; OWNER-ACCOUNT-READ-ONLY for read'
       job_id:
         type: string
         required: true
-        description: 'Original owner-scoped prepared UUID in private R2'
+        description: 'Original immutable owner request UUID; never replace it to retry'
       owner_scope_sha256:
         type: string
         required: true
         description: 'Exact 64-character SHA of authenticated owner scope'
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: worldifact-generic3d-paid-once
   cancel-in-progress: false
@@ -42,33 +54,53 @@ jobs:
           python -m py_compile tools/general3d/*.py tools/runpod_worker/{contracts,engine,handler,blender_export}.py
   start:
     needs: review
-    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'ONE-GENERAL3D-H100-MAX-6USD'
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'ONE-GENERAL3D-H100-MAX-6USD' && (inputs.operation == 'generate' || inputs.operation == '')
     environment: Production
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 2
         with: {persist-credentials: false}
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        timeout-minutes: 2
         with: {python-version: '3.12'}
-      - name: Refuse unreviewed provider code before accessing secrets
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        timeout-minutes: 2
+        with: {node-version: '24', cache: npm}
+      - name: Require exact reviewed main CI before private credentials
+        timeout-minutes: 1
+        run: node scripts/require-reviewed-ci-head.mjs
         env:
-          EXPECTED_SCRIPT_SHA: ${{ vars.GENERAL3D_APPROVED_DISPATCH_SCRIPT_SHA }}
-        run: |
-          set -euo pipefail
-          test -n "$EXPECTED_SCRIPT_SHA"
-          test "$(git hash-object tools/general3d/runpod_once.py)" = "$EXPECTED_SCRIPT_SHA"
-          python -m unittest discover -s tests -p test_general3d_runpod_once.py -v
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - name: Verify immutable source, image and inherited native qualification
+        id: approval
+        timeout-minutes: 1
+        run: node scripts/check-general3d-operator-approval.mjs
+        env:
+          GENERAL3D_CONFIRMATION: ${{ inputs.confirmation }}
+          GENERAL3D_SCOPE: ${{ inputs.owner_scope_sha256 }}
+          GENERAL3D_JOB_ID: ${{ inputs.job_id }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        timeout-minutes: 3
       - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 Pillow==12.3.0
+        timeout-minutes: 2
       - name: ONE source-verified H100 inference with output checkpoints and cleanup
-        timeout-minutes: 46
+        timeout-minutes: 43
         env:
           GENERAL3D_CONFIRMATION: ${{ inputs.confirmation }}
           GENERAL3D_JOB_ID: ${{ inputs.job_id }}
           GENERAL3D_SCOPE: ${{ inputs.owner_scope_sha256 }}
-          GENERAL3D_APPROVED_IMAGE: ${{ vars.GENERAL3D_APPROVED_IMAGE }}
-          GENERAL3D_APPROVED_LICENSES: ${{ vars.GENERAL3D_APPROVED_LICENSES }}
-          GENERAL3D_SM90_QUALIFIED: ${{ vars.GENERAL3D_SM90_QUALIFIED }}
+          GENERAL3D_APPROVED_IMAGE: ${{ steps.approval.outputs.image }}
+          GENERAL3D_APPROVED_LICENSES: ${{ steps.approval.outputs.licenses }}
+          GENERAL3D_SM90_QUALIFIED: ${{ steps.approval.outputs.sm90 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_WRITE_LOGS: 'false'
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
           ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
           ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
@@ -89,3 +121,82 @@ jobs:
           path: general3d-gpu-receipt.json
           if-no-files-found: ignore
           retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: general3d-operator-budget-sealed-${{ github.run_id }}
+          path: operator-budget-snapshot.sealed.json
+          if-no-files-found: ignore
+          retention-days: 7
+  cleanup:
+    needs: start
+    if: always() && github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'ONE-GENERAL3D-H100-MAX-6USD' && (inputs.operation == 'generate' || inputs.operation == '')
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 1
+        with: {persist-credentials: false}
+      # The start job already required exact-head remote CI. Removal must not
+      # depend on the failed runner, artifacts, or a second GitHub API request.
+      - name: Verify this exact reviewed cleanup identity and pinned source offline
+        id: approval
+        timeout-minutes: 1
+        run: node scripts/check-general3d-operator-approval.mjs
+        env:
+          GENERAL3D_CONFIRMATION: ${{ inputs.confirmation }}
+          GENERAL3D_SCOPE: ${{ inputs.owner_scope_sha256 }}
+          GENERAL3D_JOB_ID: ${{ inputs.job_id }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - name: Find only this run's endpoint and confirm targeted removal
+        timeout-minutes: 3
+        run: python3 -B tools/general3d/runpod_once.py --reconcile-cleanup
+        env:
+          GENERAL3D_CONFIRMATION: ${{ inputs.confirmation }}
+          GENERAL3D_JOB_ID: ${{ inputs.job_id }}
+          GENERAL3D_SCOPE: ${{ inputs.owner_scope_sha256 }}
+          GENERAL3D_APPROVED_IMAGE: ${{ steps.approval.outputs.image }}
+          GENERAL3D_APPROVED_LICENSES: ${{ steps.approval.outputs.licenses }}
+          GENERAL3D_SM90_QUALIFIED: ${{ steps.approval.outputs.sm90 }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        timeout-minutes: 1
+        with:
+          name: general3d-independent-cleanup-${{ github.run_id }}
+          path: general3d-gpu-cleanup.json
+          if-no-files-found: ignore
+          retention-days: 14
+  owner_read:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.run_attempt == 1 && inputs.operation == 'owner-account-snapshot' && inputs.confirmation == 'OWNER-ACCOUNT-READ-ONLY'
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: '24', cache: npm}
+      - name: Require exact reviewed successful CI before private credentials
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Read existing account ledger through a temporary private preview
+        timeout-minutes: 5
+        run: node scripts/read-owner-account-preview.mjs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
+          OWNER_ACCOUNT_READ_APPROVAL: OWNER-ACCOUNT-READ-ONLY
+          WRANGLER_SEND_METRICS: 'false'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: owner-account-sealed-${{ github.run_id }}
+          path: owner-account-snapshot.sealed.json
+          if-no-files-found: ignore
+          retention-days: 3

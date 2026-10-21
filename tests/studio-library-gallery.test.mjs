@@ -39,7 +39,7 @@ function local(jobId = otherId, prompt = 'Older MCC saved locally', source) {
 // archive reads. HTTP, React scheduling and object URLs are deterministic adapters;
 // this does not claim browser, WebGL or physical mobile verification.
 async function harness({ locals = [], owner = 'owner-a', loading = false, requestedModelId = '', compact = false, io, localBlob } = {}) {
-  const storage = archiveStorage(), slots = [], effects = [], calls = [], localReads = [], urls = new Map(), revoked = [], downloads = [], timers = [], focusEvents = []
+  const storage = archiveStorage(), slots = [], effects = [], calls = [], localReads = [], urls = new Map(), revoked = [], downloads = [], downloadWaiters = [], timers = [], focusEvents = []
   const archived = locals.map(entry => ({ ...entry }))
   for (const entry of archived) { storage.stores.get('metadata').set(entry.id, entry); storage.stores.get('models').set(entry.id, fixtureGLB(entry.prompt)) }
   const originalFiles = new Map(storage.stores.get('models'))
@@ -60,7 +60,7 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     calls.push({ path, method: init.method || 'GET', headers: new Headers(init.headers), signal: init.signal, owner, init })
     assert.equal(init.method, 'GET', 'Gallery cannot invoke generation, recovery, settlement or financial POSTs')
     assert.equal(init.credentials, 'same-origin'); assert.equal(init.cache, 'no-store'); assert.equal(init.redirect, 'error')
-    assert.match(path, /^\/api\/studio\/(?:library(?:\?cursor=[A-Za-z0-9_.%-]+|\/[a-f0-9-]{36})?|jobs\/[a-f0-9-]{36}\/(?:model|exports\/(?:fbx|blend|pbr)))$/)
+    assert.match(path, /^\/api\/studio\/(?:library(?:\?cursor=[A-Za-z0-9_.%-]+|\/[a-f0-9-]{36})?|jobs\/[a-f0-9-]{36}\/(?:model|exports\/(?:fbx|blend|pbr)|artifacts\/(?:geometry|manifest|source|original|texture-[a-f0-9]{64})))$/)
     if (io) return io(path, init, owner)
     if (path === '/api/studio/library') return page([model()])
     if (path === `/api/studio/library/${id}`) return Response.json({ accountId: 'owner-a', model: model() })
@@ -76,12 +76,16 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
       getStudioLibraryModel: (accountId, key, signal) => library.getStudioLibraryModel(accountId, key, signal, fetcher),
       readStudioLibraryModel: (accountId, entry, signal) => library.readStudioLibraryModel(accountId, entry, signal, fetcher),
       readStudioLibraryExport: (accountId, entry, format, signal) => library.readStudioLibraryExport(accountId, entry, format, signal, fetcher),
+      readStudioLibraryArtifact: (accountId, entry, artifactId, signal) => library.readStudioLibraryArtifact(accountId, entry, artifactId, signal, fetcher),
     }, '../lib/glb': glb, '../lib/studioView': view, '../lib/studioProtocol': protocol,
   }
   const globals = { Blob, Error, AbortController, AbortSignal, console,
     window: Object.assign(globalThis.window, { setTimeout: (fn, delay) => { timers.push({ fn, delay }); return timers.length } }),
     URL: { createObjectURL(blob) { const key = `blob:fixture-${++serial}`; urls.set(key, blob); return key }, revokeObjectURL(key) { revoked.push(key); urls.delete(key) } },
-    document: { createElement: () => { const anchor = { click: () => downloads.push({ url: anchor.href, name: anchor.download }) }; return anchor } },
+    document: { createElement: () => { const anchor = { click: () => {
+      downloads.push({ url: anchor.href, name: anchor.download })
+      for (const waiter of downloadWaiters) if (downloads.length >= waiter.count) waiter.resolve(downloads[waiter.count - 1])
+    } }; return anchor } },
   }
   const sourceUrl = new URL('../src/components/StudioGallery.tsx', import.meta.url), module = { exports: {} }, require = createRequire(sourceUrl)
   const source = await readFile(sourceUrl, 'utf8'), code = ts.transpileModule(source, { fileName: sourceUrl.pathname, compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022 } }).outputText
@@ -95,10 +99,20 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     }
   }
   const settle = async () => { for (let i = 0; i < 16; i++) { if (dirty) render(); while (effects.length) effects.shift()(); await tick() } }
+  // WebCrypto completion runs outside the React/microtask adapter. A fixed
+  // number of event-loop turns cannot prove a file was saved under CI load.
+  const waitForDownload = async count => {
+    if (downloads.length >= count) return downloads[count - 1]
+    const done = deferred(), waiter = { count, resolve: done.resolve }
+    downloadWaiters.push(waiter)
+    const timeout = setTimeout(() => done.reject(new Error(`Download ${count} did not complete`)), 10000)
+    try { return await done.promise }
+    finally { clearTimeout(timeout); downloadWaiters.splice(downloadWaiters.indexOf(waiter), 1) }
+  }
   const articles = () => nodes(tree).filter(node => node.type === 'article')
   const button = (label, article) => { const found = nodes(article || tree).find(node => node.type === 'button' && text(node) === label); assert.ok(found, `Missing ${label}`); return found }
   await settle()
-  return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, text: () => text(tree), articles,
+  return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, waitForDownload, text: () => text(tree), articles,
     sessionRefreshes: () => sessionRefreshes,
     preview: () => nodes(tree).find(node => node.type === preview),
     button, click(label, article) { button(label, article).props.onClick({ currentTarget: { focus() { focusEvents.push({ target: label, action: 'focus' }) } } }); return settle() },
@@ -668,5 +682,74 @@ test('compact library expands all loaded models in place and exposes cursor pagi
     await h.click('Collapse library'); assert.equal(h.articles().length, 6)
     await h.click('Expand library'); assert.equal(h.articles().length, 10)
     assert.equal(h.calls.length, 2)
+  } finally { h.close() }
+})
+
+async function importedFixture() {
+  const geometry = await fixtureGLB('inert imported model test').arrayBuffer()
+  const manifest = new TextEncoder().encode('{"revision":"general3d-detached-v1"}')
+  const texture = new Uint8Array(33), view = new DataView(texture.buffer)
+  texture.set([137, 80, 78, 71, 13, 10, 26, 10]); view.setUint32(8, 13); view.setUint32(12, 0x49484452)
+  view.setUint32(16, 8192); view.setUint32(20, 4096)
+  const hash = async bytes => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), n => n.toString(16).padStart(2, '0')).join('')
+  const geometryHash = await hash(geometry), manifestHash = await hash(manifest), textureHash = await hash(texture)
+  const saved = { ...model(), imported: { revision: 'general3d-owner-library-v1', geometryEngine: 'microsoft/TRELLIS.2-4B', planner: 'no-astra-image-conditioned', conditioning: 'single-image', preview: 'untextured-geometry', artifacts: [
+    { id: 'geometry', name: 'model.geometry.glb', mime: 'model/gltf-binary', bytes: geometry.byteLength, sha256: geometryHash },
+    { id: 'manifest', name: 'manifest.json', mime: 'application/json', bytes: manifest.length, sha256: manifestHash },
+    { id: `texture-${textureHash}`, name: `${textureHash}.png`, mime: 'image/png', bytes: texture.length, sha256: textureHash, width: 8192, height: 4096 },
+    { id: 'original', name: 'model.textured.glb', mime: 'model/gltf-binary', bytes: geometry.byteLength, sha256: geometryHash },
+  ] } }
+  return { saved, geometry, files: new Map([['geometry', geometry], ['manifest', manifest], [`texture-${textureHash}`, texture], ['original', geometry]]) }
+}
+
+test('imported account model exposes separate verified geometry and real map dimensions without invented export formats', async () => {
+  const { saved, geometry, files } = await importedFixture()
+  const gates = new Map(saved.imported.artifacts.map(artifact => [artifact.id, deferred()]))
+  const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
+    : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
+      : path.endsWith('/model') ? new Response(geometry)
+        : gates.get(path.split('/').at(-1)).promise.then(() => new Response(files.get(path.split('/').at(-1)))) })
+  try {
+    assert.match(h.text(), /General3D · TRELLIS\.2-4B geometry · No AI planning call · Single reference image/)
+    assert.match(h.text(), /8192×4096/)
+    assert.match(h.text(), /Untextured geometry preview/)
+    assert.match(h.text(), /Download original textured GLB/)
+    assert.doesNotMatch(h.text(), /Download texture ZIP|Download FBX|Oracle-confirmed/)
+    await h.click('Preview 3D', h.articles()[0])
+    const previewUrl = h.preview().props.url
+    for (const artifact of saved.imported.artifacts) {
+      const label = artifact.id === 'geometry' ? 'Download geometry GLB' : artifact.id === 'original' ? 'Download original textured GLB' : artifact.id === 'manifest' ? 'Download texture manifest'
+        : `Download texture ${artifact.sha256.slice(0, 8)} · 8192×4096`
+      const expectedDownloads = h.downloads.length + 1
+      assert.equal(h.button(label, h.articles()[0]).props.disabled, false)
+      await h.click(label, h.articles()[0])
+      assert.equal(h.downloads.length, expectedDownloads - 1, 'An unfinished artifact cannot reuse the previous download')
+      assert.equal(h.button(label, h.articles()[0]).props.disabled, true)
+      gates.get(artifact.id).resolve()
+      const downloaded = await h.waitForDownload(expectedDownloads)
+      await h.settle()
+      assert.equal(downloaded.name, `WORLDIFACT-${id}-${artifact.name}`)
+      assert.deepEqual(new Uint8Array(await h.urls.get(downloaded.url).arrayBuffer()), new Uint8Array(files.get(artifact.id)))
+      assert.equal(h.preview().props.url, previewUrl)
+    }
+    assert.equal(h.downloads.length, 4)
+    assert.ok(h.calls.every(call => call.method === 'GET'))
+    assert.ok(h.calls.filter(call => call.path.includes('/artifacts/')).every(call => call.headers.has('X-WORLDIFACT-Job')))
+  } finally { h.close() }
+})
+
+test('account switch cancels an imported geometry download before any file is saved', async () => {
+  const { saved, geometry } = await importedFixture(), pending = deferred()
+  const h = await harness({ io: (path, init, owner) => path === '/api/studio/library' ? page(owner === 'owner-a' ? [saved] : [], null, owner)
+    : path === `/api/studio/library/${id}` ? Response.json({ accountId: owner, model: saved }) : pending.promise })
+  try {
+    await h.click('Download geometry GLB', h.articles()[0])
+    const download = h.calls.find(call => call.path.endsWith('/artifacts/geometry'))
+    assert.ok(download)
+    await h.account('owner-b')
+    pending.resolve(new Response(geometry)); await h.settle()
+    assert.equal(download.signal.aborted, true)
+    assert.equal(h.downloads.length, 0)
+    assert.doesNotMatch(h.text(), /General3D/)
   } finally { h.close() }
 })

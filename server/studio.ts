@@ -1,4 +1,5 @@
 import { STUDIO_EXECUTION_REVISION } from '../src/lib/studioExecution.ts'
+import { IMPORTED_MODEL_PREFIX, importedModelDownload } from './importedModelLibrary.ts'
 import { ARTIFACT_PROBE_BYTES, hasStudioArtifactHeader, type StudioArtifactFormat } from '../src/lib/studioArtifact.ts'
 import { inspectGLB } from '../src/lib/glb.ts'
 import { passesStudioStructuralQuality } from '../src/lib/studioQuality.ts'
@@ -100,7 +101,7 @@ async function verifyLibraryCursor(env: StudioEnv, userId: string, token: string
   try {
     const value = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(match[1].replace(/-/g, '+').replace(/_/g, '/')), char => char.charCodeAt(0))))
     if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 2 ||
-        typeof value.after !== 'string' || !value.after.startsWith('job:') || value.after.length > 2048 ||
+        typeof value.after !== 'string' || !(value.after.startsWith('job:') || value.after.startsWith(IMPORTED_MODEL_PREFIX)) || value.after.length > 2048 ||
         !Number.isSafeInteger(value.issued) || value.issued > Date.now() + 30_000 || Date.now() - value.issued >= LIBRARY_TOKEN_TTL_MS) throw invalid()
     return value.after as string
   } catch { throw invalid() }
@@ -109,6 +110,7 @@ async function publicLibraryModel(env: StudioEnv, userId: string, model: OwnedSt
   return { id: model.id, prompt: model.prompt, createdAt: new Date(model.at).toISOString(), completedAt: new Date(model.completedAt).toISOString(),
     receipt: await receipt(env, model.id, model.fingerprint, userId, undefined, true), review: 'UNREVIEWED', downloadAllowed: model.downloadAllowed,
     ...(model.studioExecution ? { studioExecution: model.studioExecution } : {}),
+    ...(model.importedRecord ? { imported: model.importedRecord.imported } : {}),
     ...(model.providerEvidence ? { providerEvidence: model.providerEvidence } : {}) }
 }
 async function libraryReadLimit(env: StudioEnv, userId: string) {
@@ -587,7 +589,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         if (!new RegExp(`^${UUID}$`).test(id) || url.search) throw new StudioError('Invalid saved model request.', 400)
         const { model } = await userStudioLibraryModel(env, user.id, id)
         if (!model) throw new StudioError('This saved model is not available in your account library.', 404)
-        const generationTiming = await oracleGenerationTiming(env, id, fetcher)
+        const generationTiming = model.importedRecord ? undefined : await oracleGenerationTiming(env, id, fetcher)
         return json({ accountId: user.id, model: { ...await publicLibraryModel(env, user.id, model), ...(generationTiming ? { generationTiming } : {}) } })
       }
       if ([...url.searchParams.keys()].some(key => key !== 'cursor') || url.searchParams.getAll('cursor').length > 1)
@@ -835,7 +837,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       context?.waitUntil(submission.then(() => undefined, () => undefined))
       return await submission
     }
-    const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)))?$`).exec(url.pathname)
+    const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)|artifacts/(?:geometry|manifest|source|original|texture-[a-f0-9]{64})))?$`).exec(url.pathname)
     if (match && request.method === 'GET') {
       const user = await accountIdentity(request, env, fetcher)
       // The HMAC receipt is account-bound. If the entitlement Durable Object lost
@@ -849,9 +851,12 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         if (!model || model.fingerprint !== auth.hash) throw new StudioError('This saved model is not available in your account library.', 403)
         if (!model.downloadAllowed) throw new StudioError('This saved model requires eligible account access to download.', 403)
         await limit(request, env, `artifact:${auth.id}:${match[2].replace('exports/', '')}`)
+        if (model.importedRecord) return await importedModelDownload(env.OWNER_MODEL_ARTIFACTS, model.importedRecord, match[2].replace('artifacts/', ''))
+        if (match[2].startsWith('artifacts/')) throw new StudioError('This saved artifact is not available.', 404)
         return await modelOrExport(env, auth.id, match[2].replace('exports/', ''), fetcher)
       }
       const access = user ? await userJobAccess(env, user.id, auth.id) : null
+      if (match[2]?.startsWith('artifacts/')) throw new StudioError('A library receipt is required for saved artifacts.', 401)
       if (access?.owned && auth.held !== !!access.pointSettlement) throw new StudioError('Recover this model using its original funding-policy receipt.', 401)
       // A preview/model read must not consume another format's download slot.
       // The verified receipt and fixed route grammar bound each independent key.

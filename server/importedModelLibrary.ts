@@ -1,0 +1,300 @@
+import type { EntitlementStorage } from './entitlements.ts'
+import { inspectGLB } from '../src/lib/glb.ts'
+import { hasStudioArtifactHeader } from '../src/lib/studioArtifact.ts'
+import { readImportedStudioModel, type ImportedStudioArtifact, type ImportedStudioModel } from '../src/lib/studioImportedModel.ts'
+
+/** Completed operator artifacts have their own namespace. They are never
+ * customer jobs, point settlements, provider receipts, or generation authority. */
+export const IMPORTED_MODEL_PREFIX = 'imported-model:v1:'
+export const IMPORTED_MODEL_INDEX = 'imported-model-index:v1'
+export const IMPORTED_MODEL_PATH = '/imported-model-library'
+export const IMPORTED_OWNER_SHA = '55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249'
+const REVISION = 'worldifact-general-3d-pbr-v1'
+const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
+const HASH = /^[a-f0-9]{64}$/
+const MAX_BYTES = 256 * 1024 * 1024
+const MAX_PREVIEW_BYTES = 50_000_000
+const MAX_HEADER_BYTES = 262_144
+const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const integer = (v: unknown, maximum = Number.MAX_SAFE_INTEGER): v is number => Number.isSafeInteger(v) && Number(v) > 0 && Number(v) <= maximum
+const hash = async (v: ArrayBuffer | string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', typeof v === 'string' ? new TextEncoder().encode(v) : v)), n => n.toString(16).padStart(2, '0')).join('')
+type StoredArtifact = { key: string; bytes: number; sha256: string; mime: string }
+export type ImportedModelRecord = { revision: 'general3d-owner-library-v1'; id: string; fingerprint: string; prompt: string; at: number; completedAt: number; resultSha256: string; imported: ImportedStudioModel; preview: StoredArtifact; files: Record<string, StoredArtifact> }
+export interface ImportedArtifactObject {
+  key: string; size: number; body: ReadableStream<Uint8Array>; customMetadata?: Record<string, string>; httpMetadata?: { contentType?: string }
+}
+export interface ImportedArtifactBucket { get(key: string): Promise<ImportedArtifactObject | null> }
+export interface ImportedLibraryEnv { OWNER_MODEL_ARTIFACTS?: ImportedArtifactBucket }
+const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store' } })
+function requireValue(condition: unknown): asserts condition { if (!condition) throw new Error('IMPORTED_ARTIFACT_UNVERIFIED') }
+function artifact(value: unknown, prefix: string): value is StoredArtifact {
+  return record(value) && typeof value.key === 'string' && value.key.startsWith(prefix) && !value.key.includes('..') &&
+    integer(value.bytes, MAX_BYTES) && typeof value.sha256 === 'string' && HASH.test(value.sha256) && typeof value.mime === 'string'
+}
+export function importedModelRecord(value: unknown, now: number): value is ImportedModelRecord {
+  if (!record(value) || value.revision !== 'general3d-owner-library-v1' || typeof value.id !== 'string' || !UUID.test(value.id) ||
+      typeof value.fingerprint !== 'string' || !HASH.test(value.fingerprint) || typeof value.resultSha256 !== 'string' || !HASH.test(value.resultSha256) ||
+      typeof value.prompt !== 'string' || value.prompt.length < 3 || value.prompt.length > 4000 || !integer(value.at) || value.at > now ||
+      !integer(value.completedAt) || value.completedAt < value.at || value.completedAt > now || !record(value.files)) return false
+  const metadata = readImportedStudioModel(value.imported), prefix = `jobs/${IMPORTED_OWNER_SHA}/${value.id}/outputs/`
+  const previewSource = metadata?.preview === 'untextured-geometry' ? value.files.geometry : value.files.original
+  return !!metadata && artifact(value.preview, prefix) && value.preview.bytes <= MAX_PREVIEW_BYTES && value.preview.mime === 'model/gltf-binary' &&
+    record(previewSource) && ['key', 'bytes', 'sha256', 'mime'].every(key => previewSource[key] === (value.preview as StoredArtifact)[key as keyof StoredArtifact]) &&
+    Object.keys(value.files).length === metadata.artifacts.length && metadata.artifacts.every(file => {
+      const stored = (value.files as Record<string, unknown>)[file.id]
+      return artifact(stored, prefix) && stored.bytes === file.bytes && stored.sha256 === file.sha256 && stored.mime === file.mime
+    })
+}
+async function bytes(object: ImportedArtifactObject, limit: number) {
+  requireValue(integer(object.size, limit))
+  const result = new Uint8Array(object.size), reader = object.body.getReader()
+  let offset = 0
+  try {
+    for (;;) {
+      const next = await reader.read()
+      if (next.done) break
+      requireValue(next.value.byteLength <= result.length - offset)
+      result.set(next.value, offset); offset += next.value.byteLength
+    }
+    requireValue(offset === result.length)
+    return result.buffer
+  } catch (error) { await reader.cancel().catch(() => {}); throw error }
+}
+async function readJson(bucket: ImportedArtifactBucket, key: string) {
+  const object = await bucket.get(key)
+  requireValue(object && object.key === key)
+  const raw = await bytes(object, 262_144), value: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(raw))
+  requireValue(record(value))
+  return { value, sha256: await hash(raw) }
+}
+async function verifiedBytes(bucket: ImportedArtifactBucket, file: StoredArtifact) {
+  const object = await bucket.get(file.key)
+  requireValue(object && object.key === file.key && object.size === file.bytes && object.customMetadata?.sha256 === file.sha256 &&
+    object.httpMetadata?.contentType === file.mime)
+  const raw = await bytes(object, MAX_PREVIEW_BYTES)
+  requireValue(await hash(raw) === file.sha256)
+  return raw
+}
+type DigestWritable = WritableStream<Uint8Array> & { digest: Promise<ArrayBuffer> }
+/** Cloudflare's native DigestStream computes a bounded-memory digest. No Node
+ * compatibility flag, dependency, whole-file buffering, or signed public URL. */
+async function verifiedArtifactStream(bucket: ImportedArtifactBucket, file: StoredArtifact,
+  validateHeader: (header: ArrayBuffer) => void = () => {}) {
+  requireValue(integer(file.bytes, MAX_BYTES))
+  const object = await bucket.get(file.key)
+  requireValue(object && object.key === file.key && object.size === file.bytes && object.customMetadata?.sha256 === file.sha256 && object.httpMetadata?.contentType === file.mime)
+  const DigestStream = (crypto as typeof crypto & { DigestStream?: new (algorithm: string) => DigestWritable }).DigestStream
+  requireValue(DigestStream)
+  const digest = new DigestStream('SHA-256'), writer = digest.getWriter(), reader = object.body.getReader()
+  // Abort and cancellation can reject digest independently of the body read.
+  void digest.digest.catch(() => {})
+  const header = new Uint8Array(Math.min(MAX_HEADER_BYTES, file.bytes))
+  let received = 0, headerSize = 0
+  const cancel = async () => { await Promise.allSettled([reader.cancel(), writer.abort()]) }
+  const stream = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      try {
+        const next = await reader.read()
+        if (next.done) {
+          requireValue(received === file.bytes)
+          await writer.close()
+          const checksum = Array.from(new Uint8Array(await digest.digest), n => n.toString(16).padStart(2, '0')).join('')
+          requireValue(checksum === file.sha256)
+          validateHeader(header.buffer)
+          controller.close(); return
+        }
+        requireValue(next.value.byteLength <= file.bytes - received)
+        received += next.value.byteLength
+        const prefix = next.value.subarray(0, header.length - headerSize)
+        header.set(prefix, headerSize); headerSize += prefix.byteLength
+        // Await each hash write before reading another chunk. A tee would allow
+        // one consumer to queue an entire 256 MiB original in Worker memory.
+        await writer.write(next.value)
+        controller.enqueue(next.value)
+      } catch { await cancel(); controller.error(new Error('Saved artifact verification failed. Retry the download, not generation.')) }
+    }, cancel,
+  })
+  return { stream, header }
+}
+async function verifyStream(bucket: ImportedArtifactBucket, file: StoredArtifact, validateHeader?: (header: ArrayBuffer) => void) {
+  const verified = await verifiedArtifactStream(bucket, file, validateHeader)
+  await verified.stream.pipeTo(new WritableStream({ write() { /* Full readback, no buffering. */ } }))
+  return verified.header.buffer
+}
+function imageDimensions(buffer: ArrayBuffer, mime: string): [number, number] {
+  const data = new Uint8Array(buffer), view = new DataView(buffer)
+  if (mime === 'image/png') {
+    requireValue(data.length >= 24 && [137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => data[i] === v) && view.getUint32(12) === 0x49484452)
+    return [view.getUint32(16), view.getUint32(20)]
+  }
+  requireValue(mime === 'image/jpeg' && data[0] === 255 && data[1] === 216)
+  let at = 2
+  while (at + 4 <= data.length) {
+    requireValue(data[at++] === 255)
+    while (data[at] === 255) at++
+    const marker = data[at++]
+    if (marker === 1 || marker >= 208 && marker <= 217) continue
+    requireValue(at + 2 <= data.length)
+    const length = view.getUint16(at)
+    requireValue(length >= 2 && at + length <= data.length)
+    if ([192, 193, 194, 195, 197, 198, 199, 201, 202, 203, 205, 206, 207].includes(marker)) {
+      requireValue(length >= 7); return [view.getUint16(at + 5), view.getUint16(at + 3)]
+    }
+    at += length
+  }
+  throw new Error('IMPORTED_IMAGE_UNVERIFIED')
+}
+function inspectModel(raw: ArrayBuffer) {
+  const model = inspectGLB(raw)
+  requireValue(model.meshCount > 0 && model.triangles > 0 && model.renderedTriangles > 0)
+  return model
+}
+
+/** Internal-only registration reads all selected bytes and their immutable
+ * checkpoints before the single create-only write. Missing/interrupted uploads
+ * leave no library row. The caller binds the actual Durable Object identity. */
+export async function importOwnerModel(request: Request, storage: EntitlementStorage, env: ImportedLibraryEnv,
+  account: string | null, bound: boolean, now: number, expectedOwnerSha = IMPORTED_OWNER_SHA): Promise<Response> {
+  if (!bound || !account || !UUID.test(account) || await hash(account) !== expectedOwnerSha ||
+      request.headers.get('X-WORLDIFACT-Import-Approval') !== 'IMPORT-VERIFIED-OWNER-MODEL') return json({ imported: false }, 403)
+  if (request.method !== 'POST' || new URL(request.url).search) return json({ imported: false }, 405)
+  try {
+    requireValue(env.OWNER_MODEL_ARTIFACTS)
+    const input: unknown = JSON.parse(new TextDecoder().decode(await bytes({ key: '', size: Number(request.headers.get('Content-Length')), body: request.body! }, 8192)))
+    requireValue(record(input) && Object.keys(input).length === 3 && typeof input.jobId === 'string' && UUID.test(input.jobId) &&
+      typeof input.prompt === 'string' && input.prompt.trim().length >= 3 && input.prompt.length <= 4000 &&
+      typeof input.resultSha256 === 'string' && HASH.test(input.resultSha256))
+    const id = input.jobId, prompt = input.prompt.trim(), key = IMPORTED_MODEL_PREFIX + id
+    const previous = await storage.get<unknown>(key)
+    if (previous !== undefined) {
+      requireValue(importedModelRecord(previous, now) && previous.prompt === prompt && previous.resultSha256 === input.resultSha256)
+      return json({ imported: true, repeated: true, id })
+    }
+    const bucket = env.OWNER_MODEL_ARTIFACTS, prefix = `jobs/${IMPORTED_OWNER_SHA}/${id}/`
+    const result = await readJson(bucket, prefix + 'result.json'), value = result.value
+    // The protected operator must name the exact reviewed immutable result.
+    // Check before reading its artifacts or registering any owner-library row.
+    requireValue(result.sha256 === input.resultSha256)
+    requireValue(value.revision === REVISION && value.jobId === id && value.state === 'REVIEW_REQUIRED' &&
+      typeof value.fingerprint === 'string' && HASH.test(value.fingerprint) && value.geometryEngine === 'microsoft/TRELLIS.2-4B' &&
+      value.checkpointProtocol === 'immutable-artifact-receipts-v1' && value.engineConditioning === 'SINGLE_REFERENCE_IMAGE_NOT_MULTIVIEW' &&
+      value.visualAccepted === false && value.printReady === false && value.supplierAccepted === false &&
+      record(value.planner) && value.planner.model === 'no-astra-image-conditioned' && value.planner.responseId === 'not-requested' &&
+      Array.isArray(value.artifacts) && value.artifacts.length <= 100)
+    const files = new Map<string, StoredArtifact>()
+    for (const file of value.artifacts) {
+      // Large preserved native checkpoints are not preview files. Their bytes
+      // remain untouched; only explicitly selected bounded exports are read.
+      requireValue(record(file) && typeof file.key === 'string' && file.key.startsWith(prefix) && !files.has(file.key))
+      files.set(file.key, file as StoredArtifact)
+    }
+    const selected = (relative: string, mime: string) => {
+      const file = files.get(prefix + relative)
+      requireValue(artifact(file, prefix + 'outputs/') && file.mime === mime)
+      return file
+    }
+    const verifyCheckpoint = async (file: StoredArtifact) => {
+      const checkpoint = (await readJson(bucket, prefix + 'checkpoints/' + file.key.slice(prefix.length) + '.json')).value
+      requireValue(checkpoint.revision === REVISION && checkpoint.jobId === id && checkpoint.fingerprint === value.fingerprint &&
+        checkpoint.state === 'ARTIFACT_DURABLE' && record(checkpoint.artifact) &&
+        ['key', 'bytes', 'sha256', 'mime'].every(k => checkpoint.artifact && (checkpoint.artifact as Record<string, unknown>)[k] === file[k as keyof StoredArtifact]))
+    }
+    const verify = async (file: StoredArtifact) => { await verifyCheckpoint(file); return verifiedBytes(bucket, file) }
+    const manifestFile = selected('outputs/separate/manifest.json', 'application/json')
+    requireValue(manifestFile.bytes <= 262_144)
+    const manifest: unknown = JSON.parse(new TextDecoder().decode(await verify(manifestFile)))
+    requireValue(record(manifest) && manifest.revision === 'general3d-detached-v1' && manifest.state === 'DERIVED_FROM_EXISTING_MODEL_REVIEW_REQUIRED' &&
+      manifest.newNeuralInference === false && record(manifest.input) && record(manifest.geometry) && manifest.geometry.file === 'model.geometry.glb' &&
+      Array.isArray(manifest.images) && manifest.images.length > 0 && manifest.images.length <= 16)
+    const original = selected('outputs/game.glb', 'model/gltf-binary')
+    requireValue(manifest.input.sha256 === original.sha256 && manifest.input.bytes === original.bytes)
+    if (original.bytes <= MAX_PREVIEW_BYTES) inspectModel(await verify(original))
+    else {
+      await verifyCheckpoint(original)
+      await verifyStream(bucket, original, header => requireValue(hasStudioArtifactHeader('model', new Uint8Array(header).subarray(0, 12), original.bytes)))
+    }
+    const geometry = selected('outputs/separate/model.geometry.glb', 'model/gltf-binary')
+    requireValue(geometry.bytes <= MAX_PREVIEW_BYTES)
+    const inspected = inspectModel(await verify(geometry))
+    requireValue(manifest.geometry.sha256 === geometry.sha256 && manifest.geometry.bytes === geometry.bytes && manifest.geometry.triangles === inspected.triangles)
+    const preview = original.bytes <= MAX_PREVIEW_BYTES ? original : geometry
+    const metadata: ImportedStudioArtifact[] = [], stored: Record<string, StoredArtifact> = {}
+    const add = (id: string, name: string, file: StoredArtifact, dimensions?: [number, number]) => {
+      requireValue(!stored[id]); stored[id] = file
+      metadata.push({ id, name, mime: file.mime, bytes: file.bytes, sha256: file.sha256, ...(dimensions ? { width: dimensions[0], height: dimensions[1] } : {}) })
+    }
+    add('geometry', 'model.geometry.glb', geometry); add('manifest', 'manifest.json', manifestFile); add('original', 'model.textured.glb', original)
+    for (const image of manifest.images) {
+      requireValue(record(image) && typeof image.sha256 === 'string' && HASH.test(image.sha256) && typeof image.path === 'string' &&
+        new RegExp(`^textures/${image.sha256}\\.(png|jpg)$`).test(image.path))
+      const file = selected('outputs/separate/' + image.path, image.path.endsWith('.png') ? 'image/png' : 'image/jpeg')
+      requireValue(file.sha256 === image.sha256 && file.bytes === image.bytes)
+      if (stored['texture-' + file.sha256]) {
+        const existing = metadata.find(item => item.id === 'texture-' + file.sha256)!
+        requireValue(existing.width === image.width && existing.height === image.height)
+        continue
+      }
+      await verifyCheckpoint(file)
+      const dimensions = imageDimensions(await verifyStream(bucket, file), file.mime)
+      requireValue(dimensions[0] === image.width && dimensions[1] === image.height)
+      add('texture-' + file.sha256, image.path.slice('textures/'.length), file, dimensions)
+    }
+    const imported: ImportedStudioModel = { revision: 'general3d-owner-library-v1', geometryEngine: 'microsoft/TRELLIS.2-4B', planner: 'no-astra-image-conditioned', conditioning: 'single-image',
+      preview: preview === geometry ? 'untextured-geometry' : 'textured', artifacts: metadata }
+    requireValue(readImportedStudioModel(imported))
+    const model: ImportedModelRecord = { revision: 'general3d-owner-library-v1', id, prompt, fingerprint: await hash(JSON.stringify({ id, result: result.sha256, imported, preview })),
+      at: now, completedAt: now, resultSha256: result.sha256, imported, preview, files: stored }
+    return await storage.transaction(async tx => {
+      const existing = await tx.get<ImportedModelRecord>(key)
+      if (existing !== undefined) {
+        requireValue(importedModelRecord(existing, now) && existing.fingerprint === model.fingerprint && existing.prompt === prompt)
+        return json({ imported: true, repeated: true, id })
+      }
+      // Do not shadow any existing customer ID, including isolated billing eras.
+      for (const prefix of ['job:', 'paid-points-job:v2:', 'admin-job:v1:']) requireValue(await tx.get(prefix + id) === undefined)
+      await tx.put(key, model)
+      await tx.put(IMPORTED_MODEL_INDEX, true)
+      return json({ imported: true, repeated: false, id }, 201)
+    })
+  } catch { return json({ imported: false, code: 'IMPORTED_ARTIFACT_UNVERIFIED' }, 409) }
+}
+
+export async function importedLibraryPage(storage: EntitlementStorage, after: string | null, now: number, limit = 64) {
+  requireValue(storage.list && (!after || after.startsWith(IMPORTED_MODEL_PREFIX)))
+  const entries = await storage.list<unknown>({ prefix: IMPORTED_MODEL_PREFIX, ...(after ? { startAfter: after } : {}), limit })
+  const models: ImportedModelRecord[] = []; let cursor: string | null = null
+  for (const [key, value] of entries) {
+    requireValue(key.startsWith(IMPORTED_MODEL_PREFIX) && (!after || key > after) && (!cursor || key > cursor))
+    cursor = key
+    if (importedModelRecord(value, now) && key === IMPORTED_MODEL_PREFIX + value.id) models.push(value)
+  }
+  return { models, hasMore: entries.size === limit, nextCursor: entries.size === limit ? cursor : null }
+}
+
+/** Called only after the existing Supabase identity, library HMAC, owned row
+ * fingerprint and access policy checks. Never accepts object keys from a URL. */
+export async function importedModelDownload(bucket: ImportedArtifactBucket | undefined, model: ImportedModelRecord, artifactId: string): Promise<Response> {
+  try {
+    requireValue(bucket && importedModelRecord(model, Date.now()))
+    const file = artifactId === 'model' ? model.preview : model.files[artifactId]
+    requireValue(file)
+    let body: ArrayBuffer | ReadableStream<Uint8Array>
+    if (artifactId === 'model' || artifactId === 'geometry' || artifactId === 'manifest') {
+      body = await verifiedBytes(bucket, file)
+      if (artifactId !== 'manifest') inspectModel(body)
+    } else {
+      const metadata = model.imported.artifacts.find(item => item.id === artifactId)!
+      body = (await verifiedArtifactStream(bucket, file, header => {
+        if (artifactId === 'original') requireValue(hasStudioArtifactHeader('model', new Uint8Array(header).subarray(0, 12), file.bytes))
+        if (artifactId.startsWith('texture-')) {
+          const [width, height] = imageDimensions(header, file.mime)
+          requireValue(width === metadata.width && height === metadata.height)
+        }
+      })).stream
+    }
+    const name = artifactId === 'model' ? 'model.glb' : model.imported.artifacts.find(file => file.id === artifactId)!.name
+    return new Response(body, { headers: { 'Content-Type': file.mime, 'Content-Length': String(file.bytes),
+      'Content-Disposition': `attachment; filename="WORLDIFACT-${model.id}-${name}"`, 'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff', 'X-WORLDIFACT-Provenance': 'GENERAL3D-IMPORTED-UNREVIEWED' } })
+  } catch { return json({ error: 'This saved artifact could not be verified. Retry the download; generation was not requested.' }, 502) }
+}
