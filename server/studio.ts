@@ -106,11 +106,11 @@ async function verifyLibraryCursor(env: StudioEnv, userId: string, token: string
     return value.after as string
   } catch { throw invalid() }
 }
-async function publicLibraryModel(env: StudioEnv, userId: string, model: OwnedStudioLibraryModel): Promise<StudioLibraryModel> {
+async function publicLibraryModel(env: StudioEnv, userId: string, model: OwnedStudioLibraryModel, selected = false): Promise<StudioLibraryModel> {
   return { id: model.id, prompt: model.prompt, createdAt: new Date(model.at).toISOString(), completedAt: new Date(model.completedAt).toISOString(),
     receipt: await receipt(env, model.id, model.fingerprint, userId, undefined, true), review: 'UNREVIEWED', downloadAllowed: model.downloadAllowed,
     ...(model.studioExecution ? { studioExecution: model.studioExecution } : {}),
-    ...(model.importedRecord ? { imported: await publicImportedModel(env.OWNER_MODEL_ARTIFACTS, model.importedRecord) } : {}),
+    ...(model.importedRecord ? { imported: selected ? await publicImportedModel(env.OWNER_MODEL_ARTIFACTS, model.importedRecord) : model.importedRecord.imported } : {}),
     ...(model.providerEvidence ? { providerEvidence: model.providerEvidence } : {}) }
 }
 async function libraryReadLimit(env: StudioEnv, userId: string) {
@@ -590,7 +590,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         const { model } = await userStudioLibraryModel(env, user.id, id)
         if (!model) throw new StudioError('This saved model is not available in your account library.', 404)
         const generationTiming = model.importedRecord ? undefined : await oracleGenerationTiming(env, id, fetcher)
-        return json({ accountId: user.id, model: { ...await publicLibraryModel(env, user.id, model), ...(generationTiming ? { generationTiming } : {}) } })
+        return json({ accountId: user.id, model: { ...await publicLibraryModel(env, user.id, model, true), ...(generationTiming ? { generationTiming } : {}) } })
       }
       if ([...url.searchParams.keys()].some(key => key !== 'cursor') || url.searchParams.getAll('cursor').length > 1)
         throw new StudioError('Invalid account library request.', 400)

@@ -206,6 +206,7 @@ test('existing authenticated library paginates imported rows and refuses another
   }
   const call = (path: string, ticket?: string, token = 'owner-token', extra: Record<string, string> = {}) => studioApi(new Request(origin + path, { headers: {
     ...extra, Cookie: `__Host-worldifact-access=${token}`, ...(ticket ? { 'X-WORLDIFACT-Job': ticket } : {}) } }), env, fetcher)
+  const beforeListingReads = f.calls()
   const first = await (await call('/api/studio/library')).json() as StudioLibraryPage; assert.equal(first.hasMore, true)
   const seen = new Set<string>(); let cursor = first.nextCursor
   while (cursor) {
@@ -214,6 +215,7 @@ test('existing authenticated library paginates imported rows and refuses another
     cursor = page.nextCursor
   }
   assert.equal(seen.size, 67)
+  assert.equal(f.calls(), beforeListingReads, 'Pagination never fans out into per-model R2 reads')
   const detailResponse = await call('/api/studio/library/' + id), detail = await detailResponse.json() as { model: StudioLibraryModel }
   assert.equal(detailResponse.status, 200); assert.equal(detail.model.imported!.geometryEngine, 'microsoft/TRELLIS.2-4B')
   assert.equal(JSON.stringify(detail).includes('jobs/'), false, 'Private R2 keys must not reach the browser')
