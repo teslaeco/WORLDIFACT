@@ -1,5 +1,5 @@
 import { STUDIO_EXECUTION_REVISION } from '../src/lib/studioExecution.ts'
-import { IMPORTED_MODEL_PREFIX, importedModelDownload } from './importedModelLibrary.ts'
+import { IMPORTED_MODEL_PREFIX, importedRange, publicImportedModel, importedModelDownload } from './importedModelLibrary.ts'
 import { ARTIFACT_PROBE_BYTES, hasStudioArtifactHeader, type StudioArtifactFormat } from '../src/lib/studioArtifact.ts'
 import { inspectGLB } from '../src/lib/glb.ts'
 import { passesStudioStructuralQuality } from '../src/lib/studioQuality.ts'
@@ -110,7 +110,7 @@ async function publicLibraryModel(env: StudioEnv, userId: string, model: OwnedSt
   return { id: model.id, prompt: model.prompt, createdAt: new Date(model.at).toISOString(), completedAt: new Date(model.completedAt).toISOString(),
     receipt: await receipt(env, model.id, model.fingerprint, userId, undefined, true), review: 'UNREVIEWED', downloadAllowed: model.downloadAllowed,
     ...(model.studioExecution ? { studioExecution: model.studioExecution } : {}),
-    ...(model.importedRecord ? { imported: model.importedRecord.imported } : {}),
+    ...(model.importedRecord ? { imported: await publicImportedModel(env.OWNER_MODEL_ARTIFACTS, model.importedRecord) } : {}),
     ...(model.providerEvidence ? { providerEvidence: model.providerEvidence } : {}) }
 }
 async function libraryReadLimit(env: StudioEnv, userId: string) {
@@ -837,7 +837,7 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
       context?.waitUntil(submission.then(() => undefined, () => undefined))
       return await submission
     }
-    const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)|artifacts/(?:geometry|manifest|source|original|texture-[a-f0-9]{64})))?$`).exec(url.pathname)
+    const match = new RegExp(`^/api/studio/jobs/(${UUID})(?:/(model|exports/(?:pbr|fbx|blend)|artifacts/(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})))?$`).exec(url.pathname)
     if (match && request.method === 'GET') {
       const user = await accountIdentity(request, env, fetcher)
       // The HMAC receipt is account-bound. If the entitlement Durable Object lost
@@ -850,8 +850,9 @@ export async function studioApi(request: Request, env: StudioEnv, fetcher: typeo
         const { model } = await userStudioLibraryModel(env, user!.id, auth.id)
         if (!model || model.fingerprint !== auth.hash) throw new StudioError('This saved model is not available in your account library.', 403)
         if (!model.downloadAllowed) throw new StudioError('This saved model requires eligible account access to download.', 403)
-        await limit(request, env, `artifact:${auth.id}:${match[2].replace('exports/', '')}`)
-        if (model.importedRecord) return await importedModelDownload(env.OWNER_MODEL_ARTIFACTS, model.importedRecord, match[2].replace('artifacts/', ''))
+        const range = model.importedRecord ? importedRange(request.headers.get('Range')) : null
+        await limit(request, env, `artifact:${auth.id}:${match[2].replace('exports/', '')}${range ? `:chunk:${range.offset}` : ''}`)
+        if (model.importedRecord) return await importedModelDownload(env.OWNER_MODEL_ARTIFACTS, model.importedRecord, match[2].replace('artifacts/', ''), request)
         if (match[2].startsWith('artifacts/')) throw new StudioError('This saved artifact is not available.', 404)
         return await modelOrExport(env, auth.id, match[2].replace('exports/', ''), fetcher)
       }

@@ -18,12 +18,12 @@ const MAX_HEADER_BYTES = 262_144
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const integer = (v: unknown, maximum = Number.MAX_SAFE_INTEGER): v is number => Number.isSafeInteger(v) && Number(v) > 0 && Number(v) <= maximum
 const hash = async (v: ArrayBuffer | string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', typeof v === 'string' ? new TextEncoder().encode(v) : v)), n => n.toString(16).padStart(2, '0')).join('')
-type StoredArtifact = { key: string; bytes: number; sha256: string; mime: string }
+export type StoredArtifact = { key: string; bytes: number; sha256: string; mime: string }
 export type ImportedModelRecord = { revision: 'general3d-owner-library-v1'; id: string; fingerprint: string; prompt: string; at: number; completedAt: number; resultSha256: string; imported: ImportedStudioModel; preview: StoredArtifact; files: Record<string, StoredArtifact> }
 export interface ImportedArtifactObject {
   key: string; size: number; body: ReadableStream<Uint8Array>; customMetadata?: Record<string, string>; httpMetadata?: { contentType?: string }
 }
-export interface ImportedArtifactBucket { get(key: string): Promise<ImportedArtifactObject | null> }
+export interface ImportedArtifactBucket { get(key: string, options?: { range: { offset: number; length: number } }): Promise<ImportedArtifactObject | null> }
 export interface ImportedLibraryEnv { OWNER_MODEL_ARTIFACTS?: ImportedArtifactBucket }
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers: { 'Cache-Control': 'private, no-store' } })
 function requireValue(condition: unknown): asserts condition { if (!condition) throw new Error('IMPORTED_ARTIFACT_UNVERIFIED') }
@@ -271,15 +271,62 @@ export async function importedLibraryPage(storage: EntitlementStorage, after: st
   return { models, hasMore: entries.size === limit, nextCursor: entries.size === limit ? cursor : null }
 }
 
+export const IMPORTED_CHUNK_BYTES = 4 * 1024 * 1024
+export function importedRange(header: string | null): { offset: number; length: number } | null {
+  const match = /^bytes=(\d{1,9})-(\d{1,9})$/.exec(header ?? '')
+  if (!match) return null
+  const offset = Number(match[1]), end = Number(match[2]), length = end - offset + 1
+  return offset % IMPORTED_CHUNK_BYTES === 0 && offset < MAX_BYTES && length > 0 && length <= IMPORTED_CHUNK_BYTES && end < MAX_BYTES
+    ? { offset, length } : null
+}
+
+/** Optional create-only CPU derivative, tied to the original owned result and
+ * geometry. It never replaces the imported record or changes its paid terms. */
+export async function importedPreviewDerivative(bucket: ImportedArtifactBucket | undefined, model: ImportedModelRecord): Promise<StoredArtifact | null> {
+  if (!bucket) return null
+  const prefix = `jobs/${IMPORTED_OWNER_SHA}/${model.id}/outputs/preview-2k/`
+  const object = await bucket.get(prefix + 'manifest.json')
+  if (!object) return null
+  const raw = await bytes(object, 8192)
+  requireValue(object.key === prefix + 'manifest.json' && object.customMetadata?.sha256 === await hash(raw))
+  const value: unknown = JSON.parse(new TextDecoder().decode(raw))
+  requireValue(record(value) && value.revision === 'general3d-preview-2k-v1' && value.jobId === model.id &&
+    value.resultSha256 === model.resultSha256 && value.originalSha256 === model.files.original.sha256 &&
+    value.geometrySha256 === model.files.geometry.sha256 && value.width === 2048 && value.height === 2048 &&
+    value.geometryChanged === false && value.newInference === false && record(value.file) &&
+    artifact(value.file, prefix) && value.file.key === prefix + 'model.glb' && value.file.mime === 'model/gltf-binary' && value.file.bytes < MAX_PREVIEW_BYTES)
+  return value.file
+}
+export async function publicImportedModel(bucket: ImportedArtifactBucket | undefined, model: ImportedModelRecord): Promise<ImportedStudioModel> {
+  const file = await importedPreviewDerivative(bucket, model)
+  return file ? { ...model.imported, preview: 'downsampled-2k', artifacts: [...model.imported.artifacts,
+    { id: 'preview-2k', name: 'model.preview-2K.glb', mime: file.mime, bytes: file.bytes, sha256: file.sha256 }] } : model.imported
+}
+
 /** Called only after the existing Supabase identity, library HMAC, owned row
  * fingerprint and access policy checks. Never accepts object keys from a URL. */
-export async function importedModelDownload(bucket: ImportedArtifactBucket | undefined, model: ImportedModelRecord, artifactId: string): Promise<Response> {
+export async function importedModelDownload(bucket: ImportedArtifactBucket | undefined, model: ImportedModelRecord, artifactId: string, request?: Request): Promise<Response> {
   try {
     requireValue(bucket && importedModelRecord(model, Date.now()))
-    const file = artifactId === 'model' ? model.preview : model.files[artifactId]
+    const derivative = artifactId === 'model' || artifactId === 'preview-2k' ? await importedPreviewDerivative(bucket, model) : null
+    const file = artifactId === 'model' ? derivative ?? model.preview : artifactId === 'preview-2k' ? derivative : model.files[artifactId]
     requireValue(file)
+    if (request?.headers.has('Range')) {
+      const range = importedRange(request.headers.get('Range'))
+      if (!range || range.offset + range.length > file.bytes) return json({ error: 'Invalid saved-file byte range.' }, 416)
+      if (request.headers.get('If-Match') !== `"${file.sha256}"`) return json({ error: 'The saved file identity changed.' }, 412)
+      const object = await bucket.get(file.key, { range })
+      requireValue(object && object.key === file.key && object.size === file.bytes && object.customMetadata?.sha256 === file.sha256 && object.httpMetadata?.contentType === file.mime)
+      // Complete the bounded R2 read BEFORE sending successful HTTP headers.
+      // A short upstream read becomes a retryable 502, never a truncated 200.
+      const chunk = await bytes({ key: object.key, body: object.body, size: range.length }, IMPORTED_CHUNK_BYTES)
+      return new Response(chunk, { status: 206, headers: { 'Content-Type': file.mime,
+        'Content-Range': `bytes ${range.offset}-${range.offset + range.length - 1}/${file.bytes}`,
+        'Content-Length': String(range.length), 'ETag': `"${file.sha256}"`,
+        'Cache-Control': 'private, no-store, no-transform', 'X-Content-Type-Options': 'nosniff' } })
+    }
     let body: ArrayBuffer | ReadableStream<Uint8Array>
-    if (artifactId === 'model' || artifactId === 'geometry' || artifactId === 'manifest') {
+    if (artifactId === 'model' || artifactId === 'preview-2k' || artifactId === 'geometry' || artifactId === 'manifest') {
       body = await verifiedBytes(bucket, file)
       if (artifactId !== 'manifest') inspectModel(body)
     } else {
@@ -292,7 +339,7 @@ export async function importedModelDownload(bucket: ImportedArtifactBucket | und
         }
       })).stream
     }
-    const name = artifactId === 'model' ? 'model.glb' : model.imported.artifacts.find(file => file.id === artifactId)!.name
+    const name = artifactId === 'model' ? 'model.glb' : artifactId === 'preview-2k' ? 'model.preview-2K.glb' : model.imported.artifacts.find(file => file.id === artifactId)!.name
     return new Response(body, { headers: { 'Content-Type': file.mime, 'Content-Length': String(file.bytes),
       'Content-Disposition': `attachment; filename="WORLDIFACT-${model.id}-${name}"`, 'Cache-Control': 'private, no-store, no-transform',
       'X-Content-Type-Options': 'nosniff', 'X-WORLDIFACT-Provenance': 'GENERAL3D-IMPORTED-UNREVIEWED' } })

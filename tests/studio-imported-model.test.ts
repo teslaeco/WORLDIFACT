@@ -114,3 +114,52 @@ test('large original and texture metadata retain separate download limits withou
   const original = imported().artifacts.find(artifact => artifact.id === 'original')!
   await validateImportedStudioArtifact(new Blob([geometry]), original)
 })
+
+function largeTextureModel() {
+  const data = new Uint8Array(8 * 1024 * 1024 + 33); data.set(texture)
+  const saved = model(), file = saved.imported.artifacts[2]
+  file.bytes = data.length; file.sha256 = sha(data); file.id = `texture-${file.sha256}`; file.name = `${file.sha256}.png`
+  return { saved, data, file }
+}
+function rangeResponse(data: Uint8Array, file: { sha256: string }, init?: RequestInit, short = false) {
+  const header = new Headers(init?.headers), range = /^bytes=(\d+)-(\d+)$/.exec(header.get('Range')!)!
+  assert.equal(header.get('If-Match'), `"${file.sha256}"`)
+  const start = Number(range[1]), end = Number(range[2])
+  return new Response(data.slice(start, short ? start + 7 : end + 1), { status: 206,
+    headers: { 'Content-Range': `bytes ${start}-${end}/${data.length}`, ETag: `"${file.sha256}"` } })
+}
+test('large private texture resumes a short range and keeps completed ranges without resubmitting generation', async () => {
+  const { saved, data, file } = largeTextureModel(), ranges: string[] = []
+  const blob = await readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (path, init) => {
+    assert.equal(init?.method, 'GET'); assert.equal(path, `/api/studio/jobs/${id}/artifacts/${file.id}`)
+    ranges.push(new Headers(init?.headers).get('Range')!)
+    return rangeResponse(data, file, init, ranges.length === 2)
+  })
+  assert.deepEqual(ranges, ['bytes=0-4194303', 'bytes=4194304-8388607', 'bytes=4194304-8388607', 'bytes=8388608-8388640'])
+  assert.equal(sha(new Uint8Array(await blob.arrayBuffer())), file.sha256)
+})
+test('range errors, changed identity, and full-file corruption cannot yield a download', async () => {
+  const { saved, data, file } = largeTextureModel()
+  let calls = 0
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => {
+    calls++; return new Response('upstream unavailable', { status: 502 })
+  }), /temporarily unavailable/)
+  assert.equal(calls, 3)
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async () => new Response('wrong full response')), /range could not be verified/)
+  const corrupted = data.slice(); corrupted[100] ^= 1
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => rangeResponse(corrupted, file, init)), /hash/)
+  let count = 0
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (path) => {
+    count++
+    return String(path).includes('/library/') ? Response.json({ accountId: 'other-owner', model: saved })
+      : Response.json({ code: 'STUDIO_LIBRARY_RECEIPT_EXPIRED' }, { status: 401 })
+  }), StudioLibraryAccountError)
+  assert.equal(count, 2)
+})
+test('colored preview reads the owned derivative instead of the white geometry', async () => {
+  const saved = model(); saved.imported.preview = 'downsampled-2k'
+  saved.imported.artifacts.push({ ...saved.imported.artifacts[0], id: 'preview-2k', name: 'model.preview-2K.glb' })
+  const paths: string[] = []
+  await readStudioLibraryModel('owner-a', saved, signal(), async path => { paths.push(String(path)); return new Response(geometry) })
+  assert.deepEqual(paths, [`/api/studio/jobs/${id}/artifacts/preview-2k`])
+})

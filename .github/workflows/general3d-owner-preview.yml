@@ -1,0 +1,76 @@
+name: Publish a private colored preview from existing owner materials
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Type PUBLISH-EXISTING-MATERIALS-2K to derive the fixed saved model without inference
+        required: true
+        type: string
+      reviewed_sha:
+        description: Exact reviewed main commit with successful main CI
+        required: true
+        type: string
+      receipt_public_key_b64:
+        description: Base64 RSA public key for encrypted budget evidence
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: worldifact-owner-preview-d36f2ef3
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.confirmation == 'PUBLISH-EXISTING-MATERIALS-2K' && inputs.reviewed_sha == github.sha
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {ref: '${{ github.sha }}', persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 24}
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d022e16d87065
+        with: {python-version: '3.12'}
+      - name: Require exact reviewed main CI before credentials
+        run: node scripts/require-reviewed-ci-head.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 cryptography==50.0.2 Pillow==12.3.0
+      - run: python -B -m unittest discover -s tests -p test_general3d_owner_preview.py -v
+      - name: Verify the existing authoritative reservation before bounded storage operations
+        run: node scripts/read-general3d-recovery-budget.mjs
+        env:
+          GENERAL3D_RECOVERY_BUDGET_APPROVAL: READ-GENERAL3D-RECOVERY-BUDGET
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          RECEIPT_PUBLIC_KEY_B64: ${{ inputs.receipt_public_key_b64 }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_LOG: none
+          WRANGLER_WRITE_LOGS: 'false'
+          WRANGLER_SEND_METRICS: 'false'
+          WRANGLER_SEND_ERROR_REPORTS: 'false'
+      - name: Derive the same mesh with 2K materials and verify two create-only R2 writes
+        timeout-minutes: 5
+        run: python -B tools/general3d/publish_owner_preview.py
+        env:
+          PREVIEW_CONFIRMATION: ${{ inputs.confirmation }}
+          GENERAL3D_RECOVERY_CONFIRMATION: GENERAL3D-EXISTING-RESULT-GET-ONLY
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+      - name: Preserve encrypted reservation evidence only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: owner-preview-budget-encrypted-${{ github.run_id }}
+          path: general3d-recovery-budget.sealed.json
+          if-no-files-found: ignore
+          retention-days: 7

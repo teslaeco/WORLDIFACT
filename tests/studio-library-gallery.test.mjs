@@ -60,7 +60,7 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     calls.push({ path, method: init.method || 'GET', headers: new Headers(init.headers), signal: init.signal, owner, init })
     assert.equal(init.method, 'GET', 'Gallery cannot invoke generation, recovery, settlement or financial POSTs')
     assert.equal(init.credentials, 'same-origin'); assert.equal(init.cache, 'no-store'); assert.equal(init.redirect, 'error')
-    assert.match(path, /^\/api\/studio\/(?:library(?:\?cursor=[A-Za-z0-9_.%-]+|\/[a-f0-9-]{36})?|jobs\/[a-f0-9-]{36}\/(?:model|exports\/(?:fbx|blend|pbr)|artifacts\/(?:geometry|manifest|source|original|texture-[a-f0-9]{64})))$/)
+    assert.match(path, /^\/api\/studio\/(?:library(?:\?cursor=[A-Za-z0-9_.%-]+|\/[a-f0-9-]{36})?|jobs\/[a-f0-9-]{36}\/(?:model|exports\/(?:fbx|blend|pbr)|artifacts\/(?:geometry|manifest|source|original|preview-2k|texture-[a-f0-9]{64})))$/)
     if (io) return io(path, init, owner)
     if (path === '/api/studio/library') return page([model()])
     if (path === `/api/studio/library/${id}`) return Response.json({ accountId: 'owner-a', model: model() })
@@ -797,5 +797,22 @@ test('cancel file loading aborts an interrupted texture without closing the exis
     pending.resolve(new Response(files.get(texture.id))); await h.settle()
     assert.equal(h.downloads.length, 0)
     assert.equal(h.button('Preview 3D', h.articles()[0]).props.disabled, false)
+  } finally { h.close() }
+})
+
+test('opening an imported model selects its colored derivative automatically while retaining the original downloads', async () => {
+  const { saved, geometry } = await importedFixture()
+  saved.imported.preview = 'downsampled-2k'
+  saved.imported.artifacts.push({ ...saved.imported.artifacts[0], id: 'preview-2k', name: 'model.preview-2K.glb' })
+  const h = await harness({ io: path => path === '/api/studio/library' ? page([saved])
+    : path === `/api/studio/library/${id}` ? Response.json({ accountId: 'owner-a', model: saved })
+      : path.endsWith('/artifacts/preview-2k') ? new Response(geometry) : Promise.reject(new Error('Must select the colored preview')) })
+  try {
+    await h.click('Preview 3D', h.articles()[0])
+    assert.ok(h.preview())
+    assert.match(h.text(), /Colored preview · 2048×2048 textures downsampled from the original 8K materials/)
+    assert.match(h.text(), /Download original textured GLB/)
+    assert.doesNotMatch(h.text(), /Untextured geometry preview/)
+    assert.deepEqual(h.calls.filter(call => call.path.includes('/jobs/')).map(call => call.path), [`/api/studio/jobs/${id}/artifacts/preview-2k`])
   } finally { h.close() }
 })
