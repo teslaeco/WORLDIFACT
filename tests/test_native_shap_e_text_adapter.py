@@ -82,5 +82,6 @@ class NativeTextTest(unittest.TestCase):
   for name,hash_value in CACHE_HASHES.items():
    self.assertEqual(len(hash_value),64)
    self.assertTrue(all(x in '0123456789abcdef' for x in hash_value))
-  self.assertEqual(len(CACHE_HASHES),5)
+  self.assertEqual(len(CACHE_HASHES),6)
+  self.assertEqual(CACHE_HASHES['ViT-L-14.pt'],'b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836')
 if __name__=='__main__':unittest.main()
