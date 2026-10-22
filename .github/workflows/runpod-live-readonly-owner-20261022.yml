@@ -1,0 +1,55 @@
+name: WORLDIFACT verified RunPod inventory and live GPU quote — owner 2026-10-22
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/RUNPOD_LIVE_READONLY_OWNER_20261022.json'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-owner-runpod-quote-20261022
+  cancel-in-progress: false
+jobs:
+  runpod_live_inventory:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Enforce exact two-file reviewed one-shot authorization before secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
+          test "${#changed[@]}" -eq 2
+          test "${changed[0]}" = '.github/workflows/runpod-live-readonly-owner-20261022.yml'
+          test "${changed[1]}" = 'ops/RUNPOD_LIVE_READONLY_OWNER_20261022.json'
+          test "$(git hash-object scripts/runpod-readonly-preflight.mjs)" = 'cb257d6f356168a255fc93a8db774c7f7cc6cb18'
+          test "$(git hash-object scripts/runpod-gpu-catalog-readonly.mjs)" = '6af6d33dfb1d2f9c081ed74e34d72cec2d3d23e4'
+          node --input-type=module - <<'NODE'
+          import assert from 'node:assert/strict'
+          import {readFileSync} from 'node:fs'
+          const marker = JSON.parse(readFileSync('ops/RUNPOD_LIVE_READONLY_OWNER_20261022.json','utf8'))
+          assert.deepEqual(marker, {
+            revision:'worldifact-runpod-live-readonly-owner-20261022-v1',
+            approval:'WORLDIFACT-OWNER-RUNPOD-RECOVERY-READ-ONLY',
+            operations:['GET /v2/serverless','GET /v2/network-volumes','GET /v2/pods',
+              'GET /v2/catalog/gpus?include=AVAILABILITY&product=SERVERLESS&count=1'],
+            paidInference:false,newGpuWorkers:0,endpointCreates:0,endpointDeletes:0,
+            storageMutations:0,userBalanceChanges:0
+          })
+          console.log('EXACT_ONE_SHOT_OWNER_READONLY_SCOPE_VERIFIED')
+          NODE
+          node --test tests/runpod-readonly-preflight.test.mjs tests/runpod-gpu-catalog-readonly.test.mjs
+      - name: Query current RunPod account endpoints and H100/A100/L4 serverless quotes without writes
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node scripts/runpod-gpu-catalog-readonly.mjs
