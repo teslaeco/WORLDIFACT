@@ -20,7 +20,10 @@ CACHE_HASHES={
  'text_cond.pt':'e6b4fa599a7b3c3b16c222d5f5fe56f9db9289ff0b6575fbe5c11bc97106aad4',
  'transmitter_config.yaml':'ffe1bcb405104a37d9408391182ab118a4ef313c391e07689684f1f62071605e',
  'text_cond_config.yaml':'f290beeea3d3e9ff15db01bde5382b6e549e463060c0744f89c049505be246c1',
- 'diffusion_config.yaml':'efcb2cd7ee545b2d27223979d41857802448143990572a42645cd09c2942ed57'
+ 'diffusion_config.yaml':'efcb2cd7ee545b2d27223979d41857802448143990572a42645cd09c2942ed57',
+ # OpenAI Shap-E text model loads CLIP ViT-L/14 internally via
+ # its default cwd-based cache. This exact CLIP SHA comes from upstream _MODELS.
+ 'ViT-L-14.pt':'b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836'
 }
 MAX_GLB=64*1024*1024
 PHASES=('CLAIMED','CUDA_VERIFIED','WEIGHTS_VERIFIED','MODELS_LOADED','LATENTS_SAMPLED',
