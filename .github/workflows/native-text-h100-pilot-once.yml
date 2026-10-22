@@ -1,0 +1,142 @@
+name: WORLDIFACT one native TEXT-to-3D H100 — capped pilot, no repeat
+on:
+  pull_request:
+    paths:
+      - 'tools/general3d/native_text_h100_once.py'
+      - 'tests/test_native_text_h100_once.py'
+      - '.github/workflows/native-text-h100-pilot-once.yml'
+  push:
+    branches: [main]
+    paths: ['ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: worldifact-native-text-paid-one-20261022
+  cancel-in-progress: false
+jobs:
+  offline_tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify immutable provider intents, fail-closed budget and cleanup
+        run: |
+          python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
+          python -m unittest discover -s tests -p test_native_text_h100_once.py -v
+          python -m py_compile tools/general3d/native_text_h100_once.py
+          git diff --check
+  paid_once:
+    needs: offline_tests
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && needs.offline_tests.result == 'success'
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false,fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify one-line marker-only main SHA, immutable source and explicit USD6 cap BEFORE any provider credential
+        id: approve
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = 'ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json'
+          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'NATIVE_OPERATOR_BLOB_SHA'
+          test "$(git hash-object tests/test_native_text_h100_once.py)" = 'NATIVE_OPERATOR_TEST_BLOB_SHA'
+          python - <<'PY'
+          import json,re
+          from pathlib import Path
+          m=json.loads(Path('ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json').read_text())
+          assert set(m)=={'revision','confirmation','jobId','scope','image','buildSourceSha','model','promptPreset','maxModeledGpuUsd','paidProviderRunLimit','maxWorkers','licenseReviewed','imageCpuVerified','cancelAndCleanupRequired'}
+          assert m['revision']=='worldifact-native-text-paid-pilot-one-v1'
+          assert m['confirmation']=='ONE-NATIVE-TEXT-H100-MAX-6USD'
+          assert re.fullmatch(r'[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}',m['jobId'])
+          assert re.fullmatch(r'[a-f0-9]{64}',m['scope'])
+          assert re.fullmatch(r'ghcr\.io/teslaeco/worldifact-runpod3d@sha256:[a-f0-9]{64}',m['image'])
+          assert m['buildSourceSha']=='2158d79633571320b443b5a5bce3ad5fc515407e'
+          assert m['model']=='openai/shap-e:text300M' and m['promptPreset']=='dragon'
+          assert m['maxModeledGpuUsd']==6 and m['paidProviderRunLimit']==1 and m['maxWorkers']==1
+          assert m['licenseReviewed'] is True and m['imageCpuVerified'] is True and m['cancelAndCleanupRequired'] is True
+          print('REVIEWED_NATIVE_TEXT_ONE_GPU_SPEND_CAP_AND_OWNER_JOB')
+          PY
+          echo "job_id=$(jq -er '.jobId' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
+          echo "owner_scope=$(jq -er '.scope' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
+          echo "image=$(jq -er '.image' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
+      - name: Verify pinned image is in already-private GHCR without new GPU
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NATIVE_IMAGE: ${{ steps.approve.outputs.image }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u teslaeco --password-stdin > /dev/null 2>&1
+          docker manifest inspect "$NATIVE_IMAGE" > /dev/null
+          docker logout ghcr.io > /dev/null 2>&1
+      - name: Install pinned operator S3 + Runpod helpers after review (NO GPU)
+        run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
+      - name: ONE paid Runpod POST with create-only R2 claim, current price check, durable GLB and owned cleanup
+        env:
+          NATIVE_TEXT_CONFIRMATION: ONE-NATIVE-TEXT-H100-MAX-6USD
+          NATIVE_TEXT_JOB_ID: ${{ steps.approve.outputs.job_id }}
+          NATIVE_TEXT_SCOPE: ${{ steps.approve.outputs.owner_scope }}
+          NATIVE_TEXT_APPROVED_IMAGE: ${{ steps.approve.outputs.image }}
+          NATIVE_TEXT_REVIEWED_LICENSE: 'true'
+          NATIVE_TEXT_CPU_CONTRACT_PASS: 'true'
+          NATIVE_TEXT_IMAGE_CPU_VALIDATED: 'true'
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -B tools/general3d/native_text_h100_once.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-text-h100-one-shot-${{ github.run_id }}
+          path: native-text-h100-operator-receipt.json
+          if-no-files-found: ignore
+          retention-days: 14
+  independent_cleanup:
+    needs: paid_once
+    if: always() && github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false,fetch-depth: 2}
+      - name: Verify identical exact owner-marker commit and unchanged operator before Runpod cleanup credential
+        id: approve
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = 'ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json'
+          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'NATIVE_OPERATOR_BLOB_SHA'
+          echo "job_id=$(jq -er '.jobId' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
+          echo "owner_scope=$(jq -er '.scope' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
+          echo "image=$(jq -er '.image' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
+      - name: Query only this run's named endpoint and confirm targeted deletion, NEVER new paid POST
+        env:
+          NATIVE_TEXT_CONFIRMATION: ONE-NATIVE-TEXT-H100-MAX-6USD
+          NATIVE_TEXT_JOB_ID: ${{ steps.approve.outputs.job_id }}
+          NATIVE_TEXT_SCOPE: ${{ steps.approve.outputs.owner_scope }}
+          NATIVE_TEXT_APPROVED_IMAGE: ${{ steps.approve.outputs.image }}
+          NATIVE_TEXT_REVIEWED_LICENSE: 'true'
+          NATIVE_TEXT_CPU_CONTRACT_PASS: 'true'
+          NATIVE_TEXT_IMAGE_CPU_VALIDATED: 'true'
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+        run: python3 -B tools/general3d/native_text_h100_once.py --reconcile-cleanup
