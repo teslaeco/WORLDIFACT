@@ -47,8 +47,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = 'ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json'
-          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'NATIVE_OPERATOR_BLOB_SHA'
-          test "$(git hash-object tests/test_native_text_h100_once.py)" = 'NATIVE_OPERATOR_TEST_BLOB_SHA'
+          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'd397527129fc7b32b186468fb7ff70b59bdf51a3'
+          test "$(git hash-object tests/test_native_text_h100_once.py)" = '22563ac3e4f308c251003838edff6904a3410e7b'
           python - <<'PY'
           import json,re
           from pathlib import Path
@@ -121,7 +121,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = 'ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json'
-          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'NATIVE_OPERATOR_BLOB_SHA'
+          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'd397527129fc7b32b186468fb7ff70b59bdf51a3'
           echo "job_id=$(jq -er '.jobId' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
           echo "owner_scope=$(jq -er '.scope' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
           echo "image=$(jq -er '.image' ops/NATIVE_TEXT_H100_PAID_ONE_20261022.json)" >> "$GITHUB_OUTPUT"
