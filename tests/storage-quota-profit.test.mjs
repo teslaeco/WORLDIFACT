@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PLAN_CATALOG } from '../server/generationEconomics.ts'
 import { STORAGE_PLAN_GB, STORAGE_PREPAID_MONTHS, STORAGE_POLICY_REVISION,
-  STORAGE_MIN_MARGIN_BPS, storageAllowanceForPayment, mayReserveUserStorage } from '../server/storageQuota.ts'
+  STORAGE_MIN_MARGIN_BPS, storageAllowanceForPayment, storageAllowanceForPaidTopups, mayReserveUserStorage } from '../server/storageQuota.ts'
 
 const receipt = (plan = 'creator') => ({
   source: 'verified-subscription-ledger', plan, amountCents: PLAN_CATALOG[plan].amountCents,
@@ -48,4 +48,22 @@ test('strict quota admission handles existing bytes and in-flight reservations',
   }
   assert.equal(mayReserveUserStorage(a, 0, 0, Number.MAX_SAFE_INTEGER), false)
   assert.equal(mayReserveUserStorage(a, 0, 0, 0), false)
+})
+
+test('verified one-time 1500-point topups grant finite R2 storage, deduped and not perpetual', () => {
+  const now = 1800000000000
+  const paid = now - 10000
+  const one = {source:'verified-topup-ledger',paymentId:'pi_AB123456789123',amountCents:2999,
+    awardedPoints:1500,paidAt:paid,leaseExpiresAt:now+360*86400000,reversed:false,providerDebtCents:0}
+  const good = storageAllowanceForPaidTopups([one],now)
+  assert.equal(good.effectiveGb,2)
+  assert.equal(good.allowedNewBytes,2e9)
+  assert.equal(storageAllowanceForPaidTopups([{...one,paymentId:'pi_XY123456789123'},one],now).effectiveGb,4)
+  for (const bad of [
+    [one,one], [{...one,reversed:true}], [{...one,source:'admin-promo'}],
+    [{...one,amountCents:0}], [{...one,leaseExpiresAt:now-1}],
+    [{...one,leaseExpiresAt:paid+370*86400000}],
+    [{...one,providerDebtCents:5000}], [{...one,paymentId:'forged'}],
+  ]) assert.equal(storageAllowanceForPaidTopups(bad,now).allowedNewBytes,0)
+  assert.equal(storageAllowanceForPaidTopups([],now).allowedNewBytes,0)
 })
