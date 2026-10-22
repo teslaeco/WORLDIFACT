@@ -1,0 +1,93 @@
+name: WORLDIFACT Shap-E private image CPU checkpoint load qualification (NO GPU)
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/native-text-cpu-load-review.yml'
+      - 'tools/runpod_worker/native_text_shap_e.py'
+      - 'tests/test_native_shap_e_text_adapter.py'
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: worldifact-shape-no-gpu-cpu-load-review
+  cancel-in-progress: false
+jobs:
+  test_pinned_image_cpu:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == 'teslaeco/WORLDIFACT' && github.event.pull_request.head.ref == 'fix/native-text-durable-phase-evidence-20261022'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    environment: Production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - name: Verify image digest and no paid provider operations in this workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624' .github/workflows/native-text-cpu-load-review.yml
+          test "${{ github.event.pull_request.head.repo.full_name }}" = teslaeco/WORLDIFACT
+          test "${{ github.event.pull_request.head.ref }}" = fix/native-text-durable-phase-evidence-20261022
+          python -m py_compile tools/runpod_worker/native_text_shap_e.py
+      - name: Reclaim ONLY disposable hosted runner disk
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
+          test "$(df --output=avail -k / | tail -1)" -gt 28000000
+      - name: Authenticate read-only to existing private GHCR package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(GH_TOKEN="$GH_TOKEN" gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u teslaeco --password-stdin > /dev/null 2>&1
+      - name: Pull exactly pinned qualified CPU image, never create Runpod GPU
+        env:
+          IMAGE: ghcr.io/teslaeco/worldifact-runpod3d@sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624
+        timeout-minutes: 9
+        run: |
+          docker pull "$IMAGE" >/dev/null
+          docker manifest inspect "$IMAGE" >/dev/null
+      - name: Offline model imports and fixed config no network
+        env:
+          IMAGE: ghcr.io/teslaeco/worldifact-runpod3d@sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624
+        timeout-minutes: 3
+        run: |
+          docker run --rm --network=none --memory=6g --entrypoint python "$IMAGE" -c "
+          from pathlib import Path
+          from native_text_shap_e import verify_weights
+          from shap_e.diffusion.sample import sample_latents
+          from shap_e.diffusion.gaussian_diffusion import diffusion_from_config
+          from shap_e.models.download import load_config
+          from shap_e.util.notebooks import decode_latent_mesh
+          assert verify_weights(Path('/models/shap-e'))
+          assert isinstance(load_config('diffusion',cache_dir='/models/shap-e'),dict)
+          print('SHAP_E_OFFLINE_MODEL_IMPORTS_AND_CONFIG_PASS')
+          "
+      - name: Offline CPU load text300M checkpoint separately without paid GPU
+        env:
+          IMAGE: ghcr.io/teslaeco/worldifact-runpod3d@sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624
+        timeout-minutes: 5
+        run: |
+          docker run --rm --network=none --memory=6g --entrypoint python "$IMAGE" -c "
+          import torch
+          from shap_e.models.download import load_model
+          model=load_model('text300M',device=torch.device('cpu'),cache_dir='/models/shap-e')
+          assert model is not None and model.d_latent>0
+          print('SHAP_E_TEXT300M_CPU_WEIGHT_LOAD_PASS')
+          "
+      - name: Offline CPU load transmitter checkpoint separately without paid GPU
+        env:
+          IMAGE: ghcr.io/teslaeco/worldifact-runpod3d@sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624
+        timeout-minutes: 5
+        run: |
+          docker run --rm --network=none --memory=6g --entrypoint python "$IMAGE" -c "
+          import torch
+          from shap_e.models.download import load_model
+          model=load_model('transmitter',device=torch.device('cpu'),cache_dir='/models/shap-e')
+          assert model is not None
+          print('SHAP_E_TRANSMITTER_CPU_WEIGHT_LOAD_PASS')
+          "
+      - name: Logout from private package
+        if: always()
+        run: docker logout ghcr.io
