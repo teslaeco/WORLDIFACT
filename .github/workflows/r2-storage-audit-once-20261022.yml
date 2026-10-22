@@ -1,0 +1,59 @@
+name: WORLDIFACT single read-only R2 inventory of private customer artifacts
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/R2_STORAGE_AUDIT_ONCE_20261022.json'
+      - '.github/workflows/r2-storage-audit-once-20261022.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-r2-audit-once-20261022
+  cancel-in-progress: false
+jobs:
+  inventory:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact owner-approved inventory source, tests, marker and scope before secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff --name-only HEAD^ HEAD | sort)
+          test "${#changed[@]}" -eq 4
+          test "${changed[0]}" = '.github/workflows/r2-storage-audit-once-20261022.yml'
+          test "${changed[1]}" = 'ops/R2_STORAGE_AUDIT_ONCE_20261022.json'
+          test "${changed[2]}" = 'scripts/r2-inventory-readonly-20261022.py'
+          test "${changed[3]}" = 'tests/test_r2_inventory_readonly_20261022.py'
+          test "$(git hash-object scripts/r2-inventory-readonly-20261022.py)" = '3c4e7933f24670a9183554571879d30bccc6a7c5'
+          test "$(git hash-object tests/test_r2_inventory_readonly_20261022.py)" = '9a0326145b05b6110e9d407c19c42e15743c8c05'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          value=json.loads(Path('ops/R2_STORAGE_AUDIT_ONCE_20261022.json').read_text())
+          expected=json.loads('''{"revision":"worldifact-r2-inventory-readonly-20261022-v1","ownerApproval":"AUDIT-EXISTING-CUSTOMER-MODEL-STORAGE-NO-WRITES","bucket":"worldifact-artifacts","maxListRequests":24,"maxKeysPerRequest":500,"operation":"ListObjectsV2","storageDeletes":0,"storageWrites":0,"paidProviderCalls":0}''')
+          assert value==expected, 'R2_READONLY_SCOPE_CHANGED'
+          PY
+          python3 -B -m unittest discover -s tests -p 'test_r2_inventory_readonly_20261022.py' -v
+          python3 -B -m py_compile scripts/r2-inventory-readonly-20261022.py
+      - name: Install pinned S3 client for read-only metadata inventory
+        run: python3 -m pip install --disable-pip-version-check --no-input boto3==1.43.66
+      - name: Read R2 object count and bytes without listing filenames publicly
+        env:
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python3 -B scripts/r2-inventory-readonly-20261022.py
