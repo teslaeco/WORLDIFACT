@@ -1,0 +1,11 @@
+{
+  "revision": "worldifact-runpod-rest-history-readonce-20261022-v1",
+  "approval": "OWNER-H100-OCT21-REST-BILLING-GET-ONLY",
+  "startUTC": "2026-10-21T00:00:00Z",
+  "endUTC": "2026-10-22T00:00:00Z",
+  "method": "GET",
+  "path": "/v1/billing/endpoints",
+  "paidGpu": 0,
+  "resourceWrites": 0,
+  "customerWrites": 0
+}
