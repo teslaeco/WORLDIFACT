@@ -53,3 +53,5 @@ jobs:
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
         run: node scripts/runpod-gpu-catalog-readonly.mjs
+
+# Owner requests a fresh priced GPU inventory before additional paid 3D jobs.
