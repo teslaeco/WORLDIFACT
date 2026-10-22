@@ -227,7 +227,19 @@ def run(env,*,api=None,store=None,sleep=time.sleep,clock=time.time):
   print(json.dumps(receipt,sort_keys=True))
  return receipt
 
+def cleanup_only(env):
+ x=identity(env)
+ provider=Provider(env.get('RUNPOD_API_KEY',''))
+ plan=endpoint_plan(x,env)
+ result=cleanup(provider,x,plan)
+ print(json.dumps({'jobId':x['job'],'githubRunId':x['run'],'endpointCleanup':result},sort_keys=True))
+ return result.get('deleted') is True
+
 if __name__=='__main__':
- result=run(os.environ)
- if result['status']!='GAME_EXPERIMENTAL_REVIEW_REQUIRED' or result.get('durableReceiptCreated') is not True:
-  raise SystemExit(2)
+ if len(sys.argv)==2 and sys.argv[1]=='--reconcile-cleanup':
+  if not cleanup_only(os.environ):raise SystemExit(2)
+ elif len(sys.argv)==1:
+  result=run(os.environ)
+  if result['status']!='GAME_EXPERIMENTAL_REVIEW_REQUIRED' or result.get('durableReceiptCreated') is not True:
+   raise SystemExit(2)
+ else:raise SystemExit('NATIVE_TEXT_ARGUMENTS_REFUSED')
