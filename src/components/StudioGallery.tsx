@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import OracleModelPreview from './OracleModelPreview'
 import StudioModelThumbnail from './StudioModelThumbnail'
+import StudioTextureDraft from './StudioTextureDraft'
 import { useAccount } from '../lib/account'
 import { listStudioModels, readStudioModel, STUDIO_ARCHIVE_EVENT, STUDIO_ARCHIVE_SIGNAL_KEY, type StudioArchiveEntry } from '../lib/studioArchive'
 import { getStudioLibraryModel, isStudioLibraryTemporaryError, isStudioLibraryId, listStudioLibrary, readStudioLibraryModel, readStudioLibraryExport, readStudioLibraryArtifact, StudioLibraryAccountError } from '../lib/studioLibrary'
@@ -59,6 +60,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
   const [target, setTarget] = useState<{ owner: string; id: string; model?: StudioLibraryModel; error?: string } | null>(null)
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(false)
+  const [miniPreview, setMiniPreview] = useState(true)
   const [selected, setSelected] = useState<{ owner: string; row: Row; url: string; byteLength: number } | null>(null)
   const [activity, setActivity] = useState({ owner: '', busyId: '', error: '' })
   const [previewRevision, setPreviewRevision] = useState(0)
@@ -305,6 +307,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
         const url = URL.createObjectURL(blob)
         previewUrl.current = url
+        setMiniPreview(true)
         setSelected({ owner: activeOwner, row: selectedItem, url, byteLength: blob.size })
       }
     } catch (e) {
@@ -349,7 +352,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       </div>
     </div>
 
-    {currentSelection && <div className="studio-gallery-preview" ref={previewRegion} tabIndex={-1} role="region" aria-label="Selected model preview">
+    {currentSelection && <div className={`studio-gallery-preview ${miniPreview ? 'studio-gallery-preview-mini' : ''}`} ref={previewRegion} tabIndex={-1} role="region" aria-label="Selected model preview">
       <div className="studio-gallery-preview-copy">
         <strong>{currentSelection.row.model.prompt}</strong>
         {currentSelection.row.origin === 'account' && <small>{generatedWith(currentSelection.row.model)}</small>}
@@ -370,10 +373,13 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
           <button type="button" disabled={!!busyId} onClick={() => void open(currentSelection.row, true, undefined, 'pbr')}>Download texture ZIP</button>
         </details>}
         {importedFiles(currentSelection.row)}
+        <button type="button" aria-expanded={!miniPreview} aria-controls="studio-gallery-model-viewport" onClick={() => setMiniPreview(value => !value)}>{miniPreview ? 'Expand 3D preview' : 'Small 3D preview'}</button>
         <button type="button" onClick={() => setPreviewRevision(value => value + 1)}>Restart preview</button>
         <button type="button" onClick={closePreview}>Close preview</button>
       </div>
-      <OracleModelPreview key={`${currentSelection.url}:${previewRevision}`} url={currentSelection.url} label={currentSelection.row.model.prompt} customerMode />
+      <div id="studio-gallery-model-viewport"><OracleModelPreview key={`${currentSelection.url}:${previewRevision}`} url={currentSelection.url} label={currentSelection.row.model.prompt} customerMode /></div>
+      {owner && currentSelection.row.origin === 'account' && currentSelection.row.model.downloadAllowed &&
+        <StudioTextureDraft key={`${owner}:${currentSelection.row.model.id}`} ownerId={owner} modelId={currentSelection.row.model.id} />}
     </div>}
 
     {busyId && <button type="button" onClick={cancelDownload}>Cancel file loading</button>}

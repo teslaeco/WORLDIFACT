@@ -69,7 +69,7 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
   }
   const preview = props => React.createElement('preview', props)
   const modules = {
-    react, 'react-router-dom': { Link: 'a' }, './OracleModelPreview': preview, './StudioModelThumbnail': 'thumbnail',
+    react, 'react-router-dom': { Link: 'a' }, './OracleModelPreview': preview, './StudioModelThumbnail': 'thumbnail', './StudioTextureDraft': 'texture-draft',
     '../lib/account': { useAccount: () => ({ user: owner ? { id: owner } : null, loading, refresh }) },
     '../lib/studioArchive': { ...archive, readStudioModel: async key => { localReads.push(key); return localBlob ? localBlob(key) : archive.readStudioModel(key) } },
     '../lib/studioLibrary': { ...library,
@@ -152,6 +152,8 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
   return { calls, localReads, urls, revoked, downloads, focusEvents, localState, failedReceipt, storage, originalFiles, settle, waitForDownload, waitForPreview, text: () => text(tree), articles,
     sessionRefreshes: () => sessionRefreshes,
     preview: () => nodes(tree).find(node => node.type === preview),
+    viewportClass: () => nodes(tree).find(node => node.type === 'div' && String(node.props.className ?? '').startsWith('studio-gallery-preview'))?.props.className,
+    textureDraftNodes: () => nodes(tree).filter(node => node.type === 'texture-draft'),
     button, click(label, article) { button(label, article).props.onClick({ currentTarget: { focus() { focusEvents.push({ target: label, action: 'focus' }) } } }); return settle() },
     async account(nextOwner, nextLoading = false) { owner = nextOwner; loading = nextLoading; dirty = true; render(); const beforeEffects = text(tree), hadPreview = !!nodes(tree).find(node => node.type === preview); await settle(); return { beforeEffects, hadPreview } },
     async target(value) { requestedModelId = value; dirty = true; await settle() },
@@ -159,6 +161,32 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     close() { closed = true; for (const slot of slots) slot?.cleanup?.(); storage.close() },
   }
 }
+
+
+test('the colored GLB viewer starts compact, expands in-place and never re-downloads to resize', async () => {
+  const h = await harness({ locals: [local()] })
+  try {
+    await h.click('Preview 3D', h.articles()[0])
+    const initial = await h.waitForPreview()
+    const calls = h.calls.length, url = initial.props.url
+    assert.match(h.viewportClass(), /studio-gallery-preview-mini/)
+    assert.equal(h.textureDraftNodes().length, 1, 'only an owned account model gets a texture draft')
+    assert.equal(h.textureDraftNodes()[0].props.modelId, id)
+    assert.equal(h.textureDraftNodes()[0].props.ownerId, 'owner-a')
+    await h.click('Expand 3D preview')
+    assert.doesNotMatch(h.viewportClass(), /studio-gallery-preview-mini/)
+    assert.equal(h.preview()?.props.url, url)
+    assert.equal(h.calls.length, calls, 'resizing cannot trigger any network call')
+    assert.equal(h.revoked.includes(url), false)
+    await h.click('Small 3D preview')
+    assert.match(h.viewportClass(), /studio-gallery-preview-mini/)
+    assert.equal(h.preview()?.props.url, url)
+    assert.equal(h.calls.length, calls)
+    await h.click('Preview 3D', h.articles()[1])
+    await h.waitForPreview()
+    assert.equal(h.textureDraftNodes().length, 0, 'device-only copies cannot use an account edit panel')
+  } finally { h.close() }
+})
 
 const artifacts = h => h.calls.filter(call => call.path.endsWith('/model'))
 
