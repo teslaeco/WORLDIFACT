@@ -45,8 +45,8 @@ jobs:
           set -euo pipefail
           test "${{ github.event.workflow_run.id }}" = '39767834512'
           test "${{ github.event.workflow_run.head_sha }}" = 'ded9c487a55d614e8e50baf1b21cd84b814b6799'
-          test "$(git hash-object tools/general3d/native_text_result_readback.py)" = 'FULL_READBACK_SOURCE_BLOB'
-          test "$(git hash-object tests/test_native_text_full_glb_readback.py)" = 'FULL_READBACK_TEST_BLOB'
+          test "$(git hash-object tools/general3d/native_text_result_readback.py)" = '9de0618c3c6787e36d5611a62a055a0ad7517a27'
+          test "$(git hash-object tests/test_native_text_full_glb_readback.py)" = '578982937c7a281a3f7f5cce2a569c6f7ac75f08'
       - name: Install pinned read-only R2 and geometry clients
         run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
       - name: Read FULL actual neural GAME GLB from owner R2 and verify SHA, mesh counts, no PRINT_READY
