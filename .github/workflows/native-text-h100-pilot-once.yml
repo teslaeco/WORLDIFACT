@@ -11,6 +11,7 @@ on:
 permissions:
   contents: read
   actions: read
+  packages: read
 concurrency:
   group: worldifact-native-text-paid-one-20261022
   cancel-in-progress: false
