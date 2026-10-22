@@ -18,7 +18,7 @@ test('verified funded plans reserve worst-case GPU, overhead, target profit and 
     assert.equal(allowance.admission, 'eligible-for-backend-quota-check')
     assert.equal(allowance.effectiveGb, gb)
     assert.equal(allowance.allowedNewBytes, gb * 1_000_000_000)
-    assert.equal(allowance.enforceAtUpload, true)
+    assert.equal(allowance.requiresAtomicUploadAdmission, true)
     assert.ok(allowance.targetProfitReserveCents >= Math.ceil(PLAN_CATALOG[plan].amountCents * .25))
     assert.ok(allowance.estimatedStorageReserveCents > 0)
   }
