@@ -1,0 +1,16 @@
+{
+  "revision": "worldifact-runpod-live-readonly-owner-20261022-v1",
+  "approval": "WORLDIFACT-OWNER-RUNPOD-RECOVERY-READ-ONLY",
+  "operations": [
+    "GET /v2/serverless",
+    "GET /v2/network-volumes",
+    "GET /v2/pods",
+    "GET /v2/catalog/gpus?include=AVAILABILITY&product=SERVERLESS&count=1"
+  ],
+  "paidInference": false,
+  "newGpuWorkers": 0,
+  "endpointCreates": 0,
+  "endpointDeletes": 0,
+  "storageMutations": 0,
+  "userBalanceChanges": 0
+}
