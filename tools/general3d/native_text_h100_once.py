@@ -14,7 +14,6 @@ sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/'tools/runpod_worker'))
 from tools.runpod_owner_v3.execute import Provider,CONTROL,RUNTIME,rows,Refused
 from storage import S3Store
-from native_text_shap_e import validate,fingerprint,REVISION,MODEL
 
 REPO='teslaeco/WORLDIFACT'
 CONFIRM='ONE-NATIVE-TEXT-H100-MAX-6USD'
@@ -134,11 +133,13 @@ def cleanup(api,x,plan,created=None):
  return {'deleted':False,'reason':'TARGETED_ENDPOINT_DELETE_UNCONFIRMED'}
 
 def native_job(x,now):
+ from native_text_shap_e import validate,REVISION
  j={'revision':REVISION,'jobId':x['job'],'scope':x['scope'],
     'subject':'dragon','prompt':PROMPT,'seed':42,'expiresAt':now+3600000}
  return validate(j,now)
 
 def run(env,*,api=None,store=None,sleep=time.sleep,clock=time.time):
+ from native_text_shap_e import fingerprint,REVISION
  x=identity(env)
  api=api or Provider(env.get('RUNPOD_API_KEY',''))
  rate,endpoints,volumes=quote(api)
