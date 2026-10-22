@@ -42,9 +42,28 @@ class NativeTextTest(unittest.TestCase):
   repeated=run_once(job,store,infer=fake_model)
   self.assertEqual(repeated,result)
   self.assertEqual(len(calls),1)
-  self.assertEqual(len(store.writes),3) # claim, GLB, final receipt
+  self.assertEqual(len(store.writes),7) # claim, 4 progress stages, GLB, final receipt
+  phases=[key.split('/progress/')[1].split('.json')[0] for key in store.writes if '/progress/' in key]
+  self.assertEqual(phases,['CLAIMED','GLB_EXPORTED','GLB_UPLOADED','RESULT_COMMITTED'])
   with self.assertRaisesRegex(Refused,'NATIVE_TEXT_JOB_CLAIM_CONFLICT'):
    run_once({**job,'seed':23},store,infer=fake_model)
+ def test_failure_stores_safe_last_stage_and_never_resubmits(self):
+  job=request();store=FakeR2()
+  prefix=f"jobs/native-text-pilot-v1/{job['scope']}/{job['jobId']}/"
+  calls=[]
+  def raise_secret(_job,_path):
+   calls.append(1)
+   raise RuntimeError('Authorization Bearer private-secret-must-not-leak')
+  with self.assertRaisesRegex(RuntimeError,'private-secret'):
+   run_once(job,store,infer=raise_secret)
+  safe=json.loads(store.data[prefix+'failure.json'])
+  self.assertEqual(safe['lastDurablePhase'],'CLAIMED')
+  self.assertEqual(safe['reason'],'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY')
+  self.assertFalse(safe['automaticRetry'])
+  self.assertNotIn('private-secret',str(safe))
+  with self.assertRaisesRegex(Refused,'NATIVE_TEXT_INCOMPLETE_RECONCILE_NO_PAID_RETRY'):
+   run_once(job,store,infer=raise_secret)
+  self.assertEqual(len(calls),1)
  def test_unknown_ack_is_never_second_paid_infer(self):
   job=request();store=FakeR2();prefix=f"jobs/native-text-pilot-v1/{job['scope']}/{job['jobId']}/"
   store.create_json(prefix+'claim.json',{'revision':REVISION,'fingerprint':fingerprint(job),'subject':job['subject'],'engine':MODEL})
@@ -63,5 +82,6 @@ class NativeTextTest(unittest.TestCase):
   for name,hash_value in CACHE_HASHES.items():
    self.assertEqual(len(hash_value),64)
    self.assertTrue(all(x in '0123456789abcdef' for x in hash_value))
-  self.assertEqual(len(CACHE_HASHES),5)
+  self.assertEqual(len(CACHE_HASHES),6)
+  self.assertEqual(CACHE_HASHES['ViT-L-14.pt'],'b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836')
 if __name__=='__main__':unittest.main()
