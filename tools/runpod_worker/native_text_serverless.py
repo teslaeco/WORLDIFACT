@@ -11,7 +11,8 @@ from storage import S3Store
 
 UUID=re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}')
 SHA=re.compile(r'[0-9a-f]{64}')
-VALID_ERRORS={'INVALID_NATIVE_TEXT_ENVELOPE','INVALID_NATIVE_TEXT_IDENTITY',
+VALID_ERRORS={'NATIVE_TEXT_OPERATOR_NOT_BOUND','NATIVE_TEXT_REQUEST_OWNER_SCOPE_MISMATCH',
+ 'INVALID_NATIVE_TEXT_ENVELOPE','INVALID_NATIVE_TEXT_IDENTITY',
  'UNAPPROVED_TEXT_SUBJECT','INVALID_NATIVE_TEXT_PROMPT','INVALID_NATIVE_TEXT_SEED',
  'EXPIRED_OR_UNBOUNDED_NATIVE_TEXT_JOB','NATIVE_TEXT_JOB_CLAIM_CONFLICT',
  'NATIVE_TEXT_INCOMPLETE_RECONCILE_NO_PAID_RETRY','NATIVE_TEXT_RESULT_IDENTITY_CHANGED',
@@ -41,10 +42,13 @@ def handle(event,env=None,store=None,infer=None):
   return {'state':'COMPLETED','result':result}
  except Refused as e:
   code=str(e)
-  return {'state':'REFUSED','reason':code if code in VALID_ERRORS else 'NATIVE_TEXT_REFUSED'}
+  # Runpod must report a failed task rather than COMPLETED with an error-like
+  # ordinary output. Do not expose private exception strings or raw input.
+  return {'error':code if code in VALID_ERRORS else 'NATIVE_TEXT_REFUSED','state':'REFUSED'}
  except Exception:
-  # Exceptions could contain keys, provider details or private prompts.
-  return {'state':'RECONCILIATION_REQUIRED','reason':'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY'}
+  # Unknown errors can include keys or prompts; report only the fixed code.
+  # Returning 'error' keeps provider job metrics distinct from real success.
+  return {'error':'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY','state':'RECONCILIATION_REQUIRED'}
 
 if __name__=='__main__':
  if os.environ.get('WORLDIFACT_NATIVE_TEXT_ENABLED')!='true':
