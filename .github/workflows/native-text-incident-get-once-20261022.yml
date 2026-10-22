@@ -54,8 +54,8 @@ jobs:
           test "${changed[3]}" = 'tools/general3d/native_text_h100_once.py'
           test "${changed[4]}" = 'tools/general3d/native_text_incident_readonly.py'
           test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'a18a409e62e759e2864e13e98b78f1300c46e724'
-          test "$(git hash-object tools/general3d/native_text_incident_readonly.py)" = '2357a86a666efaa6b5cc670ba2509842c907d41c'
-          test "$(git hash-object tests/test_native_text_incident_readonly.py)" = '009e375262f3b7994f58c283fe0e4becb80497c1'
+          test "$(git hash-object tools/general3d/native_text_incident_readonly.py)" = '0fc95948127f15efc4ca2e8974b50c71e4c52746'
+          test "$(git hash-object tests/test_native_text_incident_readonly.py)" = 'f3ef1c070fa9308319ce9707622a1e391a1d1dc3'
           python - <<'PY'
           import json
           from pathlib import Path
@@ -65,8 +65,8 @@ jobs:
            'ownerApproval':'CHECK-FIRST-H100-NATIVE-FAILURE-NO-WRITES',
            'targetGithubRunId':'39767834512',
            'targetJobId':'f9ff09f3-e395-4bc4-ba53-76c26230f830',
-           'providerOperations':['GET /v2/serverless','GET /v2/pods','GET /v2/network-volumes'],
-           'r2Operations':'HEAD-known-seven-keys-only',
+           'providerOperations':['GET /v2/serverless','GET /v2/pods','GET /v2/network-volumes','GET /v2/owned-endpoint/status/exact-original-job'],
+           'r2Operations':'HEAD-known-seven-keys+GET-original-dispatch-claim',
            'paidGpuSubmissions':0,'resourceDeletes':0,'customerDataMutations':0}
           print('FIRST_NATIVE_H100_READ_ONLY_SCOPE_VERIFIED')
           PY
