@@ -31,6 +31,7 @@ class PostfixTest(unittest.TestCase):
   self.assertEqual(store.calls,['HEAD','GET'])
  def test_reject_old_uuid_without_r2_download(self):
   store=Fixture()
+  store.read=lambda key,limit:json.dumps(store.payload).encode()
   with self.assertRaisesRegex(QARefused,'NEURAL_RESULT_PROVENANCE_MISMATCH'):
    verify_existing_result(store,job_id='f9ff09f3-e395-4bc4-ba53-76c26230f830',scope=SCOPE,subject='dragon')
   self.assertEqual(store.calls,[])
