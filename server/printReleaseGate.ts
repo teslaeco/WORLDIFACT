@@ -93,7 +93,7 @@ export function evaluatePrintAssembly(input: PrintAssembly | null): PrintGateRes
       g.status !== 'AWAITING_SLICER_AND_THICKNESS_VALIDATION' ||
       !int(g.triangles,4,3_000_000) || !decimal(g.volumeMm3,0.001,1e12) ||
       !Array.isArray(g.boundsMm) || g.boundsMm.length !== 3 ||
-      !g.boundsMm.every(n=>decimal(n,0.01,5000)))
+      !g.boundsMm.every((n: unknown)=>decimal(n,0.01,5000)))
       return refused('STL_MANIFOLD_OR_VOLUME_FAILED')
     if (!w || w.engine !== 'blender-3d-print-toolbox' || w.sourceSha256 !== p.stlSha256 ||
       w.selfIntersections !== 0 || w.thinFeatures !== 0 ||
@@ -105,14 +105,14 @@ export function evaluatePrintAssembly(input: PrintAssembly | null): PrintGateRes
       !Array.isArray(s.warnings) || s.warnings.length !== 0 ||
       !int(s.layers,1,300_000) || s.supportsReviewed !== true ||
       !Array.isArray(s.bedMm) || s.bedMm.length !== 3 ||
-      !s.bedMm.every(n=>decimal(n,10,5000)) ||
+      !s.bedMm.every((n: unknown)=>decimal(n,10,5000)) ||
       !decimal(s.nozzleMm,0.25,1.5) || !decimal(s.layerHeightMm,0.04,0.8) ||
       s.layerHeightMm > s.nozzleMm * 0.8 ||
       w.minWallMm < 2 * s.nozzleMm ||
       !['PLA','PETG','ABS'].includes(s.material) ||
       !int(s.predictedSeconds,1,7*24*3600))
       return refused('SLICER_OR_TOOLPATH_NOT_VERIFIED')
-    if (g.boundsMm.some((dimension,index)=>dimension>s.bedMm[index]))
+    if (g.boundsMm.some((dimension: number,index: number)=>dimension>s.bedMm[index]))
       return refused('PRINT_BED_FIT_FAILED')
   }
   return {revision:PRINT_ACCEPTANCE_REVISION,eligibleForOperatorPrintReview:true,
