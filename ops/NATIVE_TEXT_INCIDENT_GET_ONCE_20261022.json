@@ -1,0 +1,15 @@
+{
+  "revision": "worldifact-native-first-h100-postmortem-readonly-v1",
+  "ownerApproval": "CHECK-FIRST-H100-NATIVE-FAILURE-NO-WRITES",
+  "targetGithubRunId": "39767834512",
+  "targetJobId": "f9ff09f3-e395-4bc4-ba53-76c26230f830",
+  "providerOperations": [
+    "GET /v2/serverless",
+    "GET /v2/pods",
+    "GET /v2/network-volumes"
+  ],
+  "r2Operations": "HEAD-known-seven-keys-only",
+  "paidGpuSubmissions": 0,
+  "resourceDeletes": 0,
+  "customerDataMutations": 0
+}
