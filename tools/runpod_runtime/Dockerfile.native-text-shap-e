@@ -50,7 +50,7 @@ USER 10001:10001
 WORKDIR /opt/worldifact/worker
 # Fail the PRIVATE CPU image build if the real unprivileged runtime cannot
 # resolve the pinned CLIP cache and both model constructors. No GPU/API call.
-RUN python -c "from pathlib import Path; from native_text_shap_e import verify_weights; assert verify_weights(Path('/models/shap-e'))"
-RUN python -c "import torch; from shap_e.models.download import load_model; assert load_model('text300M',device=torch.device('cpu'),cache_dir='/models/shap-e') is not None; print('SHAPE_TEXT300M_CLIP_OFFLINE_CPU_LOAD_PASS')"
-RUN python -c "import torch; from shap_e.models.download import load_model; assert load_model('transmitter',device=torch.device('cpu'),cache_dir='/models/shap-e') is not None; print('SHAPE_TRANSMITTER_OFFLINE_CPU_LOAD_PASS')"
+RUN --network=none python -c "from pathlib import Path; from native_text_shap_e import verify_weights; assert verify_weights(Path('/models/shap-e'))"
+RUN --network=none python -c "import torch; from shap_e.models.download import load_model; assert load_model('text300M',device=torch.device('cpu'),cache_dir='/models/shap-e') is not None; print('SHAPE_TEXT300M_CLIP_OFFLINE_CPU_LOAD_PASS')"
+RUN --network=none python -c "import torch; from shap_e.models.download import load_model; assert load_model('transmitter',device=torch.device('cpu'),cache_dir='/models/shap-e') is not None; print('SHAPE_TRANSMITTER_OFFLINE_CPU_LOAD_PASS')"
 CMD ["python","-u","native_text_serverless.py"]
