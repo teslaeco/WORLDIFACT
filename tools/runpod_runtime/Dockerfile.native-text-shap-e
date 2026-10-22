@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # WORLDIFACT optional native text-conditioned Shap-E worker derived from
 # the already owned/private, CUDA-verified Runpod base; NO paid GPU/build request.
 # Source and checkpoints from https://github.com/openai/shap-e (MIT).
