@@ -29,7 +29,16 @@ for name in ('transmitter','text300M'):
     fetch_file_cached(MODEL_PATHS[name],cache_dir='/models/shap-e',progress=False)
 for name in ('transmitter','text300M','diffusion'):
     fetch_file_cached(CONFIG_PATHS[name],cache_dir='/models/shap-e',progress=False)
+# text300M constructs an OpenAI CLIP ViT-L/14 encoder internally.
+# Bake this into the same immutable cache BEFORE paid Runpod execution.
+from clip.clip import _download, _MODELS
+_download(_MODELS['ViT-L/14'], '/models/shap-e')
 PY
+# Shap-E pretrained_clip.default_cache_dir() resolves from os.getcwd()
+# and otherwise tries to create a directory inside the root-owned worker path.
+# Point that exact legacy cache path at the pre-verified read-only model volume.
+RUN test ! -e /opt/worldifact/worker/shap_e_model_cache && \
+    ln -s /models/shap-e /opt/worldifact/worker/shap_e_model_cache
 COPY tools/runpod_worker/native_text_shap_e.py /opt/worldifact/worker/native_text_shap_e.py
 COPY tools/runpod_worker/native_text_serverless.py /opt/worldifact/worker/native_text_serverless.py
 RUN cd /opt/worldifact/worker && \
@@ -39,4 +48,9 @@ RUN cd /opt/worldifact/worker && \
     chmod -R a+rX /models/shap-e /opt/Shap-E /opt/CLIP
 USER 10001:10001
 WORKDIR /opt/worldifact/worker
+# Fail the PRIVATE CPU image build if the real unprivileged runtime cannot
+# resolve the pinned CLIP cache and both model constructors. No GPU/API call.
+RUN python -c "from pathlib import Path; from native_text_shap_e import verify_weights; assert verify_weights(Path('/models/shap-e'))"
+RUN python -c "import torch; from shap_e.models.download import load_model; assert load_model('text300M',device=torch.device('cpu'),cache_dir='/models/shap-e') is not None; print('SHAPE_TEXT300M_CLIP_OFFLINE_CPU_LOAD_PASS')"
+RUN python -c "import torch; from shap_e.models.download import load_model; assert load_model('transmitter',device=torch.device('cpu'),cache_dir='/models/shap-e') is not None; print('SHAPE_TRANSMITTER_OFFLINE_CPU_LOAD_PASS')"
 CMD ["python","-u","native_text_serverless.py"]
