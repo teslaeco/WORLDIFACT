@@ -1,0 +1,8 @@
+{
+  "revision": "worldifact-live-runpod-and-ghcr-recheck-20261022-v1",
+  "approved": "READ-EXISTING-QUEUE-AND-IMAGE-DIGEST-ONLY",
+  "sourceRun": "39767834512",
+  "imageTag": "native-text-clip-fixed-176a2818dd1c5147e192613a8c8462835f9e9032",
+  "mutations": 0,
+  "inference": 0
+}
