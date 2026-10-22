@@ -1,0 +1,22 @@
+{
+  "revision": "worldifact-five-procedural-game-benchmarks-private-r2-v1",
+  "ownerApproval": "ONE-SHOT-FIVE-OWNER-TEXT-SCENE-GLB-PRIVATE-R2",
+  "source": "tools/gpu_trials/five_text_procedural_game.py",
+  "expectedModels": [
+    "01_earth",
+    "02_dragon",
+    "03_led_chess",
+    "04_paris_runway",
+    "05_desert_pv_excavation"
+  ],
+  "bucket": "worldifact-artifacts",
+  "prefix": "benchmarks/2026-10-22/five-procedural-game-v1/",
+  "maximumCombinedGlbBytes": 10000000,
+  "requiresNoInputImages": true,
+  "neuralInference": false,
+  "productionDeployment": false,
+  "customerLibraryWrites": false,
+  "paidGpuCalls": 0,
+  "destructiveStorageActions": 0,
+  "printReady": false
+}
