@@ -110,3 +110,6 @@ jobs:
                   assert set(fs)=={'totalGiB','freeGiB'}
           print(json.dumps(report,sort_keys=True))
           PY
+
+# 2026-10-22 owner-authorized one-time read-only VM disk capacity audit.
+# Cloud Shell is a different filesystem and is intentionally not accessed or modified.
