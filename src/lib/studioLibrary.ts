@@ -136,8 +136,10 @@ export async function getStudioLibraryModel(accountId: string, id: string, signa
   return model
 }
 
+export type SavedFileProgress = (loadedBytes: number, totalBytes: number) => void
+
 /** Fetch only the explicitly selected GLB. Local records never prove ownership. */
-export async function readStudioLibraryModel(accountId: string, model: StudioLibraryModel, signal: AbortSignal, fetcher: Fetcher = browserFetch, maximum = STUDIO_MODEL_LIMIT): Promise<Blob> {
+export async function readStudioLibraryModel(accountId: string, model: StudioLibraryModel, signal: AbortSignal, fetcher: Fetcher = browserFetch, maximum = STUDIO_MODEL_LIMIT, onProgress?: SavedFileProgress): Promise<Blob> {
   if (model.imported) {
     if (!accountId) throw new Error('Sign in to open an account model.')
     signal.throwIfAborted()
@@ -147,7 +149,7 @@ export async function readStudioLibraryModel(accountId: string, model: StudioLib
       : imported.preview === 'untextured-geometry' ? 'geometry' : 'original'
     const file = imported.artifacts.find(value => value.id === id)
     if (!file || file.bytes > Math.min(maximum, STUDIO_MODEL_LIMIT)) throw new Error('This model exceeds the preview file limit.')
-    return readStudioLibraryArtifact(accountId, verified, id, signal, fetcher)
+    return readStudioLibraryArtifact(accountId, verified, id, signal, fetcher, onProgress)
   }
   return readLibraryArtifact(accountId, model, 'model', signal, fetcher, Math.min(maximum, STUDIO_MODEL_LIMIT))
 }
@@ -161,13 +163,13 @@ export async function readStudioLibraryExport(accountId: string, model: StudioLi
 
 /** Read an allowlisted immutable imported file. Receipt renewal retains the
  * original artifact identity; a metadata change cannot substitute another file. */
-export async function readStudioLibraryArtifact(accountId: string, model: StudioLibraryModel, artifactId: string, signal: AbortSignal, fetcher: Fetcher = browserFetch): Promise<Blob> {
+export async function readStudioLibraryArtifact(accountId: string, model: StudioLibraryModel, artifactId: string, signal: AbortSignal, fetcher: Fetcher = browserFetch, onProgress?: SavedFileProgress): Promise<Blob> {
   if (!accountId) throw new Error('Sign in to open an account model.')
   if (!isImportedStudioArtifactId(artifactId)) throw new Error('Unsupported saved model artifact.')
   let verified = parseModel(model)
   const artifact = verified.imported?.artifacts.find(item => item.id === artifactId)
   if (!artifact) throw new Error('This artifact is not recorded for the selected model.')
-  if (artifact.bytes > LIBRARY_CHUNK_BYTES) return readChunkedLibraryArtifact(accountId, verified, artifact, signal, fetcher)
+  if (artifact.bytes > LIBRARY_CHUNK_BYTES) return readChunkedLibraryArtifact(accountId, verified, artifact, signal, fetcher, onProgress)
   for (let attempt = 0; attempt < 2; attempt++) {
     signal.throwIfAborted()
     const current = verified.imported?.artifacts.find(item => item.id === artifactId)
@@ -190,6 +192,7 @@ export async function readStudioLibraryArtifact(accountId: string, model: Studio
     const blob = new Blob(await bytes(response, artifact.bytes, requestSignal), { type: artifact.mime })
     await validateImportedStudioArtifact(blob, artifact)
     signal.throwIfAborted()
+    onProgress?.(artifact.bytes, artifact.bytes)
     return blob
   }
   throw new Error('The account model receipt expired. Refresh the gallery and try again.')
@@ -262,7 +265,7 @@ async function waitForSavedFileRetry(attempt: number, signal: AbortSignal, respo
 
 /** Only retries a bounded GET of the same immutable byte range. Completed
  * ranges survive an expired receipt or interrupted subsequent response. */
-async function readChunkedLibraryArtifact(accountId: string, model: StudioLibraryModel, artifact: ImportedStudioArtifact, signal: AbortSignal, fetcher: Fetcher): Promise<Blob> {
+async function readChunkedLibraryArtifact(accountId: string, model: StudioLibraryModel, artifact: ImportedStudioArtifact, signal: AbortSignal, fetcher: Fetcher, onProgress?: SavedFileProgress): Promise<Blob> {
   let verified = model, renewed = false
   const chunks: Blob[] = []
   let chunkSize = LIBRARY_CHUNK_BYTES, switchedToSmallRanges = false
@@ -329,10 +332,13 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
     if (retryAsSmallRange) continue
     if (!completed) throw new Error('The saved file range could not be completed. Retry this file, not generation.')
     offset += size
+    // The final percentage is reported only after whole-file SHA-256 passes.
+    if (offset < artifact.bytes) { signal.throwIfAborted(); onProgress?.(offset, artifact.bytes) }
   }
   const blob = new Blob(chunks, { type: artifact.mime })
   await validateImportedStudioArtifact(blob, artifact)
   signal.throwIfAborted()
+  onProgress?.(artifact.bytes, artifact.bytes)
   return blob
 }
 

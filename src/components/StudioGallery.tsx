@@ -63,6 +63,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
   const [miniPreview, setMiniPreview] = useState(true)
   const [selected, setSelected] = useState<{ owner: string; row: Row; url: string; byteLength: number } | null>(null)
   const [activity, setActivity] = useState({ owner: '', busyId: '', error: '' })
+  const [fileProgress, setFileProgress] = useState<{ owner: string; key: string; loaded: number; total: number } | null>(null)
   const [previewRevision, setPreviewRevision] = useState(0)
   const [localError, setLocalError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -77,6 +78,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
     previewUrl.current = ''
     setSelected(null); setTarget(null)
+    setFileProgress(null)
     setActivity({ owner: activeOwner, busyId: '', error: '' })
     setCloud({ ...emptyCloud(activeOwner), error: message })
     if (recoverAccount) {
@@ -236,12 +238,14 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
   function cancelDownload() {
     operation.current?.controller.abort()
     operation.current = null
+    setFileProgress(null)
     setActivity({ owner, busyId: '', error: '' })
   }
 
   function closePreview() {
     operation.current?.controller.abort()
     operation.current = null
+    setFileProgress(null)
     if (previewUrl.current) URL.revokeObjectURL(previewUrl.current)
     previewUrl.current = ''
     returnPreviewFocus.current = true
@@ -258,6 +262,10 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     const active = { owner: activeOwner, controller: new AbortController() }
     operation.current = active
     const valid = () => operation.current === active && currentOwner.current === activeOwner && !active.controller.signal.aborted
+    const progress = (loaded: number, total: number) => {
+      if (valid() && total > 0 && loaded >= 0 && loaded <= total) setFileProgress({ owner: activeOwner, key: item.key, loaded, total })
+    }
+    setFileProgress(null)
     setActivity({ owner: activeOwner, busyId: item.key, error: '' })
     try {
       let selectedItem = item
@@ -287,9 +295,9 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       }
       const blob = selectedItem.origin === 'account'
         ? typeof format === 'object'
-          ? await readStudioLibraryArtifact(activeOwner, selectedItem.model, format.artifactId, active.controller.signal)
+          ? await readStudioLibraryArtifact(activeOwner, selectedItem.model, format.artifactId, active.controller.signal, undefined, progress)
           : format === 'model'
-          ? await readStudioLibraryModel(activeOwner, selectedItem.model, active.controller.signal)
+          ? await readStudioLibraryModel(activeOwner, selectedItem.model, active.controller.signal, undefined, undefined, progress)
           : await readStudioLibraryExport(activeOwner, selectedItem.model, format, active.controller.signal)
         : await readStudioModel(selectedItem.model.id)
       if (!valid()) return
@@ -318,6 +326,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     } finally {
       if (valid()) {
         operation.current = null
+        setFileProgress(null)
         setActivity(previous => ({ ...previous, busyId: '' }))
       }
     }
@@ -382,6 +391,10 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         <StudioTextureDraft key={`${owner}:${currentSelection.row.model.id}`} ownerId={owner} modelId={currentSelection.row.model.id} />}
     </div>}
 
+    {busyId && fileProgress?.owner === owner && fileProgress.key === busyId && fileProgress.total > 0 && <div className="studio-gallery-progress" role="status" aria-live="polite">
+      <label htmlFor="studio-gallery-download-progress">Reading and verifying selected file: {Math.floor(fileProgress.loaded / fileProgress.total * 100)}% · {(fileProgress.loaded / 1048576).toFixed(1)} / {(fileProgress.total / 1048576).toFixed(1)} MiB</label>
+      <progress id="studio-gallery-download-progress" value={fileProgress.loaded} max={fileProgress.total} />
+    </div>}
     {busyId && <button type="button" onClick={cancelDownload}>Cancel file loading</button>}
     <details className="shop-gallery-details" open={!compact}><summary>Find a creation</summary><label className="studio-gallery-search">Find a saved model
       <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search descriptions" />

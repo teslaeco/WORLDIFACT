@@ -169,6 +169,40 @@ test('unclassified repeated HTTP 503 on immutable 4 MiB part downgrades once to 
   assert.equal(sha(new Uint8Array(await blob.arrayBuffer())), file.sha256)
 })
 
+
+test('large R2 file reports only completed immutable ranges and 100 percent after full SHA-256', async () => {
+  const {saved, data, file} = largeTextureModel()
+  const progress: Array<[number, number]> = []
+  const blob = await readStudioLibraryArtifact('owner-a', saved, file.id, signal(),
+    async (_, init) => rangeResponse(data, file, init),
+    (loaded, total) => progress.push([loaded, total]))
+  assert.equal(blob.size, data.length)
+  assert.deepEqual(progress, [
+    [4*1024*1024, data.length],
+    [8*1024*1024, data.length],
+    [data.length, data.length],
+  ])
+  const broken=data.slice(); broken[14]^=1
+  const badProgress: Array<[number, number]>=[]
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, signal(),
+    async (_, init) => rangeResponse(broken, file, init),
+    (loaded,total)=>badProgress.push([loaded,total])), /hash/)
+  assert.deepEqual(badProgress, progress.slice(0, -1), 'corrupted file may never show 100 percent')
+})
+
+test('account cancellation during progress prevents later range requests or final success', async () => {
+  const {saved, data, file}=largeTextureModel()
+  const controller=new AbortController()
+  const stop=new DOMException('Owner cancelled transfer','AbortError')
+  let requests=0
+  const progress: number[]=[]
+  await assert.rejects(readStudioLibraryArtifact('owner-a', saved, file.id, controller.signal,
+    async (_,init) => { requests++; return rangeResponse(data,file,init) },
+    loaded => { progress.push(loaded); controller.abort(stop) }), err=>err===stop)
+  assert.equal(requests, 1)
+  assert.deepEqual(progress, [4*1024*1024])
+})
+
 test('range errors, changed identity, and full-file corruption cannot yield a download', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { saved, data, file } = largeTextureModel()
