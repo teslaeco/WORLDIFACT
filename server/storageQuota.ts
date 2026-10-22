@@ -74,3 +74,48 @@ export function mayReserveUserStorage(allowance: StorageAllowance, usedBytes: nu
   const required = usedBytes + heldBytes + incomingBytes
   return Number.isSafeInteger(required) && required <= allowance.allowedNewBytes
 }
+
+/** One-time $29.99 / 1500-point top-ups have a finite 12-month storage lease.
+ * Multiple receipts are deduplicated; admin promo codes are never payment.
+ * Before production use, the caller must reconcile *authoritative* Stripe /
+ * PayPal receipts and expiration inside the account's atomic funding ledger. */
+export type VerifiedTopupStorageReceipt = Readonly<{
+  source: 'verified-topup-ledger'
+  paymentId: string
+  amountCents: 2999
+  awardedPoints: 1500
+  paidAt: number
+  leaseExpiresAt: number
+  reversed: boolean
+  providerDebtCents: number
+}>
+const TOPUP_ID = /^(?:pi_|cs_|pp_)[A-Za-z0-9_]{10,120}$/
+export function storageAllowanceForPaidTopups(purchases: readonly VerifiedTopupStorageReceipt[], now: number): StorageAllowance {
+  const empty = storageAllowanceForPayment(null)
+  if (!Number.isSafeInteger(now) || now <= 0 || !Array.isArray(purchases) || purchases.length === 0 || purchases.length > 10)
+    return empty
+  const ids = new Set<string>()
+  let gb = 0, storageCents = 0, profitCents = 0
+  for (const payment of purchases) {
+    if (!payment || payment.source !== 'verified-topup-ledger' ||
+      !TOPUP_ID.test(payment.paymentId) || ids.has(payment.paymentId) ||
+      payment.amountCents !== 2999 || payment.awardedPoints !== 1500 ||
+      !Number.isSafeInteger(payment.paidAt) || !Number.isSafeInteger(payment.leaseExpiresAt) ||
+      payment.paidAt > now || payment.leaseExpiresAt <= now ||
+      payment.leaseExpiresAt <= payment.paidAt ||
+      payment.leaseExpiresAt - payment.paidAt > 366 * 86400000 ||
+      payment.reversed || !nonnegativeCents(payment.providerDebtCents)) return empty
+    ids.add(payment.paymentId)
+    const allowance = storageAllowanceForPayment({source:'verified-subscription-ledger',plan:'creator',
+      amountCents:payment.amountCents,awardedPoints:payment.awardedPoints,active:true,
+      billingHold:false,providerDebtCents:payment.providerDebtCents})
+    if (allowance.admission !== 'eligible-for-backend-quota-check') return empty
+    gb += allowance.effectiveGb
+    storageCents += allowance.estimatedStorageReserveCents
+    profitCents += allowance.targetProfitReserveCents
+  }
+  if (gb > 20) return empty
+  return {revision:STORAGE_POLICY_REVISION,allowedNewBytes:gb*1_000_000_000,
+    effectiveGb:gb,requiresAtomicUploadAdmission:true,estimatedStorageReserveCents:storageCents,
+    targetProfitReserveCents:profitCents,admission:'eligible-for-backend-quota-check'}
+}
