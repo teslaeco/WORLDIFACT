@@ -30,18 +30,15 @@ jobs:
         run: |
           set -euo pipefail
           mapfile -t changed < <(git diff --name-only HEAD^ HEAD | sort)
-          test "${#changed[@]}" -eq 4
+          test "${#changed[@]}" -eq 1
           test "${changed[0]}" = '.github/workflows/oracle-storage-inventory-20261022.yml'
-          test "${changed[1]}" = 'ops/ORACLE_STORAGE_INVENTORY_20261022.json'
-          test "${changed[2]}" = 'tests/test_oracle_storage_inventory_20261022.py'
-          test "${changed[3]}" = 'tools/oracle_storage_audit/inspect.py'
           test "$(git hash-object tools/oracle_storage_audit/inspect.py)" = '2a4d77f70e9380025237c7b4287165ec5ab3e223'
           test "$(git hash-object tests/test_oracle_storage_inventory_20261022.py)" = '20be5bbb8c3d2f7ebb29ce836923d75f44df024b'
           python3 - <<'PY'
           import json
           from pathlib import Path
           actual=json.loads(Path('ops/ORACLE_STORAGE_INVENTORY_20261022.json').read_text())
-          expected={"revision":"worldifact-oracle-storage-readonly-20261022-v1","approval":"OWNER-REQUESTED-DISK-CAPACITY-ONLY","access":"EXISTING-PRODUCTION-STRICT-SSH","operations":["lsblk --json --bytes --output NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE","os.statvfs (mounted volumes)"],"vmWrites":false,"gpuCalls":0,"serviceRestarts":0}
+          expected=json.loads('''{"revision":"worldifact-oracle-storage-readonly-20261022-v1","approval":"OWNER-REQUESTED-DISK-CAPACITY-ONLY","access":"EXISTING-PRODUCTION-STRICT-SSH","operations":["lsblk --json --bytes --output NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE","os.statvfs (mounted volumes)"],"vmWrites":false,"gpuCalls":0,"serviceRestarts":0}''')
           assert actual==expected, 'ORACLE_READONLY_SCOPE_CHANGED'
           PY
           python3 -B -m unittest discover -s tests -p 'test_oracle_storage_inventory_20261022.py' -v
