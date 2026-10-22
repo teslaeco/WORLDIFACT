@@ -6,9 +6,10 @@
   "providerOperations": [
     "GET /v2/serverless",
     "GET /v2/pods",
-    "GET /v2/network-volumes"
+    "GET /v2/network-volumes",
+    "GET /v2/owned-endpoint/status/exact-original-job"
   ],
-  "r2Operations": "HEAD-known-seven-keys-only",
+  "r2Operations": "HEAD-known-seven-keys+GET-original-dispatch-claim",
   "paidGpuSubmissions": 0,
   "resourceDeletes": 0,
   "customerDataMutations": 0
