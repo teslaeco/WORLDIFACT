@@ -1,0 +1,49 @@
+name: "WORLDIFACT read-only Runpod storage inventory — 2026-10-22"
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ops/RUNPOD_STORAGE_INVENTORY_20261022.json'
+      - '.github/workflows/runpod-storage-inventory-20261022.yml'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-runpod-storage-inventory-20261022
+  cancel-in-progress: false
+jobs:
+  storage:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Verify marker-only audited scope and the unchanged read-only connector before credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff --name-only HEAD^ HEAD | sort)
+          test "${#changed[@]}" -eq 2
+          test "${changed[0]}" = '.github/workflows/runpod-storage-inventory-20261022.yml'
+          test "${changed[1]}" = 'ops/RUNPOD_STORAGE_INVENTORY_20261022.json'
+          test "$(git hash-object scripts/runpod-readonly-preflight.mjs)" = 'cb257d6f356168a255fc93a8db774c7f7cc6cb18'
+          node --input-type=module - <<'NODE'
+          import assert from 'node:assert/strict'
+          import {readFileSync} from 'node:fs'
+          const actual = JSON.parse(readFileSync('ops/RUNPOD_STORAGE_INVENTORY_20261022.json','utf8'))
+          const expected = {"revision":"worldifact-runpod-storage-readonly-20261022-v1","approval":"OWNER-REQUESTED-EXISTING-RESOURCES-ONLY","operations":["GET /v2/serverless","GET /v2/network-volumes","GET /v2/pods"],"paidGPU":false,"mutations":false,"newStorage":false}
+          assert.deepEqual(actual,expected)
+          console.log('OWNER_APPROVED_NO_GPU_NO_STORAGE_MUTATION')
+          NODE
+          node --test tests/runpod-readonly-preflight.test.mjs
+      - name: Query only aggregated existing Runpod inventory
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node scripts/runpod-readonly-preflight.mjs

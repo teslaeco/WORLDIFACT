@@ -1,0 +1,12 @@
+{
+  "revision": "worldifact-runpod-storage-readonly-20261022-v1",
+  "approval": "OWNER-REQUESTED-EXISTING-RESOURCES-ONLY",
+  "operations": [
+    "GET /v2/serverless",
+    "GET /v2/network-volumes",
+    "GET /v2/pods"
+  ],
+  "paidGPU": false,
+  "mutations": false,
+  "newStorage": false
+}
