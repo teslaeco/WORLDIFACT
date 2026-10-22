@@ -22,14 +22,15 @@ class QARefused(ValueError):pass
 
 def need(ok,code):
  if not ok:raise QARefused(code)
-def verify_existing_result(store):
- raw=store.read(PREFIX+'result.json',262144)
+def verify_existing_result(store, *, job_id=JOB_ID, scope=SCOPE, subject='dragon'):
+ prefix=f'jobs/native-text-pilot-v1/{scope}/{job_id}/'
+ raw=store.read(prefix+'result.json',262144)
  need(raw is not None,'EXPERIMENTAL_NEURAL_RESULT_MISSING')
  try:result=json.loads(raw)
  except (ValueError,TypeError):raise QARefused('EXPERIMENTAL_NEURAL_RESULT_INVALID') from None
  need(type(result) is dict and result.get('revision')==REV
-  and result.get('jobId')==JOB_ID and result.get('scope')==SCOPE
-  and result.get('model')==MODEL and result.get('subject')=='dragon'
+  and result.get('jobId')==job_id and result.get('scope')==scope
+  and result.get('model')==MODEL and result.get('subject')==subject
   and result.get('state')=='GAME_EXPERIMENTAL_REVIEW_REQUIRED'
   and result.get('realTextConditioning') is True
   and result.get('referenceImages')==0 and result.get('has8kTextures') is False
@@ -37,7 +38,7 @@ def verify_existing_result(store):
   and result.get('ownerGalleryRegistered') is False,
   'NEURAL_RESULT_PROVENANCE_MISMATCH')
  art=result.get('artifact')
- need(type(art) is dict and art.get('key')==PREFIX+'outputs/game.glb'
+ need(type(art) is dict and art.get('key')==prefix+'outputs/game.glb'
   and isinstance(art.get('sha256'),str) and SHA.fullmatch(art['sha256'])
   and type(art.get('bytes')) is int and 28<=art['bytes']<=MAX_GLB
   and art.get('mime')=='model/gltf-binary','NEURAL_GLB_IDENTITY_INVALID')
@@ -74,7 +75,7 @@ def verify_existing_result(store):
        and geometry.get('triangleCount')==triangles,
        'NEURAL_GLB_REPORTED_TRIANGLES_MISMATCH')
   return {'status':'NEURAL_TEXT_3D_GAME_GLB_FULL_HASH_VERIFIED',
-          'jobId':JOB_ID,'model':MODEL,'bytes':received,
+          'jobId':job_id,'model':MODEL,'bytes':received,
           'glbSha256':digest.hexdigest(),'meshes':mesh_count,'triangles':triangles,
           'bounds':[[round(float(n),5) for n in b] for b in bounds],
           'sourceTextOnly':True,'R2GET':True,'R2Wwrites':0,'providerCalls':0,
