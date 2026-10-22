@@ -11,6 +11,7 @@ import { detailedUnavailable, DETAILED_REFERENCE_LIMIT } from '../lib/detailedSt
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { MODEL_CATALOG, type DraftModel, type GenerationModel } from '../lib/modelCatalog'
+import { TEXT_TO_3D_PILOTS } from '../lib/textTo3dPilots'
 import OracleModelPreview from '../components/OracleModelPreview'
 import DemoShopPreview from '../components/DemoShopPreview'
 import ShopManufacturingOptions from '../components/ShopManufacturingOptions'
@@ -813,6 +814,21 @@ export default function ShopPage() {
             </div>
             <div className="shop-prompt-bottom"><button type="button" className="shop-text-button" data-testid="clear-studio-draft" disabled={busy || photoBusy || imageBusy || (!prompt.length && !photos.length)} onClick={clearDraft}>Clear description</button><span id="studio-prompt-count" role="status">{prompt.length.toLocaleString()} / {BLUEPRINT_PROMPT_LIMIT.toLocaleString()}{prompt.length > BLUEPRINT_PROMPT_LIMIT && ' · Shorten before generating'}</span></div>
           </div>
+          <details className="shop-text-to-3d-pilots" hidden={creationMode !== 'model'}>
+            <summary>Five realistic text-to-3D briefs · draft examples</summary>
+            <p>Choose a detailed description without supplying reference images. Selecting a brief never submits a job or spends points. Review the price and availability before pressing Generate.</p>
+            <div className="shop-pilot-grid">
+              {TEXT_TO_3D_PILOTS.map(pilot => <button key={pilot.id} type="button" className="shop-pilot-button"
+                disabled={busy || photoBusy || imageBusy || photos.length > 0}
+                onClick={() => { if (busy || photoBusy || imageBusy || photos.length > 0) return
+                  setPrompt(pilot.prompt); setPurpose(pilot.purpose); setDeliverable('detailed-mesh')
+                  setProfile('standard'); setExecutionMode('standard'); setCreationMode('model')
+                  setBudgetTier('standard'); setAcceptedBudgetRevision(null); setComposerCleared(false)
+                  promptInput.current?.focus()
+                }}>{pilot.title}</button>)}
+            </div>
+            {photos.length > 0 && <small>Remove reference images to select one of these text-only briefs.</small>}
+          </details>
           <div className="studio-references">
             <input id="studio-reference-file" type="file" className="native-shop-file" accept={STUDIO_REFERENCE_FILE_ACCEPT} aria-label="Add a model or text file as a generation reference" disabled={busy || photoBusy || imageBusy || creationMode !== 'model'} onChange={e => { void addReferenceFile(e.target.files?.[0]); e.target.value = '' }} />
 
