@@ -73,19 +73,28 @@ jobs:
           import os,sys
           sys.path.insert(0,'tools/fast_quality_v2')
           from oracle_readonly_status import admission_status
-          if admission_status(os.environ.get('HOST',''),os.environ.get('KNOWN',''),os.environ.get('KEY',''))!='READY':
-              raise SystemExit('ORACLE_EXISTING_SSH_NOT_READY')
+          stage=admission_status(os.environ.get('HOST',''),os.environ.get('KNOWN',''),os.environ.get('KEY',''))
+          # The existing helper emits fixed refusal categories, never secret values.
+          print('ORACLE_SSH_PREFLIGHT_READY' if stage=='READY' else stage)
+          if stage!='READY':
+              raise SystemExit(2)
           PY
           keyfile="$(mktemp)"; knownfile="$(mktemp)"
           trap 'rm -f "$keyfile" "$knownfile"' EXIT
           printf '%s\n' "$KEY" > "$keyfile"
           printf '%s\n' "$KNOWN" > "$knownfile"
           chmod 600 "$keyfile" "$knownfile"
+          ssh_status=0
           result="$(base64 -w0 tools/oracle_storage_audit/inspect.py | ssh -F /dev/null -T -i "$keyfile" \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$knownfile" \
             -o GlobalKnownHostsFile=/dev/null -o BatchMode=yes -o IdentitiesOnly=yes \
             -o ForwardAgent=no -o ForwardX11=no -o ClearAllForwardings=yes \
-            -o ConnectTimeout=15 -o LogLevel=ERROR "opc@$HOST" 'base64 -d | python3 -B -')"
+            -o ConnectTimeout=15 -o LogLevel=ERROR "opc@$HOST" 'base64 -d | python3 -B -')" || ssh_status=$?
+          if [ "$ssh_status" -ne 0 ]; then
+            echo 'ORACLE_SSH_TRANSPORT_OR_REMOTE_REJECTED'
+            exit 2
+          fi
+          echo 'ORACLE_SSH_TRANSPORT_COMPLETED'
           ORACLE_REPORT="$result" python3 - <<'PY'
           import os,json
           report=json.loads(os.environ['ORACLE_REPORT'])
