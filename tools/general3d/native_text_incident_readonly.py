@@ -22,6 +22,39 @@ FILES=(
  'operator-provider-accepted.json','claim.json','result.json',
  'outputs/game.glb','operator-completion.json'
 )
+PROVIDER_JOB='0e037a65-948f-43a6-b350-ae6dcf800c9e-u2'
+SAFE_WORKER_REASONS={
+ 'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY','NATIVE_TEXT_CUDA_GPU_REQUIRED',
+ 'PINNED_NEURAL_MODEL_FILES_UNVERIFIED','NATIVE_TEXT_NEURAL_MESH_INVALID',
+ 'NATIVE_TEXT_OPERATOR_NOT_BOUND','NATIVE_TEXT_REQUEST_OWNER_SCOPE_MISMATCH',
+ 'NATIVE_TEXT_INCOMPLETE_RECONCILE_NO_PAID_RETRY','NATIVE_TEXT_REFUSED',
+ 'NATIVE_TEXT_RESULT_IDENTITY_CHANGED','INVALID_NATIVE_TEXT_GLB',
+ 'NATIVE_TEXT_GLB_GEOMETRY_INVALID','INVALID_NATIVE_TEXT_GEOMETRY_COUNT'
+}
+def provider_output_evidence(api,store):
+ # One read of the exact immutable dispatch claim; no raw provider output leaked.
+ raw=store.read(PREFIX+'operator-dispatch-claim.json',262144)
+ if raw is None:return {'available':False,'reason':'NO_DURABLE_DISPATCH_CLAIM'}
+ try:claim=json.loads(raw)
+ except (ValueError,TypeError):return {'available':False,'reason':'INVALID_DISPATCH_CLAIM'}
+ job=claim.get('job') if type(claim) is dict else None
+ endpoint=claim.get('endpointId') if type(claim) is dict else None
+ if (type(job) is not dict or job.get('jobId')!=JOB or job.get('scope')!=SCOPE or
+  not isinstance(endpoint,str) or re.fullmatch('[A-Za-z0-9_-]{5,100}',endpoint) is None):
+  return {'available':False,'reason':'DISPATCH_IDENTITY_UNVERIFIED'}
+ try:status=api.request('https://api.runpod.ai','GET',f'/v2/{endpoint}/status/{PROVIDER_JOB}')
+ except Refused:return {'available':False,'reason':'PROVIDER_STATUS_UNAVAILABLE_AFTER_CLEANUP'}
+ if type(status) is not dict:return {'available':False,'reason':'PROVIDER_STATUS_EXPIRED_OR_UNAVAILABLE'}
+ output=status.get('output')
+ if type(output) is not dict:return {'available':True,'providerStatus':status.get('status') if status.get('status') in ('COMPLETED','FAILED','CANCELLED','TIMED_OUT') else 'UNVERIFIED','outputKind':'non-object'}
+ state=output.get('state')
+ reason=output.get('reason')
+ return {'available':True,
+  'providerStatus':status.get('status') if status.get('status') in ('COMPLETED','FAILED','CANCELLED','TIMED_OUT') else 'UNVERIFIED',
+  'outputKind':'object',
+  'workerState':state if state in ('REFUSED','RECONCILIATION_REQUIRED','COMPLETED') else 'UNVERIFIED',
+  'workerReason':reason if reason in SAFE_WORKER_REASONS else 'UNKNOWN_OR_NOT_RETURNED'}
+
 class EvidenceRefused(ValueError):pass
 def need(ok,code):
  if not ok:raise EvidenceRefused(code)
@@ -55,6 +88,7 @@ def summarize(api,store):
   'accountNetworkVolumesCount':len(volumes),
   'allAccountMinWorkersZero':all(ep.get('workers',{}).get('min')==0 for ep in endpoints),
   'privateR2KnownObjectMetadata':objects,
+  'postCleanupProviderStatusEvidence':provider_output_evidence(api,store),
   'runpodCreates':0,'runpodSubmissions':0,'runpodDeletes':0,'r2Writes':0,
   'customerLedgerWrites':0,'neuralModelSuccessClaimed':False}
 def main():
