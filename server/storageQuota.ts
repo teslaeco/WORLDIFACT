@@ -34,7 +34,7 @@ export type StorageAllowance = Readonly<{
   revision: typeof STORAGE_POLICY_REVISION
   allowedNewBytes: number
   effectiveGb: number
-  enforceAtUpload: true
+  requiresAtomicUploadAdmission: true
   estimatedStorageReserveCents: number
   targetProfitReserveCents: number
   admission: 'eligible-for-backend-quota-check' | 'no-verified-funded-plan'
@@ -47,7 +47,7 @@ function nonnegativeCents(value: number): boolean { return Number.isSafeInteger(
  * it must be booked as a new signed 12-month lease or an active subscription. */
 export function storageAllowanceForPayment(payment: VerifiedStoragePayment | null): StorageAllowance {
   const blocked: StorageAllowance = { revision: STORAGE_POLICY_REVISION, allowedNewBytes: 0,
-    effectiveGb: 0, enforceAtUpload: true, estimatedStorageReserveCents: 0,
+    effectiveGb: 0, requiresAtomicUploadAdmission: true, estimatedStorageReserveCents: 0,
     targetProfitReserveCents: 0, admission: 'no-verified-funded-plan' }
   if (!payment || payment.source !== 'verified-subscription-ledger' || !payment.active || payment.billingHold ||
       !Object.hasOwn(PLAN_CATALOG, payment.plan) ||
@@ -62,10 +62,10 @@ export function storageAllowanceForPayment(payment: VerifiedStoragePayment | nul
   if (provider + fees + storageCents + payment.providerDebtCents > payment.amountCents) return blocked
   const gb = STORAGE_PLAN_GB[payment.plan]
   return { revision: STORAGE_POLICY_REVISION, allowedNewBytes: gb * 1_000_000_000,
-    effectiveGb: gb, enforceAtUpload: true, estimatedStorageReserveCents: storageCents,
+    effectiveGb: gb, requiresAtomicUploadAdmission: true, estimatedStorageReserveCents: storageCents,
     targetProfitReserveCents: targetProfit, admission: 'eligible-for-backend-quota-check' }
 }
-/** This check is a prerequisite at immutable R2 upload admission, but must be
+/** This check is a prerequisite at immutable R2 upload admission (currently pending), but must be
  * used together with a transactionally reserved aggregate global cap. */
 export function mayReserveUserStorage(allowance: StorageAllowance, usedBytes: number, heldBytes: number, incomingBytes: number): boolean {
   if (allowance.admission !== 'eligible-for-backend-quota-check') return false
