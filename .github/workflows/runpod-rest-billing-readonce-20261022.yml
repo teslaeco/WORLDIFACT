@@ -1,0 +1,49 @@
+name: WORLDIFACT Runpod endpoint billing v1 — one-time historical GET
+on:
+  push:
+    branches: [main]
+    paths: ['ops/RUNPOD_REST_BILLING_READONCE_20261022.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-runpod-rest-billing-20261022
+  cancel-in-progress: false
+jobs:
+  read_billing:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 2,persist-credentials: false}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 24}
+      - name: Verify signed one-shot GET-only scope and tests before Production secret
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changes < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
+          test "${#changes[@]}" -eq 4
+          test "${changes[0]}" = '.github/workflows/runpod-rest-billing-readonce-20261022.yml'
+          test "${changes[1]}" = 'ops/RUNPOD_REST_BILLING_READONCE_20261022.json'
+          test "${changes[2]}" = 'scripts/runpod-rest-billing-readonly-20261022.mjs'
+          test "${changes[3]}" = 'tests/runpod-rest-billing-readonly-20261022.test.mjs'
+          test "$(git hash-object scripts/runpod-rest-billing-readonly-20261022.mjs)" = 'e2b2efaa2218776d435cae7df257bb7c3b3322ad'
+          test "$(git hash-object tests/runpod-rest-billing-readonly-20261022.test.mjs)" = 'dedbaff8e956aed89d3047c631029782e759395a'
+          node --input-type=module - <<'NODE'
+          import assert from 'node:assert/strict'
+          import {readFileSync} from 'node:fs'
+          const m=JSON.parse(readFileSync('ops/RUNPOD_REST_BILLING_READONCE_20261022.json','utf8'))
+          assert.deepEqual(m,{revision:'worldifact-runpod-rest-history-readonce-20261022-v1',
+           approval:'OWNER-H100-OCT21-REST-BILLING-GET-ONLY',
+           startUTC:'2026-10-21T00:00:00Z',endUTC:'2026-10-22T00:00:00Z',
+           method:'GET',path:'/v1/billing/endpoints',paidGpu:0,resourceWrites:0,customerWrites:0})
+          console.log('ONE_SHOT_HISTORICAL_RUNPOD_REST_GET_VERIFIED')
+          NODE
+          node --test tests/runpod-rest-billing-readonly-20261022.test.mjs
+      - name: Read historical Runpod endpoint cost using account secret and only GET
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node scripts/runpod-rest-billing-readonly-20261022.mjs
