@@ -1,0 +1,16 @@
+{
+  "revision": "worldifact-native-text-paid-pilot-one-v1",
+  "confirmation": "ONE-NATIVE-TEXT-H100-MAX-6USD",
+  "jobId": "6ba52d1c-35eb-4885-8dba-6ec41b9824a3",
+  "scope": "55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249",
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:c867e9c21b41f623cf7bae0673f306f20ce972691828843dcf7c5e192ec6eef1",
+  "buildSourceSha": "176a2818dd1c5147e192613a8c8462835f9e9032",
+  "model": "openai/shap-e:text300M",
+  "promptPreset": "dragon",
+  "maxModeledGpuUsd": 6,
+  "paidProviderRunLimit": 1,
+  "maxWorkers": 1,
+  "licenseReviewed": true,
+  "imageCpuVerified": true,
+  "cancelAndCleanupRequired": true
+}
