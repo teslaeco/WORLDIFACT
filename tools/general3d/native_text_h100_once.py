@@ -132,6 +132,44 @@ def cleanup(api,x,plan,created=None):
   time.sleep(5)
  return {'deleted':False,'reason':'TARGETED_ENDPOINT_DELETE_UNCONFIRMED'}
 
+def validate_durable_native_game(store,prefix,job):
+ """R2 is authoritative only when original GLB and strict owner receipt match.
+ No retries, no writes and no trust in unbounded provider output.
+ """
+ from native_text_shap_e import fingerprint,REVISION,MODEL
+ raw=store.read(prefix+'result.json',262144)
+ require(raw is not None,'PRIVATE_R2_RECEIPT_NOT_DURABLE')
+ try:final=json.loads(raw)
+ except (ValueError,TypeError):raise Refused('PRIVATE_R2_RECEIPT_UNPARSABLE') from None
+ require(type(final) is dict and final.get('revision')==REVISION and
+   final.get('jobId')==job['jobId'] and final.get('scope')==job['scope'] and
+   final.get('fingerprint')==fingerprint(job) and
+   final.get('model')==MODEL and final.get('subject')==job['subject'] and
+   final.get('realTextConditioning') is True and final.get('referenceImages')==0 and
+   final.get('has8kTextures') is False and final.get('makeReady') is False and
+   final.get('printReady') is False and final.get('ownerGalleryRegistered') is False and
+   final.get('state')=='GAME_EXPERIMENTAL_REVIEW_REQUIRED',
+   'NEURAL_RESULT_PROVENANCE_UNVERIFIED')
+ art=final.get('artifact')
+ require(type(art) is dict and
+   art.get('key')==prefix+'outputs/game.glb' and
+   art.get('mime')=='model/gltf-binary' and
+   isinstance(art.get('sha256'),str) and SHA.fullmatch(art['sha256']) and
+   type(art.get('bytes')) is int and 28<=art['bytes']<=64*1024*1024,
+   'PRIVATE_GAME_ASSET_RECEIPT_UNVERIFIED')
+ content=store.read(art['key'],64*1024*1024)
+ require(content is not None and len(content)==art['bytes'] and
+   content[:4]==b'glTF' and
+   len(content)>=12 and int.from_bytes(content[8:12],'little')==len(content) and
+   hashlib.sha256(content).hexdigest()==art['sha256'],
+   'PRIVATE_GAME_ASSET_FULL_SHA_UNVERIFIED')
+ geometry=final.get('geometry')
+ require(type(geometry) is dict and type(geometry.get('triangleCount')) is int and
+   100<=geometry['triangleCount']<=2000000 and
+   type(geometry.get('meshCount')) is int and geometry['meshCount']>0,
+   'NEURAL_GEOMETRY_RECEIPT_UNVERIFIED')
+ return final
+
 def native_job(x,now):
  from native_text_shap_e import validate,REVISION
  j={'revision':REVISION,'jobId':x['job'],'scope':x['scope'],
@@ -192,22 +230,17 @@ def run(env,*,api=None,store=None,sleep=time.sleep,clock=time.time):
    sleep(15)
   require(terminal is not None,'PROVIDER_TERMINAL_NOT_CONFIRMED')
   receipt['providerStatus']=terminal['status']
+  require(terminal['status']=='COMPLETED','NATIVE_TEXT_PROVIDER_NO_USABLE_OUTPUT')
+  # The provider may return an error wrapper or discard large output metadata,
+  # even AFTER the worker has committed a complete artifact + receipt to R2.
+  # Never resubmit a paid job because of this response mismatch: reconcile by
+  # authenticated full-byte R2 evidence bound to this exact owner/job/prompt.
+  final=validate_durable_native_game(store,prefix,job)
   output=terminal.get('output')
-  require(terminal['status']=='COMPLETED' and isinstance(output,dict)
-          and output.get('state')=='COMPLETED' and isinstance(output.get('result'),dict),
-          'NATIVE_TEXT_PROVIDER_NO_USABLE_OUTPUT')
-  final=output['result']
-  require(final.get('revision')==REVISION and final.get('fingerprint')==fingerprint(job)
-   and final.get('realTextConditioning') is True and final.get('referenceImages')==0
-   and final.get('printReady') is False and final.get('ownerGalleryRegistered') is False,
-   'NEURAL_RESULT_PROVENANCE_UNVERIFIED')
-  raw=store.read(prefix+'result.json',262144)
-  require(raw is not None and json.loads(raw)==final,'PRIVATE_R2_RECEIPT_NOT_DURABLE')
-  receipt['modelGlbSha256']=final.get('artifact',{}).get('sha256')
-  receipt['modelGlbBytes']=final.get('artifact',{}).get('bytes')
-  require(isinstance(receipt['modelGlbSha256'],str) and SHA.fullmatch(receipt['modelGlbSha256'])
-   and type(receipt['modelGlbBytes']) is int and receipt['modelGlbBytes']>28,
-   'PRIVATE_GAME_ASSET_RECEIPT_UNVERIFIED')
+  provider_value=output.get('result') if isinstance(output,dict) else None
+  receipt['providerResultMatchesR2']=provider_value==final
+  receipt['modelGlbSha256']=final['artifact']['sha256']
+  receipt['modelGlbBytes']=final['artifact']['bytes']
   receipt['status']='GAME_EXPERIMENTAL_REVIEW_REQUIRED'
  except Exception as e:
   code=str(e)
