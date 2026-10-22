@@ -284,11 +284,12 @@ export async function importedLibraryPage(storage: EntitlementStorage, after: st
 }
 
 export const IMPORTED_CHUNK_BYTES = 4 * 1024 * 1024
+export const IMPORTED_FALLBACK_CHUNK_BYTES = 1 * 1024 * 1024
 export function importedRange(header: string | null): { offset: number; length: number } | null {
   const match = /^bytes=(\d{1,9})-(\d{1,9})$/.exec(header ?? '')
   if (!match) return null
   const offset = Number(match[1]), end = Number(match[2]), length = end - offset + 1
-  return offset % IMPORTED_CHUNK_BYTES === 0 && offset < MAX_BYTES && length > 0 && length <= IMPORTED_CHUNK_BYTES && end < MAX_BYTES
+  return offset % IMPORTED_FALLBACK_CHUNK_BYTES === 0 && offset < MAX_BYTES && length > 0 && length <= IMPORTED_CHUNK_BYTES && end < MAX_BYTES
     ? { offset, length } : null
 }
 

@@ -149,6 +149,26 @@ test('large private texture resumes a short range and keeps completed ranges wit
   assert.deepEqual(ranges, ['bytes=0-4194303', 'bytes=4194304-8388607', 'bytes=4194304-8388607', 'bytes=8388608-8388640'])
   assert.equal(sha(new Uint8Array(await blob.arrayBuffer())), file.sha256)
 })
+
+test('unclassified repeated HTTP 503 on immutable 4 MiB part downgrades once to 1 MiB ranges without a new generation', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const { saved, data, file } = largeTextureModel()
+  const ranges: string[] = []
+  let calls = 0
+  const request = readStudioLibraryArtifact('owner-a', saved, file.id, signal(), async (_, init) => {
+    const range = new Headers(init?.headers).get('Range')!
+    ranges.push(range)
+    if (++calls <= 3) return new Response('<html>unavailable</html>', { status: 503, headers: { 'Content-Type': 'text/html' } })
+    return rangeResponse(data, file, init)
+  })
+  const blob = await throughRetries(t, request)
+  assert.deepEqual(ranges.slice(0, 4), [...Array(3).fill('bytes=0-4194303'), 'bytes=0-1048575'])
+  assert.equal(ranges.length, 12)
+  assert.equal(ranges.at(-1), 'bytes=8388608-8388640')
+  assert.equal(blob.size, data.length)
+  assert.equal(sha(new Uint8Array(await blob.arrayBuffer())), file.sha256)
+})
+
 test('range errors, changed identity, and full-file corruption cannot yield a download', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] })
   const { saved, data, file } = largeTextureModel()
