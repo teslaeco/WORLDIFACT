@@ -1,0 +1,62 @@
+name: WORLDIFACT first native text H100 immutable GLB readback — no GPU
+on:
+  pull_request:
+    paths:
+      - 'tools/general3d/native_text_result_readback.py'
+      - 'tests/test_native_text_full_glb_readback.py'
+      - '.github/workflows/native-text-first-glb-r2-readback.yml'
+  workflow_run:
+    workflows: ["WORLDIFACT one native TEXT-to-3D H100 — capped pilot, no repeat"]
+    types: [completed]
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-native-text-first-real-glb-readback
+  cancel-in-progress: false
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
+      - name: Assert no cross-user artifact access, SHA mismatch and fake print acceptance
+        run: |
+          python -m unittest discover -s tests -p test_native_text_full_glb_readback.py -v
+          python -m py_compile tools/general3d/native_text_result_readback.py
+          git diff --check
+  readback:
+    needs: tests
+    if: needs.tests.result == 'success' && github.event_name == 'workflow_run' && github.repository == 'teslaeco/WORLDIFACT' && github.event.workflow_run.id == 39767834512 && github.event.workflow_run.head_sha == 'ded9c487a55d614e8e50baf1b21cd84b814b6799' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Verify only approved paid parent and immutable model source before credentials
+        run: |
+          set -euo pipefail
+          test "${{ github.event.workflow_run.id }}" = '39767834512'
+          test "${{ github.event.workflow_run.head_sha }}" = 'ded9c487a55d614e8e50baf1b21cd84b814b6799'
+          test "$(git hash-object tools/general3d/native_text_result_readback.py)" = 'FULL_READBACK_SOURCE_BLOB'
+          test "$(git hash-object tests/test_native_text_full_glb_readback.py)" = 'FULL_READBACK_TEST_BLOB'
+      - name: Install pinned read-only R2 and geometry clients
+        run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
+      - name: Read FULL actual neural GAME GLB from owner R2 and verify SHA, mesh counts, no PRINT_READY
+        env:
+          APPROVED_H100_SOURCE_RUN_ID: '39767834512'
+          APPROVED_H100_SOURCE_SHA: 'ded9c487a55d614e8e50baf1b21cd84b814b6799'
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -B tools/general3d/native_text_result_readback.py
