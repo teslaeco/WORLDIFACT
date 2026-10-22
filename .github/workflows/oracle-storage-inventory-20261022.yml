@@ -60,6 +60,58 @@ jobs:
           assert actual==expected, 'ORACLE_READONLY_SCOPE_CHANGED'
           PY
           python3 -B -m unittest discover -s tests -p 'test_oracle_storage_inventory_20261022.py' -v
+      - name: Classify current Oracle SSH access without revealing credentials
+        shell: bash
+        env:
+          HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
+          KNOWN: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
+          KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import os,socket
+          host=os.environ.get('HOST','')
+          print('ORACLE_SECRET_HOST_MATCHES_VISIBLE_INSTANCE' if host=='141.148.242.30' else 'ORACLE_SECRET_HOST_MISMATCH_VISIBLE_INSTANCE')
+          try:
+              with socket.create_connection((host,22),timeout=7) as s:
+                  s.settimeout(4)
+                  banner=s.recv(256)
+              print('ORACLE_TCP_SSH_BANNER_REACHABLE' if banner.startswith(b'SSH-2.0-') else 'ORACLE_TCP_NO_SSH_BANNER')
+          except (OSError, ValueError):
+              print('ORACLE_TCP_SSH_NOT_REACHABLE')
+          PY
+          keyfile="$(mktemp)"; knownfile="$(mktemp)"
+          trap 'rm -f "$keyfile" "$knownfile"' EXIT
+          printf '%s\n' "$KEY" > "$keyfile"
+          printf '%s\n' "$KNOWN" > "$knownfile"
+          chmod 600 "$keyfile" "$knownfile"
+          if ssh-keygen -y -f "$keyfile" >/dev/null 2>&1; then
+            echo ORACLE_PRIVATE_KEY_PARSE_OK
+          else
+            echo ORACLE_PRIVATE_KEY_PARSE_FAILED
+          fi
+          set +e
+          error="$(ssh -F /dev/null -T -i "$keyfile" \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$knownfile" \
+            -o GlobalKnownHostsFile=/dev/null -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o ForwardAgent=no -o ForwardX11=no -o ClearAllForwardings=yes \
+            -o ConnectTimeout=8 -o LogLevel=ERROR "opc@$HOST" 'printf WORLDIFACT_SSH_PROBE_OK' 2>&1)"
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ] && [ "$error" = WORLDIFACT_SSH_PROBE_OK ]; then
+            echo ORACLE_SSH_AUTHENTICATED_READONLY_OK
+          elif [[ "$error" == *'Permission denied'* ]]; then
+            echo ORACLE_SSH_AUTHORIZATION_DENIED
+          elif [[ "$error" == *'Host key verification failed'* || "$error" == *'REMOTE HOST IDENTIFICATION HAS CHANGED'* ]]; then
+            echo ORACLE_SSH_HOST_KEY_REJECTED
+          elif [[ "$error" == *'Connection refused'* ]]; then
+            echo ORACLE_SSH_CONNECTION_REFUSED
+          elif [[ "$error" == *'timed out'* ]]; then
+            echo ORACLE_SSH_CONNECT_TIMEOUT
+          else
+            echo ORACLE_SSH_OTHER_NONZERO
+          fi
       - name: Inspect only block disks and mounted free bytes over pinned SSH
         shell: bash
         env:
