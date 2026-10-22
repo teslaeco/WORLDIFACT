@@ -62,7 +62,7 @@ jobs:
           test "${files[5]}" = 'tools/runpod_runtime/Dockerfile.native-text-shap-e'
           test "${files[6]}" = 'tools/runpod_worker/native_text_serverless.py'
           test "${files[7]}" = 'tools/runpod_worker/native_text_shap_e.py'
-          test "$(git hash-object tools/runpod_runtime/Dockerfile.native-text-shap-e)" = '7b8344bf75befbd4a1ecade2ed7ea4ff89c0bd97'
+          test "$(git hash-object tools/runpod_runtime/Dockerfile.native-text-shap-e)" = '4cf1f19b3becace0850f3bf14bb2933fa972cac3'
           test "$(git hash-object tools/runpod_worker/native_text_shap_e.py)" = 'bc75fe5f10b116fff14d622bfc801d5f9538d059'
           test "$(git hash-object tools/runpod_worker/native_text_serverless.py)" = '8dc28f2e43eada1a34dc39c5c7e4f376a3b91443'
           node --input-type=module <<'NODE'
