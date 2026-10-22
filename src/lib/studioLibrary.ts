@@ -196,6 +196,8 @@ export async function readStudioLibraryArtifact(accountId: string, model: Studio
 }
 
 const LIBRARY_CHUNK_BYTES = 4 * 1024 * 1024
+// Fallback is read-only and retains the same immutable object/ETag + final SHA-256.
+const LIBRARY_FALLBACK_CHUNK_BYTES = 1 * 1024 * 1024
 const SAVED_FILE_DIAGNOSTIC_CODES = new Set([
   'SAVED_FILE_UNVERIFIED', 'SAVED_FILE_OBJECT_MISSING',
   'SAVED_FILE_METADATA_KEY_MISMATCH', 'SAVED_FILE_METADATA_SIZE_MISMATCH',
@@ -263,9 +265,10 @@ async function waitForSavedFileRetry(attempt: number, signal: AbortSignal, respo
 async function readChunkedLibraryArtifact(accountId: string, model: StudioLibraryModel, artifact: ImportedStudioArtifact, signal: AbortSignal, fetcher: Fetcher): Promise<Blob> {
   let verified = model, renewed = false
   const chunks: Blob[] = []
-  for (let offset = 0; offset < artifact.bytes; offset += LIBRARY_CHUNK_BYTES) {
-    const size = Math.min(LIBRARY_CHUNK_BYTES, artifact.bytes - offset), end = offset + size - 1
-    let completed = false
+  let chunkSize = LIBRARY_CHUNK_BYTES, switchedToSmallRanges = false
+  for (let offset = 0; offset < artifact.bytes;) {
+    const size = Math.min(chunkSize, artifact.bytes - offset), end = offset + size - 1
+    let completed = false, retryAsSmallRange = false
     const diagnostics: SavedFileDiagnostic[] = []
     for (let attempt = 0; attempt < 3; attempt++) {
       signal.throwIfAborted()
@@ -296,6 +299,16 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
         const diagnostic = await savedFileDiagnostic(response, attempt, requestSignal, signal)
         diagnostics.push(diagnostic)
         if (attempt < 2) { await waitForSavedFileRetry(attempt, signal, response); continue }
+        // Cloudflare returned three non-JSON 503 pages for the SAME range.
+        // Try the identical immutable artifact in smaller bounded reads exactly
+        // once; a provider job is never submitted or retried by this path.
+        if (!switchedToSmallRanges && size > LIBRARY_FALLBACK_CHUNK_BYTES &&
+          diagnostics.length === 3 && diagnostics.every(item => item.status === 503 && item.diagnosticKind === 'non-json')) {
+          switchedToSmallRanges = true
+          chunkSize = LIBRARY_FALLBACK_CHUNK_BYTES
+          retryAsSmallRange = true
+          break
+        }
         throw new Error(`The saved file service is temporarily unavailable (HTTP ${response.status}${diagnostic.code ? `; ${diagnostic.code}` : ''}; bytes ${offset}-${end}/${artifact.bytes}).${savedFileHistory(diagnostics)} Retry this file, not generation.`)
       }
       if (response.status !== 206 || response.headers.get('Content-Range') !== `bytes ${offset}-${end}/${artifact.bytes}` ||
@@ -313,7 +326,9 @@ async function readChunkedLibraryArtifact(accountId: string, model: StudioLibrar
         await waitForSavedFileRetry(attempt, signal, response)
       }
     }
+    if (retryAsSmallRange) continue
     if (!completed) throw new Error('The saved file range could not be completed. Retry this file, not generation.')
+    offset += size
   }
   const blob = new Blob(chunks, { type: artifact.mime })
   await validateImportedStudioArtifact(blob, artifact)

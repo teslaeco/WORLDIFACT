@@ -236,6 +236,12 @@ test('bounded authenticated ranges return exact immutable bytes and reject incom
   const model = f.values.get(IMPORTED_MODEL_PREFIX + id) as ImportedModelRecord
   const file = model.files.original, size = 4 * 1024 * 1024
   const request = (range: string, etag = file.sha256) => new Request(origin, { headers: { Range: range, 'If-Match': `"${etag}"` } })
+  const small = 1024 * 1024
+  const smaller = await importedModelDownload(f.bucket, model, 'original', request(`bytes=${small}-${2 * small - 1}`))
+  assert.equal(smaller.status, 206)
+  assert.equal(smaller.headers.get('Content-Range'), `bytes ${small}-${2 * small - 1}/${file.bytes}`)
+  assert.equal(smaller.headers.get('ETag'), `"${file.sha256}"`)
+  assert.equal((await smaller.arrayBuffer()).byteLength, small)
   const response = await importedModelDownload(f.bucket, model, 'original', request(`bytes=${size}-${2 * size - 1}`))
   assert.equal(response.status, 206)
   assert.equal(response.headers.get('Content-Range'), `bytes ${size}-${2 * size - 1}/${file.bytes}`)
