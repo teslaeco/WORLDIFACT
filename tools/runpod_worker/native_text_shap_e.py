@@ -23,6 +23,13 @@ CACHE_HASHES={
  'diffusion_config.yaml':'efcb2cd7ee545b2d27223979d41857802448143990572a42645cd09c2942ed57'
 }
 MAX_GLB=64*1024*1024
+PHASES=('CLAIMED','CUDA_VERIFIED','WEIGHTS_VERIFIED','MODELS_LOADED','LATENTS_SAMPLED',
+        'MESH_DECODED','GLB_EXPORTED','GLB_UPLOADED','RESULT_COMMITTED')
+SAFE_FAILURES=frozenset({'PINNED_NEURAL_MODEL_FILES_UNVERIFIED','NATIVE_TEXT_CUDA_GPU_REQUIRED',
+ 'NATIVE_TEXT_VRAM_UNQUALIFIED','NATIVE_TEXT_LATENT_COUNT_INVALID',
+ 'NATIVE_TEXT_NEURAL_MESH_INVALID','INVALID_NATIVE_TEXT_GLB',
+ 'INVALID_NATIVE_TEXT_GEOMETRY_COUNT','NATIVE_TEXT_PRIVATE_R2_SHA_MISMATCH',
+ 'NATIVE_TEXT_RESULT_CLAIM_CONFLICT','NATIVE_TEXT_R2_FINAL_READBACK_FAILED'})
 class Refused(ValueError):pass
 def need(p,code):
  if not p:raise Refused(code)
@@ -60,7 +67,7 @@ def fingerprint(job):
    ('revision','jobId','scope','subject','prompt','seed','expiresAt')],
    ensure_ascii=False,separators=(',',':')).encode('utf8')).hexdigest()
 
-def infer_shap_e(job,out):
+def infer_shap_e(job,out,progress=lambda stage: None):
  """Actual direct prompt -> latent diffusion -> mesh; only called on qualified GPU."""
  import torch
  from shap_e.diffusion.sample import sample_latents
@@ -71,25 +78,31 @@ def infer_shap_e(job,out):
  device=torch.device('cuda:0')
  need(torch.cuda.get_device_properties(device).total_memory>=20_000_000_000,
       'NATIVE_TEXT_VRAM_UNQUALIFIED')
+ progress('CUDA_VERIFIED')
  weights=Path(os.environ.get('WORLDIFACT_SHAPE_CACHE','/models/shap-e'))
  verify_weights(weights)
+ progress('WEIGHTS_VERIFIED')
  torch.manual_seed(job['seed']);torch.cuda.manual_seed_all(job['seed'])
  transmitter=load_model('transmitter',device=device,cache_dir=str(weights))
  model=load_model('text300M',device=device,cache_dir=str(weights))
  diffusion=diffusion_from_config(load_config('diffusion',cache_dir=str(weights)))
+ progress('MODELS_LOADED')
  with torch.inference_mode():
   latents=sample_latents(batch_size=1,model=model,diffusion=diffusion,
    guidance_scale=15.0,model_kwargs={'texts':[job['prompt']]},
    progress=False,clip_denoised=True,use_fp16=True,use_karras=True,
    karras_steps=64,sigma_min=1e-3,sigma_max=160,s_churn=0)
   need(len(latents)==1,'NATIVE_TEXT_LATENT_COUNT_INVALID')
+  progress('LATENTS_SAMPLED')
   decoded=decode_latent_mesh(transmitter,latents[0]).tri_mesh()
+  progress('MESH_DECODED')
   obj=out.with_suffix('.obj')
   with obj.open('w') as f:decoded.write_obj(f)
  mesh=trimesh.load(obj,force='mesh')
  need(isinstance(mesh,trimesh.Trimesh) and len(mesh.faces)>=100
       and np.isfinite(mesh.vertices).all(),'NATIVE_TEXT_NEURAL_MESH_INVALID')
  out.write_bytes(trimesh.Scene(mesh).export(file_type='glb'))
+ progress('GLB_EXPORTED')
  return {'engine':MODEL,'realTextConditioning':True,'inputReferenceImages':0,
          'modelWeightsSha256':CACHE_HASHES['text_cond.pt']}
 
@@ -106,27 +119,56 @@ def run_once(job,store,*,infer=infer_shap_e,now=None):
   result=json.loads(completed)
   need(result.get('fingerprint')==fp,'NATIVE_TEXT_RESULT_IDENTITY_CHANGED')
   return result
- with tempfile.TemporaryDirectory(prefix='worldifact-native-text-') as temp:
-  target=Path(temp)/'game.glb'
-  evidence=infer(j,target)
-  raw=target.read_bytes()
-  need(32<=len(raw)<=MAX_GLB and raw[:4]==b'glTF'
-       and int.from_bytes(raw[8:12],'little')==len(raw),'INVALID_NATIVE_TEXT_GLB')
-  scene=trimesh.load(target,force='scene')
-  triangles=sum(len(g.faces) for g in scene.geometry.values())
-  need(triangles>=100 and triangles<=2_000_000,'INVALID_NATIVE_TEXT_GEOMETRY_COUNT')
-  saved=store.put_file(prefix+'outputs/game.glb',target,'model/gltf-binary')
-  need(saved['sha256']==hashlib.sha256(raw).hexdigest()
-       and saved['bytes']==len(raw),'NATIVE_TEXT_PRIVATE_R2_SHA_MISMATCH')
-  result={'revision':REVISION,'jobId':j['jobId'],'scope':j['scope'],
-       'fingerprint':fp,'state':'GAME_EXPERIMENTAL_REVIEW_REQUIRED',
-       'model':MODEL,'subject':j['subject'],'promptSha256':hashlib.sha256(j['prompt'].encode()).hexdigest(),
-       'realTextConditioning':True,'referenceImages':0,
-       'geometry':{'triangleCount':triangles,'meshCount':len(scene.geometry)},
-       'artifact':saved,'modelEvidence':evidence,'has8kTextures':False,
-       'makeReady':False,'printReady':False,'ownerGalleryRegistered':False,
-       'providerInvoiceUsd':None}
-  need(store.create_json(prefix+'result.json',result),'NATIVE_TEXT_RESULT_CLAIM_CONFLICT')
-  saved_receipt=store.read(prefix+'result.json',262144)
-  need(saved_receipt is not None and json.loads(saved_receipt)==result,'NATIVE_TEXT_R2_FINAL_READBACK_FAILED')
-  return result
+ phase='CLAIMED'
+ def checkpoint(next_phase):
+  nonlocal phase
+  need(next_phase in PHASES and PHASES.index(next_phase)>=PHASES.index(phase),
+       'INVALID_NATIVE_TEXT_PROGRESS_PHASE')
+  if next_phase==phase and next_phase!='CLAIMED':
+   return
+  receipt={'revision':REVISION,'fingerprint':fp,'phase':next_phase}
+  need(store.create_json(prefix+'progress/'+next_phase+'.json',receipt),
+       'NATIVE_TEXT_PROGRESS_CLAIM_UNCONFIRMED')
+  phase=next_phase
+ checkpoint('CLAIMED')
+ try:
+  with tempfile.TemporaryDirectory(prefix='worldifact-native-text-') as temp:
+   target=Path(temp)/'game.glb'
+   if infer is infer_shap_e:
+    evidence=infer(j,target,progress=checkpoint)
+   else:
+    evidence=infer(j,target)
+    checkpoint('GLB_EXPORTED')
+   raw=target.read_bytes()
+   need(32<=len(raw)<=MAX_GLB and raw[:4]==b'glTF'
+        and int.from_bytes(raw[8:12],'little')==len(raw),'INVALID_NATIVE_TEXT_GLB')
+   scene=trimesh.load(target,force='scene')
+   triangles=sum(len(g.faces) for g in scene.geometry.values())
+   need(triangles>=100 and triangles<=2_000_000,'INVALID_NATIVE_TEXT_GEOMETRY_COUNT')
+   saved=store.put_file(prefix+'outputs/game.glb',target,'model/gltf-binary')
+   need(saved['sha256']==hashlib.sha256(raw).hexdigest()
+        and saved['bytes']==len(raw),'NATIVE_TEXT_PRIVATE_R2_SHA_MISMATCH')
+   checkpoint('GLB_UPLOADED')
+   result={'revision':REVISION,'jobId':j['jobId'],'scope':j['scope'],
+        'fingerprint':fp,'state':'GAME_EXPERIMENTAL_REVIEW_REQUIRED',
+        'model':MODEL,'subject':j['subject'],'promptSha256':hashlib.sha256(j['prompt'].encode()).hexdigest(),
+        'realTextConditioning':True,'referenceImages':0,
+        'geometry':{'triangleCount':triangles,'meshCount':len(scene.geometry)},
+        'artifact':saved,'modelEvidence':evidence,'has8kTextures':False,
+        'makeReady':False,'printReady':False,'ownerGalleryRegistered':False,
+        'providerInvoiceUsd':None}
+   need(store.create_json(prefix+'result.json',result),'NATIVE_TEXT_RESULT_CLAIM_CONFLICT')
+   saved_receipt=store.read(prefix+'result.json',262144)
+   need(saved_receipt is not None and json.loads(saved_receipt)==result,'NATIVE_TEXT_R2_FINAL_READBACK_FAILED')
+   checkpoint('RESULT_COMMITTED')
+   return result
+ except Exception as exc:
+  # Never serialize arbitrary exception text, secrets, prompts or stack traces.
+  safe_reason=str(exc) if isinstance(exc,Refused) and str(exc) in SAFE_FAILURES else 'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY'
+  failure={'revision':REVISION,'fingerprint':fp,'lastDurablePhase':phase,
+           'reason':safe_reason,'automaticRetry':False,'modelCreated':False}
+  try:
+   store.create_json(prefix+'failure.json',failure)
+  except Exception:
+   pass
+  raise
