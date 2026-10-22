@@ -1,0 +1,18 @@
+{
+  "revision": "worldifact-native-text-shap-e-private-build-v1",
+  "approval": "BUILD-MIT-TEXT-NEURAL-PRIVATE-IMAGE-NO-GPU",
+  "mode": "build-only",
+  "baseImage": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:71ef1ee205d5ca4704650a73b6a463323d20b261dd578e15170a93fc9a991299",
+  "sourceCommit": "50131012ee11c9d2617f3886c10f000d3c7a3b43",
+  "clipCommit": "d05afc436d78f1c48dc0dbf8e5980a9d471f35f6",
+  "weightModels": [
+    "transmitter",
+    "text300M"
+  ],
+  "privateRegistryRequired": true,
+  "runpodPaidPost": 0,
+  "endpointsCreated": 0,
+  "customerModelGeneration": false,
+  "productionDeployment": false,
+  "customerLedgerWrites": 0
+}
