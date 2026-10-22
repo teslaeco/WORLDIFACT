@@ -75,9 +75,9 @@ async function harness({ locals = [], owner = 'owner-a', loading = false, reques
     '../lib/studioLibrary': { ...library,
       listStudioLibrary: (accountId, next, signal) => library.listStudioLibrary(accountId, next, signal, fetcher),
       getStudioLibraryModel: (accountId, key, signal) => library.getStudioLibraryModel(accountId, key, signal, fetcher),
-      readStudioLibraryModel: (accountId, entry, signal) => library.readStudioLibraryModel(accountId, entry, signal, fetcher),
+      readStudioLibraryModel: (accountId, entry, signal, _browser, _maximum, onProgress) => library.readStudioLibraryModel(accountId, entry, signal, fetcher, protocol.STUDIO_MODEL_LIMIT, onProgress),
       readStudioLibraryExport: (accountId, entry, format, signal) => library.readStudioLibraryExport(accountId, entry, format, signal, fetcher),
-      readStudioLibraryArtifact: (accountId, entry, artifactId, signal) => library.readStudioLibraryArtifact(accountId, entry, artifactId, signal, fetcher),
+      readStudioLibraryArtifact: (accountId, entry, artifactId, signal, _browser, onProgress) => library.readStudioLibraryArtifact(accountId, entry, artifactId, signal, fetcher, onProgress),
     }, '../lib/glb': glb, '../lib/studioView': view, '../lib/studioProtocol': protocol,
   }
   const globals = { Blob, Error, AbortController, AbortSignal, console,
