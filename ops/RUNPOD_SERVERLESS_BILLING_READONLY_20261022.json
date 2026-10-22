@@ -1,0 +1,11 @@
+{
+  "revision": "worldifact-runpod-serverless-billing-readonly-20261022-v1",
+  "ownerApproval": "RECONCILE-HISTORICAL-H100-BILLING-NO-GPU-OR-MUTATIONS",
+  "graphqlOperation": "query WorldifactServerlessBillingRead",
+  "windowUTC": "2026-10-21",
+  "providerEndpoint": "https://api.runpod.io/graphql",
+  "externalBillingMutations": 0,
+  "paidInference": 0,
+  "resourceCreation": 0,
+  "customerDataWrites": 0
+}
