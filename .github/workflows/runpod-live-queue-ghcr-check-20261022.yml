@@ -1,0 +1,63 @@
+name: WORLDIFACT live Runpod screenshot and private GHCR digest GET only
+on:
+  push:
+    branches: [main]
+    paths: ['ops/LIVE_RUNPOD_GHCR_CHECK_20261022.json']
+permissions:
+  contents: read
+  packages: read
+concurrency:
+  group: worldifact-reconcile-runpod-ghcr-20261022
+  cancel-in-progress: false
+jobs:
+  read_now:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {fetch-depth: 2,persist-credentials: false}
+      - name: Exact 3-file one-shot approval and read-only script SHA before secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = '176a2818dd1c5147e192613a8c8462835f9e9032'
+          mapfile -t paths < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
+          test "${#paths[@]}" -eq 3
+          test "${paths[0]}" = '.github/workflows/runpod-live-queue-ghcr-check-20261022.yml'
+          test "${paths[1]}" = 'ops/LIVE_RUNPOD_GHCR_CHECK_20261022.json'
+          test "${paths[2]}" = 'scripts/runpod-live-queue-reconcile-20261022.py'
+          test "$(git hash-object scripts/runpod-live-queue-reconcile-20261022.py)" = 'e3d7f2595c5af6a08d517d6fa3e1d0a668322292'
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path('ops/LIVE_RUNPOD_GHCR_CHECK_20261022.json').read_text())
+          assert m=={
+            'revision':'worldifact-live-runpod-and-ghcr-recheck-20261022-v1',
+            'approved':'READ-EXISTING-QUEUE-AND-IMAGE-DIGEST-ONLY',
+            'sourceRun':'39767834512',
+            'imageTag':'native-text-clip-fixed-176a2818dd1c5147e192613a8c8462835f9e9032',
+            'mutations':0,'inference':0}
+          print('EXACT_RUNPOD_GET_ONLY_MAIN_SCOPE_VERIFIED')
+          PY
+          python -m py_compile scripts/runpod-live-queue-reconcile-20261022.py
+      - name: GET Runpod endpoints, pods, volumes and exact old job queue, no inference
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          WORLDIFACT_RUNPOD_LIVE_RECHECK: READONLY-20261022-ONE
+        run: python3 -B scripts/runpod-live-queue-reconcile-20261022.py
+      - name: Read current immutable GHCR digest of successful fixed image without GPU
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(gh api /users/teslaeco/packages/container/worldifact-runpod3d --jq .visibility)" = private
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u teslaeco --password-stdin >/dev/null 2>&1
+          image='ghcr.io/teslaeco/worldifact-runpod3d:native-text-clip-fixed-176a2818dd1c5147e192613a8c8462835f9e9032'
+          report=$(docker buildx imagetools inspect "$image")
+          digest=$(printf '%s\n' "$report" | awk '/^Digest:/{print $2;exit}')
+          [[ "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]
+          echo "VERIFIED_PRIVATE_FIXED_IMAGE=ghcr.io/teslaeco/worldifact-runpod3d@$digest"
+          docker logout ghcr.io >/dev/null 2>&1
