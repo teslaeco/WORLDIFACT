@@ -14,7 +14,7 @@ Proposed quota based on **a matching, active, provider-verified subscription and
 | Pro | $99.99 | 4,500 | 10 GB | $1.80 |
 | Studio | $149.99 | 7,500 | 20 GB | $3.60 |
 
-Amounts above are per **12 months of reserved storage liability**, irrespective of whether a subscriber renews every month. This intentionally overfunds potential retention. A one-time **credit top-up needs its own verified payment receipt and defined lease/retention window**; promotional, administrative, refunded or disputed points never authorize a perpetual extra-storage grant. Do not deduct points again solely for a quota.
+Amounts above are per **12 months of reserved storage liability**, irrespective of whether a subscriber renews every month. This intentionally overfunds potential retention. A separately verified **one-time 1,500 point / $29.99** Stripe/PayPal pack can grant an additional **2 GB for up to 12 months**, with a distinct payment ID and explicit expiry. Up to 10 unique packs = 20 GB of additional storage in the source-only quota estimator. Replayed, disputed, reversed, expired, promotional, administrative, or unmatched points never authorize an extra-storage grant. Subscription-based and top-up-based grants must be consolidated in one atomic per-account R2 storage ledger before activating this policy. Do not deduct points again solely for a quota.
 
 Profit-risk gate reserves:
 - up to **$0.008 per point** for provider GPU/API liability based on current 500-points/400-cents ceiling (per full extended Studio request);
