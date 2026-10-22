@@ -139,7 +139,7 @@ def native_job(x,now):
  return validate(j,now)
 
 def run(env,*,api=None,store=None,sleep=time.sleep,clock=time.time):
- from native_text_shap_e import fingerprint
+ from native_text_shap_e import fingerprint,REVISION
  x=identity(env)
  api=api or Provider(env.get('RUNPOD_API_KEY',''))
  rate,endpoints,volumes=quote(api)
