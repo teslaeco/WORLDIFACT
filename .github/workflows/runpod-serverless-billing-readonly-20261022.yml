@@ -1,0 +1,52 @@
+name: WORLDIFACT historical Runpod serverless billing — read only 2026-10-22
+on:
+  push:
+    branches: [main]
+    paths: ['ops/RUNPOD_SERVERLESS_BILLING_READONLY_20261022.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-runpod-billing-readonly-20261022
+  cancel-in-progress: false
+jobs:
+  historic_billing_read:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false, fetch-depth: 2}
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with: {node-version: 24}
+      - name: Validate exact four-file query-only owner authorization before secret exposure
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
+          test "${#changed[@]}" -eq 4
+          test "${changed[0]}" = '.github/workflows/runpod-serverless-billing-readonly-20261022.yml'
+          test "${changed[1]}" = 'ops/RUNPOD_SERVERLESS_BILLING_READONLY_20261022.json'
+          test "${changed[2]}" = 'scripts/runpod-billing-readonly-20261022.mjs'
+          test "${changed[3]}" = 'tests/runpod-billing-readonly-20261022.test.mjs'
+          test "$(git hash-object scripts/runpod-billing-readonly-20261022.mjs)" = 'c1daf648cb9954725f6cd1cd24780363b66bd319'
+          test "$(git hash-object tests/runpod-billing-readonly-20261022.test.mjs)" = '040dcd59838fa21f72cca7c77a170719550056fd'
+          node --input-type=module - <<'NODE'
+          import assert from 'node:assert/strict'
+          import {readFileSync} from 'node:fs'
+          const marker=JSON.parse(readFileSync('ops/RUNPOD_SERVERLESS_BILLING_READONLY_20261022.json'))
+          assert.deepEqual(marker,{
+            revision:'worldifact-runpod-serverless-billing-readonly-20261022-v1',
+            ownerApproval:'RECONCILE-HISTORICAL-H100-BILLING-NO-GPU-OR-MUTATIONS',
+            graphqlOperation:'query WorldifactServerlessBillingRead',
+            windowUTC:'2026-10-21',providerEndpoint:'https://api.runpod.io/graphql',
+            externalBillingMutations:0,paidInference:0,resourceCreation:0,customerDataWrites:0
+          })
+          console.log('HISTORICAL_RUNPOD_READONLY_BILLING_SCOPE_VERIFIED')
+          NODE
+          node --test tests/runpod-billing-readonly-20261022.test.mjs
+      - name: Query historical provider usage (GraphQL QUERY only, no mutation or GPU)
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: node scripts/runpod-billing-readonly-20261022.mjs
