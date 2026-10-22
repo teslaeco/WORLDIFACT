@@ -1,0 +1,67 @@
+import hashlib,json,tempfile,time,unittest,uuid
+from pathlib import Path
+import numpy as np
+import trimesh
+from tools.runpod_worker.native_text_shap_e import (
+ REVISION,MODEL,Refused,validate,fingerprint,run_once,CACHE_HASHES)
+
+SCOPE='55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249'
+def request():
+ return {'revision':REVISION,'jobId':str(uuid.uuid4()),'scope':SCOPE,
+  'subject':'dragon','prompt':'A full-body four-legged dragon with separate wings, horns and claws.',
+  'seed':21,'expiresAt':int(time.time()*1000)+1800000}
+class FakeR2:
+ def __init__(self):self.data={};self.writes=[]
+ def create_json(self,key,value):
+  if key in self.data:return False
+  self.data[key]=json.dumps(value,sort_keys=True).encode();self.writes.append(key)
+  return True
+ def read(self,key,limit):
+  raw=self.data.get(key)
+  return raw if raw and len(raw)<=limit else None
+ def put_file(self,key,path,mime):
+  if key in self.data:raise RuntimeError('overwrite')
+  raw=Path(path).read_bytes();self.data[key]=raw;self.writes.append(key)
+  return {'key':key,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(),'mime':mime}
+class NativeTextTest(unittest.TestCase):
+ def test_fake_neural_backend_checks_real_glb_and_never_regenerates_claimed_job(self):
+  job=request();store=FakeR2();calls=[]
+  def fake_model(input,out):
+   calls.append(input['prompt'])
+   mesh=trimesh.creation.icosphere(subdivisions=2,radius=.5)
+   out.write_bytes(trimesh.Scene(mesh).export(file_type='glb'))
+   return {'engine':MODEL,'realTextConditioning':True,'inputReferenceImages':0}
+  result=run_once(job,store,infer=fake_model)
+  self.assertEqual(result['state'],'GAME_EXPERIMENTAL_REVIEW_REQUIRED')
+  self.assertTrue(result['realTextConditioning'])
+  self.assertFalse(result['has8kTextures'])
+  self.assertFalse(result['ownerGalleryRegistered'])
+  self.assertFalse(result['printReady'])
+  self.assertEqual(result['geometry']['triangleCount'],320)
+  self.assertEqual(len(calls),1)
+  repeated=run_once(job,store,infer=fake_model)
+  self.assertEqual(repeated,result)
+  self.assertEqual(len(calls),1)
+  self.assertEqual(len(store.writes),3) # claim, GLB, final receipt
+  with self.assertRaisesRegex(Refused,'NATIVE_TEXT_JOB_CLAIM_CONFLICT'):
+   run_once({**job,'seed':23},store,infer=fake_model)
+ def test_unknown_ack_is_never_second_paid_infer(self):
+  job=request();store=FakeR2();prefix=f"jobs/native-text-pilot-v1/{job['scope']}/{job['jobId']}/"
+  store.create_json(prefix+'claim.json',{'revision':REVISION,'fingerprint':fingerprint(job),'subject':job['subject'],'engine':MODEL})
+  def forbid(*args):raise AssertionError('must not retry')
+  with self.assertRaisesRegex(Refused,'INCOMPLETE_RECONCILE_NO_PAID_RETRY'):
+   run_once(job,store,infer=forbid)
+ def test_text_only_fields_and_expiry(self):
+  job=request()
+  self.assertEqual(validate(job),job)
+  for bad in ({**job,'reference':'fake.png'},{**job,'prompt':''},
+              {**job,'subject':'unapproved'},{**job,'expiresAt':0},
+              {**job,'seed':-1},{**job,'jobId':'123'}):
+   with self.subTest(bad=bad):
+    with self.assertRaises(Refused):validate(bad)
+ def test_upstream_weights_integrity_pins(self):
+  for name,hash_value in CACHE_HASHES.items():
+   self.assertEqual(len(hash_value),64)
+   self.assertTrue(all(x in '0123456789abcdef' for x in hash_value))
+  self.assertEqual(len(CACHE_HASHES),5)
+if __name__=='__main__':unittest.main()

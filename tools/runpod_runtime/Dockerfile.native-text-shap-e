@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+# WORLDIFACT optional native text-conditioned Shap-E worker derived from
+# the already owned/private, CUDA-verified Runpod base; NO paid GPU/build request.
+# Source and checkpoints from https://github.com/openai/shap-e (MIT).
+# Image is private, not a replacement for existing TRELLIS.2 customer traffic.
+ARG GPU_BASE=ghcr.io/teslaeco/worldifact-runpod3d@sha256:71ef1ee205d5ca4704650a73b6a463323d20b261dd578e15170a93fc9a991299
+FROM ${GPU_BASE}
+USER root
+ENV DEBIAN_FRONTEND=noninteractive PIP_DISABLE_PIP_VERSION_CHECK=1 PYTHONDONTWRITEBYTECODE=1
+RUN git init /opt/Shap-E && \
+    git -C /opt/Shap-E fetch --depth=1 https://github.com/openai/shap-e.git 50131012ee11c9d2617f3886c10f000d3c7a3b43 && \
+    git -C /opt/Shap-E checkout --detach FETCH_HEAD && \
+    git init /opt/CLIP && \
+    git -C /opt/CLIP fetch --depth=1 https://github.com/openai/CLIP.git d05afc436d78f1c48dc0dbf8e5980a9d471f35f6 && \
+    git -C /opt/CLIP checkout --detach FETCH_HEAD
+RUN python -m pip install --no-cache-dir \
+    ftfy==6.3.1 fire==0.7.1 humanize==4.13.0 blobfile==3.0.0 \
+    scikit-image==0.25.2 PyYAML==6.0.2 filelock==3.19.1 \
+    ipywidgets==8.1.7 matplotlib==3.10.6 \
+    && python -m pip install --no-deps --no-build-isolation /opt/CLIP /opt/Shap-E
+ENV PYTHONPATH=/opt/Shap-E:/opt/CLIP:/opt/worldifact/worker \
+    WORLDIFACT_SHAPE_CACHE=/models/shap-e \
+    ENABLE_RUNPOD_WORKER=false WORLDIFACT_NATIVE_TEXT_ENABLED=false \
+    HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+RUN mkdir -p /models/shap-e && cd /opt/worldifact/worker && \
+    python - <<'PY'
+from shap_e.models.download import MODEL_PATHS, CONFIG_PATHS, fetch_file_cached
+for name in ('transmitter','text300M'):
+    fetch_file_cached(MODEL_PATHS[name],cache_dir='/models/shap-e',progress=False)
+for name in ('transmitter','text300M','diffusion'):
+    fetch_file_cached(CONFIG_PATHS[name],cache_dir='/models/shap-e',progress=False)
+PY
+COPY tools/runpod_worker/native_text_shap_e.py /opt/worldifact/worker/native_text_shap_e.py
+COPY tools/runpod_worker/native_text_serverless.py /opt/worldifact/worker/native_text_serverless.py
+RUN cd /opt/worldifact/worker && \
+    python -c "from native_text_shap_e import verify_weights; from pathlib import Path; assert verify_weights(Path('/models/shap-e'))" && \
+    python -m py_compile native_text_shap_e.py native_text_serverless.py && \
+    python -m pip check && \
+    chmod -R a+rX /models/shap-e /opt/Shap-E /opt/CLIP
+USER 10001:10001
+WORKDIR /opt/worldifact/worker
+CMD ["python","-u","native_text_serverless.py"]
