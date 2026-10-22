@@ -18,7 +18,7 @@ export function isTextureEditBrief(value: string): boolean {
 /** Never changes source geometry or attempts a provider submission. No API keys,
  * account email, or browser storage data is ever included in the copied text. */
 export function textureEditDraftText(ownerId: string, modelId: string, tier: StudioBudgetTier, brief: string): string {
-  if (!UUID.test(ownerId) || !UUID.test(modelId) || !isTextureEditBrief(brief) || !(tier in TEXTURE_EDIT_PROPOSED_POINTS))
+  if (!UUID.test(ownerId) || !UUID.test(modelId) || !isTextureEditBrief(brief) || (tier !== 'standard' && tier !== 'extended'))
     throw new Error('A verified account, model and texture brief are required.')
   return [
     'WORLDIFACT TEXTURE-ONLY DRAFT — NOT A PAID JOB',
