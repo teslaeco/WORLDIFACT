@@ -1,0 +1,11 @@
+{
+  "revision": "worldifact-r2-inventory-readonly-20261022-v1",
+  "ownerApproval": "AUDIT-EXISTING-CUSTOMER-MODEL-STORAGE-NO-WRITES",
+  "bucket": "worldifact-artifacts",
+  "maxListRequests": 24,
+  "maxKeysPerRequest": 500,
+  "operation": "ListObjectsV2",
+  "storageDeletes": 0,
+  "storageWrites": 0,
+  "paidProviderCalls": 0
+}
