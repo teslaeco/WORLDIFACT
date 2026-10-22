@@ -1,0 +1,96 @@
+name: WORLDIFACT five text-selected 3D GAME benchmarks — private R2 once
+on:
+  pull_request:
+    paths:
+      - 'tools/gpu_trials/five_text_procedural_game.py'
+      - 'tools/gpu_trials/publish_five_pilots_once.py'
+      - 'tests/test_five_text_procedural_game.py'
+      - '.github/workflows/five-procedural-game-r2-once-20261022.yml'
+      - 'ops/FIVE_PROCEDURAL_GAME_R2_ONCE_20261022.json'
+  push:
+    branches: [main]
+    paths: ['ops/FIVE_PROCEDURAL_GAME_R2_ONCE_20261022.json']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-five-procedural-private-r2-20261022
+  cancel-in-progress: false
+jobs:
+  verify_five_game_models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Install existing Python GAME exporter dependencies (CPU only)
+        run: python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
+      - name: Inspect actual GLB exports, geometry hashes and exact chess objects
+        run: |
+          python -m unittest discover -s tests -p test_five_text_procedural_game.py -v
+          python -m py_compile tools/gpu_trials/five_text_procedural_game.py tools/gpu_trials/publish_five_pilots_once.py
+          git diff --check
+  private_r2_once:
+    needs: verify_five_game_models
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && needs.verify_five_game_models.result == 'success'
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false,fetch-depth: 2}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - name: Require exact one-shot main commit, 6 reviewed files and pinned implementation before secret exposure
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "fee10c81982c6faadf2c9aee61ec0662718e7245"
+          mapfile -t changes < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
+          test "${#changes[@]}" -eq 6
+          test "${changes[0]}" = '.github/workflows/five-procedural-game-r2-once-20261022.yml'
+          test "${changes[1]}" = 'docs/FIVE_PROCEDURAL_GAME_R2_20261022.md'
+          test "${changes[2]}" = 'ops/FIVE_PROCEDURAL_GAME_R2_ONCE_20261022.json'
+          test "${changes[3]}" = 'tests/test_five_text_procedural_game.py'
+          test "${changes[4]}" = 'tools/gpu_trials/five_text_procedural_game.py'
+          test "${changes[5]}" = 'tools/gpu_trials/publish_five_pilots_once.py'
+          test "$(git hash-object tools/gpu_trials/five_text_procedural_game.py)" = '2522786840d16354819a6ca8ad61062aea292644'
+          test "$(git hash-object tools/gpu_trials/publish_five_pilots_once.py)" = 'a8e97032dcd7059586f36eb809e16cc3c1f2976e'
+          test "$(git hash-object tests/test_five_text_procedural_game.py)" = 'c0b3c5dc4908e8d25288f16231138079761df107'
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          m=json.loads(Path('ops/FIVE_PROCEDURAL_GAME_R2_ONCE_20261022.json').read_text())
+          assert m=={
+            'revision':'worldifact-five-procedural-game-benchmarks-private-r2-v1',
+            'ownerApproval':'ONE-SHOT-FIVE-OWNER-TEXT-SCENE-GLB-PRIVATE-R2',
+            'source':'tools/gpu_trials/five_text_procedural_game.py',
+            'expectedModels':['01_earth','02_dragon','03_led_chess','04_paris_runway','05_desert_pv_excavation'],
+            'bucket':'worldifact-artifacts',
+            'prefix':'benchmarks/2026-10-22/five-procedural-game-v1/',
+            'maximumCombinedGlbBytes':10000000,
+            'requiresNoInputImages':True,
+            'neuralInference':False,'productionDeployment':False,
+            'customerLibraryWrites':False,'paidGpuCalls':0,
+            'destructiveStorageActions':0,'printReady':False
+          }
+          print('ONE_SHOT_OWNER_FIVE_PROCEDURAL_PRIVATE_R2_SCOPE_VERIFIED')
+          PY
+      - name: Rebuild and independently check five real GLB fixtures before any R2 write
+        run: |
+          python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0 boto3==1.43.66
+          python -m unittest discover -s tests -p test_five_text_procedural_game.py -v
+          python -B tools/gpu_trials/five_text_procedural_game.py
+          python -m py_compile tools/gpu_trials/publish_five_pilots_once.py
+      - name: Upload each verified immutable GLB + manifest privately once, never to customer library
+        env:
+          WORLDIFACT_FIVE_PILOTS_CONFIRM: ONE-SHOT-PRIVATE-PROCEDURAL-GAME-R2
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: python -B tools/gpu_trials/publish_five_pilots_once.py
