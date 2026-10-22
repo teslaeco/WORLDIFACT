@@ -30,6 +30,7 @@ test('texture-only brief preserves the immutable source model and does not inclu
   assert.throws(() => textureEditDraftText('other-account', model, 'standard', brief))
   assert.throws(() => textureEditDraftText(owner, '../wrong-model', 'standard', brief))
   assert.throws(() => textureEditDraftText(owner, model, 'invalid', brief))
+  assert.throws(() => textureEditDraftText(owner, model, 'toString', brief))
 })
 
 test('component is explicitly a no-charge editor draft without hidden live API or point debit', async () => {
