@@ -5,7 +5,7 @@ raw prompts, fingerprints, secrets, arbitrary stack traces or artifact bytes.
 from __future__ import annotations
 import json,os,re,sys
 from pathlib import Path
-sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'runpod_worker'))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'/'runpod_worker'))
 from storage import S3Store
 PREFIX='jobs/native-text-pilot-v1/55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249/6ba52d1c-35eb-4885-8dba-6ec41b9824a3/'
 PHASES=('CLAIMED','CUDA_VERIFIED','WEIGHTS_VERIFIED','MODELS_LOADED',
