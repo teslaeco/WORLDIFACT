@@ -41,10 +41,13 @@ def handle(event,env=None,store=None,infer=None):
   return {'state':'COMPLETED','result':result}
  except Refused as e:
   code=str(e)
-  return {'state':'REFUSED','reason':code if code in VALID_ERRORS else 'NATIVE_TEXT_REFUSED'}
+  # Runpod must report a failed task rather than COMPLETED with an error-like
+  # ordinary output. Do not expose private exception strings or raw input.
+  return {'error':code if code in VALID_ERRORS else 'NATIVE_TEXT_REFUSED','state':'REFUSED'}
  except Exception:
-  # Exceptions could contain keys, provider details or private prompts.
-  return {'state':'RECONCILIATION_REQUIRED','reason':'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY'}
+  # Unknown errors can include keys or prompts; report only the fixed code.
+  # Returning 'error' keeps provider job metrics distinct from real success.
+  return {'error':'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY','state':'RECONCILIATION_REQUIRED'}
 
 if __name__=='__main__':
  if os.environ.get('WORLDIFACT_NATIVE_TEXT_ENABLED')!='true':
