@@ -8,6 +8,9 @@ class FakeR2:
  bucket='worldifact-artifacts'
  def __init__(self,available=()):
   self.client=self;self.available=set(available);self.calls=[]
+ def read(self,key,maximum):
+  self.calls.append('GET '+key)
+  return None
  def head_object(self,**kwargs):
   self.calls.append(kwargs['Key'])
   if kwargs['Key'] not in self.available:raise Missing()
