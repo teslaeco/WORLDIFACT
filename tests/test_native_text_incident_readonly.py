@@ -1,6 +1,6 @@
 import subprocess,sys,unittest
 from tools.general3d.native_text_incident_readonly import (
- summarize,head_present,JOB,RUN,PREFIX,IMAGE,TARGET,EvidenceRefused)
+ summarize,head_present,provider_output_evidence,JOB,RUN,SCOPE,PREFIX,IMAGE,TARGET,EvidenceRefused)
 from tools.runpod_owner_v3.execute import CONTROL
 class Missing(Exception):
  def __init__(self):self.response={'ResponseMetadata':{'HTTPStatusCode':404},'Error':{'Code':'404'}}
@@ -51,4 +51,24 @@ class Readonly(unittest.TestCase):
     capture_output=True,text=True,timeout=15)
   self.assertEqual(result.returncode,0,result.stderr[-800:])
   self.assertIn('ONE-NATIVE-TEXT-H100-MAX-6USD',result.stdout)
+ def test_original_provider_output_is_strictly_sanitized_and_read_only(self):
+  import json
+  class OneStore(FakeR2):
+   def read(self,key,maximum):
+    self.calls.append('GET '+key)
+    assert key==PREFIX+'operator-dispatch-claim.json'
+    return json.dumps({'job':{'jobId':JOB,'scope':SCOPE},'endpointId':'tempEndpointABCDE'}).encode()
+  class OneProvider(Provider):
+   def request(self,origin,method,path,body=None):
+    if origin=='https://api.runpod.ai':
+     self.calls.append((method,path))
+     self.extra='Bearer PRIVATE-SECRET-SHOULD-NEVER-APPEAR'
+     return {'status':'COMPLETED','output':{'state':'RECONCILIATION_REQUIRED',
+       'reason':'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY','private':self.extra}}
+    return super().request(origin,method,path,body)
+  s=OneStore();p=OneProvider()
+  evidence=provider_output_evidence(p,s)
+  self.assertEqual(evidence['workerReason'],'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY')
+  self.assertTrue(all(method=='GET' for method,path in p.calls))
+  self.assertNotIn('PRIVATE-SECRET',json.dumps(evidence))
 if __name__=='__main__':unittest.main()
