@@ -16,6 +16,7 @@ RUN git init /opt/Shap-E && \
 RUN python -m pip install --no-cache-dir \
     ftfy==6.3.1 fire==0.7.1 humanize==4.13.0 blobfile==3.0.0 \
     scikit-image==0.25.2 PyYAML==6.0.2 filelock==3.19.1 \
+    ipywidgets==8.1.7 matplotlib==3.10.6 \
     && python -m pip install --no-deps --no-build-isolation /opt/CLIP /opt/Shap-E
 ENV PYTHONPATH=/opt/Shap-E:/opt/CLIP:/opt/worldifact/worker \
     WORLDIFACT_SHAPE_CACHE=/models/shap-e \
