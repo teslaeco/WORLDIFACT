@@ -113,3 +113,18 @@
 .creation-studio.native-shop .studio-gallery .shop-gallery-details{color:var(--studio-muted)}
 .creation-studio.native-shop .studio-gallery .studio-model-thumbnail small{color:#bed6d9;font-size:9px}
 .creation-studio.native-shop .studio-gallery .studio-gallery-heading-actions a{color:var(--studio-accent)}
+
+/* The saved model is loaded once; the size toggle only resizes its canvas. */
+.studio-gallery-preview-mini { width: min(100%, 560px); max-width: 100%; margin-inline: auto; }
+.studio-gallery-preview-mini .oracle-model-canvas { height: 295px; min-height: 235px; }
+.studio-texture-draft { margin: 12px 0 4px; padding: 12px; background: #102832; border: 1px solid #5c8791; border-radius: 10px; }
+.studio-texture-draft summary { cursor: pointer; font-weight: 700; }
+.studio-texture-draft label { display: block; margin: 12px 0 5px; font-size: .88rem; font-weight: 650; }
+.studio-texture-draft p { margin: 8px 0; font-size: .86rem; line-height: 1.45; color: #c5d6de; }
+.studio-texture-draft textarea, .studio-texture-draft select { display: block; width: 100%; box-sizing: border-box; padding: 10px; min-height: 42px; border: 1px solid #648a95; border-radius: 7px; background: #11242c; color: #e8f6fa; font: inherit; }
+.studio-texture-draft-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.studio-texture-draft-controls button { min-height: 42px; }
+.studio-texture-draft-controls button:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 760px) {
+  .studio-gallery-preview-mini .oracle-model-canvas { height: 245px; min-height: 210px; }
+}
