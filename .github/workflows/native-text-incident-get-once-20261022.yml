@@ -53,7 +53,7 @@ jobs:
           test "${changed[2]}" = 'tests/test_native_text_incident_readonly.py'
           test "${changed[3]}" = 'tools/general3d/native_text_h100_once.py'
           test "${changed[4]}" = 'tools/general3d/native_text_incident_readonly.py'
-          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = '650b8ce870f4358266d18a6f22ca9079c0b7c6fe'
+          test "$(git hash-object tools/general3d/native_text_h100_once.py)" = 'a18a409e62e759e2864e13e98b78f1300c46e724'
           test "$(git hash-object tools/general3d/native_text_incident_readonly.py)" = '2357a86a666efaa6b5cc670ba2509842c907d41c'
           test "$(git hash-object tests/test_native_text_incident_readonly.py)" = '009e375262f3b7994f58c283fe0e4becb80497c1'
           python - <<'PY'
