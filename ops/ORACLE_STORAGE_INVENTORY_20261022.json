@@ -1,0 +1,12 @@
+{
+  "revision": "worldifact-oracle-storage-readonly-20261022-v1",
+  "approval": "OWNER-REQUESTED-DISK-CAPACITY-ONLY",
+  "access": "EXISTING-PRODUCTION-STRICT-SSH",
+  "operations": [
+    "lsblk --json --bytes --output NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE",
+    "os.statvfs (mounted volumes)"
+  ],
+  "vmWrites": false,
+  "gpuCalls": 0,
+  "serviceRestarts": 0
+}

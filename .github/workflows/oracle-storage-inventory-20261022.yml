@@ -1,0 +1,88 @@
+name: WORLDIFACT one-time Oracle attached disk inspection (read only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/oracle-storage-inventory-20261022.yml'
+      - 'ops/ORACLE_STORAGE_INVENTORY_20261022.json'
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-oracle-storage-inventory-20261022
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Verify exact scope, pinned read-only code and fixtures before SSH credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changed < <(git diff --name-only HEAD^ HEAD | sort)
+          test "${#changed[@]}" -eq 4
+          test "${changed[0]}" = '.github/workflows/oracle-storage-inventory-20261022.yml'
+          test "${changed[1]}" = 'ops/ORACLE_STORAGE_INVENTORY_20261022.json'
+          test "${changed[2]}" = 'tests/test_oracle_storage_inventory_20261022.py'
+          test "${changed[3]}" = 'tools/oracle_storage_audit/inspect.py'
+          test "$(git hash-object tools/oracle_storage_audit/inspect.py)" = '2a4d77f70e9380025237c7b4287165ec5ab3e223'
+          test "$(git hash-object tests/test_oracle_storage_inventory_20261022.py)" = '20be5bbb8c3d2f7ebb29ce836923d75f44df024b'
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          actual=json.loads(Path('ops/ORACLE_STORAGE_INVENTORY_20261022.json').read_text())
+          expected={"revision":"worldifact-oracle-storage-readonly-20261022-v1","approval":"OWNER-REQUESTED-DISK-CAPACITY-ONLY","access":"EXISTING-PRODUCTION-STRICT-SSH","operations":["lsblk --json --bytes --output NAME,SIZE,TYPE,MOUNTPOINT,FSTYPE","os.statvfs (mounted volumes)"],"vmWrites":false,"gpuCalls":0,"serviceRestarts":0}
+          assert actual==expected, 'ORACLE_READONLY_SCOPE_CHANGED'
+          PY
+          python3 -B -m unittest discover -s tests -p 'test_oracle_storage_inventory_20261022.py' -v
+      - name: Inspect only block disks and mounted free bytes over pinned SSH
+        shell: bash
+        env:
+          HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
+          KNOWN: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
+          KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          import os,sys
+          sys.path.insert(0,'tools/fast_quality_v2')
+          from oracle_readonly_status import admission_status
+          if admission_status(os.environ.get('HOST',''),os.environ.get('KNOWN',''),os.environ.get('KEY',''))!='READY':
+              raise SystemExit('ORACLE_EXISTING_SSH_NOT_READY')
+          PY
+          keyfile="$(mktemp)"; knownfile="$(mktemp)"
+          trap 'rm -f "$keyfile" "$knownfile"' EXIT
+          printf '%s\n' "$KEY" > "$keyfile"
+          printf '%s\n' "$KNOWN" > "$knownfile"
+          chmod 600 "$keyfile" "$knownfile"
+          result="$(base64 -w0 tools/oracle_storage_audit/inspect.py | ssh -F /dev/null -T -i "$keyfile" \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$knownfile" \
+            -o GlobalKnownHostsFile=/dev/null -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o ForwardAgent=no -o ForwardX11=no -o ClearAllForwardings=yes \
+            -o ConnectTimeout=15 -o LogLevel=ERROR "opc@$HOST" 'base64 -d | python3 -B -')"
+          ORACLE_REPORT="$result" python3 - <<'PY'
+          import os,json
+          report=json.loads(os.environ['ORACLE_REPORT'])
+          allowed={'revision','verified','readOnly','writes','rootFilesystem','blockDisks','secondaryDiskCount','secondaryMountedCount','secondaryDisks'}
+          assert set(report)==allowed and report['revision']=='worldifact-oracle-storage-readonly-20261022-v1'
+          assert report['verified'] is True and report['readOnly'] is True and report['writes']==0
+          assert len(report['secondaryDisks'])==report['secondaryDiskCount'] and report['secondaryDiskCount']<=32
+          assert isinstance(report['blockDisks'],int) and 1<=report['blockDisks']<=32
+          for disk in report['secondaryDisks']:
+              assert set(disk)=={'sizeGiB','mounted','filesystems'}
+              assert isinstance(disk['sizeGiB'],(int,float)) and 0<disk['sizeGiB']<=1_048_576
+              for fs in disk['filesystems']:
+                  assert set(fs)=={'totalGiB','freeGiB'}
+          print(json.dumps(report,sort_keys=True))
+          PY
