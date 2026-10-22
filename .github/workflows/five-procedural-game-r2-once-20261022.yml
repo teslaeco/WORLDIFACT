@@ -51,7 +51,7 @@ jobs:
           mapfile -t changes < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
           test "${#changes[@]}" -eq 6
           test "${changes[0]}" = '.github/workflows/five-procedural-game-r2-once-20261022.yml'
-          test "${changes[1]}" = 'docs/CONTEST_STATUS.md'
+          test "${changes[1]}" = 'docs/FIVE_PROCEDURAL_GAME_R2_20261022.md'
           test "${changes[2]}" = 'ops/FIVE_PROCEDURAL_GAME_R2_ONCE_20261022.json'
           test "${changes[3]}" = 'tests/test_five_text_procedural_game.py'
           test "${changes[4]}" = 'tools/gpu_trials/five_text_procedural_game.py'
