@@ -53,7 +53,7 @@ class Checks(unittest.TestCase):
         aes=key.decrypt(d('wrappedKey'),padding.OAEP(mgf=padding.MGF1(hashes.SHA256()),algorithm=hashes.SHA256(),label=None))
         result=json.loads(AESGCM(aes).decrypt(d('nonce'),d('ciphertext'),d('aad')))
         self.assertEqual(base64.b64decode(result['glbBase64']),raw)
-        with self.assertRaises(Exception): AESGCM(aes).decrypt(d('nonce'),d('ciphertext')[:-1]+b'X',d('aad'))
+        with self.assertRaises(Exception): AESGCM(aes).decrypt(d('nonce'),d('ciphertext')[:-1]+bytes([d('ciphertext')[-1]^1]),d('aad'))
         with self.assertRaises(core.Refused): v2.seal_model(raw+b'x',report,public)
 
 if __name__=='__main__': unittest.main()
