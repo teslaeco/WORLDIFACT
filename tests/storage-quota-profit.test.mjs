@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PLAN_CATALOG } from '../server/generationEconomics.ts'
 import { STORAGE_PLAN_GB, STORAGE_PREPAID_MONTHS, STORAGE_POLICY_REVISION,
-  STORAGE_MIN_MARGIN_BPS, storageAllowanceForPayment, storageAllowanceForPaidTopups, mayReserveUserStorage } from '../server/storageQuota.ts'
+  STORAGE_MIN_MARGIN_BPS, STORAGE_10K_ACCOUNT_TARGET_GB, storageAllowanceForPayment, storageAllowanceForPaidTopups, mayReserveUserStorage } from '../server/storageQuota.ts'
 
 const receipt = (plan = 'creator') => ({
   source: 'verified-subscription-ledger', plan, amountCents: PLAN_CATALOG[plan].amountCents,
@@ -12,7 +12,9 @@ const receipt = (plan = 'creator') => ({
 test('verified funded plans reserve worst-case GPU, overhead, target profit and 12 months of R2', () => {
   assert.equal(STORAGE_PREPAID_MONTHS, 12)
   assert.equal(STORAGE_MIN_MARGIN_BPS, 2500)
-  assert.equal(STORAGE_POLICY_REVISION, 'worldifact-storage-funded-v1')
+  assert.equal(STORAGE_PLAN_GB.creator, 5)
+  assert.equal(STORAGE_10K_ACCOUNT_TARGET_GB, 65_000)
+  assert.equal(STORAGE_POLICY_REVISION, 'worldifact-storage-funded-v2')
   for (const [plan, gb] of Object.entries(STORAGE_PLAN_GB)) {
     const allowance = storageAllowanceForPayment(receipt(plan))
     assert.equal(allowance.admission, 'eligible-for-backend-quota-check')
@@ -56,9 +58,9 @@ test('verified one-time 1500-point topups grant finite R2 storage, deduped and n
   const one = {source:'verified-topup-ledger',paymentId:'pi_AB123456789123',amountCents:2999,
     awardedPoints:1500,paidAt:paid,leaseExpiresAt:now+360*86400000,reversed:false,providerDebtCents:0}
   const good = storageAllowanceForPaidTopups([one],now)
-  assert.equal(good.effectiveGb,2)
-  assert.equal(good.allowedNewBytes,2e9)
-  assert.equal(storageAllowanceForPaidTopups([{...one,paymentId:'pi_XY123456789123'},one],now).effectiveGb,4)
+  assert.equal(good.effectiveGb,5)
+  assert.equal(good.allowedNewBytes,5e9)
+  assert.equal(storageAllowanceForPaidTopups([{...one,paymentId:'pi_XY123456789123'},one],now).effectiveGb,10)
   for (const bad of [
     [one,one], [{...one,reversed:true}], [{...one,source:'admin-promo'}],
     [{...one,amountCents:0}], [{...one,leaseExpiresAt:now-1}],
