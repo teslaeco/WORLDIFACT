@@ -22,6 +22,7 @@ jobs:
         with: {python-version: '3.12'}
       - run: python -m pip install --disable-pip-version-check --no-input numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
       - run: python -m unittest discover -s tests -p 'test_native_earth_h100_one.py' -v
+      - run: python -m unittest discover -s tests -p 'test_native_shap_e_text_adapter.py' -v
       - run: python -m py_compile tools/general3d/native_earth_h100_one.py
   paid_one:
     needs: offline
@@ -122,6 +123,8 @@ jobs:
           echo "job_id=$(jq -er '.jobId' ops/NATIVE_EARTH_H100_PAID_ONE_20261023.json)" >> "$GITHUB_OUTPUT"
           echo "owner_scope=$(jq -er '.scope' ops/NATIVE_EARTH_H100_PAID_ONE_20261023.json)" >> "$GITHUB_OUTPUT"
           echo "image=$(jq -er '.image' ops/NATIVE_EARTH_H100_PAID_ONE_20261023.json)" >> "$GITHUB_OUTPUT"
+      - name: Install original pinned read-only cleanup Python dependencies
+        run: python -m pip install --disable-pip-version-check --no-input boto3==1.43.66 numpy==2.3.5 trimesh==4.11.1 Pillow==12.3.0
       - name: Delete ONLY this exact named endpoint if present; never paid run
         env:
           NATIVE_TEXT_CONFIRMATION: ONE-NATIVE-EARTH-H100-MAX-6USD
