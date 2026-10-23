@@ -29,7 +29,7 @@ import { heldPointsForfeitApi, heldPointsForfeitLedgerRoute } from './heldPoints
 import { failedHoldWaiverApi, failedHoldWaiverLedgerRoute } from './failedHoldWaiver.ts'
 import { ownerReserveAdjustmentApi, ownerReserveAdjustmentLedgerRoute } from './ownerReserveAdjustment.ts'
 import { OPERATOR_RUN_PATH, operatorRunBudgetRoute } from './operatorRunBudget.ts'
-import { importOwnerModel, importedModelRecord, importedLibraryPage, IMPORTED_MODEL_PATH, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, type ImportedModelRecord, type ImportedLibraryEnv } from './importedModelLibrary.ts'
+import { importOwnerNativeModel, NATIVE_MODEL_PATH, importOwnerModel, importedModelRecord, importedLibraryPage, IMPORTED_MODEL_PATH, IMPORTED_MODEL_PREFIX, IMPORTED_MODEL_INDEX, type ImportedModelRecord, type ImportedLibraryEnv } from './importedModelLibrary.ts'
 
 export interface EntitlementEnv extends AdminEnv, PromotionEnv, ImportedLibraryEnv {
   ACCOUNT_ENTITLEMENTS?: BudgetNamespace
@@ -940,11 +940,11 @@ export class AccountEntitlements {
       return bound ? adminAllocation(this.supportEnv, verifiedAccount, this.now()) : null
     }
     try {
-      if (requestedPath === IMPORTED_MODEL_PATH) {
+      if (requestedPath === IMPORTED_MODEL_PATH || requestedPath === NATIVE_MODEL_PATH) {
         const matches = !!verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && !!this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&
           (this.supportEnv.ACCOUNT_LEDGER_MODE === undefined || this.supportEnv.ACCOUNT_LEDGER_MODE === 'live') &&
           this.durableObjectId === String(this.supportEnv.ACCOUNT_ENTITLEMENTS.idFromName(`account:v1:${verifiedAccount.toLowerCase()}`))
-        return await importOwnerModel(request, this.storage, this.supportEnv, verifiedAccount?.toLowerCase() ?? null, matches, now)
+        return await (requestedPath === NATIVE_MODEL_PATH ? importOwnerNativeModel : importOwnerModel)(request, this.storage, this.supportEnv, verifiedAccount?.toLowerCase() ?? null, matches, now)
       }
       if (requestedPath === OPERATOR_RUN_PATH) {
         const matches = !!verifiedAccount && ACCOUNT_ID.test(verifiedAccount) && !!this.supportEnv.ACCOUNT_ENTITLEMENTS && this.durableObjectId !== null &&

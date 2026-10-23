@@ -8,6 +8,7 @@ import { readImportedStudioModel, type ImportedStudioArtifact, type ImportedStud
 export const IMPORTED_MODEL_PREFIX = 'imported-model:v1:'
 export const IMPORTED_MODEL_INDEX = 'imported-model-index:v1'
 export const IMPORTED_MODEL_PATH = '/imported-model-library'
+export const NATIVE_MODEL_PATH = '/native-text-model-library'
 export const IMPORTED_OWNER_SHA = '55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249'
 const REVISION = 'worldifact-general-3d-pbr-v1'
 const UUID = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
@@ -46,13 +47,15 @@ export function importedModelRecord(value: unknown, now: number): value is Impor
       typeof value.fingerprint !== 'string' || !HASH.test(value.fingerprint) || typeof value.resultSha256 !== 'string' || !HASH.test(value.resultSha256) ||
       typeof value.prompt !== 'string' || value.prompt.length < 3 || value.prompt.length > 4000 || !integer(value.at) || value.at > now ||
       !integer(value.completedAt) || value.completedAt < value.at || value.completedAt > now || !record(value.files)) return false
-  const metadata = readImportedStudioModel(value.imported), prefix = `jobs/${IMPORTED_OWNER_SHA}/${value.id}/outputs/`
+  const metadata = readImportedStudioModel(value.imported)
+  const native = metadata?.revision === 'native-text-owner-library-v1'
+  const prefix = native ? `jobs/native-text-pilot-v1/${IMPORTED_OWNER_SHA}/${value.id}/` : `jobs/${IMPORTED_OWNER_SHA}/${value.id}/outputs/`
   const previewSource = metadata?.preview === 'untextured-geometry' ? value.files.geometry : value.files.original
   return !!metadata && artifact(value.preview, prefix) && value.preview.bytes <= MAX_PREVIEW_BYTES && value.preview.mime === 'model/gltf-binary' &&
     record(previewSource) && ['key', 'bytes', 'sha256', 'mime'].every(key => previewSource[key] === (value.preview as StoredArtifact)[key as keyof StoredArtifact]) &&
     Object.keys(value.files).length === metadata.artifacts.length && metadata.artifacts.every(file => {
       const stored = (value.files as Record<string, unknown>)[file.id]
-      return artifact(stored, prefix) && stored.bytes === file.bytes && stored.sha256 === file.sha256 && stored.mime === file.mime
+      return artifact(stored, prefix) && (!native || file.id === 'geometry' && stored.key === prefix + 'outputs/game.glb') && stored.bytes === file.bytes && stored.sha256 === file.sha256 && stored.mime === file.mime
     })
 }
 async function bytes(object: ImportedArtifactObject, limit: number, savedRange = false) {
@@ -296,7 +299,7 @@ export function importedRange(header: string | null): { offset: number; length: 
 /** Optional create-only CPU derivative, tied to the original owned result and
  * geometry. It never replaces the imported record or changes its paid terms. */
 export async function importedPreviewDerivative(bucket: ImportedArtifactBucket | undefined, model: ImportedModelRecord): Promise<StoredArtifact | null> {
-  if (!bucket) return null
+  if (!bucket || model.imported.revision === 'native-text-owner-library-v1') return null
   const prefix = `jobs/${IMPORTED_OWNER_SHA}/${model.id}/outputs/preview-2k/`
   const object = await bucket.get(prefix + 'manifest.json')
   if (!object) return null
@@ -372,4 +375,62 @@ export async function importedModelDownload(bucket: ImportedArtifactBucket | und
       'X-Content-Type-Options': 'nosniff', 'X-WORLDIFACT-Provenance': 'GENERAL3D-IMPORTED-UNREVIEWED' } })
   } catch (error) { return json({ error: 'This saved artifact could not be verified. Retry the download; generation was not requested.',
     code: error instanceof SavedFileReadError ? error.code : 'SAVED_FILE_UNVERIFIED' }, 502) }
+}
+
+/** Native text results have distinct provenance and storage. Import reads a
+ * complete, immutable receipt and GLB; it never creates a provider job or spends
+ * customer points. Only the existing owner-bound internal route may call it. */
+export async function importOwnerNativeModel(request: Request, storage: EntitlementStorage, env: ImportedLibraryEnv,
+  account: string | null, bound: boolean, now: number, expectedOwnerSha = IMPORTED_OWNER_SHA): Promise<Response> {
+  if (!bound || !account || !UUID.test(account) || await hash(account) !== expectedOwnerSha ||
+      request.headers.get('X-WORLDIFACT-Import-Approval') !== 'IMPORT-VERIFIED-OWNER-MODEL') return json({ imported: false }, 403)
+  if (request.method !== 'POST' || new URL(request.url).search) return json({ imported: false }, 405)
+  try {
+    requireValue(env.OWNER_MODEL_ARTIFACTS)
+    const input: unknown = JSON.parse(new TextDecoder().decode(await bytes({ key: '', size: Number(request.headers.get('Content-Length')), body: request.body! }, 8192)))
+    requireValue(record(input) && Object.keys(input).length === 3 && typeof input.jobId === 'string' && UUID.test(input.jobId) &&
+      typeof input.prompt === 'string' && input.prompt.trim().length >= 3 && input.prompt.length <= 1800 &&
+      typeof input.resultSha256 === 'string' && HASH.test(input.resultSha256))
+    const id = input.jobId, prompt = input.prompt.trim(), key = IMPORTED_MODEL_PREFIX + id
+    const previous = await storage.get<unknown>(key)
+    if (previous !== undefined) {
+      requireValue(importedModelRecord(previous, now) && previous.imported.revision === 'native-text-owner-library-v1' &&
+        previous.prompt === prompt && previous.resultSha256 === input.resultSha256)
+      return json({ imported: true, repeated: true, id })
+    }
+    const bucket = env.OWNER_MODEL_ARTIFACTS, prefix = `jobs/native-text-pilot-v1/${IMPORTED_OWNER_SHA}/${id}/`
+    const result = await readJson(bucket, prefix + 'result.json'), value = result.value
+    requireValue(result.sha256 === input.resultSha256 && value.revision === 'worldifact-native-text-shap-e-pilot-v1' &&
+      value.jobId === id && value.scope === IMPORTED_OWNER_SHA && value.model === 'openai/shap-e:text300M' &&
+      value.state === 'GAME_EXPERIMENTAL_REVIEW_REQUIRED' && value.realTextConditioning === true && value.referenceImages === 0 &&
+      value.has8kTextures === false && value.makeReady === false && value.printReady === false && value.ownerGalleryRegistered === false &&
+      value.promptSha256 === await hash(prompt) && typeof value.fingerprint === 'string' && HASH.test(value.fingerprint) &&
+      ['earth', 'dragon', 'chess', 'paris', 'desert-solar'].includes(String(value.subject)) && record(value.geometry))
+    const file = value.artifact
+    requireValue(artifact(file, prefix + 'outputs/') && file.key === prefix + 'outputs/game.glb' &&
+      file.mime === 'model/gltf-binary' && file.bytes <= MAX_PREVIEW_BYTES)
+    const inspected = inspectModel(await verifiedBytes(bucket, file))
+    requireValue(inspected.triangles >= 100 && inspected.triangles <= 2_000_000 &&
+      value.geometry.triangleCount === inspected.triangles && value.geometry.meshCount === inspected.meshCount)
+    const imported: ImportedStudioModel = { revision: 'native-text-owner-library-v1', geometryEngine: 'openai/shap-e:text300M',
+      planner: 'native-text', conditioning: 'text', preview: 'untextured-geometry', artifacts: [
+        { id: 'geometry', name: 'model.geometry.glb', mime: file.mime, bytes: file.bytes, sha256: file.sha256 },
+      ] }
+    requireValue(readImportedStudioModel(imported))
+    const model: ImportedModelRecord = { revision: 'general3d-owner-library-v1', id, prompt,
+      fingerprint: await hash(JSON.stringify({ id, result: result.sha256, imported, preview: file })),
+      at: now, completedAt: now, resultSha256: result.sha256, imported, preview: file, files: { geometry: file } }
+    requireValue(importedModelRecord(model, now))
+    return await storage.transaction(async tx => {
+      const existing = await tx.get<ImportedModelRecord>(key)
+      if (existing !== undefined) {
+        requireValue(importedModelRecord(existing, now) && existing.fingerprint === model.fingerprint)
+        return json({ imported: true, repeated: true, id })
+      }
+      for (const reserved of ['job:', 'paid-points-job:v2:', 'admin-job:v1:']) requireValue(await tx.get(reserved + id) === undefined)
+      await tx.put(key, model)
+      await tx.put(IMPORTED_MODEL_INDEX, true)
+      return json({ imported: true, repeated: false, id }, 201)
+    })
+  } catch { return json({ imported: false, code: 'NATIVE_TEXT_ARTIFACT_UNVERIFIED' }, 409) }
 }
