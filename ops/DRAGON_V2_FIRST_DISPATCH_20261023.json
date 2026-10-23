@@ -1,0 +1,25 @@
+{
+  "revision": "worldifact-dragon-v2-first-dispatch-v2",
+  "jobId": "b7751195-6968-4fe1-b378-4f6a201dcd96",
+  "scope": "55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249",
+  "reviewedParent": "1989bc55a1880dcf4c6241ee1a982db6a519b749",
+  "maxModeledGpuUsd": 6,
+  "providerRuns": 1,
+  "maxWorkers": 1,
+  "noAutomaticRetry": true,
+  "preserveOriginalDragon": true,
+  "expiresUTC": "2026-10-24T12:00:00Z",
+  "sourceSha256": {
+    "tools/general3d/dragon_v2_paid.py": "48d73fc3791b8d0c7e97d9a2f7025e69607c23ef90599269d247f64f553bdd4f",
+    "tools/general3d/native_text_h100_once.py": "e3deedd07163e9c0eee7f0ed139e131c4fab5009ed0e2d9a58230db28e55dd4a",
+    "tools/general3d/native_text_result_readback.py": "e7ca6102b282a2b9a4edbaca9aff9662a8bdb08f70491559f0a2fc29f65fef2e",
+    "tools/runpod_worker/native_text_shap_e.py": "dd21439236dc6f65c41e22d16ab2f0bfda43e2f1d537759b45b429d3d6b6653b",
+    "tools/runpod_worker/native_text_serverless.py": "ebe639495b5d32bc898ab754e680c137d382ed96bdaba6d2dc4a4061b23c55d2",
+    "tools/runpod_worker/storage.py": "030b05ea876ce3c0b384aadd1384e49190c80f1c14911c7a40759c2876819345",
+    "tools/runpod_runtime/Dockerfile.dragon-v2": "223e18d712e134156c0b8c00e76fdd6b910324af5927bdb4a1fdc10bfdfce982",
+    "ops/DRAGON_V2_RECIPIENT.pem": "e652c6d15d88aa70e300ca7c2b9209f24dbb73cde634e2a8ebf69af7c74ad1b8",
+    "scripts/dragon-v2-scale-zero.py": "4aafb40be28ecd833ece5bdff53f9dfa91cb0e77459f53b255bbc716fab9543a"
+  },
+  "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:4e917eb00a1790d6cb960f67d77c4afb4e9c0ca2d04826d0a4cdc59f778d621a",
+  "verifiedImageBuildRun": 39931915592
+}
