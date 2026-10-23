@@ -18,6 +18,8 @@ Clients generating many FBX/GLB/BLEND and PBR 4K/8K artifacts must be able to gr
 | 50 GB | $17.99/month | $9.00 |
 | 100 GB | $34.99/month | $18.00 |
 
+**Plan awareness:** Creator already includes 5 GB, Pro 10 GB and Studio 20 GB. The module treats those included amounts as prepaid by the underlying membership: Pro users are **not** charged $4.99 for their included 10 GB and Studio users are **not** charged an archive surcharge for their included 20 GB. The displayed quote is only the proposed extra recurring add-on for a higher target tier, and no charge is made before signed consent and a verified payment.
+
 These are **proposed commercial prices, not Stripe products, not tax-inclusive final offers**, and may need regional currency/tax adjustments before use. The cost stress is intentionally conservative: it reserves for **12 months of the full tier at $0.015/GB-month even if the buyer stops after one month**, plus simulated 5% FX/payment variable, $0.50 fixed processing, 6% Oracle/infra, 4% Supabase, 3% R2 reads/operations/Workers, 2% dispute/refund and a 25% minimum targeted gross margin. All tier quotes pass that deterministic calculation at these *assumptions*.
 
 ### What these tariffs do NOT include
