@@ -56,7 +56,7 @@ export const PRICING_SIMULATION = Object.freeze({
   targetProfitBps:3000,
   maxAffordableVariableSpendBps:3500, // after above 65% reserves
 })
-const check = (condition:unknown, code:string):asserts condition => { if(!condition)throw Error(code) }
+function check(condition: unknown, code: string): asserts condition { if (!condition) throw new Error(code) }
 const safeInteger = (n:unknown):n is number=>typeof n==='number' && Number.isSafeInteger(n) && n>=0
 const ceilDiv = (n:number,d:number)=>Math.ceil(n/d)
 const pct = (n:number,bps:number)=>Math.ceil(n*bps/10_000)
