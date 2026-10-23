@@ -1,0 +1,43 @@
+name: Observe or restore FLEX GPU shutdown after idle
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Observe only or restore min=0 and a five-second idle timeout
+        type: choice
+        options: [observe, repair]
+        default: observe
+        required: true
+      reviewed_sha:
+        description: Exact reviewed main commit
+        type: string
+        required: true
+permissions: {contents: read}
+concurrency:
+  group: worldifact-flex-autoscale-settings
+  cancel-in-progress: false
+jobs:
+  scale_to_zero:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.run_attempt == 1 && inputs.reviewed_sha == github.sha
+    environment: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: {python-version: '3.12'}
+      - run: python -m unittest discover -s tests -p test_runpod_flex_autoscale.py -v
+      - name: Verify idle queue, restore settings if requested, observe worker release
+        run: python -B scripts/runpod-flex-autoscale.py
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          FLEX_MODE: ${{ inputs.mode }}
+          REVIEWED_SHA: ${{ inputs.reviewed_sha }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: flex-autoscale-${{ github.run_id }}
+          path: flex-autoscale-report.json
+          retention-days: 7
+          if-no-files-found: ignore

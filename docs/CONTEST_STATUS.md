@@ -1,3 +1,7 @@
+# FLEX idle shutdown repair — 2026-10-23
+
+The owner reports an idle A100 worker remaining billed after a car generation. The previous account read showed the original `s461jvmhr256g3` endpoint at min=1; the temporary Dragon endpoint was separately deleted. A fixed-endpoint protected workflow now observes the actual queue/configuration, can restore min=0 and idleTimeout=5 while preserving maximum workers and all other functional settings, and polls for two zero-worker samples. No inference, endpoint deletion, model overwrite or billing-ledger change is available to this repair. The earlier REST v1 attempt never confirmed the setting change; the v2 repair is restricted to the account's sole endpoint to avoid shared-template rename effects on other endpoints. Six offline tests pass. Live configuration and worker shutdown are pending; do not infer them from tests.
+
 # Dragon V2 delivered to the private owner gallery — 2026-10-23
 
 The real GPU task completed and its original GLB was independently verified and imported into the production owner library. [Open the private preview](https://worldifact.xodobrox.workers.dev/account/models?model=b7751195-6968-4fe1-b378-4f6a201dcd96) while signed in as the owner; the library provides the authenticated original-file download.
