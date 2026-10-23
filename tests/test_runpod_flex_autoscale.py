@@ -43,8 +43,16 @@ class Tests(unittest.TestCase):
    def request(self,origin,method,path):
     assert method=='GET'
     if path==m.WORKERS:return {'workers':[{'id':'worker123','status':'IDLE','gpuCount':1,'env':{'TOKEN':'never-print-me'}}],'summary':{'total':1}}
-    if path.startswith('/v2/pods/'):return {'id':'worker123','desiredStatus':'EXITED','env':{'TOKEN':'never-print-me'}}
+    if path.startswith('/v2/pods/'):return {'id':'worker123','status':'EXITED','cost':0,'runtime':None,'env':{'TOKEN':'never-print-me'}}
     return {'records':[],'unexpectedSecret':'never-print-me'}
   import json
-  result=m.lifecycle_evidence(ReadAPI());self.assertNotIn('never-print-me',json.dumps(result));self.assertEqual(result['workers'][0]['podLifecycle']['desiredStatus'],'EXITED')
+  result=m.lifecycle_evidence(ReadAPI());self.assertNotIn('never-print-me',json.dumps(result));self.assertEqual(result['workers'][0]['podLifecycle']['status'],'EXITED')
+ def test_stopped_records_prove_release_only_with_zero_cost_and_no_runtime(self):
+  evidence={'summary':{'total':1},'workers':[{'id':'worker123','status':'THROTTLED','podLifecycle':{'id':'worker123','status':'EXITED','costUsdPerHour':0,'runtimePresent':False}}]}
+  self.assertTrue(m.compute_released(evidence))
+  for field,value in [('status','RUNNING'),('costUsdPerHour',0.01),('runtimePresent',True),('id','another')]:
+   modified=copy.deepcopy(evidence);modified['workers'][0]['podLifecycle'][field]=value
+   self.assertFalse(m.compute_released(modified))
+  self.assertFalse(m.compute_released({}))
+  self.assertFalse(m.compute_released({'workers':[],'summary':{'total':1}}))
 if __name__=='__main__':unittest.main()
