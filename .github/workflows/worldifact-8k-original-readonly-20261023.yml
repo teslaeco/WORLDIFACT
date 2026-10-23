@@ -87,10 +87,9 @@ jobs:
               key='benchmarks/2026-10-22/five-procedural-game-v1/'+n+'.glb'
               full_read(key,sz,d,'glb')
           print('FIVE_PROCEDURAL_GAME_GLB_FULL_SHA256: PASS',flush=True)
-          # Separate native Shap-E dragon already bought and stored.
-          k='jobs/native-text-pilot-v1/55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249/f9ff09f3-e395-4bc4-ba53-76c26230f830/outputs/game.glb'
-          full_read(k,426920,'1600d3405c2fef9cdfaa2a031adac7a31dad6db4ba66cadbfbb4ca37d54ccdb6','glb')
-          print('NATIVE_TEXT_DRAGON_FULL_SHA256: PASS',flush=True)
+          # Never guess the historic provider job UUID; identify by immutable
+          # owner scope, model output path, exact bytes and full SHA-256.
+          native_candidates=[]
           # Detect the known saved original and texture by exact byte size,
           # NOT by exposing another account's private object keys.
           known={149081120:('glb',3),83414076:('png',3)}
@@ -106,9 +105,18 @@ jobs:
                   size=entry.get('Size')
                   if size in candidates and entry.get('Key','').startswith(('jobs/','owner-','owner/')):
                       candidates[size].append(entry['Key'])
+                  native_key=entry.get('Key','')
+                  if (native_key.startswith('jobs/native-text-pilot-v1/55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249/')
+                      and native_key.endswith('/outputs/game.glb') and size==426920):
+                      native_candidates.append(native_key)
               if not result.get('IsTruncated'):break
               continuation=result.get('NextContinuationToken')
               if not continuation:raise RuntimeError('PAGINATION_UNCERTAIN')
+          if len(native_candidates)==1:
+              full_read(native_candidates[0],426920,'1600d3405c2fef9cdfaa2a031adac7a31dad6db4ba66cadbfbb4ca37d54ccdb6','glb')
+              print('NATIVE_TEXT_DRAGON_FULL_SHA256: PASS',flush=True)
+          else:
+              print('NATIVE_TEXT_DRAGON_FULL_SHA256: AMBIGUOUS_OR_NOT_FOUND',flush=True)
           for size,(format_,limit) in known.items():
               keys=candidates[size]
               if len(keys)==0:
