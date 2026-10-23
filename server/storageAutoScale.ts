@@ -142,7 +142,13 @@ export function proposeStorageAutoScale(
     ...base, nextTierGb, monthlyAdditionalCents: stress.addonCents,
     amountDueAboveCurrentMonthlyAddonCents,
   }
-  if (invoice?.source === 'server-verified-stripe-paid-invoice-with-unique-id' &&
+  const opted = consent?.source === 'server-verified-signed-autoscale-opt-in' &&
+    consent.active === true && validTier(consent.maxTotalGb) &&
+    safe(consent.maxAdditionalMonthlyCents) && safe(consent.expiresAtMs) &&
+    consent.expiresAtMs >= nowMs &&
+    nextTierGb <= consent.maxTotalGb &&
+    stress.addonCents <= consent.maxAdditionalMonthlyCents
+  if (opted && invoice?.source === 'server-verified-stripe-paid-invoice-with-unique-id' &&
     invoice.totalGb === nextTierGb && invoice.monthlyAdditionalCents === stress.addonCents &&
     typeof invoice.invoiceId === 'string' && /^in_[A-Za-z0-9]{12,120}$/.test(invoice.invoiceId) &&
     safe(invoice.paidAtMs) && invoice.paidAtMs <= nowMs &&
@@ -152,12 +158,6 @@ export function proposeStorageAutoScale(
     return { ...quote, status: 'PAID_CAPACITY_REQUIRES_LEDGER_COMMIT',
       reason: 'PAID_INVOICE_CONFIRMED_NEEDS_ATOMIC_ENTITLEMENT_AND_R2_RESERVATION' }
   }
-  const opted = consent?.source === 'server-verified-signed-autoscale-opt-in' &&
-    consent.active === true && validTier(consent.maxTotalGb) &&
-    safe(consent.maxAdditionalMonthlyCents) && safe(consent.expiresAtMs) &&
-    consent.expiresAtMs >= nowMs &&
-    nextTierGb <= consent.maxTotalGb &&
-    stress.addonCents <= consent.maxAdditionalMonthlyCents
   return {
     ...quote, status: opted ? 'OFFER_ONLY' : 'CONSENT_REQUIRED',
     reason: opted ? 'SIGNED_OPT_IN_REQUIRES_NEW_VERIFIED_STRIPE_PAYMENT' :
