@@ -21,7 +21,7 @@ const GB = 1_000_000_000
 const exact = (n: unknown): n is number => typeof n === 'number' && Number.isSafeInteger(n) && n >= 0
 const positive = (n: unknown): n is number => exact(n) && n > 0
 const ceilDiv = (a: number, b: number) => Math.ceil(a / b)
-const check = (ok: unknown, code: string): asserts ok => { if (!ok) throw new Error(code) }
+function check(ok: unknown, code: string): asserts ok { if (!ok) throw new Error(code) }
 
 /**
  * All prices are requests, NOT live Stripe products.
