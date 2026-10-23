@@ -9,7 +9,7 @@ const NOW=1792742400000
 function usage(overrides: Partial<VerifiedStorageUsage> = {}): VerifiedStorageUsage {
   return {
     source: 'server-verified-same-owner-r2-usage',
-    currentTierGb: 5, usedBytes: 4_200_000_000, heldBytes: 10_000_000,
+    currentTierGb: 5, baseIncludedGb: 5, usedBytes: 4_200_000_000, heldBytes: 10_000_000,
     expectedNewBytesNext30Days: 2_000_000_000,
     globalReservationHeadroomBytes: 991_000_000_000,
     baseSubscriptionAndProviderBudgetVerified: true,
@@ -98,4 +98,24 @@ test('concurrent planning is pure and never initiates payment or storage increas
   const result=await Promise.all(Array.from({length:100},()=>Promise.resolve(proposeStorageAutoScale(usage(),NOW,consent()))))
   assert.equal(result.length,100)
   assert.ok(result.every(x=>x.status==='OFFER_ONLY' && x.autoChargeExecuted===false && x.actualStorageIncreased===false))
+})
+
+test('Pro and Studio base membership capacity is included; no duplicate storage charge',()=>{
+  const pro=proposeStorageAutoScale(usage({baseIncludedGb:10,currentTierGb:10,usedBytes:1_000_000_000,
+    heldBytes:0,expectedNewBytesNext30Days:0}),NOW)
+  assert.equal(pro.status,'NO_UPGRADE_NEEDED')
+  assert.equal(pro.monthlyAdditionalCents,0)
+  const proExpansion=proposeStorageAutoScale(usage({baseIncludedGb:10,currentTierGb:10,usedBytes:9_000_000_000,
+    heldBytes:0,expectedNewBytesNext30Days:3_000_000_000}),NOW,consent(25,999))
+  assert.equal(proExpansion.nextTierGb,25)
+  assert.equal(proExpansion.monthlyAdditionalCents,999)
+  assert.equal(proExpansion.amountDueAboveCurrentMonthlyAddonCents,999)
+  const studio=proposeStorageAutoScale(usage({baseIncludedGb:20,currentTierGb:20,
+    usedBytes:10_000_000_000,heldBytes:0,expectedNewBytesNext30Days:0}),NOW)
+  assert.equal(studio.status,'NO_UPGRADE_NEEDED')
+  assert.equal(studio.monthlyAdditionalCents,0)
+  const studioExpansion=proposeStorageAutoScale(usage({baseIncludedGb:20,currentTierGb:20,
+    usedBytes:18_000_000_000,heldBytes:0,expectedNewBytesNext30Days:10_000_000_000}),NOW,consent())
+  assert.equal(studioExpansion.nextTierGb,50)
+  assert.equal(studioExpansion.amountDueAboveCurrentMonthlyAddonCents,1799)
 })
