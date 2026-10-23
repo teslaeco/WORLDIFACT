@@ -5,7 +5,7 @@ workers from the queue and releases them after idle timeout when minimum is zero
 The previous REST v1 attempt did not confirm a change; use current control v2,
 only with a sole-endpoint inventory, and verify every non-scaling setting.
 """
-import json, os, re, time, urllib.error, urllib.request
+import json, math, os, re, time, urllib.error, urllib.request
 from pathlib import Path
 ENDPOINT='s461jvmhr256g3'
 CONTROL='https://api.runpod.io'
@@ -14,6 +14,7 @@ DETAIL='/v2/serverless/'+ENDPOINT
 HEALTH='/v2/'+ENDPOINT+'/health'
 WORKERS=DETAIL+'/workers'
 BILLING='/v2/billing/serverless?serverlessId='+ENDPOINT+'&bucketSize=hour&lastN=2'
+ACCOUNT_QUERY='query WorldifactIdleSpendRead { myself { currentSpendPerHr } }'
 STABLE=('id','name','image','registry','type','gpu','disk','timeout','flashboot','mounts','env','scaling','modelReferences','templateId','args','cmd','ports','dataCenterIds')
 class Refused(ValueError):pass
 def need(value,code):
@@ -28,8 +29,9 @@ class API:
         need((origin==CONTROL and method=='GET' and path in (DETAIL,'/v2/serverless',WORKERS,BILLING))
              or (origin==CONTROL and method=='GET' and path.startswith('/v2/pods/') and path[9:] in self.worker_ids)
              or (origin==RUNTIME and method=='GET' and path==HEALTH)
+             or (origin==CONTROL and method=='POST' and path=='/graphql' and body=={'query':ACCOUNT_QUERY})
              or (origin==CONTROL and method=='PATCH' and path==DETAIL and type(body) is dict and set(body)=={'workers'}),'OPERATION_NOT_ALLOWED')
-        need((method=='PATCH')==(body is not None),'INVALID_BODY')
+        need((method in ('PATCH','POST'))==(body is not None),'INVALID_BODY')
         req=urllib.request.Request(origin+path,method=method,data=None if body is None else json.dumps(body).encode(),
             headers={'Authorization':'Bearer '+self.key,'Accept':'application/json','Content-Type':'application/json'})
         try:
@@ -41,7 +43,7 @@ class API:
             if method=='GET' and e.code==404:return None
             raise Refused('PROVIDER_'+method+'_HTTP_'+str(e.code)) from None
         except Refused:raise
-        except Exception:raise Refused('PROVIDER_READ_UNCONFIRMED' if method=='GET' else 'PROVIDER_PATCH_ACK_UNCONFIRMED') from None
+        except Exception:raise Refused('PROVIDER_READ_UNCONFIRMED' if method!='PATCH' else 'PROVIDER_PATCH_ACK_UNCONFIRMED') from None
 
 def owned(value):
     need(isinstance(value,dict) and value.get('id')==ENDPOINT and value.get('name')=='WORLDIFACT-3D-FLEX','EXACT_ENDPOINT_REQUIRED')
@@ -121,18 +123,26 @@ def lifecycle_evidence(api):
         report['billingHours']=[{k:row.get(k) for k in ('startTime','endTime','gpuAmount','cpuAmount','diskAmount','feeAmount','totalAmount')} for row in value['records']]
         report['billingInterpretation']='Current hourly aggregates can lag; an unchanged value alone is not proof that billing has stopped.'
     except Refused as e:report['billingReadReason']=str(e)
+    try:
+        value=api.request(CONTROL,'POST','/graphql',{'query':ACCOUNT_QUERY})
+        rate=value.get('data',{}).get('myself',{}).get('currentSpendPerHr') if isinstance(value,dict) else None
+        need(isinstance(value,dict) and not value.get('errors') and type(rate) in (int,float) and math.isfinite(rate) and 0<=rate<=100000,'CURRENT_ACCOUNT_SPEND_UNVERIFIED')
+        report['accountCurrentSpendUsdPerHour']=rate
+    except Refused as e:report['accountSpendReadReason']=str(e)
     return report
 
 def compute_released(evidence):
     # Runpod retains stopped serverless worker records. Runtime /health can
     # still say idle/ready, and /workers can call an EXITED pod THROTTLED.
-    # Direct pod lifecycle + current cost are authoritative for compute release.
+    # Require stopped lifecycle plus zero direct cost or zero account spend.
+    # Some stopped pods retain their historical configured hourly rate.
     workers=evidence.get('workers')
     if not isinstance(workers,list) or evidence.get('summary',{}).get('total')!=len(workers):return False
     for worker in workers:
         pod=worker.get('podLifecycle')
         if not (isinstance(pod,dict) and pod.get('id')==worker.get('id') and pod.get('status') in ('EXITED','TERMINATED')
-                and type(pod.get('costUsdPerHour')) in (int,float) and pod['costUsdPerHour']==0
+                and ((type(pod.get('costUsdPerHour')) in (int,float) and pod['costUsdPerHour']==0)
+                     or (type(evidence.get('accountCurrentSpendUsdPerHour')) in (int,float) and evidence['accountCurrentSpendUsdPerHour']==0))
                 and pod.get('runtimePresent') is False):return False
     return True
 
