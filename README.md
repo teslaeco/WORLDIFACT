@@ -76,3 +76,7 @@ A main push or merge starts the verified DEMO release pipeline. Production envir
 See `docs/CLOUDFLARE_SETUP.md`, `docs/AUTOMATION_STATUS.md`, `docs/CONTEST_STATUS.md`, `docs/ASSET_LICENSES.md` and `docs/MANUFACTURING_AUDIT.md`. The public DEMO is deployed; the final contest launch remains NO-GO until real Astra evidence, browser/device QA and launch materials pass their separate gates. PR #2 and the redirect fix in PR #3 are merged; old draft PR #1 remains unmerged.
 
 The source-code license is MIT; private source assets, third-party brands and linked projects are not relicensed by this repository.
+
+## Support this project
+
+💚 [Support WORLDIFACT & Terraforming Planet](SUPPORT.md) — voluntary one-time contribution through [Stripe](https://buy.stripe.com/bJedR863q4if06D1YY1wY00). Support helps explore open-source 3D/AI and research into water resources, degraded drylands and evidence-based natural hazard observation. No subscriptions, AI credits or guaranteed research outcomes are included.
