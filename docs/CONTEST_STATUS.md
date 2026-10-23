@@ -1,6 +1,10 @@
-# FLEX idle shutdown repair — 2026-10-23
+# FLEX scale-to-zero restored — 2026-10-23
 
-The owner reports an idle A100 worker remaining billed after a car generation. The previous account read showed the original `s461jvmhr256g3` endpoint at min=1; the temporary Dragon endpoint was separately deleted. A fixed-endpoint protected workflow now observes the actual queue/configuration, can restore min=0 and idleTimeout=5 while preserving maximum workers and all other functional settings, and polls for two zero-worker samples. No inference, endpoint deletion, model overwrite or billing-ledger change is available to this repair. The earlier REST v1 attempt never confirmed the setting change; the v2 repair is restricted to the account's sole endpoint to avoid shared-template rename effects on other endpoints. Six offline tests pass. Live configuration and worker shutdown are pending; do not infer them from tests.
+[Repair run 39944386735](https://github.com/teslaeco/WORLDIFACT/actions/runs/39944386735) confirmed the original WORLDIFACT-3D-FLEX endpoint had min=1 with zero queued/in-progress jobs. One control-v2 PATCH set min=0, preserving max=1 and idleTimeout=5 and all checked non-worker settings. No generation was submitted and the endpoint/model files were preserved. The previous v1 patch had never confirmed a change.
+
+The initial health-only check remained inconclusive: /health retained idle=1/ready=1. [Independent lifecycle read 39945124096](https://github.com/teslaeco/WORLDIFACT/actions/runs/39945124096) found the exact reported worker `qvtqaa3qzj6fz8` with underlying pod status `EXITED`, while /workers labeled the retained record THROTTLED. The monitor now requires direct stopped-pod state, zero current compute cost and absent runtime, rather than assuming a retained worker record means paid GPU is still running. Hourly billing history was empty and is not evidence of a final invoice. Final direct cost readback is pending.
+
+The endpoint remains queue based and keeps max=1, so a subsequent request can start a worker on demand. No new paid request was sent to test that transition. The existing provisioning code already uses min=0/idleTimeout=5; no code writer setting min=1 was found in the searched repository workflows/scripts. The source of that live configuration drift is unconfirmed. Eight focused autoscale/lifecycle tests pass; full CI for the live repair commit passed.
 
 # Dragon V2 delivered to the private owner gallery — 2026-10-23
 

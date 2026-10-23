@@ -107,7 +107,8 @@ def lifecycle_evidence(api):
             api.worker_ids.add(row['id'])
             try:
                 pod=api.request(CONTROL,'GET','/v2/pods/'+row['id'])
-                item['podLifecycle']=None if pod is None else {k:pod.get(k) for k in ('id','desiredStatus','status','costPerHr','gpuCount','uptimeSeconds','lastStatusChange','serverlessId')}
+                item['podLifecycle']=None if pod is None else {'id':pod.get('id'),'status':pod.get('status'),
+                    'costUsdPerHour':pod.get('cost'),'runtimePresent':pod.get('runtime') is not None}
             except Refused as e:item['podReadReason']=str(e)
             report['workers'].append(item)
         report['endpointVersion']=value.get('endpointVersion')
@@ -122,6 +123,19 @@ def lifecycle_evidence(api):
     except Refused as e:report['billingReadReason']=str(e)
     return report
 
+def compute_released(evidence):
+    # Runpod retains stopped serverless worker records. Runtime /health can
+    # still say idle/ready, and /workers can call an EXITED pod THROTTLED.
+    # Direct pod lifecycle + current cost are authoritative for compute release.
+    workers=evidence.get('workers')
+    if not isinstance(workers,list) or evidence.get('summary',{}).get('total')!=len(workers):return False
+    for worker in workers:
+        pod=worker.get('podLifecycle')
+        if not (isinstance(pod,dict) and pod.get('id')==worker.get('id') and pod.get('status') in ('EXITED','TERMINATED')
+                and type(pod.get('costUsdPerHour')) in (int,float) and pod['costUsdPerHour']==0
+                and pod.get('runtimePresent') is False):return False
+    return True
+
 def main():
     need(os.environ.get('GITHUB_REPOSITORY')=='teslaeco/WORLDIFACT' and os.environ.get('GITHUB_REF')=='refs/heads/main'
          and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and os.environ.get('GITHUB_RUN_ATTEMPT')=='1'
@@ -131,6 +145,14 @@ def main():
         api=API(os.environ.get('RUNPOD_API_KEY',''))
         report=reconcile(api,mode=='repair')
         report['lifecycleEvidence']=lifecycle_evidence(api)
+        live=owned(api.request(CONTROL,'GET',DETAIL))
+        report['configurationFinal']=live['workers']
+        report['scaleToZeroConfigured']=live['workers']['min']==0 and live['workers']['idleTimeout']==5
+        report['computeReleased']=compute_released(report['lifecycleEvidence'])
+        if report['scaleToZeroConfigured'] and report['computeReleased']:
+            report['status']='COMPUTE_RELEASE_CONFIRMED'
+        elif report.get('status')=='ZERO_WORKERS_OBSERVED':
+            report['status']='CONFIGURED_WORKER_SHUTDOWN_NOT_YET_OBSERVED'
     except Exception as e:
         report={'status':'UNCONFIRMED','reason':str(e) if isinstance(e,Refused) else 'UNEXPECTED_READ_OR_RECONCILIATION_FAILURE','paidSubmissions':0}
     Path('flex-autoscale-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report),flush=True)
