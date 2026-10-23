@@ -42,7 +42,8 @@ test('one asynchronous /run POST for ten concurrent requests and repeat submissi
     posts++
     assert.equal(url, `https://api.runpod.ai/v2/${ENDPOINT}/run`)
     assert.equal(options?.method, 'POST'); assert.equal(options?.redirect, 'manual')
-    assert.equal((options?.headers as Record<string, string>).Authorization, `Bearer ${SECRET}`)
+    assert.ok(options)
+    assert.equal((options.headers as Record<string, string>).Authorization, `Bearer ${SECRET}`)
     const body = JSON.parse(String(options?.body))
     assert.deepEqual(body.input, input); assert.equal(body.policy.executionTimeout, 1_800_000)
     return ack()

@@ -69,8 +69,42 @@ An authenticated GET-only observation was dispatched as run `39920052159`.
 Its source/CI checks passed; provider observation failed and an encrypted report
 was retained. The cloud workspace currently cannot retrieve the Actions log or
 artifact hosts. No provider mutation was performed by that observation.
-The owner was asked to allow only the three exact HTTPS/443 hosts needed for
-log/artifact reads and live site checks; no network change has been applied.
+The owner approved the three exact HTTPS/443 hosts needed for log/artifact reads
+and live site checks. They are saved additively in environment draft revision 5:
+`results-receiver.actions.githubusercontent.com`,
+`productionresultssa10.blob.core.windows.net`, and
+`worldifact.xodobrox.workers.dev`. Runtime reads still fail; publishing the
+environment configuration is required. No other domain was added.
+
+## Multiple GPU profiles
+
+`server/runpodProfiles.ts` selects a compatible, currently quoted deployment
+from a server-provided catalogue. The caller supplies independently qualified
+engine/image identity, workload support and per-GPU VRAM requirements. It
+prefers available capacity within the attempt and remaining budget; low supply
+can remain eligible. Unavailable supply, expired prices, insufficient VRAM,
+unsupported composed scenes and mismatched images are refused. Two 24 GB GPUs
+are not treated as one 48 GB device. Rates must include every GPU in the worker.
+
+A durable owner/job binding prevents concurrent requests or restarts from
+moving the same identity to another endpoint. An uncertain submission must be
+reconciled on its original endpoint. This binding does not reserve money or
+storage: the existing account coordinator still performs those admissions.
+Worker minimum remains zero; a catalogue can contain several endpoint profiles
+without paying for several permanently idle GPUs. Maximum workers and total
+concurrency must be bounded by the existing funding coordinator before dispatch.
+
+The 24/48/80 GB deployments in tests are fictional qualification fixtures, not
+live capacity or new deployed endpoints. Neither this selector nor the transport
+is connected to customer Studio yet. A single-image worker cannot be declared
+qualified for the chess/Paris/desert multi-object scenes merely by adding GPUs.
+
+Local validation: 16 routing/transport tests pass, including concurrent endpoint
+selection and immutable binding after restart. The full local application suite
+before this extension passed 2726 tests; one ISS test could not load a pinned
+vendor file because its hydration host is unavailable here. Full verify/build
+and deployment remain unverified. No new five-model output, GPU allocation,
+world DEM or customer preview is claimed.
 
 Payments remain governed by existing verified billing code. A voluntary Stripe
 support link in SUPPORT.md is not a credit purchase or a newly activated storage
