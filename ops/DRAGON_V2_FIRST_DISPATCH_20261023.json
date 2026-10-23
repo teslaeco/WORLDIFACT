@@ -18,7 +18,8 @@
     "tools/runpod_worker/storage.py": "030b05ea876ce3c0b384aadd1384e49190c80f1c14911c7a40759c2876819345",
     "tools/runpod_runtime/Dockerfile.dragon-v2": "223e18d712e134156c0b8c00e76fdd6b910324af5927bdb4a1fdc10bfdfce982",
     "ops/DRAGON_V2_RECIPIENT.pem": "e652c6d15d88aa70e300ca7c2b9209f24dbb73cde634e2a8ebf69af7c74ad1b8",
-    "scripts/dragon-v2-scale-zero.py": "4aafb40be28ecd833ece5bdff53f9dfa91cb0e77459f53b255bbc716fab9543a"
+    "scripts/dragon-v2-scale-zero.py": "4aafb40be28ecd833ece5bdff53f9dfa91cb0e77459f53b255bbc716fab9543a",
+    "tests/test_dragon_v2_paid.py": "82ccdacbcc1c69d526c0b9085d0f33e1908bcefbfbaf3f4a80e0316497b884c6"
   },
   "image": "ghcr.io/teslaeco/worldifact-runpod3d@sha256:4e917eb00a1790d6cb960f67d77c4afb4e9c0ca2d04826d0a4cdc59f778d621a",
   "verifiedImageBuildRun": 39931915592

@@ -51,12 +51,12 @@ jobs:
           from pathlib import Path
           from datetime import datetime,timezone
           p=Path('ops/DRAGON_V2_FIRST_DISPATCH_20261023.json')
-          assert hashlib.sha256(p.read_bytes()).hexdigest()=='a7988b9dbe64a788a79ff9880bb0aadea40c5316ca71c3fe2faf0f2d28207790'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='54f4f74950648ff35d7a42b7bdba1f3c40584fdecae7dfb76c8141c3b498cb29'
           m=json.loads(p.read_text())
           assert subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()==m['reviewedParent']
           assert len(subprocess.check_output(['git','rev-list','--parents','-n','1','HEAD'],text=True).split())==2
           changed=set(subprocess.check_output(['git','diff-tree','--no-commit-id','--name-only','-r','HEAD'],text=True).splitlines())
-          assert changed=={'ops/DRAGON_V2_FIRST_DISPATCH_20261023.json','.github/workflows/dragon-v2-dispatch-once.yml','scripts/dragon-v2-scale-zero.py','tests/test_dragon_scale_zero.py','docs/DRAGON_V2_PAID_20261023.md','docs/CONTEST_STATUS.md'}
+          assert changed=={'ops/DRAGON_V2_FIRST_DISPATCH_20261023.json','.github/workflows/dragon-v2-dispatch-once.yml','scripts/dragon-v2-scale-zero.py','tests/test_dragon_scale_zero.py','tests/test_dragon_v2_paid.py','docs/DRAGON_V2_PAID_20261023.md','docs/CONTEST_STATUS.md'}
           assert datetime.now(timezone.utc)<datetime.fromisoformat(m['expiresUTC'].replace('Z','+00:00'))
           for path,digest in m['sourceSha256'].items():
               assert Path(path).is_file() and not Path(path).is_symlink()
