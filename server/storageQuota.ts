@@ -4,7 +4,7 @@
  * This module grants no access and performs no R2 mutation. */
 import { PLAN_CATALOG, type PlanId } from './generationEconomics.ts'
 
-export const STORAGE_POLICY_REVISION = 'worldifact-storage-funded-v1'
+export const STORAGE_POLICY_REVISION = 'worldifact-storage-funded-v2'
 export const STORAGE_GLOBAL_PLANNING_GB = 1000 // existing safety ceiling; not automatically increased
 /** 10k paid Creator accounts at 5GB each + 30% operational headroom.
  * Planning target only, never a purchase or capacity admission grant. */
