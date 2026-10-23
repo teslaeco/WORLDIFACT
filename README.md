@@ -6,6 +6,11 @@ WORLDIFACT is a browser 3D prototype connecting an explorable valley, a procedur
 
 The first successful public release passed [GitHub deployment and public HTTP verification](https://github.com/teslaeco/WORLDIFACT/actions/runs/34956564451) on 15 September 2026. HTTP checks are not evidence of browser gameplay, physical Android quality or real Astra generation. See [release automation and evidence](docs/AUTOMATION_STATUS.md) for the exact baseline and remaining gates.
 
+
+### Account storage auto-scale — source proposal (23 October 2026)
+
+A [costed, opt-in 5→10→25→50→100 GB plan](docs/STORAGE_AUTOSCALE_BUSINESS_MODEL_20261023.md) is implemented as a **read-only quote module** in \`server/storageAutoScale.ts\` with tests. Customers can be shown a 30-day usage forecast and a bounded recurring-price proposal, but **no automatic Stripe subscription change, billing, R2 quota increase or customer data deletion is deployed**. A verified consent, recurring invoice, owner entitlement and atomic R2 reservation are required. GPU/Astra/Sol/Luna generation costs remain separately metered and funded. Retain historical GLB and texture artifacts and all existing private preview/download authorization.
+
 ## What is implemented
 
 - A Three.js mirror-water world with five walk-in portals, an AI-generated alpine panorama, planar reflections, rover driving, workshop doors, and an analogue phone joystick with independent drag-to-look controls.
