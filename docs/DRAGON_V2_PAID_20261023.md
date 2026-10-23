@@ -47,11 +47,23 @@ The operator then stopped before its create-intent/dispatch claims. GET-only run
 had min=1, max=1. All six fixed job claim/result objects were absent; targeted
 cleanup confirmed that run's temporary endpoint absent.
 
-The new first-dispatch workflow uses the already-qualified image. It changes
-only the specified existing endpoint's minimum from 1 to 0, and only after a
-fresh empty-queue/no-running-job check. REST v1 avoids the v2 shared-template
-rename side effect documented by the official CLI. The maximum, image and
-remaining configuration must read back unchanged. It never cancels a job or
-retries a PATCH after acknowledgement loss. The original operator's cost,
-first-dispatch, immutable claims and cleanup checks remain intact. This is
-still the same unsubmitted new Dragon UUID; no old model is overwritten.
+The idle scale-to-zero attempt in run 39935326694 did not receive a confirming
+readback and stopped before generation. A fresh GET-only run 39935738678 still
+shows min=1/max=1 and every new Dragon claim/result absent. The existing endpoint
+has not been confirmed changed. No additional PATCH is attempted.
+
+The owner requested additional paid workers. The updated admission explicitly
+reviews only their supplied existing endpoint `s461jvmhr256g3`, with min=1/max=1
+and a fresh empty-queue/no-running-job check, while keeping its real settings
+unchanged. Other always-on endpoints, dedicated pods, higher new-task rates or
+active work are refused. This is an explicit, narrowly reviewed cost-policy
+change: the USD6 ceiling covers the new temporary task, not the owner's existing
+standing charges, whose invoice remains unknown. No inventory is rewritten or
+misreported as scale-to-zero. The original operator's actual context, create-only
+claims, price ceiling, new endpoint max=1/min=0 and targeted cleanup remain.
+The qualified image and still-unused Dragon UUID are unchanged.
+
+Gallery support was actually deployed by run 39934864602 as version
+`cec3e074-0362-426a-b66b-803779f5966e`; its verified release reports zero provider
+calls and no changed customer records. No native model is registered until its
+actual result passes full-byte verification and the protected import completes.
