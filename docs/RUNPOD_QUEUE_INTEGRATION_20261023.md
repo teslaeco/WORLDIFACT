@@ -24,8 +24,10 @@ another run of the same Shap-E image as an upgraded engine is unsupported.
 
 Latest inspected main `621c563ba921cc3b3ec539530f8f1102c8793376` also contains a
 separate paid Earth attempt, run `39912935397`, with failed inference and cleanup
-steps. That run must be reconciled before any duplicate Earth request or budget
-availability assertion. Later green test runs are not proof of another inference.
+steps. Its GET-only forensic run `39916459682` confirms the job claim and provider
+acceptance, but no `result.json` or `outputs/game.glb`; the dedicated endpoint
+was absent. Actual invoice reconciliation remains outstanding. No duplicate
+Earth request is justified by a green test run.
 
 ## Implemented transport
 
@@ -65,16 +67,33 @@ generation reservations. Polling cannot mint funds or release uncertain costs.
    site rollout and actual request acceptance. Do not label an HTTP health response
    or an offline fixture as a completed model.
 
-An authenticated GET-only observation was dispatched as run `39920052159`.
-Its source/CI checks passed; provider observation failed and an encrypted report
-was retained. The cloud workspace currently cannot retrieve the Actions log or
-artifact hosts. No provider mutation was performed by that observation.
-The owner approved the three exact HTTPS/443 hosts needed for log/artifact reads
-and live site checks. They are saved additively in environment draft revision 5:
+## Actual provider and site observations
+
+The encrypted report from GET-only run `39920052159` was successfully retrieved
+and decrypted locally. At 2026-10-23T07:46:51Z the supplied endpoint existed with
+minimum workers 0, maximum 1, idle timeout 5 seconds, one THROTTLED worker,
+zero running workers, and zero queued/in-progress jobs. The catalogue reported
+H100 80 GB availability MEDIUM and RTX 4090 24 GB HIGH. These are time-bound
+observations, not capacity reservations or proof of image compatibility.
+The report's aggregate failure was due to unverified empty billing data for the
+legacy endpoint; its endpoint/worker reads succeeded. Empty billing is not zero
+cost. Private billing evidence stays outside the repository.
+
+The owner-approved three HTTPS/443 diagnostic domains were saved additively:
 `results-receiver.actions.githubusercontent.com`,
 `productionresultssa10.blob.core.windows.net`, and
-`worldifact.xodobrox.workers.dev`. Runtime reads still fail; publishing the
-environment configuration is required. No other domain was added.
+`worldifact.xodobrox.workers.dev`. Subsequent Actions artifact and log downloads
+succeeded. WORLDIFACT `/api/studio/status` returns HTTP 403 with Cloudflare error
+1010, so the site rejects this client; this is separate from Runpod capacity.
+Do not attribute that response solely to the workspace allowlist or disable
+site protection globally. The configuration tool still reports that publishing
+its saved draft is required for persistence.
+
+GitHub CLI log rendering returned an empty body for some successful commands;
+direct authorized Actions log archive retrieval returned actual logs. CI run
+`39925115944` on source `bb30e6b` passed all **2733 tests**, HTTP checks, production
+build, foundation assembly and Cloudflare deploy dry-run. All six PR checks
+passed. This does not represent a live production deployment.
 
 ## Multiple GPU profiles
 
@@ -102,8 +121,9 @@ qualified for the chess/Paris/desert multi-object scenes merely by adding GPUs.
 Local validation: 16 routing/transport tests pass, including concurrent endpoint
 selection and immutable binding after restart. The full local application suite
 before this extension passed 2726 tests; one ISS test could not load a pinned
-vendor file because its hydration host is unavailable here. Full verify/build
-and deployment remain unverified. No new five-model output, GPU allocation,
+vendor file because its hydration host is unavailable here. Full local verify remains blocked by hydration; the complete GitHub CI build
+and deployment dry-run are verified as recorded above. Live deployment remains
+unperformed. No new five-model output, GPU allocation,
 world DEM or customer preview is claimed.
 
 Payments remain governed by existing verified billing code. A voluntary Stripe
