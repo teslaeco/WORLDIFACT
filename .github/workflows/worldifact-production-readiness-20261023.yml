@@ -1,0 +1,110 @@
+name: WORLDIFACT read-only production readiness 2026-10-23
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/worldifact-production-readiness-20261023.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-readonly-preflight-20261023
+  cancel-in-progress: false
+jobs:
+  inspect:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.ref == 'refs/heads/main' && github.event_name == 'push' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Verify one-file first-attempt immutable scope without secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(git diff-tree --no-commit-id --name-only -r HEAD | sort)
+          test "${#files[@]}" -eq 1
+          test "${files[0]}" = '.github/workflows/worldifact-production-readiness-20261023.yml'
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          test "$(git ls-tree HEAD .github/workflows/worldifact-production-readiness-20261023.yml | cut -f1 | cut -d' ' -f1)" = '100644'
+          echo 'EXACT_READONLY_ONE_FILE_SCOPE_VERIFIED'
+      - name: Check Cloudflare, Runpod, Oracle, private R2 and public status without provider POST
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ORACLE_ENDPOINT: ${{ secrets.ORACLE_ENDPOINT }}
+          ORACLE_API_TOKEN: ${{ secrets.ORACLE_API_TOKEN }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+        run: |
+          set -euo pipefail
+          python -m pip -q install --disable-pip-version-check boto3==1.40.59
+          python - <<'PY'
+          import os,json,urllib.parse,urllib.request,urllib.error,re
+          import boto3
+          from botocore.config import Config
+          states={}
+          def report(name,ok):
+              states[name]='PASS' if ok else 'NOT_VERIFIED'
+              print(name+': '+states[name],flush=True)
+          def get(url,token=None,max_size=25000):
+              if not url or not url.startswith('https://'):return None
+              headers={'Accept':'application/json','User-Agent':'WORLDIFACT-ReadOnly-20261023'}
+              if token:headers['Authorization']='Bearer '+token
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,headers=headers,method='GET'),timeout=15) as resp:
+                      if resp.status!=200:return None
+                      data=resp.read(max_size+1)
+                      return json.loads(data) if len(data)<=max_size else None
+              except (OSError,ValueError,urllib.error.URLError):return None
+          account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
+          cf=None
+          if re.fullmatch('[a-f0-9]{32}',account):
+              cf=get('https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts',
+                     os.environ.get('CLOUDFLARE_API_TOKEN',''),50000)
+          report('CLOUDFLARE_WORKER_READ',isinstance(cf,dict) and cf.get('success') is True)
+          origin=os.environ.get('ORACLE_ENDPOINT','')
+          oracle=None
+          try:
+              u=urllib.parse.urlparse(origin)
+              if u.scheme=='https' and u.hostname and u.hostname.endswith('.trycloudflare.com') and u.path in ('','/') and not u.username and not u.password:
+                  oracle=get('https://'+u.hostname+'/v1/health',os.environ.get('ORACLE_API_TOKEN',''),12000)
+          except ValueError:pass
+          report('ORACLE_API_HEALTH',isinstance(oracle,dict) and oracle.get('ready') is True)
+          report('ORACLE_ASTRA_AGENT_READY',isinstance(oracle,dict) and oracle.get('ready') is True and oracle.get('provider')=='openai' and oracle.get('model')=='gpt-6-astra' and oracle.get('codexReady') is True)
+          rp=get('https://rest.runpod.io/v2/serverless',os.environ.get('RUNPOD_API_KEY',''),120000)
+          report('RUNPOD_ENDPOINT_CONTROL_GET',isinstance(rp,(list,dict)))
+          r2ok=False
+          try:
+              endpoint=os.environ.get('ARTIFACT_S3_ENDPOINT','')
+              if endpoint.startswith('https://') and os.environ.get('ARTIFACT_BUCKET')=='worldifact-artifacts':
+                  s3=boto3.client('s3',endpoint_url=endpoint,
+                       aws_access_key_id=os.environ['ARTIFACT_ACCESS_KEY_ID'],
+                       aws_secret_access_key=os.environ['ARTIFACT_SECRET_ACCESS_KEY'],
+                       region_name=os.environ.get('ARTIFACT_REGION') or 'auto',
+                       config=Config(signature_version='s3v4',retries={'max_attempts':1}))
+                  names=('01_earth','02_dragon','03_led_chess','04_paris_runway','05_desert_pv_excavation')
+                  r2ok=all(s3.head_object(Bucket='worldifact-artifacts',Key='benchmarks/2026-10-22/five-procedural-game-v1/'+name+'.glb')['ContentLength']>0 for name in names)
+          except Exception:r2ok=False
+          report('R2_FIVE_MODELS_HEAD',r2ok)
+          site='https://worldifact.xodobrox.workers.dev'
+          health=get(site+'/api/health')
+          studio=get(site+'/api/studio/status')
+          report('PUBLIC_SITE_HEALTH',isinstance(health,dict))
+          report('PUBLIC_STUDIO_READY',isinstance(studio,dict) and studio.get('ready') is True)
+          report('CUSTOMER_GENERATION_TO_LIBRARY_E2E',False)
+          report('CUSTOMER_8K_PREVIEW_DOWNLOAD_E2E',False)
+          print('PRODUCTION_GENERATOR_QUALITY_GATE: NO_GO (customer end-to-end checks not proven)')
+          if os.environ.get('GITHUB_STEP_SUMMARY'):
+              with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+                  f.write('## WORLDIFACT authenticated read-only preflight\n\n')
+                  for name,state in states.items():f.write('- '+name+': **'+state+'**\n')
+                  f.write('\n**NO_GO** for activating new paid storage or publishing a fully-working 3D generator. No paid GPU, secrets printed, or Worker deployment.\n')
+          PY
