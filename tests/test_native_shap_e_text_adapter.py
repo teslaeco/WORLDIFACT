@@ -64,6 +64,27 @@ class NativeTextTest(unittest.TestCase):
   with self.assertRaisesRegex(Refused,'NATIVE_TEXT_INCOMPLETE_RECONCILE_NO_PAID_RETRY'):
    run_once(job,store,infer=raise_secret)
   self.assertEqual(len(calls),1)
+ def test_first_checkpoint_write_failure_is_recoverably_recorded_without_inference(self):
+  job=request();prefix=f"jobs/native-text-pilot-v1/{job['scope']}/{job['jobId']}/"
+  class FailingFirstProgress(FakeR2):
+   def create_json(self,key,value):
+    if key==prefix+'progress/CLAIMED.json':
+     raise RuntimeError('Private R2 transport error; do not log this text')
+    return super().create_json(key,value)
+  store=FailingFirstProgress()
+  def forbid_infer(*_args):raise AssertionError('GPU inference must not begin')
+  with self.assertRaisesRegex(RuntimeError,'Private R2 transport'):
+   run_once(job,store,infer=forbid_infer)
+  self.assertIn(prefix+'claim.json',store.data)
+  self.assertNotIn(prefix+'progress/CLAIMED.json',store.data)
+  receipt=json.loads(store.data[prefix+'failure.json'])
+  self.assertEqual(receipt['reason'],'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY')
+  self.assertEqual(receipt['lastDurablePhase'],'CLAIMED')
+  self.assertFalse(receipt['automaticRetry'])
+  self.assertNotIn('transport',str(receipt).lower())
+  with self.assertRaisesRegex(Refused,'NATIVE_TEXT_INCOMPLETE_RECONCILE_NO_PAID_RETRY'):
+   run_once(job,store,infer=forbid_infer)
+
  def test_unknown_ack_is_never_second_paid_infer(self):
   job=request();store=FakeR2();prefix=f"jobs/native-text-pilot-v1/{job['scope']}/{job['jobId']}/"
   store.create_json(prefix+'claim.json',{'revision':REVISION,'fingerprint':fingerprint(job),'subject':job['subject'],'engine':MODEL})
