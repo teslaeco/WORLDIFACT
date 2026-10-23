@@ -12,6 +12,8 @@ CONTROL='https://api.runpod.io'
 RUNTIME='https://api.runpod.ai'
 DETAIL='/v2/serverless/'+ENDPOINT
 HEALTH='/v2/'+ENDPOINT+'/health'
+WORKERS=DETAIL+'/workers'
+BILLING='/v2/billing/serverless?serverlessId='+ENDPOINT+'&bucketSize=hour&lastN=2'
 STABLE=('id','name','image','registry','type','gpu','disk','timeout','flashboot','mounts','env','scaling','modelReferences','templateId','args','cmd','ports','dataCenterIds')
 class Refused(ValueError):pass
 def need(value,code):
@@ -21,9 +23,10 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class API:
     def __init__(self,key):
         need(isinstance(key,str) and len(key)>=12 and not re.search(r'\s',key),'PROVIDER_CREDENTIAL_MISSING')
-        self.key=key;self.opener=urllib.request.build_opener(NoRedirect())
+        self.key=key;self.worker_ids=set();self.opener=urllib.request.build_opener(NoRedirect())
     def request(self,origin,method,path,body=None):
-        need((origin==CONTROL and method=='GET' and path in (DETAIL,'/v2/serverless'))
+        need((origin==CONTROL and method=='GET' and path in (DETAIL,'/v2/serverless',WORKERS,BILLING))
+             or (origin==CONTROL and method=='GET' and path.startswith('/v2/pods/') and path[9:] in self.worker_ids)
              or (origin==RUNTIME and method=='GET' and path==HEALTH)
              or (origin==CONTROL and method=='PATCH' and path==DETAIL and type(body) is dict and set(body)=={'workers'}),'OPERATION_NOT_ALLOWED')
         need((method=='PATCH')==(body is not None),'INVALID_BODY')
@@ -92,12 +95,42 @@ def reconcile(api,repair=False,*,sleep=time.sleep,emit=lambda value:print(json.d
         if attempt+1<observations:sleep(10)
     report['status']='CONFIGURED_WORKER_SHUTDOWN_NOT_YET_OBSERVED';return report
 
+def lifecycle_evidence(api):
+    report={}
+    try:
+        value=api.request(CONTROL,'GET',WORKERS)
+        need(isinstance(value,dict) and isinstance(value.get('workers'),list) and len(value['workers'])<=10,'WORKER_LIST_UNVERIFIED')
+        report['workers']=[]
+        for row in value['workers']:
+            need(isinstance(row,dict) and isinstance(row.get('id'),str) and re.fullmatch(r'[A-Za-z0-9_-]{5,100}',row['id']),'WORKER_ID_UNVERIFIED')
+            item={k:row.get(k) for k in ('id','status','isStale','version','gpuCount','uptimeSeconds','startedAt')}
+            api.worker_ids.add(row['id'])
+            try:
+                pod=api.request(CONTROL,'GET','/v2/pods/'+row['id'])
+                item['podLifecycle']=None if pod is None else {k:pod.get(k) for k in ('id','desiredStatus','status','costPerHr','gpuCount','uptimeSeconds','lastStatusChange','serverlessId')}
+            except Refused as e:item['podReadReason']=str(e)
+            report['workers'].append(item)
+        report['endpointVersion']=value.get('endpointVersion')
+        report['summary']={k:value.get('summary',{}).get(k) for k in ('running','idle','initializing','throttled','unhealthy','total')}
+    except Refused as e:report['workersReadReason']=str(e)
+    try:
+        value=api.request(CONTROL,'GET',BILLING)
+        need(isinstance(value,dict) and isinstance(value.get('records'),list) and len(value['records'])<=3,'BILLING_RESPONSE_UNVERIFIED')
+        need(all(row.get('serverlessId')==ENDPOINT for row in value['records']),'BILLING_ENDPOINT_MISMATCH')
+        report['billingHours']=[{k:row.get(k) for k in ('startTime','endTime','gpuAmount','cpuAmount','diskAmount','feeAmount','totalAmount')} for row in value['records']]
+        report['billingInterpretation']='Current hourly aggregates can lag; an unchanged value alone is not proof that billing has stopped.'
+    except Refused as e:report['billingReadReason']=str(e)
+    return report
+
 def main():
     need(os.environ.get('GITHUB_REPOSITORY')=='teslaeco/WORLDIFACT' and os.environ.get('GITHUB_REF')=='refs/heads/main'
          and os.environ.get('GITHUB_EVENT_NAME')=='workflow_dispatch' and os.environ.get('GITHUB_RUN_ATTEMPT')=='1'
          and os.environ.get('REVIEWED_SHA')==os.environ.get('GITHUB_SHA'),'REVIEWED_MAIN_CONTEXT_REQUIRED')
     mode=os.environ.get('FLEX_MODE');need(mode in ('observe','repair'),'MODE_REQUIRED')
-    try:report=reconcile(API(os.environ.get('RUNPOD_API_KEY','')),mode=='repair')
+    try:
+        api=API(os.environ.get('RUNPOD_API_KEY',''))
+        report=reconcile(api,mode=='repair')
+        report['lifecycleEvidence']=lifecycle_evidence(api)
     except Exception as e:
         report={'status':'UNCONFIRMED','reason':str(e) if isinstance(e,Refused) else 'UNEXPECTED_READ_OR_RECONCILIATION_FAILURE','paidSubmissions':0}
     Path('flex-autoscale-report.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report),flush=True)
