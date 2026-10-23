@@ -133,8 +133,10 @@ def run_once(job,store,*,infer=infer_shap_e,now=None):
   need(store.create_json(prefix+'progress/'+next_phase+'.json',receipt),
        'NATIVE_TEXT_PROGRESS_CLAIM_UNCONFIRMED')
   phase=next_phase
- checkpoint('CLAIMED')
  try:
+  # The FIRST checkpoint must be included in failure containment. A lost
+  # progress PUT must not escape before writing a sanitized failure receipt.
+  checkpoint('CLAIMED')
   with tempfile.TemporaryDirectory(prefix='worldifact-native-text-') as temp:
    target=Path(temp)/'game.glb'
    if infer is infer_shap_e:
