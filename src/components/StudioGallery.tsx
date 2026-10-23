@@ -366,7 +366,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         <strong>{currentSelection.row.model.prompt}</strong>
         {currentSelection.row.origin === 'account' && <small>{generatedWith(currentSelection.row.model)}</small>}
         {currentSelection.row.origin === 'account' && currentSelection.row.model.imported?.preview === 'untextured-geometry' &&
-          <small>Untextured geometry preview. Use the separate downloads for preserved original files.</small>}
+          <small>{currentSelection.row.model.imported.revision === 'native-text-owner-library-v1' ? 'Experimental Shap-E text → 3D · Original geometry and vertex colors · Quality unreviewed' : 'Untextured geometry preview. Use the separate downloads for preserved original files.'}</small>}
         {currentSelection.row.origin === 'account' && currentSelection.row.model.imported?.preview === 'downsampled-2k' &&
           <small>Colored preview · 2048×2048 textures downsampled from the original 8K materials. Original geometry preserved; full 8K model available below.</small>}
         <small>Recorded worker generation time: {formatStudioGenerationDuration(currentSelection.row.origin === 'account' ? currentSelection.row.model.generationTiming : undefined)} · Excludes upload and queue time.</small>
@@ -412,7 +412,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         <strong>{item.model.prompt}</strong>
         <small>{item.origin === 'account' ? 'Account model · Studio · UNREVIEWED' : item.model.source === 'blueprint' ? `Device copy · Procedural blueprint · ${item.model.generation.model} · UNREVIEWED` : 'Device copy · Studio · UNREVIEWED'}</small>
         {item.origin === 'account' && <small>{generatedWith(item.model)}</small>}
-        {item.origin === 'account' && item.model.imported?.preview === 'untextured-geometry' && <small>Untextured geometry preview · Separate files below</small>}
+        {item.origin === 'account' && item.model.imported?.preview === 'untextured-geometry' && <small>{item.model.imported.revision === 'native-text-owner-library-v1' ? 'Experimental text → 3D · Quality unreviewed' : 'Untextured geometry preview · Separate files below'}</small>}
         <details className="shop-gallery-details" open={!compact}><summary>File details</summary>
         {item.origin === 'account' ? <>
           {item.model.id === requestedModelId && <small>Requested model</small>}

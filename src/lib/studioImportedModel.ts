@@ -7,10 +7,10 @@ export type ImportedStudioArtifact = {
   id: string; name: string; mime: string; bytes: number; sha256: string; width?: number; height?: number
 }
 export type ImportedStudioModel = {
-  revision: typeof IMPORTED_STUDIO_REVISION
-  geometryEngine: 'microsoft/TRELLIS.2-4B'
-  planner: 'no-astra-image-conditioned'
-  conditioning: 'single-image'
+  revision: typeof IMPORTED_STUDIO_REVISION | 'native-text-owner-library-v1'
+  geometryEngine: 'microsoft/TRELLIS.2-4B' | 'openai/shap-e:text300M'
+  planner: 'no-astra-image-conditioned' | 'native-text'
+  conditioning: 'single-image' | 'text'
   preview: 'textured' | 'untextured-geometry' | 'downsampled-2k'
   artifacts: ImportedStudioArtifact[]
 }
@@ -21,11 +21,12 @@ const exact = (value: Record<string, unknown>, fields: string[]) => Object.keys(
 
 /** Public metadata contains immutable file identities, never storage keys or URLs. */
 export function readImportedStudioModel(value: unknown): ImportedStudioModel | undefined {
+  const native = object(value) && value.revision === 'native-text-owner-library-v1'
   if (!object(value) || !exact(value, ['revision', 'geometryEngine', 'planner', 'conditioning', 'preview', 'artifacts']) ||
-    value.revision !== IMPORTED_STUDIO_REVISION || value.geometryEngine !== 'microsoft/TRELLIS.2-4B' ||
-    value.planner !== 'no-astra-image-conditioned' || value.conditioning !== 'single-image' ||
+    (native ? value.geometryEngine !== 'openai/shap-e:text300M' || value.planner !== 'native-text' || value.conditioning !== 'text' || value.preview !== 'untextured-geometry'
+      : value.revision !== IMPORTED_STUDIO_REVISION || value.geometryEngine !== 'microsoft/TRELLIS.2-4B' || value.planner !== 'no-astra-image-conditioned' || value.conditioning !== 'single-image') ||
     !['textured', 'untextured-geometry', 'downsampled-2k'].includes(String(value.preview)) ||
-    !Array.isArray(value.artifacts) || value.artifacts.length < 3 || value.artifacts.length > 68) return
+    !Array.isArray(value.artifacts) || value.artifacts.length < (native ? 1 : 3) || native && value.artifacts.length !== 1 || value.artifacts.length > 68) return
   const seen = new Set<string>(), artifacts: ImportedStudioArtifact[] = []
   for (const item of value.artifacts) {
     if (!object(item) || typeof item.id !== 'string' || !isImportedStudioArtifactId(item.id) || seen.has(item.id) ||
@@ -47,7 +48,8 @@ export function readImportedStudioModel(value: unknown): ImportedStudioModel | u
       ...(texture ? { width: Number(item.width), height: Number(item.height) } : {}) })
   }
   if ((value.preview === 'downsampled-2k') !== seen.has('preview-2k')) return
-  if (!seen.has('geometry') || !seen.has('manifest') || !seen.has('original')) return
+  if (!seen.has('geometry') || !native && (!seen.has('manifest') || !seen.has('original'))) return
+  if (native) return { revision: 'native-text-owner-library-v1', geometryEngine: 'openai/shap-e:text300M', planner: 'native-text', conditioning: 'text', preview: 'untextured-geometry', artifacts }
   return { revision: IMPORTED_STUDIO_REVISION, geometryEngine: 'microsoft/TRELLIS.2-4B', planner: 'no-astra-image-conditioned', conditioning: 'single-image', preview: value.preview as ImportedStudioModel['preview'], artifacts }
 }
 
