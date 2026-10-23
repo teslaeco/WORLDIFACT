@@ -1,0 +1,11 @@
+# Reuse the already private, CUDA-tested native text image and pinned weights.
+# Only install the current reviewed Python failure/persistence fixes.
+FROM ghcr.io/teslaeco/worldifact-runpod3d@sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624
+USER root
+COPY tools/runpod_worker/native_text_shap_e.py /opt/worldifact/worker/native_text_shap_e.py
+COPY tools/runpod_worker/native_text_serverless.py /opt/worldifact/worker/native_text_serverless.py
+RUN chmod a+r /opt/worldifact/worker/native_text_shap_e.py /opt/worldifact/worker/native_text_serverless.py
+USER 10001:10001
+WORKDIR /opt/worldifact/worker
+RUN --network=none python -c "from pathlib import Path; from native_text_shap_e import verify_weights; assert verify_weights(Path('/models/shap-e')); import native_text_serverless; print('DRAGON_V2_PINNED_WEIGHTS_AND_HANDLER_PASS')"
+CMD ["python", "-u", "native_text_serverless.py"]
