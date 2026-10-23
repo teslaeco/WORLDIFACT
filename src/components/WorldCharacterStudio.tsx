@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { checkStudio, StudioCoordinator, type ReceiptStore, type SavedStudioJob } from '../lib/studioClient'
-import { STUDIO_POLL_MS, studioPointsPending, validateStudioInput, type StudioJob, type StudioStatus } from '../lib/studioProtocol'
+import { STUDIO_POLL_MS, studioAutoPollExpired, studioPointsPending, validateStudioInput, type StudioJob, type StudioStatus } from '../lib/studioProtocol'
 import { saveStudioModel } from '../lib/studioArchive'
 import { listWorldAssets, storeWorldAsset, type WorldAsset } from '../lib/privateWorldAssets'
 import { characterGenerationPrompt } from '../lib/editorTools'
@@ -54,12 +54,14 @@ export default function WorldCharacterStudio(p:Props){
   useEffect(()=>{
     if(!saved||!client.current)return
     const api=client.current,record=saved;let closed=false,failures=0,timer:ReturnType<typeof setTimeout>|undefined
+    const pauseExpiredPolling=()=>setNotice('Automatic checks stopped after 45 minutes. Provider status and points are unconfirmed. Recover this saved character job manually; no new paid request is made.')
     async function poll(){if(closed)return;if(lock.current){timer=setTimeout(poll,STUDIO_POLL_MS);return}try{const value=await api.poll(record);if(closed)return;setJob(value);setError('');failures=0
       if(studioPointsPending(value)){setNotice(value.detail);accountQuote.refresh();return}
-      if(value.reconciliationRequired){setNotice(value.detail);if(value.state==='succeeded'&&value.downloadAllowed){void loadResult(record,value);return}timer=setTimeout(poll,60_000);return}
+      if(value.reconciliationRequired){setNotice(value.detail);if(value.state==='succeeded'&&value.downloadAllowed){void loadResult(record,value);return}if(studioAutoPollExpired(record.receipt.createdAt)){pauseExpiredPolling();return}timer=setTimeout(poll,60_000);return}
       if(value.state==='succeeded'){void loadResult(record,value);return}
       if(terminal(value.state)){setNotice('The character job did not complete. The prior character and recovery receipt are preserved.');return}
-    }catch(e){if(closed)return;failures++;setError(e instanceof Error?e.message:'Status check failed.');timer=setTimeout(poll,Math.min(120_000,5_000*(2**Math.min(failures,5))));return}
+    }catch(e){if(closed)return;if(studioAutoPollExpired(record.receipt.createdAt)){setError('');pauseExpiredPolling();return}failures++;setError(e instanceof Error?e.message:'Status check failed.');timer=setTimeout(poll,Math.min(120_000,5_000*(2**Math.min(failures,5))));return}
+      if(studioAutoPollExpired(record.receipt.createdAt)){pauseExpiredPolling();return}
       timer=setTimeout(poll,STUDIO_POLL_MS)
     }timer=setTimeout(poll,800);return()=>{closed=true;if(timer)clearTimeout(timer)}
     // eslint-disable-next-line react-hooks/exhaustive-deps
