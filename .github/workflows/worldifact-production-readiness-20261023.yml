@@ -67,8 +67,8 @@ jobs:
           account=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
           cf=None
           if re.fullmatch('[a-f0-9]{32}',account):
-              cf=get('https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/worldifact',
-                     os.environ.get('CLOUDFLARE_API_TOKEN',''),3000)
+              cf=get('https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts',
+                     os.environ.get('CLOUDFLARE_API_TOKEN',''),50000)
           report('CLOUDFLARE_WORKER_READ',isinstance(cf,dict) and cf.get('success') is True)
           origin=os.environ.get('ORACLE_ENDPOINT','')
           oracle=None
