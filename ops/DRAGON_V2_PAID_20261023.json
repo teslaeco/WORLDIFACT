@@ -10,7 +10,7 @@
   "preserveOriginalDragon": true,
   "expiresUTC": "2026-10-24T12:00:00Z",
   "sourceSha256": {
-    "tools/general3d/dragon_v2_paid.py": "ec175cc2e6d9b07a9509664286d01553eb13fa2976662275db3ce40411a2b792",
+    "tools/general3d/dragon_v2_paid.py": "48d73fc3791b8d0c7e97d9a2f7025e69607c23ef90599269d247f64f553bdd4f",
     "tools/general3d/native_text_h100_once.py": "e3deedd07163e9c0eee7f0ed139e131c4fab5009ed0e2d9a58230db28e55dd4a",
     "tools/general3d/native_text_result_readback.py": "e7ca6102b282a2b9a4edbaca9aff9662a8bdb08f70491559f0a2fc29f65fef2e",
     "tools/runpod_worker/native_text_shap_e.py": "dd21439236dc6f65c41e22d16ab2f0bfda43e2f1d537759b45b429d3d6b6653b",

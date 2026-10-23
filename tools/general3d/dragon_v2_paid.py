@@ -56,6 +56,17 @@ def collect(env):
     from storage import S3Store
     from tools.general3d.native_text_result_readback import verify_existing_result
     store = S3Store.from_env()
+    from native_text_shap_e import PHASES, SAFE_FAILURES
+    raw_failure = store.read(f'jobs/native-text-pilot-v1/{SCOPE}/{JOB}/failure.json', 262144)
+    if raw_failure is not None:
+        failure = json.loads(raw_failure)
+        if isinstance(failure, dict):
+            safe = {'jobId': JOB,
+                    'lastDurablePhase': failure.get('lastDurablePhase') if failure.get('lastDurablePhase') in PHASES else 'UNKNOWN',
+                    'reason': failure.get('reason') if failure.get('reason') in SAFE_FAILURES else 'NATIVE_TEXT_UNKNOWN_NO_PAID_RETRY',
+                    'automaticRetry': False}
+            Path('dragon-v2-diagnostics.json').write_text(json.dumps(safe)+'\n')
+            print(json.dumps(safe))
     report = verify_existing_result(store, job_id=JOB, scope=SCOPE)
     raw = store.read(f'jobs/native-text-pilot-v1/{SCOPE}/{JOB}/outputs/game.glb', 64*1024*1024)
     core.require(raw is not None, 'DRAGON_V2_GLB_MISSING')

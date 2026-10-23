@@ -45,7 +45,7 @@ jobs:
           from pathlib import Path
           from datetime import datetime,timezone
           p=Path('ops/DRAGON_V2_PAID_20261023.json')
-          assert hashlib.sha256(p.read_bytes()).hexdigest()=='1fc4aaa27ba71f1989653c739f075b83c2a71d7f3846e8f764b04dbe7209de13'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='013f424eb3089399d93fa588e406e81431238782ab483ead86211f466ae31bce'
           m=json.loads(p.read_text())
           assert subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()==m['reviewedParent']
           assert len(subprocess.check_output(['git','rev-list','--parents','-n','1','HEAD'],text=True).split())==2
@@ -122,6 +122,7 @@ jobs:
             native-text-h100-operator-receipt.json
             dragon-v2-readback.json
             dragon-v2-model.sealed.json
+            dragon-v2-diagnostics.json
           if-no-files-found: ignore
           retention-days: 14
   cleanup:
