@@ -6,6 +6,7 @@ import { paymentErrorMessage } from '../lib/paymentError'
 import BillingRecovery from '../components/BillingRecovery'
 import { readGenerationBalance } from '../lib/generationQuote'
 import { onCachedBillingReturn, planPaymentAddress, planPaymentNotice } from '../lib/planPayment'
+import { GB, STORAGE_PRICES, PROPOSED_MODEL_POINT_PRICES, modelSizePoints } from '../lib/worldifactEnterprisePrices'
 import './CreditsPage.css'
 
 type PlanId = 'creator' | 'pro' | 'studio'
@@ -225,6 +226,38 @@ function CreditsContent({ user, loading }: { user: AccountUser | null; loading: 
         <div className="credits-price"><strong>{price}</strong><small>USD / month</small></div>
         <button className="credits-action" disabled={!canOpenPlan(id)} onClick={() => openPlan(id)}>{busy === 'plan' && selectedPlan === id ? 'Opening…' : member && (balance?.subscription.plan??'creator')===id ? 'Manage subscription' : billing?.plans?.[id]?.checkoutReady===false ? 'Unavailable' : 'Select plan'}</button>
       </article>)}
+    </section>
+    <section className="credits-enterprise" aria-label="Future world storage and 3D generation pricing">
+      <div className="credits-enterprise-heading">
+        <div><span className="credits-plan-tag">NEW PRICING PREVIEW · NOT FOR SALE YET</span><h2>Private 3D worlds &amp; maps storage</h2></div>
+        <p>Prices are monthly ADD-ONS above your existing membership. No additional purchase, automatic upgrade or point deduction is active.</p>
+      </div>
+      <div className="credits-enterprise-scroll" tabIndex={0} role="region" aria-label="Storage plan comparison table">
+        <table>
+          <thead><tr><th scope="col">Total storage</th><th scope="col">Monthly extra</th><th scope="col">Storage units / month</th></tr></thead>
+          <tbody>{STORAGE_PRICES.map(tier=><tr key={tier.id}>
+            <th scope="row">{tier.label}</th>
+            <td>{tier.monthlyUsdCents===null?'Individual quote':`${(tier.monthlyUsdCents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}`}</td>
+            <td>{tier.storageUnitsPerMonth.toLocaleString('en-US')}</td>
+          </tr>)}</tbody>
+        </table>
+      </div>
+      <p><strong>Storage units are NOT AI generation credits.</strong> 80 storage units = 1 GB of monthly private capacity. A unit has no universal dollar exchange rate across bulk tiers. Pro already includes 10 GB and Studio 20 GB; these included amounts are never charged a second time.</p>
+      <h3>Proposed AI model / texture points</h3>
+      <div className="credits-enterprise-scroll" tabIndex={0} role="region" aria-label="Model planning point prices">
+        <table><thead><tr><th scope="col">Model</th><th scope="col">3D model</th><th scope="col">Texture</th></tr></thead>
+          <tbody>{(['astra','sol','luna'] as const).map(model=><tr key={model}><th scope="row">{PROPOSED_MODEL_POINT_PRICES[model].providerModel}</th><td>{PROPOSED_MODEL_POINT_PRICES[model].model3d} pts</td><td>{PROPOSED_MODEL_POINT_PRICES[model].texture} pts</td></tr>)}</tbody>
+        </table>
+      </div>
+      <p>These are <strong>target starting points</strong>, not guaranteed full GPU jobs. An authenticated provider-cost quote and margin guard may require more points or block the job. Currently active historical job prices remain unchanged.</p>
+      <h3>Large 3D world output estimates</h3>
+      <div className="credits-enterprise-scroll" tabIndex={0} role="region" aria-label="World output price examples">
+        <table><thead><tr><th scope="col">Total GLB / maps / texture output</th><th scope="col">Illustrative points</th></tr></thead><tbody>
+          {([300_000_000,3_000_000_000,20_000_000_000] as const).map(bytes=><tr key={bytes}><th scope="row">{bytes/GB} GB</th><td>{modelSizePoints(bytes).toLocaleString('en-US')} pts</td></tr>)}
+          <tr><th scope="row">30 GB / multiple files</th><td>20,000 pts · custom review</td></tr>
+        </tbody></table>
+      </div>
+      <p>Special worlds may combine a 10 GB map and 10 GB of textures into one 20 GB project. That is a <strong>planning example, not a currently supported upload</strong>. Large files need authenticated multipart upload, an atomic R2 manifest, protected 360° previews and a full SHA-256 readback. VAT, exchange rates and real provider/GPU charges require a separate final quote. 100 TB and 1,000 TB require enterprise approval.</p>
     </section>
     <details className="credits-extra"><summary>More options</summary>
       <p>Free: $0 · 2 shared SOL / LUNA drafts per day, when available.</p>
