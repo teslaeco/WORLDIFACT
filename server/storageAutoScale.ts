@@ -6,6 +6,8 @@
 export const STORAGE_AUTOSCALE_REVISION = 'worldifact-optin-archive-autoscale-v1'
 export const STORAGE_TIER_GB = [5, 10, 25, 50, 100] as const
 export type StorageTierGb = (typeof STORAGE_TIER_GB)[number]
+export type CurrentStorageTierGb = StorageTierGb | 20
+export type IncludedPlanStorageGb = 5 | 10 | 20
 // Total user storage, EXTRA to the existing monthly membership fee.
 // USD cents; provisional catalog, NOT published/live Stripe prices.
 export const STORAGE_ADDON_MONTHLY_CENTS: Readonly<Record<StorageTierGb, number>> = Object.freeze({
@@ -30,7 +32,9 @@ const safe = (n: number) => Number.isSafeInteger(n) && n >= 0
 const gbBytes = (gb: number) => gb * STORAGE_GB
 export type VerifiedStorageUsage = Readonly<{
   source: 'server-verified-same-owner-r2-usage'
-  currentTierGb: StorageTierGb
+  currentTierGb: CurrentStorageTierGb
+  /** Included by verified existing Creator/Pro/Studio membership (5/10/20GB). */
+  baseIncludedGb: IncludedPlanStorageGb
   usedBytes: number
   heldBytes: number
   expectedNewBytesNext30Days: number
@@ -58,7 +62,7 @@ export type StorageAutoScaleProposal = Readonly<{
   revision: typeof STORAGE_AUTOSCALE_REVISION
   status: 'NO_UPGRADE_NEEDED' | 'OFFER_ONLY' | 'CONSENT_REQUIRED' |
     'PAID_CAPACITY_REQUIRES_LEDGER_COMMIT' | 'BLOCKED'
-  currentTierGb: StorageTierGb
+  currentTierGb: CurrentStorageTierGb
   nextTierGb: StorageTierGb | null
   monthlyAdditionalCents: number
   amountDueAboveCurrentMonthlyAddonCents: number
@@ -72,6 +76,9 @@ export type StorageAutoScaleProposal = Readonly<{
 }>
 const validTier = (n: number): n is StorageTierGb =>
   STORAGE_TIER_GB.some(x => x === n)
+const validCurrentTier = (n: number): n is CurrentStorageTierGb => n === 20 || validTier(n)
+const includedPrice = (tier: CurrentStorageTierGb, baseIncludedGb: IncludedPlanStorageGb) =>
+  tier <= baseIncludedGb ? 0 : STORAGE_ADDON_MONTHLY_CENTS[tier as StorageTierGb]
 export function priceStress(tier: StorageTierGb) {
   if (!validTier(tier)) throw new Error('INVALID_STORAGE_TIER')
   const s = STORAGE_PRICE_STRESS
@@ -97,7 +104,9 @@ export function proposeStorageAutoScale(
   invoice: VerifiedPaidCapacity | null = null,
 ): StorageAutoScaleProposal {
   if (!usage || usage.source !== 'server-verified-same-owner-r2-usage' ||
-    !validTier(usage.currentTierGb) || !Number.isSafeInteger(nowMs) || nowMs <= 0 ||
+    !validCurrentTier(usage.currentTierGb) ||
+    ![5, 10, 20].includes(usage.baseIncludedGb) ||
+    usage.currentTierGb < usage.baseIncludedGb || !Number.isSafeInteger(nowMs) || nowMs <= 0 ||
     ![usage.usedBytes, usage.heldBytes, usage.expectedNewBytesNext30Days,
       usage.globalReservationHeadroomBytes, usage.reconciledAtMs].every(safe) ||
     usage.reconciledAtMs <= 0 || usage.reconciledAtMs > nowMs ||
@@ -122,7 +131,7 @@ export function proposeStorageAutoScale(
     gbBytes(currentTierGb) * STORAGE_PROPOSAL_BPS
   if (!needUpgrade) return {
     ...base, status: 'NO_UPGRADE_NEEDED', nextTierGb: null,
-    monthlyAdditionalCents: STORAGE_ADDON_MONTHLY_CENTS[currentTierGb],
+    monthlyAdditionalCents: includedPrice(currentTierGb, usage.baseIncludedGb),
     amountDueAboveCurrentMonthlyAddonCents: 0, reason: 'CAPACITY_WITHIN_THRESHOLD',
   }
   const nextTierGb = STORAGE_TIER_GB.find(tier =>
@@ -136,10 +145,11 @@ export function proposeStorageAutoScale(
     return refuse('GLOBAL_R2_LEDGER_HEADROOM_NOT_VERIFIED')
   const stress = priceStress(nextTierGb)
   if (!stress.coversStress) return refuse('PROPOSED_PRICE_DOES_NOT_FUND_12_MONTH_RETENTION')
+  const nextTierTotalMonthlyCents = includedPrice(nextTierGb, usage.baseIncludedGb)
   const amountDueAboveCurrentMonthlyAddonCents =
-    STORAGE_ADDON_MONTHLY_CENTS[nextTierGb] - STORAGE_ADDON_MONTHLY_CENTS[currentTierGb]
+    nextTierTotalMonthlyCents - includedPrice(currentTierGb, usage.baseIncludedGb)
   const quote = {
-    ...base, nextTierGb, monthlyAdditionalCents: stress.addonCents,
+    ...base, nextTierGb, monthlyAdditionalCents: nextTierTotalMonthlyCents,
     amountDueAboveCurrentMonthlyAddonCents,
   }
   const opted = consent?.source === 'server-verified-signed-autoscale-opt-in' &&
@@ -147,9 +157,9 @@ export function proposeStorageAutoScale(
     safe(consent.maxAdditionalMonthlyCents) && safe(consent.expiresAtMs) &&
     consent.expiresAtMs >= nowMs &&
     nextTierGb <= consent.maxTotalGb &&
-    stress.addonCents <= consent.maxAdditionalMonthlyCents
+    nextTierTotalMonthlyCents <= consent.maxAdditionalMonthlyCents
   if (opted && invoice?.source === 'server-verified-stripe-paid-invoice-with-unique-id' &&
-    invoice.totalGb === nextTierGb && invoice.monthlyAdditionalCents === stress.addonCents &&
+    invoice.totalGb === nextTierGb && invoice.monthlyAdditionalCents === nextTierTotalMonthlyCents &&
     typeof invoice.invoiceId === 'string' && /^in_[A-Za-z0-9]{12,120}$/.test(invoice.invoiceId) &&
     safe(invoice.paidAtMs) && invoice.paidAtMs <= nowMs &&
     nowMs - invoice.paidAtMs <= 31 * 86400_000) {
