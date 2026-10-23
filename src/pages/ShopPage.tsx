@@ -32,7 +32,7 @@ import { useGenerationQuote } from '../lib/useGenerationQuote'
 import { inspectGLB } from '../lib/glb'
 import { DEFAULT_DIMENSIONS_MM, type ClientDimensions } from '../lib/shopManufacturing'
 import { type GenerationResult } from '../lib/blueprint'
-import { formatStudioGenerationDuration, JOB_DETAILS, PHOTO_VIEWS, STUDIO_POLL_MS, FAST_DRAFT_PROFILE, studioPointsPending, type GenerationProfile, type StudioInput, type StudioPhoto, type StudioJob, type StudioStatus, type TextureLimit } from '../lib/studioProtocol'
+import { formatStudioGenerationDuration, JOB_DETAILS, PHOTO_VIEWS, STUDIO_POLL_MS, studioAutoPollExpired, FAST_DRAFT_PROFILE, studioPointsPending, type GenerationProfile, type StudioInput, type StudioPhoto, type StudioJob, type StudioStatus, type TextureLimit } from '../lib/studioProtocol'
 import { blueprintAdmissionDetail, isAdmissionFailureCode } from '../lib/generationAdmission'
 import { BlueprintClient, blueprintRecoveryDetail, type BlueprintRecovery } from '../lib/blueprintClient'
 import { BLUEPRINT_PROMPT_LIMIT, BLUEPRINT_REFERENCE_LIMIT, blueprintDelivery, blueprintReferences, type BlueprintDelivery } from '../lib/blueprintRequest'
@@ -133,7 +133,7 @@ export default function ShopPage() {
   const [retry, setRetry] = useState(0)
   const [seconds, setSeconds] = useState(0)
   const [error, setError] = useState('')
-  const [statusRecovery, setStatusRecovery] = useState<{ id: string; retryAt: number; message: string } | null>(null)
+  const [statusRecovery, setStatusRecovery] = useState<{ id: string; retryAt: number; message: string; manualOnly?: boolean } | null>(null)
   const [notice, setNotice] = useState('')
   const [artifactBusy, setArtifactBusy] = useState(false)
   const [preview, setPreview] = useState<Preview | null>(null)
@@ -455,6 +455,11 @@ export default function ShopPage() {
     const selected = saved, client = coordinator.current, scope = testSavedSlot ? testCurrent : null, selectionEpoch = epoch.current
     setStatusRecovery(null)
     let stopped = false, timer: ReturnType<typeof setTimeout> | undefined, failures = 0
+    const pauseExpiredPolling = (retryAt = 0) => {
+      setSeconds(0)
+      setStatusRecovery({ id: selected.receipt.id, retryAt, manualOnly: true,
+        message: 'Automatic status checks stopped after 45 minutes. The provider may still be working; this does not confirm cancellation, a refund or a completed model. Your original receipt and points are preserved. Use Recover this job for one manual status check, without another paid submission.' })
+    }
     const poll = async () => {
       if (stopped || epoch.current !== selectionEpoch || (testSavedSlot && !scope?.active())) return
       if (operations.current.submit) { timer = setTimeout(poll, 1500); return }
@@ -469,7 +474,8 @@ export default function ShopPage() {
           setNotice('')
           setSeconds(0)
           if (value.state === 'succeeded' && value.downloadAllowed) { updateCredits(); void loadResult(selected, value); return }
-          if (!stopped) timer = setTimeout(poll, 60_000)
+          if (studioAutoPollExpired(selected.receipt.createdAt)) pauseExpiredPolling()
+          else if (!stopped) timer = setTimeout(poll, 60_000)
           return
         }
         if (value.state === 'succeeded') { updateCredits(); void loadResult(selected, value); return }
@@ -482,8 +488,14 @@ export default function ShopPage() {
           setNotice('')
           return
         }
+        if (studioAutoPollExpired(selected.receipt.createdAt)) { pauseExpiredPolling(); return }
       } catch (e) {
         if (stopped || epoch.current !== selectionEpoch || (testSavedSlot && !scope?.active())) return
+        if (studioAutoPollExpired(selected.receipt.createdAt)) {
+          setError('')
+          pauseExpiredPolling(e instanceof StudioStatusRateLimitError ? e.retryAt : 0)
+          return
+        }
         failures++
         const delay = studioReadRetryDelay(e, failures)
         setError(e instanceof StudioStatusRateLimitError ? '' : e instanceof Error ? e.message : 'The latest status could not be read.'); setNotice('')
@@ -500,11 +512,11 @@ export default function ShopPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [saved?.receipt.id, retry, accountLoading, accountOwner, recoveryOwner, testSavedSlot])
   useEffect(() => {
-    if (!saved || terminal(job?.state) || job?.reconciliationRequired) return
+    if (!saved || terminal(job?.state) || job?.reconciliationRequired || (statusRecovery?.manualOnly && statusRecovery.id === saved.receipt.id)) return
     const tick = () => setSeconds(Math.max(0, Math.floor((Date.now() - Date.parse(saved.startedAt)) / 1000)))
     tick(); const timer = window.setInterval(tick, 1000)
     return () => window.clearInterval(timer)
-  }, [saved, job?.state, job?.reconciliationRequired])
+  }, [saved, job?.state, job?.reconciliationRequired, statusRecovery?.id, statusRecovery?.manualOnly])
 
   useEffect(() => {
     const tracked = submittedComposer.current
@@ -724,13 +736,14 @@ export default function ShopPage() {
   const activeReady = runtimeReady && accountReady && !cloudRecoveryPending && !currentRequestMessage
   const previousFailure = !!savedJob && ['failed', 'cancelled'].includes(savedJob.state) && !preview && !fastResult && !demoPrompt && !busy
   const progress = generationProgressView({ job: savedJob, trackedSeconds: seconds })
+  const pollingPaused = !!saved && statusRecovery?.id === saved.receipt.id && statusRecovery.manualOnly === true
   const historicalFailure = previousFailure && foregroundJobId !== saved?.receipt.id && !savedStatusUnknown && !savedJob?.reconciliationRequired && !testSavedSlot
   const showBlueprintRecovery = !!recovery && (recovery.state === 'pending' || recovery.id === foregroundBlueprintId || !!testBlueprintSlot)
 
   const savedRequestStatus = saved ? <div className="native-shop-progress">
           <p className="shop-visually-hidden" style={{ overflowWrap: 'anywhere' }}>Selected saved job: {saved.receipt.id} · Status: {savedStatusLabel}</p>
-          <h2>{savedWaived ? 'Generation failed · customer point charge waived' : studioPointsPending(job) ? job?.pointSettlementUnconfirmed ? 'Generation failed · settlement unconfirmed' : 'Generation failed · points held for cost review' : job?.reconciliationRequired ? 'Model needs a status review' : job?.state === 'succeeded' ? 'Your model is ready' : savedStatusUnknown ? 'Saved request needs a recovery check' : isAdmissionFailureCode(job?.failureCode) ? 'Generation was not started' : job?.failureCode === 'MISSING_SUBMISSION' ? 'The upload was not confirmed' : job?.state === 'failed' ? 'Saved request did not finish' : job?.state === 'cancelled' ? 'Saved request was cancelled' : busy ? 'Uploading your model request…' : job?.state === 'pending' ? 'Checking whether your request was accepted…' : 'Preparing your model…'}</h2>
-          <p>{job?.reconciliationRequired ? job.detail : job?.state === 'succeeded' && job.downloadAllowed === false
+          <h2>{savedWaived ? 'Generation failed · customer point charge waived' : studioPointsPending(job) ? job?.pointSettlementUnconfirmed ? 'Generation failed · settlement unconfirmed' : 'Generation failed · points held for cost review' : job?.reconciliationRequired ? 'Model needs a status review' : job?.state === 'succeeded' ? 'Your model is ready' : savedStatusUnknown ? 'Saved request needs a recovery check' : isAdmissionFailureCode(job?.failureCode) ? 'Generation was not started' : job?.failureCode === 'MISSING_SUBMISSION' ? 'The upload was not confirmed' : job?.state === 'failed' ? 'Saved request did not finish' : job?.state === 'cancelled' ? 'Saved request was cancelled' : pollingPaused ? 'Automatic status checks paused' : busy ? 'Uploading your model request…' : job?.state === 'pending' ? 'Checking whether your request was accepted…' : 'Preparing your model…'}</h2>
+          <p>{pollingPaused ? 'This saved request needs a manual status check. The server has not confirmed that the provider cancelled the job; no replacement or refund is inferred.' : job?.reconciliationRequired ? job.detail : job?.state === 'succeeded' && job.downloadAllowed === false
             ? 'Model and texture downloads require an active subscription. Your result is preserved; a protected image preview is not available on this worker yet.'
             : terminal(job?.state)
             ? job?.state === 'succeeded' ? 'Your model is complete. Recover this job to reload the same result.' : job?.state === 'cancelled' ? job.detail : job && (job.failureCode || job.detail !== JOB_DETAILS[job.state]) ? job.detail : 'That job is finished, but its original failure reason was not saved. Keep the job ID below for diagnosis. Your description is preserved; no automatic retry was started.'
@@ -745,7 +758,7 @@ export default function ShopPage() {
         {saved && <p>{(job?.pricing ?? saved.pricing) ? `Original job: ${(job?.pricing ?? saved.pricing)!.points} points · ${(job?.pricing ?? saved.pricing)!.tier} model budget. Recovery does not change this price.` : 'Original job price is retained by the server; this recovery view does not apply the next draft’s price.'}</p>}
         {studioBudgetFailureAdvice(job, tiersReady) && <p>{studioBudgetFailureAdvice(job, tiersReady)}</p>}
         </details>
-        {saved && statusRecovery?.id === saved.receipt.id && <p role="status" data-testid="studio-status-recovery">{statusRecovery.message} Next check in {Math.max(0, Math.ceil((statusRecovery.retryAt - Date.now()) / 1000))} s. Recovering this request does not start another generation.</p>}
+        {saved && statusRecovery?.id === saved.receipt.id && <p role="status" data-testid="studio-status-recovery">{statusRecovery.manualOnly ? statusRecovery.message : <>{statusRecovery.message} Next check in {Math.max(0, Math.ceil((statusRecovery.retryAt - Date.now()) / 1000))} s. Recovering this request does not start another generation.</>}</p>}
         {savedJob?.state === 'pending' && seconds >= 90 && <p className="native-shop-error" role="status" data-testid="ultra-admission-delay">ULTRA acceptance is still unconfirmed after {Math.floor(seconds / 60)} minutes. This is waiting time, not measured 3D processing. Recover this same job; do not start another paid attempt.</p>}
         {saved && showingStudioResult && <div className="native-shop-actions">{testSavedSlot && terminal(job?.state) && <button type="button" disabled={busy || artifactBusy} onClick={leaveTestRecovery}>Close saved request</button>}<button type="button" disabled={busy || artifactBusy || (statusRecovery?.id === saved.receipt.id && Date.now() < statusRecovery.retryAt)} onClick={() => { setForegroundJobId(saved.receipt.id); if (job?.state === 'succeeded') void loadResult(saved); else setRetry(v => v + 1) }}>Recover this job / reload result</button>{canExport && <><button type="button" disabled={artifactBusy} onClick={() => void exportFile('model')}>Download model · GLB</button><button type="button" disabled={artifactBusy} title="Static geometry and UVs; use GLB or Blender for textures and rigs" onClick={() => void exportFile('obj')}>OBJ</button>{saved.generationProfile !== FAST_DRAFT_PROFILE && <><button type="button" disabled={artifactBusy} onClick={() => void exportFile('pbr')}>Download available PBR textures</button><button type="button" disabled={artifactBusy} onClick={() => void exportFile('fbx')}>FBX</button></>}<button type="button" disabled={artifactBusy} onClick={() => void exportFile('blend')}>Blender</button></>}</div>}
   </>
@@ -764,7 +777,7 @@ export default function ShopPage() {
       <div hidden={creationMode === 'image'} className="native-shop-preview" data-testid="model-result-stage">
         <div className="shop-stage-heading"><span className="shop-stage-status"><span aria-hidden="true" />{preview || fastResult ? 'Your creation' : (saved && !historicalFailure) || showBlueprintRecovery ? 'Saved request' : 'Creation preview'}</span><span className="shop-stage-kind">{showingStudioResult && preview?.origin === 'job' && <span className="studio-complete-badge">100% · </span>}{demoPrompt ? 'DEMO · MODEL 3D' : preview || fastResult || saved || recovery ? 'MODEL 3D' : creationMode === 'image' ? 'IMAGE' : 'MODEL 3D'}</span></div>
         {(busy || (showBlueprintRecovery && recovery?.failureCode)) && (preview || fastResult || demoPrompt) && <p role="status"><strong>Previous preview preserved.</strong> {recovery?.failureCode ? <>The rejected request did not create this model. {blueprintAdmissionDetail(recovery.failureCode)}</> : 'The current request does not have a new preview yet.'}</p>}
-        {busy || (savedJob && progress.kind === 'active') || (recovery?.state === 'pending') ? <CreationProgress active label={savedJob && progress.kind === 'active' ? progress.title : 'Submitting your request'} percent={savedJob && progress.kind === 'active' ? progress.percent : null} stage={savedJob && progress.kind === 'active' ? progress.stage : undefined} elapsed={savedJob && progress.kind === 'active' ? progress.elapsed : undefined} detail={savedJob?.state === 'pending' ? savedJob.admissionPhase ? progress.detail : 'Waiting for acceptance · generation has not been confirmed' : undefined} /> : cloudRecoveryPending && !saved ? <CreationProgress active label="Checking your account" /> : fastResult ? <>
+        {busy || (savedJob && progress.kind === 'active' && !pollingPaused) || (recovery?.state === 'pending') ? <CreationProgress active label={savedJob && progress.kind === 'active' ? progress.title : 'Submitting your request'} percent={savedJob && progress.kind === 'active' ? progress.percent : null} stage={savedJob && progress.kind === 'active' ? progress.stage : undefined} elapsed={savedJob && progress.kind === 'active' ? progress.elapsed : undefined} detail={savedJob?.state === 'pending' ? savedJob.admissionPhase ? progress.detail : 'Waiting for acceptance · generation has not been confirmed' : undefined} /> : cloudRecoveryPending && !saved ? <CreationProgress active label="Checking your account" /> : fastResult ? <>
           <LiveSolPreview result={fastResult} prompt={fastPrompt} />
           <small hidden data-testid="fast-result-description">{fastResult.assetSpec?.summary ?? fastResult.blueprint.title}</small>
           {dimensionsEnabled && <p className="shop-preview-dimensions">Concept target: <b>{dimensions.xMm.toFixed(1)} × {dimensions.yMm.toFixed(1)} × {dimensions.zMm.toFixed(1)} mm</b></p>}
