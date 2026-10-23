@@ -37,4 +37,14 @@ class Tests(unittest.TestCase):
   api=m.API('inert-test-credential')
   for method,path in [('POST','/v2/'+m.ENDPOINT+'/run'),('DELETE',m.DETAIL),('PATCH','/v2/serverless/another')]:
    with self.assertRaisesRegex(m.Refused,'OPERATION_NOT_ALLOWED'):api.request(m.CONTROL,method,path)
+ def test_lifecycle_readback_excludes_environment_and_job_contents(self):
+  class ReadAPI:
+   def __init__(self):self.worker_ids=set()
+   def request(self,origin,method,path):
+    assert method=='GET'
+    if path==m.WORKERS:return {'workers':[{'id':'worker123','status':'IDLE','gpuCount':1,'env':{'TOKEN':'never-print-me'}}],'summary':{'total':1}}
+    if path.startswith('/v2/pods/'):return {'id':'worker123','desiredStatus':'EXITED','env':{'TOKEN':'never-print-me'}}
+    return {'records':[],'unexpectedSecret':'never-print-me'}
+  import json
+  result=m.lifecycle_evidence(ReadAPI());self.assertNotIn('never-print-me',json.dumps(result));self.assertEqual(result['workers'][0]['podLifecycle']['desiredStatus'],'EXITED')
 if __name__=='__main__':unittest.main()
