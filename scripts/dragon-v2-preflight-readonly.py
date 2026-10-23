@@ -37,6 +37,15 @@ def diagnose(api, store):
         endpoint, provider = accepted['endpointId'], accepted['providerId']
         report['provider'] = {'endpointId':endpoint, 'jobId':provider}
         try:
+            detail = api.request(CONTROL, 'GET', '/v2/serverless/'+endpoint)
+            if isinstance(detail, dict):
+                report['endpointConfiguration'] = {k:detail.get(k) for k in ('id','name','image','registry','type','disk','timeout','workers','gpu')}
+                environment = detail.get('env')
+                report['endpointConfiguration']['environmentReturned'] = isinstance(environment,dict) and bool(environment)
+                report['endpointConfiguration']['jobBindingMatches'] = isinstance(environment,dict) and environment.get('WORLDIFACT_NATIVE_TEXT_JOB_ID')==JOB
+                report['endpointConfiguration']['scopeBindingMatches'] = isinstance(environment,dict) and environment.get('WORLDIFACT_NATIVE_TEXT_SCOPE')==SCOPE
+        except Exception: report['endpointConfigurationReadIncomplete'] = True
+        try:
             value = api.request(RUNTIME, 'GET', f'/v2/{endpoint}/status/{provider}')
             status = value.get('status') if isinstance(value, dict) else None
             report['provider']['status'] = status if status in ('IN_QUEUE','IN_PROGRESS','COMPLETED','FAILED','CANCELLED','CANCELED','TIMED_OUT') else 'UNKNOWN'
