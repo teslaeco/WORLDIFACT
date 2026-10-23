@@ -69,7 +69,10 @@ export function validateGpuAdmission(a: GpuAdmission, input: JsonRecord, now: nu
 }
 
 async function limitedJson(response: Response): Promise<JsonRecord> {
-  need(response.ok && !response.redirected && response.headers.get('content-type')?.includes('application/json'), 'RUNPOD_RESPONSE_UNVERIFIED')
+  if (!response.ok || response.redirected || !response.headers.get('content-type')?.includes('application/json')) {
+    await response.body?.cancel().catch(() => {})
+    throw new RunpodQueueError('RUNPOD_RESPONSE_UNVERIFIED')
+  }
   const reader = response.body?.getReader()
   need(reader, 'RUNPOD_RESPONSE_UNVERIFIED')
   const chunks: Uint8Array[] = []; let size = 0
