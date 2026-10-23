@@ -5,7 +5,10 @@
 import { PLAN_CATALOG, type PlanId } from './generationEconomics.ts'
 
 export const STORAGE_POLICY_REVISION = 'worldifact-storage-funded-v1'
-export const STORAGE_GLOBAL_PLANNING_GB = 1000
+export const STORAGE_GLOBAL_PLANNING_GB = 1000 // existing safety ceiling; not automatically increased
+/** 10k paid Creator accounts at 5GB each + 30% operational headroom.
+ * Planning target only, never a purchase or capacity admission grant. */
+export const STORAGE_10K_ACCOUNT_TARGET_GB = 65_000
 export const STORAGE_R2_CENTS_PER_GB_MONTH_X100 = 150 // $0.015 = 1.5 cents
 export const STORAGE_PREPAID_MONTHS = 12
 export const STORAGE_MIN_MARGIN_BPS = 2500 // target, not a guaranteed actual margin
@@ -17,7 +20,7 @@ export const STORAGE_RESERVED_BPS = Object.freeze({
 // This is deliberately higher than the historical providerReserveCents().
 export const GPU_CENTS_PER_POINT_X100 = 80
 export const STORAGE_PLAN_GB: Readonly<Record<PlanId, number>> = Object.freeze({
-  creator: 2, pro: 10, studio: 20,
+  creator: 5, pro: 10, studio: 20,
 })
 const ceilRatio = (n: number, d: number) => Math.ceil(n / d)
 
@@ -114,7 +117,7 @@ export function storageAllowanceForPaidTopups(purchases: readonly VerifiedTopupS
     storageCents += allowance.estimatedStorageReserveCents
     profitCents += allowance.targetProfitReserveCents
   }
-  if (gb > 20) return empty
+  if (gb > 50) return empty
   return {revision:STORAGE_POLICY_REVISION,allowedNewBytes:gb*1_000_000_000,
     effectiveGb:gb,requiresAtomicUploadAdmission:true,estimatedStorageReserveCents:storageCents,
     targetProfitReserveCents:profitCents,admission:'eligible-for-backend-quota-check'}
