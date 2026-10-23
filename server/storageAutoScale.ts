@@ -106,6 +106,7 @@ export function proposeStorageAutoScale(
   if (!usage || usage.source !== 'server-verified-same-owner-r2-usage' ||
     !validCurrentTier(usage.currentTierGb) ||
     ![5, 10, 20].includes(usage.baseIncludedGb) ||
+    (usage.currentTierGb === 20 && usage.baseIncludedGb !== 20) ||
     usage.currentTierGb < usage.baseIncludedGb || !Number.isSafeInteger(nowMs) || nowMs <= 0 ||
     ![usage.usedBytes, usage.heldBytes, usage.expectedNewBytesNext30Days,
       usage.globalReservationHeadroomBytes, usage.reconciledAtMs].every(safe) ||
