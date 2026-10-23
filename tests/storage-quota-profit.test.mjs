@@ -14,7 +14,7 @@ test('verified funded plans reserve worst-case GPU, overhead, target profit and 
   assert.equal(STORAGE_MIN_MARGIN_BPS, 2500)
   assert.equal(STORAGE_PLAN_GB.creator, 5)
   assert.equal(STORAGE_10K_ACCOUNT_TARGET_GB, 65_000)
-  assert.equal(STORAGE_POLICY_REVISION, 'worldifact-storage-funded-v1')
+  assert.equal(STORAGE_POLICY_REVISION, 'worldifact-storage-funded-v2')
   for (const [plan, gb] of Object.entries(STORAGE_PLAN_GB)) {
     const allowance = storageAllowanceForPayment(receipt(plan))
     assert.equal(allowance.admission, 'eligible-for-backend-quota-check')
