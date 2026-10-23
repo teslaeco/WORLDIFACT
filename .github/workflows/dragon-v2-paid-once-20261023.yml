@@ -45,12 +45,12 @@ jobs:
           from pathlib import Path
           from datetime import datetime,timezone
           p=Path('ops/DRAGON_V2_PAID_20261023.json')
-          assert hashlib.sha256(p.read_bytes()).hexdigest()=='013f424eb3089399d93fa588e406e81431238782ab483ead86211f466ae31bce'
+          assert hashlib.sha256(p.read_bytes()).hexdigest()=='9b3297d694191708d37c2ae9a6e8f9b3b0535ab786a99fe0006643e5338033ad'
           m=json.loads(p.read_text())
           assert subprocess.check_output(['git','rev-parse','HEAD^'],text=True).strip()==m['reviewedParent']
           assert len(subprocess.check_output(['git','rev-list','--parents','-n','1','HEAD'],text=True).split())==2
           changed=set(subprocess.check_output(['git','diff-tree','--no-commit-id','--name-only','-r','HEAD'],text=True).splitlines())
-          assert changed=={'ops/DRAGON_V2_PAID_20261023.json','ops/DRAGON_V2_RECIPIENT.pem','tools/general3d/dragon_v2_paid.py','tools/runpod_runtime/Dockerfile.dragon-v2','tests/test_dragon_v2_paid.py','.github/workflows/dragon-v2-paid-once-20261023.yml','docs/DRAGON_V2_PAID_20261023.md','docs/CONTEST_STATUS.md'}
+          assert changed=={'ops/DRAGON_V2_PAID_20261023.json','tools/runpod_runtime/Dockerfile.dragon-v2','.github/workflows/dragon-v2-paid-once-20261023.yml','docs/DRAGON_V2_PAID_20261023.md','docs/CONTEST_STATUS.md'}
           assert datetime.now(timezone.utc)<datetime.fromisoformat(m['expiresUTC'].replace('Z','+00:00'))
           for path,digest in m['sourceSha256'].items():
               assert Path(path).is_file() and not Path(path).is_symlink()

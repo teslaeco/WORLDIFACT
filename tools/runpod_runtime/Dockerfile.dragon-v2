@@ -1,6 +1,6 @@
 # Reuse the already private, CUDA-tested native text image and pinned weights.
 # Only install the current reviewed Python failure/persistence fixes.
-FROM ghcr.io/teslaeco/worldifact-runpod3d@sha256:61be07903ed292daf8154b92346cdaae419211e5200c3e3fa4e732043cfcc624
+FROM ghcr.io/teslaeco/worldifact-runpod3d@sha256:c867e9c21b41f623cf7bae0673f306f20ce972691828843dcf7c5e192ec6eef1
 USER root
 COPY tools/runpod_worker/native_text_shap_e.py /opt/worldifact/worker/native_text_shap_e.py
 COPY tools/runpod_worker/native_text_serverless.py /opt/worldifact/worker/native_text_serverless.py

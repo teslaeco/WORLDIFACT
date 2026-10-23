@@ -25,5 +25,16 @@ size, SHA-256 and actual geometry, then encrypts the model to an owner-session
 RSA public key. The private key never enters GitHub. No public model upload,
 customer points debit, Stripe operation or automatic gallery claim is made.
 
-Status before execution: source prepared; no new paid call or model yet.
-Actual workflow/job/result identifiers must be recorded after execution.
+Execution evidence: [run 39929680047](https://github.com/teslaeco/WORLDIFACT/actions/runs/39929680047)
+passed offline checks but failed during the private image build at
+`PINNED_NEURAL_MODEL_FILES_UNVERIFIED`. Both `paid_one` and `cleanup` were skipped:
+there was no Runpod submission or new GPU model from this run.
+
+The Docker base incorrectly used the first, incomplete native image `61be079…`.
+It now uses the CLIP-cached `c867e9c…` digest recorded in
+`ops/NATIVE_TEXT_H100_POSTFIX_ONCE_20261022.json`, the successful original Dragon
+runtime. Offline weight hashes remain mandatory. The repair updates the exact
+reviewed parent and five-file scope without weakening the provider replay guard.
+The new Dragon UUID remains unused by this workflow; a repaired main push is the
+first possible provider submission, not a paid retry. Actual job/result IDs
+must be recorded after successful execution.
