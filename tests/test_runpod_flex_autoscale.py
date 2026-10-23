@@ -40,8 +40,8 @@ class Tests(unittest.TestCase):
  def test_lifecycle_readback_excludes_environment_and_job_contents(self):
   class ReadAPI:
    def __init__(self):self.worker_ids=set()
-   def request(self,origin,method,path):
-    assert method=='GET'
+   def request(self,origin,method,path,body=None):
+    assert method=='GET' or (method=='POST' and path=='/graphql')
     if path==m.WORKERS:return {'workers':[{'id':'worker123','status':'IDLE','gpuCount':1,'env':{'TOKEN':'never-print-me'}}],'summary':{'total':1}}
     if path.startswith('/v2/pods/'):return {'id':'worker123','status':'EXITED','cost':0,'runtime':None,'env':{'TOKEN':'never-print-me'}}
     return {'records':[],'unexpectedSecret':'never-print-me'}
@@ -55,4 +55,11 @@ class Tests(unittest.TestCase):
    self.assertFalse(m.compute_released(modified))
   self.assertFalse(m.compute_released({}))
   self.assertFalse(m.compute_released({'workers':[],'summary':{'total':1}}))
+ def test_account_spend_disambiguates_a_retained_stopped_pod_rate(self):
+  e={'summary':{'total':1},'accountCurrentSpendUsdPerHour':0,'workers':[{'id':'worker123','podLifecycle':{'id':'worker123','status':'EXITED','costUsdPerHour':1.79,'runtimePresent':False}}]}
+  self.assertTrue(m.compute_released(e))
+  e['accountCurrentSpendUsdPerHour']=1.79;self.assertFalse(m.compute_released(e))
+ def test_graphql_mutations_cannot_use_read_permission(self):
+  api=m.API('inert-test-credential')
+  with self.assertRaisesRegex(m.Refused,'OPERATION_NOT_ALLOWED'):api.request(m.CONTROL,'POST','/graphql',{'query':'mutation { terminatePod }'})
 if __name__=='__main__':unittest.main()
