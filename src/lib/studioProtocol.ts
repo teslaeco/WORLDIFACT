@@ -106,6 +106,14 @@ export const STUDIO_BODY_LIMIT = 9 * 1024 * 1024
 export const STUDIO_AGENT_INSTRUCTION_LIMIT = 12_000
 export const STUDIO_MODEL_LIMIT = 48 * 1024 * 1024
 export const STUDIO_POLL_MS = 25_000
+// The server has a 35-minute settlement watchdog. Stop *automatic status GETs*
+// after an additional 10-minute recovery margin; a manual same-receipt read
+// remains available. This is not a worker cancellation or a credit refund.
+export const STUDIO_AUTO_POLL_LIMIT_MS = 45 * 60_000
+export function studioAutoPollExpired(receiptCreatedAt: string, now = Date.now()): boolean {
+  const issued = Date.parse(receiptCreatedAt)
+  return Number.isFinite(issued) && Number.isFinite(now) && now >= issued + STUDIO_AUTO_POLL_LIMIT_MS
+}
 export const FAST_DRAFT_PROFILE = 'fast-draft-v1' as const
 export type GenerationProfile = 'standard' | typeof FAST_DRAFT_PROFILE
 export const PHOTO_VIEWS = ['front', 'three_quarter', 'side', 'left', 'right', 'back', 'detail', 'other'] as const
