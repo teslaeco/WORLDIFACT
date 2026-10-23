@@ -7,6 +7,7 @@ import { setImmediate as tick } from 'node:timers/promises'
 import React from 'react'
 import ts from 'typescript'
 import * as generationQuote from '../src/lib/generationQuote.ts'
+import * as enterprisePricing from '../src/lib/worldifactEnterprisePrices.ts'
 import * as planPayment from '../src/lib/planPayment.ts'
 import { CreditToolsPanel } from './credit-tools-helper.mjs'
 
@@ -43,6 +44,7 @@ async function harness() {
     if(id==='../lib/paymentError')return{paymentErrorMessage:()=> 'Fixture error'}
     if(id==='../lib/planPayment')return planPayment
     if(id==='../lib/generationQuote')return generationQuote
+    if(id==='../lib/worldifactEnterprisePrices')return enterprisePricing
     if(id==='../components/BillingRecovery')return{__esModule:true,default:()=>null}
     // Redemption has its own lifecycle suite; this harness covers membership selection.
     if(id==='../components/PromotionRedemption')return{__esModule:true,default:()=>null}
@@ -82,6 +84,17 @@ test('compact balance shows spendable points and code tab does not initiate any 
   await h.tab('code')
   assert.equal(h.nodes().find(n=>n.props.id==='credits-panel-code').props.hidden,false)
   assert.equal(h.nodes().find(n=>n.props.id==='credits-panel-plans').props.hidden,true)
+  assert.equal(h.calls.filter(c=>c.body!==undefined).length,0)
+ }finally{h.close()}
+})
+
+test('new enterprise price preview never opens Stripe nor mutates an existing membership',async()=>{
+ const h=await harness();try{
+  assert.match(h.text(),/NEW PRICING PREVIEW/)
+  assert.match(h.text(),/NOT FOR SALE YET/)
+  assert.match(h.text(),/100 GB/)
+  assert.match(h.text(),/80,000,000/)
+  assert.match(h.text(),/20 GB project/)
   assert.equal(h.calls.filter(c=>c.body!==undefined).length,0)
  }finally{h.close()}
 })
