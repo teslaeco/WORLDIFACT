@@ -79,7 +79,7 @@ jobs:
           except ValueError:pass
           report('ORACLE_API_HEALTH',isinstance(oracle,dict) and oracle.get('ready') is True)
           report('ORACLE_ASTRA_AGENT_READY',isinstance(oracle,dict) and oracle.get('ready') is True and oracle.get('provider')=='openai' and oracle.get('model')=='gpt-6-astra' and oracle.get('codexReady') is True)
-          rp=get('https://rest.runpod.io/v2/serverless',os.environ.get('RUNPOD_API_KEY',''),120000)
+          rp=get('https://api.runpod.io/v2/serverless',os.environ.get('RUNPOD_API_KEY',''),120000)
           report('RUNPOD_ENDPOINT_CONTROL_GET',isinstance(rp,(list,dict)))
           r2ok=False
           try:
