@@ -1,0 +1,149 @@
+name: WORLDIFACT Earth paid GPU forensic reconciliation 2026-10-23
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/earth-paid-r2-forensics-readonly-20261023.yml']
+permissions:
+  contents: read
+concurrency:
+  group: worldifact-earth-paid-forensics-readonly-20261023
+  cancel-in-progress: false
+jobs:
+  forensic:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    environment:
+      name: Production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with: { persist-credentials: false, fetch-depth: 2 }
+      - name: Confirm one-file main scope before credential access
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t changes < <(git diff-tree --no-commit-id --name-only -r HEAD)
+          test "${#changes[@]}" -eq 1
+          test "${changes[0]}" = '.github/workflows/earth-paid-r2-forensics-readonly-20261023.yml'
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          echo 'ONE_FILE_EARTH_FORENSIC_READ_ONLY_SCOPE_VERIFIED'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with: { python-version: '3.12' }
+      - name: Inspect exact paid Earth job R2 evidence and ownership-safe endpoint listing GET only
+        shell: bash
+        env:
+          ARTIFACT_ACCESS_KEY_ID: ${{ secrets.ARTIFACT_ACCESS_KEY_ID }}
+          ARTIFACT_SECRET_ACCESS_KEY: ${{ secrets.ARTIFACT_SECRET_ACCESS_KEY }}
+          ARTIFACT_S3_ENDPOINT: ${{ vars.ARTIFACT_S3_ENDPOINT }}
+          ARTIFACT_BUCKET: ${{ vars.ARTIFACT_BUCKET }}
+          ARTIFACT_REGION: ${{ vars.ARTIFACT_REGION }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          set -euo pipefail
+          python -m pip -q install --disable-pip-version-check --no-input boto3==1.43.66
+          python - <<'PY'
+          import hashlib,json,os,re,urllib.request,urllib.error
+          import boto3
+          from botocore.config import Config
+          scope='55055d5f79ce5573d5fb08fb0b0ca7295fe32385ba172872dc2843b51d5d7249'
+          job='7b599ecd-eebd-46b0-a0c7-e9c6bd8490e9'
+          prefix='jobs/native-text-pilot-v1/'+scope+'/'+job+'/'
+          bucket=os.environ.get('ARTIFACT_BUCKET','')
+          assert bucket=='worldifact-artifacts'
+          endpoint=os.environ.get('ARTIFACT_S3_ENDPOINT','')
+          assert re.fullmatch(r'https://[a-f0-9]{32}\.r2\.cloudflarestorage\.com/?',endpoint)
+          client=boto3.client('s3',endpoint_url=endpoint,
+             aws_access_key_id=os.environ['ARTIFACT_ACCESS_KEY_ID'],
+             aws_secret_access_key=os.environ['ARTIFACT_SECRET_ACCESS_KEY'],
+             region_name=os.environ.get('ARTIFACT_REGION') or 'auto',
+             config=Config(signature_version='s3v4',connect_timeout=10,read_timeout=25,
+                           retries={'total_max_attempts':1},s3={'addressing_style':'path'}))
+          # No listing outside one approved owner + single job.
+          items=[];continuation=None
+          for _ in range(3):
+              req={'Bucket':bucket,'Prefix':prefix,'MaxKeys':100}
+              if continuation:req['ContinuationToken']=continuation
+              resp=client.list_objects_v2(**req)
+              items.extend(resp.get('Contents',[]))
+              if len(items)>200:raise RuntimeError('EARTH_JOB_INVENTORY_TOO_LARGE')
+              if not resp.get('IsTruncated'):break
+              continuation=resp.get('NextContinuationToken')
+              if not continuation:raise RuntimeError('EARTH_JOB_PAGINATION_UNKNOWN')
+          else:raise RuntimeError('EARTH_JOB_PAGINATION_LIMIT')
+          # Only emit fixed category names and sizes, never raw keys/prompts/token.
+          approved={
+            'operator-create-intent.json','operator-dispatch-claim.json',
+            'operator-provider-accepted.json','operator-completion.json',
+            'claim.json','result.json','failure.json','outputs/game.glb'
+          }
+          phases=('CLAIMED','CUDA_VERIFIED','WEIGHTS_VERIFIED','MODELS_LOADED',
+                  'LATENTS_SAMPLED','MESH_DECODED','GLB_EXPORTED','GLB_UPLOADED','RESULT_COMMITTED')
+          approved.update('progress/'+x+'.json' for x in phases)
+          found=set()
+          for item in items:
+              tail=item['Key'][len(prefix):]
+              if tail not in approved:raise RuntimeError('UNEXPECTED_EARTH_JOB_KEY_REQUIRES_REVIEW')
+              found.add(tail)
+              size=int(item.get('Size',-1))
+              if not 0<=size<67_108_864:raise RuntimeError('EARTH_OBJECT_INVALID_SIZE')
+              print('EARTH_R2_OBJECT '+tail+' '+str(size)+'_BYTES',flush=True)
+          def read_json(name):
+              if name not in found:return None
+              r=client.get_object(Bucket=bucket,Key=prefix+name)
+              if r.get('ContentLength',0)>262144:
+                  r['Body'].close();raise RuntimeError('OVERSIZED_EARTH_RECEIPT')
+              try:data=r['Body'].read(262145)
+              finally:r['Body'].close()
+              if len(data)>262144:raise RuntimeError('OVERSIZED_EARTH_RECEIPT')
+              v=json.loads(data)
+              if not isinstance(v,dict):raise RuntimeError('INVALID_EARTH_RECEIPT')
+              return v
+          for n in ('operator-create-intent.json','operator-dispatch-claim.json',
+                    'operator-provider-accepted.json','operator-completion.json',
+                    'claim.json','result.json','failure.json'):
+              v=read_json(n)
+              if v is None:print('EARTH_RECEIPT '+n+' MISSING',flush=True)
+              else:
+                  # Only fixed booleans/states, never original receipt body.
+                  state=v.get('status',v.get('state',v.get('reason','PRESENT')))
+                  allowed={'RECONCILIATION_REQUIRED','GAME_EXPERIMENTAL_REVIEW_REQUIRED',
+                           'FAILED_CLEANUP_REQUIRES_OPERATOR','PRESENT'}
+                  if state not in allowed:state='OTHER_REVIEW_NEEDED'
+                  print('EARTH_RECEIPT '+n+' '+state,flush=True)
+          if 'outputs/game.glb' in found:
+              r=client.get_object(Bucket=bucket,Key=prefix+'outputs/game.glb')
+              n=0;h=hashlib.sha256();header=b''
+              try:
+                  while True:
+                      data=r['Body'].read(1<<20)
+                      if not data:break
+                      n+=len(data)
+                      if n>64*1024*1024:raise RuntimeError('EARTH_GLB_OVERSIZED')
+                      if len(header)<12:header+=data[:12-len(header)]
+                      h.update(data)
+              finally:r['Body'].close()
+              ok=len(header)>=12 and header[:4]==b'glTF' and int.from_bytes(header[8:12],'little')==n
+              print('EARTH_GLB_COMPLETE_READ '+('PASS' if ok else 'FAILED')+' '+str(n)+'_BYTES '+h.hexdigest(),flush=True)
+          else:print('EARTH_GLB_COMPLETE_READ MISSING',flush=True)
+          token=os.environ.get('RUNPOD_API_KEY','')
+          runpod='NOT_VERIFIED'
+          if len(token)>=12:
+              req=urllib.request.Request('https://api.runpod.io/v2/serverless',
+                   headers={'Authorization':'Bearer '+token,'Accept':'application/json'},method='GET')
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r:
+                      content=r.read(200001)
+                  if len(content)>200000:raise ValueError('INVENTORY_TOO_LARGE')
+                  obj=json.loads(content)
+                  entries=obj.get('endpoints') if isinstance(obj,dict) else None
+                  if isinstance(entries,list) and isinstance(obj.get('pagination'),dict) and obj['pagination'].get('hasNextPage') is False:
+                      matches=[x for x in entries if isinstance(x,dict) and x.get('name')=='WORLDIFACT-NATIVE-TEXT-39912935397']
+                      runpod='TARGET_ENDPOINT_ABSENT' if not matches else 'TARGET_ENDPOINT_STILL_PRESENT'
+              except (OSError,ValueError,urllib.error.URLError):pass
+          print('RUNPOD_EARTH_ENDPOINT '+runpod,flush=True)
+          print('PAID_RUNPOD_RETRY 0',flush=True)
+          print('R2_WRITES 0',flush=True)
+          print('CUSTOMER_POINTS_DEBITED 0_BY_THIS_AUDIT',flush=True)
+          print('CLIENT_PRIVATE_LIBRARY_8K_E2E NOT_TESTED',flush=True)
+          PY
