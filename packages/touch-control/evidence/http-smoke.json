@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "local_http_verified_not_browser_tested",
+  "browser_opened": false,
+  "extension_installed": false,
+  "remote_session_control": false,
+  "worker_sha256": "360b51cdbb53d0a08da3dac7bb36506d59291d94a39b113e41b8c287e685acd6",
+  "files": [
+    {
+      "path": "demo/index.html",
+      "bytes": 3431,
+      "sha256": "07f5f9ecd4bb2a0b3ac406c1d3201a427b221577fa988b4be1070410f4888955",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/html; charset=utf-8"
+    },
+    {
+      "path": "demo/demo.js",
+      "bytes": 1067,
+      "sha256": "e79cb10b9071b0c29bf1f6b09b5db52cf36b942db518c7a4ff34f85b82022c21",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "demo/demo.css",
+      "bytes": 2152,
+      "sha256": "9ee7342ec3a6e35f43bcaa973e46c18fa72fe674dcf75a4a1ece0b3f9d9da119",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/css; charset=utf-8"
+    },
+    {
+      "path": "demo/creator-mouse.jpg",
+      "bytes": 55311,
+      "sha256": "3def0134a9d59a603e85f5b8563fccfa85fea5924b979ea9ad86f3caac1529f4",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "image/jpeg"
+    },
+    {
+      "path": "extension/editing.js",
+      "bytes": 9210,
+      "sha256": "3874ad372bb6192e5af16dc6d21a395f7406bc636ec4b18532eab8ba8dec1a8e",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "extension/key-state.js",
+      "bytes": 1330,
+      "sha256": "3207d7e708ebcb7bd65480770caac5b7f57f3848fa1f3e26d1b96d64a8ed2be8",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "extension/control.js",
+      "bytes": 15947,
+      "sha256": "c4928402a666c87d905919fe40c1e5b94291032d45247ef5b9e4bb1a8b339da6",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/javascript; charset=utf-8"
+    },
+    {
+      "path": "README.md",
+      "bytes": 6617,
+      "sha256": "fb559cd0e5b567d325fac74bb50f7de929f9ad450e48ae7b44d33c1e979d59f9",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "text/plain; charset=utf-8"
+    },
+    {
+      "path": "worldifact-touch-control-extension.zip",
+      "bytes": 13378,
+      "sha256": "f24ba81bc70fd71fdc8f35b169dfc10d8baeee397ccdd127136bcccff17d5271",
+      "get_status": 200,
+      "head_status": 200,
+      "mime": "application/zip"
+    }
+  ],
+  "relative_links_verified": [
+    "/tools/touch-control/demo/demo.css",
+    "/tools/touch-control/extension/editing.js",
+    "/tools/touch-control/extension/key-state.js",
+    "/tools/touch-control/demo/demo.js",
+    "/tools/touch-control/worldifact-touch-control-extension.zip",
+    "/tools/touch-control/demo/creator-mouse.jpg",
+    "/tools/touch-control/README.md"
+  ],
+  "csp_observation": "Static policy and resource URLs verified over HTTP; no actual browser CSP execution observed."
+}

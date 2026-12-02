@@ -1,0 +1,30 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "App developer"
+  },
+  "description": "View, start, stop, and configure Worldifact GPU instances in Oracle Cloud. Cost increases require owner approval. No deletion.",
+  "extensions": {
+    "com.openai": {
+      "apps": "./.app.json",
+      "interface": {
+        "capabilities": [],
+        "category": "Other",
+        "defaultPrompt": null,
+        "developerName": "App developer",
+        "displayName": "Worldifact GPU test Oracle",
+        "longDescription": "View, start, stop, and configure Worldifact GPU instances in Oracle Cloud. Cost increases require owner approval. No deletion.",
+        "shortDescription": "View, start, stop, and configure Worldifact GPU instances in Oracle Cloud. Cost increases require owner approval. No deletion."
+      },
+      "onboardingSkill": "./skills/pokaz-ruchoma-ikone/SKILL.md"
+    }
+  },
+  "name": "dev-6b0649196ea481919f082788b13575b3",
+  "version": "1.0.8",
+  "keywords": [
+    "worldifact",
+    "touch-keyboard",
+    "touchpad",
+    "accessibility"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-12-02",
+  "status": "deployed_api_verified_public_http_blocked_in_executor",
+  "url": "https://worldifact.com/tools/touch-control/",
+  "worker_name": "worldifact-touch-control-20261202",
+  "deployment_id": "4e17872cdef442cea1bf7e68dd7ea5ad",
+  "worker_sha256": "360b51cdbb53d0a08da3dac7bb36506d59291d94a39b113e41b8c287e685acd6",
+  "uploaded_module_readback_exact": true,
+  "bindings": [],
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "id": "4519be39bee34c8281d28a748b997533",
+      "pattern": "worldifact.com/tools/touch-control"
+    },
+    {
+      "id": "ea4e57c3d31d476789f5243913de6bab",
+      "pattern": "worldifact.com/tools/touch-control/*"
+    }
+  ],
+  "local_package": {
+    "npm_verify": "passed",
+    "npm_deploy_check": "passed",
+    "node_editor_vm_tests": 26,
+    "python_builder_tests": 9,
+    "worker_local_http_tests": 6,
+    "public_files": 9,
+    "public_bytes": 108443,
+    "browser_used": false,
+    "extension_installed": false
+  },
+  "executor_public_https": {
+    "status": 403,
+    "server": "envoy",
+    "body": "error code: 1010",
+    "passed": false,
+    "waf_or_headers_changed": false
+  },
+  "live_browser_review": "pending_parent"
+}

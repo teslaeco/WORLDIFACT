@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "WORLDIFACT Touch Control",
+  "version": "0.1.0",
+  "description": "User-invoked on-page keyboard and DOM touchpad. Concept: Sebastian / Planet.",
+  "permissions": ["activeTab", "scripting"],
+  "background": {"service_worker": "service-worker.js"},
+  "action": {"default_title": "WORLDIFACT · toggle on-page touch controls"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'none'"}
+}

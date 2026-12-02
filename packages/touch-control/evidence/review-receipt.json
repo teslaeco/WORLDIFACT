@@ -1,0 +1,74 @@
+{
+  "reviewed_at": "2026-12-02T19:31:53.884515+00:00",
+  "status": "source_and_offline_checks_pass",
+  "independent_tests": {
+    "editor_and_surface_node_vm": {
+      "passed": 26,
+      "failed": 0
+    },
+    "deployment_python": {
+      "passed": 9,
+      "failed": 0
+    },
+    "deployment_node_local_http": {
+      "passed": 6,
+      "failed": 0
+    },
+    "control_node_syntax": "pass"
+  },
+  "live_browser_used": false,
+  "installed_extension_tested": false,
+  "native_editing_tested": false,
+  "physical_touchscreen_tested": false,
+  "managed_browser_installation": "not_performed_or_claimed",
+  "reviewed_files": {
+    "worldifact-touch-control/extension/control.js": {
+      "bytes": 15947,
+      "sha256": "c4928402a666c87d905919fe40c1e5b94291032d45247ef5b9e4bb1a8b339da6"
+    },
+    "worldifact-touch-control/extension/editing.js": {
+      "bytes": 9210,
+      "sha256": "3874ad372bb6192e5af16dc6d21a395f7406bc636ec4b18532eab8ba8dec1a8e"
+    },
+    "worldifact-touch-control/extension/key-state.js": {
+      "bytes": 1330,
+      "sha256": "3207d7e708ebcb7bd65480770caac5b7f57f3848fa1f3e26d1b96d64a8ed2be8"
+    },
+    "worldifact-touch-control/extension/manifest.json": {
+      "bytes": 455,
+      "sha256": "9b383708abc95c7d3e81c93bc7737bdff31e9676a6c9a9dd5141172ef0258728"
+    },
+    "worldifact-touch-control/extension/service-worker.js": {
+      "bytes": 894,
+      "sha256": "bc24a42a9bccd3d6392d563cdc694d17150081dcb9dc4cd2b8eb3802da1ca14f"
+    },
+    "worldifact-touch-control/demo/demo.css": {
+      "bytes": 1852,
+      "sha256": "51ba44ffc685ccdc4865b3eb6ac3123469a2a4666a26d75c6ee5bf8818e6e1df"
+    },
+    "worldifact-touch-control/demo/demo.js": {
+      "bytes": 1067,
+      "sha256": "e79cb10b9071b0c29bf1f6b09b5db52cf36b942db518c7a4ff34f85b82022c21"
+    },
+    "worldifact-touch-control/demo/index.html": {
+      "bytes": 3025,
+      "sha256": "b1da82f876b729a76a1676308ddbf171764e71d01e1cf346e8cb16892c4ffb6e"
+    },
+    "worldifact-touch-control-deploy/worker.template.mjs": {
+      "bytes": 2175,
+      "sha256": "9047a49a2c1c67f7c5739adcbe588473ae0c65a2f182992b90835d15cded8298"
+    },
+    "worldifact-touch-control-deploy/build_worker.py": {
+      "bytes": 4331,
+      "sha256": "6f29de98d5a90e2d9d5239250a6c7f2c400e5781085cfe343cef3713abbbf597"
+    },
+    "plugin-touch-control-update/skills/worldifact-touch-control/SKILL.md": {
+      "bytes": 3216,
+      "sha256": "75976f4676732c1f83b05c19c50eda148ba8ef79539139721952e4b6309a7de6"
+    },
+    "plugin-touch-control-update/skills/worldifact-touch-control/references/availability.md": {
+      "bytes": 2664,
+      "sha256": "6df1c3e1b4858c926581bf142514c6b5fb5f0f28b34cae43d51e83acc2afd8af"
+    }
+  }
+}
