@@ -1,0 +1,140 @@
+{
+  "schema": "worldifact-unreal-test-plan-v1",
+  "runpod_budget_usd": 10,
+  "storage": "Oracle archive; temporary RunPod compute on demand",
+  "engine_preference": "Official Linux Unreal 5.8 stable; official Windows launcher through Wine if blocked",
+  "master_triangle_ceiling": null,
+  "reference_images_are_not_render_evidence": true,
+  "assets": [
+    {
+      "id": "music_sampler",
+      "task": "Create detailed pad sampler with pads, controls, ports and screws",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "music_synth",
+      "task": "Create synthesizer with keys, controls, chassis and sockets",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "music_microphone",
+      "task": "Create studio microphone, grille, mount and connector",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "music_shop",
+      "task": "Compose a music shop using inspected assets",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "human_male",
+      "task": "Create anatomically natural clothed male with skin and hair",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "human_female",
+      "task": "Create anatomically natural clothed female with skin and hair",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "pilot",
+      "task": "Recover and refine existing pilot against supplied reference",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "paramotor",
+      "task": "Recover engine, cage, harness, propeller and hardware",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "paraglider",
+      "task": "Refine fabric cells, seams, risers and separate suspension lines",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "coast",
+      "task": "Reconstruct sea, lighthouse, buildings, stairs and hill from supplied video",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "car",
+      "task": "Create detailed vehicle and driving controls",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "train",
+      "task": "Create solar train and rail scene from reference",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "combat",
+      "task": "Implement original high-speed aerial combat and effects",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "textile_factory",
+      "task": "Create looms, feed rollers, yarn paths and factory",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "textiles",
+      "task": "Create clothes, rug, upholstery and curtains with weave",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "pv_wheel",
+      "task": "Recover original photovoltaic wheel; preserve geometry and improve details",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "mcc",
+      "task": "Recover original MCC cabinet; preserve controls and improve assemblies",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    }
+  ],
+  "acceptance": [
+    "Original high-detail source preserved",
+    "Baked PBR maps aligned to geometry",
+    "Six cardinal views plus four diagonal views rendered from the same model",
+    "Independent GLB reimport and hash verification",
+    "Visual inspection of each model and all views",
+    "Real Unreal import, viewport capture and engine version log",
+    "Gamepad walking, swimming, driving and flight tested",
+    "Oracle backup verified before releasing temporary compute",
+    "Honest public status: planned, generated, reviewed, imported, tested"
+  ]
+}

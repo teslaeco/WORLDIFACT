@@ -1,0 +1,108 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const $ = id => document.getElementById(id);
+const canvas = $('viewer');
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, 1, .01, 1000);
+let renderer, controls;
+try {
+  renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.4;
+  controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true; controls.dampingFactor = .08;
+} catch (error) {
+  renderer?.dispose(); renderer = undefined; controls = undefined;
+  console.warn('WebGL unavailable; retaining rendered views and downloads.', error);
+  canvas.hidden = true;
+  $('orbit').disabled = true;
+  $('orbit').textContent = '3D unavailable';
+}
+scene.add(new THREE.HemisphereLight(0xf6f5e9, 0x526557, 3));
+for (const [position, intensity] of [[[3,4,5],4],[[-3,1,-2],2],[[0,-4,2],1]]) {
+  const light = new THREE.DirectionalLight(0xffffff, intensity); light.position.set(...position); scene.add(light);
+}
+let model, selection = 0, assets = [], disposed = false;
+const loader = new GLTFLoader();
+const safePath = path => {
+  if (typeof path !== 'string' || path.includes('..') || !/^[a-zA-Z0-9_./-]+$/.test(path) || path.startsWith('/')) throw Error('Invalid asset path');
+  return new URL(path, import.meta.url).href;
+};
+function dispose(root) {
+  const textures = new Set(), materials = new Set(), geometry = new Set();
+  root.traverse(object => {
+    if(object.geometry) geometry.add(object.geometry);
+    for (const material of [].concat(object.material || [])) {
+      materials.add(material);
+      for (const value of Object.values(material)) if(value?.isTexture) textures.add(value);
+    }
+  });
+  for (const value of [...textures,...materials,...geometry]) value.dispose();
+}
+function resize() {
+  if(!renderer)return;
+  const box = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(box.width, box.height, false); camera.aspect = box.width / box.height; camera.updateProjectionMatrix();
+}
+const observer = new ResizeObserver(resize); observer.observe(canvas.parentElement);
+function show3D() {
+  if(!renderer)return;
+  $('still').hidden = true; $('view-label').textContent = 'Interactive geometry';
+  document.querySelectorAll('#views button').forEach(button => button.setAttribute('aria-pressed','false'));
+}
+$('orbit').addEventListener('click',show3D);
+async function select(index) {
+  const ticket = ++selection, asset = assets[index];
+  show3D(); $('status').textContent = 'Loading actual model geometry…';
+  $('asset-title').textContent = asset.name; $('asset-description').textContent = asset.description;
+  $('metrics').replaceChildren();
+  for (const [label, value] of [['Triangles', Number(asset.triangles).toLocaleString('en-US')],['Mesh objects',asset.mesh_objects],['Renders',asset.views.length],['Engine status','Import pending']]) {
+    const row=document.createElement('div'), term=document.createElement('dt'), definition=document.createElement('dd');
+    term.textContent=label; definition.textContent=value; row.append(term,definition); $('metrics').append(row);
+  }
+  $('downloads').replaceChildren();
+  for(const [label,path] of [['Download GLB',asset.glb],['Download Blender master',asset.blend]]) {
+    if(!path)continue; const link=document.createElement('a'); link.href=safePath(path); link.textContent=label+' ↗'; link.download=''; $('downloads').append(link);
+  }
+  $('asset-evidence').textContent=asset.material_status || 'Material fidelity and final texture baking remain under review.';
+  document.querySelectorAll('#asset-tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  $('views').replaceChildren();
+  for(const view of asset.views) {
+    const button=document.createElement('button'),image=document.createElement('img'),label=document.createElement('span');
+    button.type='button'; button.setAttribute('aria-pressed','false'); image.src=safePath(view.path); image.alt=asset.name+' — '+view.label; image.loading='lazy'; label.textContent=view.label;
+    button.append(image,label); button.addEventListener('click',()=>{
+      document.querySelectorAll('#views button').forEach(other=>other.setAttribute('aria-pressed','false'));
+      button.setAttribute('aria-pressed','true'); $('still').src=image.src; $('still').alt=image.alt; $('still').hidden=false; $('view-label').textContent=view.label+' · Blender render';
+    }); $('views').append(button);
+  }
+  if(!renderer) {
+    $('status').textContent='';
+    $('still').src=safePath(asset.views[0].path);$('still').alt=asset.name+' — '+asset.views[0].label;$('still').hidden=false;
+    $('view-label').textContent='Rendered view · WebGL unavailable';
+    document.querySelector('.viewer-help').textContent='Choose a rendered view below';
+    return;
+  }
+  try {
+    const result=await loader.loadAsync(safePath(asset.glb));
+    if(ticket!==selection || disposed) {dispose(result.scene);return;}
+    if(model){scene.remove(model);dispose(model);} model=result.scene; scene.add(model);
+    const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+    const radius=Math.max(size.length()/2,.01); controls.target.copy(center);
+    camera.position.copy(center).add(new THREE.Vector3(1,.75,1.25).normalize().multiplyScalar(radius*3.5));
+    camera.near=radius/100;camera.far=radius*100;camera.updateProjectionMatrix();controls.minDistance=radius*.2;controls.maxDistance=radius*12;controls.update();
+    $('status').textContent='';
+  } catch(error) {$('status').textContent='The 3D file could not load. The rendered views and downloads remain available.';console.error(error);}
+}
+renderer?.setAnimationLoop(()=>{if(!document.hidden && $('still').hidden){controls.update();renderer.render(scene,camera);}});
+try {
+  const response=await fetch(new URL('./catalog.json',import.meta.url));if(!response.ok)throw Error('catalog unavailable');
+  const catalog=await response.json();assets=catalog.assets;
+  if(!Array.isArray(assets)||!assets.length)throw Error('No assets published yet');
+  assets.forEach((asset,i)=>{const button=document.createElement('button');button.type='button';button.textContent=asset.name;button.addEventListener('click',()=>select(i));$('asset-tabs').append(button);});
+  $('receipt-note').textContent=catalog.receipt_note || 'Model evidence is separate from Unreal validation.';
+  await select(0);
+} catch(error){$('status').textContent='The asset catalog is not available yet. No completed engine test is claimed.';console.error(error);}
+window.addEventListener('pagehide',()=>{disposed=true;selection++;renderer?.setAnimationLoop(null);observer.disconnect();controls?.dispose();if(model)dispose(model);renderer?.dispose();},{once:true});

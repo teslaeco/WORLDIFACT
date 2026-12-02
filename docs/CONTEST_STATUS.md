@@ -1,3 +1,11 @@
+# Unreal asset review pipeline — 2026-12-02
+
+The owner authorized a USD10 RunPod test ceiling, source preservation on Oracle, detailed music/human/coastal/textile assets and code review in both repositories. `tools/unreal_test/task-catalog.json` records the full requested work queue without declaring it complete.
+
+Implemented: actual-GLB ten-camera Blender capture tool, local hash/byte/PBR-dimension validation, independently parsed GLB triangle counts, an explicit visual-review gate, and an isolated music-asset gallery with downloadable masters. Eleven negative/positive integrity fixture tests pass. Generated musical-device geometry and renders are produced separately; public catalog hashes must be refreshed from their final manifest before release. No raw private reference image or video is committed.
+
+Unreal installation/import, photorealistic human repair, gamepad gameplay and the full scene remain unverified. The gallery labels Blender evidence separately from Unreal status. Passing these integrity tests does not establish anatomy/material quality, 8K capture detail, electrical correctness or production readiness. See [execution brief](../tools/unreal_test/CODEX_EXECUTION.md), [reference audit](../tools/unreal_test/docs/REFERENCE_AUDIT.md) and [hackathon fit](../tools/unreal_test/docs/HACKATHON_FIT.md).
+
 # FLEX scale-to-zero restored — 2026-10-23
 
 [Repair run 39944386735](https://github.com/teslaeco/WORLDIFACT/actions/runs/39944386735) confirmed the original WORLDIFACT-3D-FLEX endpoint had min=1 with zero queued/in-progress jobs. One control-v2 PATCH set min=0, preserving max=1 and idleTimeout=5 and all checked non-worker settings. No generation was submitted and the endpoint/model files were preserved. The previous v1 patch had never confirmed a change.

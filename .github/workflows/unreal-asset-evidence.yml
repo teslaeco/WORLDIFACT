@@ -1,0 +1,19 @@
+name: Unreal asset evidence tools
+on:
+  pull_request:
+    paths:
+      - 'tools/unreal_test/**'
+      - 'tests/unreal_test/**'
+      - '.github/workflows/unreal-asset-evidence.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate source and negative evidence fixtures
+        run: |
+          python3 -m py_compile tools/unreal_test/*.py
+          python3 -m unittest discover -s tests/unreal_test -v

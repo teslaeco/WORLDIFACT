@@ -1,0 +1,170 @@
+{
+  "assets": [
+    {
+      "id": "performance-sampler",
+      "name": "Performance sampler",
+      "description": "Sixteen performance pads, encoders, display, connectors and hardware in an original desktop instrument design.",
+      "triangles": 162264,
+      "mesh_objects": 405,
+      "glb": "models/performance-sampler/performance-sampler.glb",
+      "blend": "models/performance-sampler/performance-sampler.blend",
+      "glb_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+      "glb_bytes": 18773508,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/performance-sampler/front.jpg"
+        },
+        {
+          "label": "Back",
+          "path": "renders/performance-sampler/back.jpg"
+        },
+        {
+          "label": "Left",
+          "path": "renders/performance-sampler/left.jpg"
+        },
+        {
+          "label": "Right",
+          "path": "renders/performance-sampler/right.jpg"
+        },
+        {
+          "label": "Top",
+          "path": "renders/performance-sampler/top.jpg"
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/performance-sampler/bottom.jpg"
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/performance-sampler/diagonal-front-left.jpg"
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/performance-sampler/diagonal-front-right.jpg"
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/performance-sampler/diagonal-back-left.jpg"
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/performance-sampler/diagonal-back-right.jpg"
+        }
+      ],
+      "material_status": "PBR surface values with procedural microdetail in Blender. GLB keeps metal/rough/base color; procedural bump is not baked and therefore not equivalent to the Blender master. No claim of photographic textures or 8K texture completion.",
+      "unreal_verified": false
+    },
+    {
+      "id": "condenser-microphone",
+      "name": "Condenser microphone",
+      "description": "A modeled grille, metal body, shock mount, suspension and connector assembly.",
+      "triangles": 117952,
+      "mesh_objects": 162,
+      "glb": "models/condenser-microphone/condenser-microphone.glb",
+      "blend": "models/condenser-microphone/condenser-microphone.blend",
+      "glb_sha256": "f8ccc7977f2fb20c7fe504c4f674d7157e5f63851bc8f11a542c3bced8b1d0dd",
+      "glb_bytes": 2489328,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/condenser-microphone/front.jpg"
+        },
+        {
+          "label": "Back",
+          "path": "renders/condenser-microphone/back.jpg"
+        },
+        {
+          "label": "Left",
+          "path": "renders/condenser-microphone/left.jpg"
+        },
+        {
+          "label": "Right",
+          "path": "renders/condenser-microphone/right.jpg"
+        },
+        {
+          "label": "Top",
+          "path": "renders/condenser-microphone/top.jpg"
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/condenser-microphone/bottom.jpg"
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/condenser-microphone/diagonal-front-left.jpg"
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/condenser-microphone/diagonal-front-right.jpg"
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/condenser-microphone/diagonal-back-left.jpg"
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/condenser-microphone/diagonal-back-right.jpg"
+        }
+      ],
+      "material_status": "PBR surface values with procedural microdetail in Blender. GLB keeps metal/rough/base color; procedural bump is not baked and therefore not equivalent to the Blender master. No claim of photographic textures or 8K texture completion.",
+      "unreal_verified": false
+    },
+    {
+      "id": "studio-monitor",
+      "name": "Studio monitor",
+      "description": "A detailed loudspeaker enclosure with separate drivers, fasteners, rear panel and connectors.",
+      "triangles": 46584,
+      "mesh_objects": 60,
+      "glb": "models/studio-monitor/studio-monitor.glb",
+      "blend": "models/studio-monitor/studio-monitor.blend",
+      "glb_sha256": "bbc149f482078aa50c9e31e66efaeb325aed3388d269ea962f3f71fbfa86bf3a",
+      "glb_bytes": 1459096,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/studio-monitor/front.jpg"
+        },
+        {
+          "label": "Back",
+          "path": "renders/studio-monitor/back.jpg"
+        },
+        {
+          "label": "Left",
+          "path": "renders/studio-monitor/left.jpg"
+        },
+        {
+          "label": "Right",
+          "path": "renders/studio-monitor/right.jpg"
+        },
+        {
+          "label": "Top",
+          "path": "renders/studio-monitor/top.jpg"
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/studio-monitor/bottom.jpg"
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/studio-monitor/diagonal-front-left.jpg"
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/studio-monitor/diagonal-front-right.jpg"
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/studio-monitor/diagonal-back-left.jpg"
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/studio-monitor/diagonal-back-right.jpg"
+        }
+      ],
+      "material_status": "PBR surface values with procedural microdetail in Blender. GLB keeps metal/rough/base color; procedural bump is not baked and therefore not equivalent to the Blender master. No claim of photographic textures or 8K texture completion.",
+      "unreal_verified": false
+    }
+  ],
+  "receipt_note": "Original Blender geometry \u00b7 30 model renders \u00b7 Unreal test pending"
+}
