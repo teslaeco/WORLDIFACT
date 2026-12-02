@@ -1,0 +1,17 @@
+{
+  "observed_head": "e8ec7c7860b250cec646c76b20d1ba2612d4df7e",
+  "github": {
+    "status": "success",
+    "isolated_package_run": "https://github.com/teslaeco/WORLDIFACT/actions/runs/46954270121",
+    "other_review_run": "https://github.com/teslaeco/WORLDIFACT/actions/runs/46954269813"
+  },
+  "gitlab": {
+    "observed_head": "e4d5cac232e0f5ee7bf0ff9134c7f9203aa1341e",
+    "pipeline": "https://gitlab.com/xodobrox/worldifact/-/pipelines/3144950009",
+    "status": "failed",
+    "failure_reason": "ci_quota_exceeded",
+    "jobs": 45,
+    "jobs_started": 0
+  },
+  "note": "Evidence belongs to the reviewed implementation head. Follow-up receipt-only commit has its own remote CI state."
+}

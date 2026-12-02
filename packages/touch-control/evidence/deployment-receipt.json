@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "observed_at": "2026-12-02",
-  "status": "deployed_api_verified_public_http_blocked_in_executor",
+  "status": "deployed_api_and_live_demo_verified",
   "url": "https://worldifact.com/tools/touch-control/",
   "worker_name": "worldifact-touch-control-20261202",
   "deployment_id": "4e17872cdef442cea1bf7e68dd7ea5ad",
@@ -38,5 +38,30 @@
     "passed": false,
     "waf_or_headers_changed": false
   },
-  "live_browser_review": "pending_parent"
+  "live_browser_review": {
+    "url": "https://worldifact.com/tools/touch-control/demo/",
+    "status": "live_cua_pass",
+    "passed": [
+      "public page and panel render",
+      "ordinary on-screen text entry",
+      "Backspace",
+      "Shift uppercase",
+      "Polish layout and \u0105",
+      "touchpad proxy movement",
+      "touchpad click focused second text field"
+    ],
+    "not_tested": [
+      "Chromium extension installation",
+      "physical Android touch",
+      "protected field editing",
+      "other-site compatibility"
+    ]
+  },
+  "plugin_update": {
+    "version": "1.0.8",
+    "release_id": "pluginrel_6b107463f12881919a0ba326de2efb33",
+    "source_overlay_readback_exact": true,
+    "existing_skill_inventory_and_sizes_preserved": true,
+    "all_existing_skill_bytes_reverified": false
+  }
 }

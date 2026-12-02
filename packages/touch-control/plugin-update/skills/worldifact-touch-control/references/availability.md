@@ -4,7 +4,7 @@ Product: **WORLDIFACT Touch Control**. Concept: Sebastian (Planet), WORLDIFACT. 
 
 ## Surfaces
 
-- Web demo: https://worldifact.com/tools/touch-control/
+- Verified web demo: https://worldifact.com/tools/touch-control/demo/
 - Use the download link presented on that page for the Chromium extension package. It is a separate browser extension, not an automatically installed ChatGPT feature.
 - Original mouse showcase: https://worldifact.com/atelier/creator-mouse.html
 
@@ -19,6 +19,10 @@ Browser-managed pages, inaccessible frames, native widgets and sites requiring t
 In the recorded 2 December 2026 session, the host URL policy denied access to internal Chromium settings. No WORLDIFACT extension was installed in that browser. Enabling Developer mode manually did not grant the agent an installation capability. A saved skill or downloadable ZIP does not change this status.
 
 Use a future host-supported input or installation capability only when actually advertised and permitted. Respect a new user request to keep a login tab untouched. Do not turn package code, DevTools, bookmarklets, DOM evaluation, raw CDP, shell commands or another surface into a way around a recorded browser denial.
+
+## Verified demo behavior
+
+On 2 December 2026 the public demo loaded in the ChatGPT cloud browser at a narrow viewport. Manual-style clicks on the visible panel entered ordinary text, Backspace deleted a character, Shift produced an uppercase letter, and switching to Polish enabled the `ą` key. Dragging the touchpad moved its green page-local pointer; its Left click button focused another disposable field. No live credentials or existing authentication tabs were used. This confirms those demo interactions only; extension installation, physical Android touch, protected-field editing and control of other tabs remain unverified.
 
 ## References for a user-owned browser
 

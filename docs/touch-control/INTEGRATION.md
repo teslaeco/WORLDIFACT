@@ -33,3 +33,11 @@ existing mouse source models, workshop, RunIcon and Unreal gallery are intact.
 
 The package and two new draft reviews have independent main-branch bases from
 each repository. Existing Unreal drafts #526 / !232 remain unchanged.
+
+The parent independently tested the live public demo at a narrow viewport: panel
+opening, ordinary typing, Backspace, Shift uppercase, Polish `ą`, proxy-pointer
+drag and clicking another disposable text field passed. No protected field,
+authentication tab, real Android touch or extension installation was tested.
+The private account plugin was updated to 1.0.8 and all six overlay files were
+read back exactly; previous file inventory/sizes were retained, without claiming
+a bytewise re-audit of every preexisting skill. See `evidence/live-receipt.json`.
