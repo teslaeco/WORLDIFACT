@@ -1,0 +1,486 @@
+{
+  "url": "https://worldifact.com/test-unreal-worldifact/",
+  "worker": "worldifact-unreal-review-20261202",
+  "r2_bucket": "worldifact-artifacts",
+  "r2_prefix": "review/unreal-worldifact/20261202/music-v1/",
+  "deployment": {
+    "created_on": "2026-12-02T16:53:17.836641Z",
+    "modified_on": "2026-12-02T17:03:21.239778Z",
+    "id": "worldifact-unreal-review-20261202",
+    "deployment_id": "30a8f9224bab4f4faca34c5062bbfd80",
+    "etag": "6bb197969efbd7c447f0783471c72a3221f71ca6a80d45e6140c479b5835ea2c",
+    "compatibility_date": "2026-11-05"
+  },
+  "routes": [
+    {
+      "pattern": "worldifact.com/test-unreal-worldifact",
+      "script": "worldifact-unreal-review-20261202"
+    },
+    {
+      "pattern": "worldifact.com/test-unreal-worldifact/*",
+      "script": "worldifact-unreal-review-20261202"
+    },
+    {
+      "pattern": "www.worldifact.com/test-unreal-worldifact",
+      "script": "worldifact-unreal-review-20261202"
+    },
+    {
+      "pattern": "www.worldifact.com/test-unreal-worldifact/*",
+      "script": "worldifact-unreal-review-20261202"
+    }
+  ],
+  "verification": {
+    "checked": 86,
+    "mismatches": []
+  },
+  "source_geometry": {
+    "standalone_models": 6,
+    "triangles": 2632178,
+    "model_renders": 60,
+    "engine": "Blender",
+    "unreal_test_verified": false
+  },
+  "limitations": [
+    "Unreal Engine installation and GPU import remain unverified.",
+    "Browser verified with rendered-image fallback because WebGL is unavailable in the test browser.",
+    "These are authored technical asset studies; photorealistic acceptance is still pending."
+  ],
+  "oracle_epic_archive": {
+    "filename": "epic-wine-installed-20261202.tar.gz",
+    "bytes": 929801183,
+    "sha256": "acbdfc4546d0c9910cf15069ffdc16231bfd6bc53ae9722f6f38ab50cde366d6",
+    "verified": true
+  },
+  "files": {
+    "catalog.json": {
+      "bytes": 35667,
+      "md5": "87fab751f9f9bd390ddbda273eca67aa",
+      "sha256": "712bc6ab5fed20052125649a1fc19b59e3da63dd6beccce50ac703a85a9856dd"
+    },
+    "gallery.css": {
+      "bytes": 5383,
+      "md5": "4e100af1bab76ca62fc4eb7a16342d70",
+      "sha256": "c363b7df24dc9318eb9d1bb67d1ffa7f25a1e3653b9f0badb518cd69c675ba1b"
+    },
+    "gallery.mjs": {
+      "bytes": 8045,
+      "md5": "fcd6c1a9df832bf85a61fe8e6c85da9e",
+      "sha256": "040fb0f621a528b1cf22bae030f3b8f397350765c5492f1ad40813e60ec9fbd0"
+    },
+    "index.html": {
+      "bytes": 3521,
+      "md5": "1a59139569187271d948716d126d042a",
+      "sha256": "a313134315c85883fa1d76a5cf79cb0a7ad461a9fae91337c08ba02543a369e9"
+    },
+    "models/condenser-microphone/condenser-microphone.blend": {
+      "bytes": 14599400,
+      "md5": "fcaec8b537167ef3e68e3c83e235bc45",
+      "sha256": "dea4fd9293c78feaba92ea834365efa731a0bee80f0f8b5340aab17edced2e4b"
+    },
+    "models/condenser-microphone/condenser-microphone.glb": {
+      "bytes": 2588420,
+      "md5": "e6c2b749009f9199b779ade0d13bdad1",
+      "sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0"
+    },
+    "models/lighthouse/lighthouse.blend": {
+      "bytes": 28372708,
+      "md5": "f526986077e0590383642c615bd8b273",
+      "sha256": "46ceeedf9e17b6d08d015df07c0a958f387dcc6189846046c09e4e35303afcf6"
+    },
+    "models/lighthouse/lighthouse.glb": {
+      "bytes": 19595384,
+      "md5": "ce29e7e9fe5ce372f14a7ad679896fc2",
+      "sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c"
+    },
+    "models/performance-sampler/performance-sampler.blend": {
+      "bytes": 16414188,
+      "md5": "c9a2962f0d4646da69b87ce0d34ce1e9",
+      "sha256": "042aed80110873bff9b47e77403c7a89525ca581239cfdf0e8f6a393c3706751"
+    },
+    "models/performance-sampler/performance-sampler.glb": {
+      "bytes": 18773508,
+      "md5": "d1311f66cfa44aa266ccab9b5f35f3d3",
+      "sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a"
+    },
+    "models/studio-monitor/studio-monitor.blend": {
+      "bytes": 14165188,
+      "md5": "5a7148843c9e31c8aba3236ba46d47f0",
+      "sha256": "268d9ee0977a1c3e01139ce95add38f58a14a8da97f15b8468edf036fa52f91f"
+    },
+    "models/studio-monitor/studio-monitor.glb": {
+      "bytes": 15623144,
+      "md5": "61481f6df7a3aa26324df3b62babe367",
+      "sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d"
+    },
+    "models/textile-loom/textile-loom.blend": {
+      "bytes": 29621608,
+      "md5": "9db2f8ffa41c3f556b69cc1dbb636752",
+      "sha256": "bc47c315008d58d3dff56a247739101182754b191393e9ef169d60e4e4f92bcb"
+    },
+    "models/textile-loom/textile-loom.glb": {
+      "bytes": 61133364,
+      "md5": "a206f6017e25c7320c56751aa2d85b00",
+      "sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660"
+    },
+    "models/viewing-binoculars/viewing-binoculars.blend": {
+      "bytes": 30915504,
+      "md5": "004f618404ea67a9fb87497e7eeedd40",
+      "sha256": "62dc9d64d111640729af7cee373d9cf547726df926c6e1b138efe82d591c36cc"
+    },
+    "models/viewing-binoculars/viewing-binoculars.glb": {
+      "bytes": 15889036,
+      "md5": "9b6341186e648f8bef4f24e0f98bad43",
+      "sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629"
+    },
+    "renders/condenser-microphone/back.jpg": {
+      "bytes": 57146,
+      "md5": "27240fa5863a07de05b40169e99781ff",
+      "sha256": "223cb74bcd2969dfb44cd4c84b720afbbda2e505bb4779fee0131a38b9202d45"
+    },
+    "renders/condenser-microphone/bottom.jpg": {
+      "bytes": 36500,
+      "md5": "4e202724e895fda0cada06f244bb3ed9",
+      "sha256": "9c52b270454d3930cf459ef960ed9166ff4295479dad2627f61ebf1a04c745c1"
+    },
+    "renders/condenser-microphone/diagonal-back-left.jpg": {
+      "bytes": 71433,
+      "md5": "e8f4eb4f0eb04c3b12cee051a6643cfe",
+      "sha256": "e19569efa88f9c49b9337afec38ce19720d3074c0ab35d9df6e3f5667430410b"
+    },
+    "renders/condenser-microphone/diagonal-back-right.jpg": {
+      "bytes": 95699,
+      "md5": "4315840be6da435e7bea6973a7f13e42",
+      "sha256": "86243abecd0b4fd7ffbf822ca0d2844c1912ff50847f5b4af4f8485d166ebe62"
+    },
+    "renders/condenser-microphone/diagonal-front-left.jpg": {
+      "bytes": 80447,
+      "md5": "dd151b907e4025bba73e2ce357f2ad65",
+      "sha256": "aba15617fdc709cc56a70d60319f26e22801597d9f40a6fe2c4b961403cb6f52"
+    },
+    "renders/condenser-microphone/diagonal-front-right.jpg": {
+      "bytes": 69935,
+      "md5": "a2b23a0ba93b32b3cc798bccd91854a9",
+      "sha256": "5ea8f510191ec0908dee873a3205c37ff3519fe8882c3e77b960a3a5eb699e85"
+    },
+    "renders/condenser-microphone/front.jpg": {
+      "bytes": 54664,
+      "md5": "279f544c36aebbe534dc373283c5e1af",
+      "sha256": "8f1f7a816134b64d50099402a15fcfe1e1983ce8173381c968c02316357a95a3"
+    },
+    "renders/condenser-microphone/left.jpg": {
+      "bytes": 51557,
+      "md5": "a6785dc74d112f615a3065979612f689",
+      "sha256": "dda9e624ac445982a2857c990da8d9095f6d5692c7fe48ee919a44cce1244e50"
+    },
+    "renders/condenser-microphone/right.jpg": {
+      "bytes": 50998,
+      "md5": "9f37ee7a455df1cdcb339c1b5c1905b0",
+      "sha256": "e9dc9bcb64a3c9c8ff78e5657562d1021babdff2ef71a7addfd6e6f5ce0ab12d"
+    },
+    "renders/condenser-microphone/top.jpg": {
+      "bytes": 43547,
+      "md5": "41c5d00356c3992c6da0d87eea5bbee9",
+      "sha256": "11a87734f06180dda1cb9e7d43ebf95d9c644202033642f9783ff9d70c4d0693"
+    },
+    "renders/lighthouse/back.jpg": {
+      "bytes": 39076,
+      "md5": "934586f8c4a77b3309f8c56d71165418",
+      "sha256": "29ee31fd7146cbee7a25f96935d33dd520ee123cfcb8abbb6bef935dc04d7dc4"
+    },
+    "renders/lighthouse/bottom.jpg": {
+      "bytes": 23280,
+      "md5": "4ca5487ec5f7cf98e0f1aab534a49482",
+      "sha256": "2e77a0920f29599b3070cda300e35385f32e35b07379f09df5ffe0655fd49cc5"
+    },
+    "renders/lighthouse/diagonal-back-left.jpg": {
+      "bytes": 43662,
+      "md5": "63e66aa156f7075d8246a0ef22b88f13",
+      "sha256": "bdccffc7115e681697c06e040aae676f85bd6d0a1986f6c0815aeb856e05471c"
+    },
+    "renders/lighthouse/diagonal-back-right.jpg": {
+      "bytes": 44257,
+      "md5": "bbfb534a1a1859dfb60afc01d6ef628b",
+      "sha256": "5343d2abf1faa3cf769257ed1b38b547c2cfc8eb75184504d001ac9177039ade"
+    },
+    "renders/lighthouse/diagonal-front-left.jpg": {
+      "bytes": 44361,
+      "md5": "e643f79aa387e39a782a1fd6d98d8483",
+      "sha256": "81ce8129fc831c026d4371ef94cd731d21049af1348d62ada7a1f97d8c3430ad"
+    },
+    "renders/lighthouse/diagonal-front-right.jpg": {
+      "bytes": 44684,
+      "md5": "725da17013074665b8651f7a68b44b5c",
+      "sha256": "c478d112abe1e8fb423c2c3a2de65a4388f577e544a4794f44b83167aaf7f15b"
+    },
+    "renders/lighthouse/front.jpg": {
+      "bytes": 41271,
+      "md5": "85f1454a8544e532f2b9f3b6c3190aec",
+      "sha256": "acb5b45e6a374def45fdb19e45f5caa4c3bcd247ddeec950df6b11c244a49225"
+    },
+    "renders/lighthouse/left.jpg": {
+      "bytes": 39053,
+      "md5": "0bd53a92dd66ad1fcf4b14bab94fd5c6",
+      "sha256": "68f6eaf49d3c95c6595cf898bbab31ffb10f7cb625624c3d5252d302c2fac0e1"
+    },
+    "renders/lighthouse/right.jpg": {
+      "bytes": 39845,
+      "md5": "30a15d6f306826e9bd781f1799f33c41",
+      "sha256": "f516c972ceb0e4fbbe59184e361c62537d53d02fa5fcf5a638f1029d1ca4b4cd"
+    },
+    "renders/lighthouse/top.jpg": {
+      "bytes": 33667,
+      "md5": "9582306c22230988408f2dc877a84ef1",
+      "sha256": "109142707a56845da86701ff0d64b2ad1d7fc45834ae87bbde069a96ceac13ac"
+    },
+    "renders/performance-sampler/back.jpg": {
+      "bytes": 38852,
+      "md5": "bd2dfefd0b93853b9fbc3cc194d1a587",
+      "sha256": "c622c9dd7b7b09af1b21103e5350e96971391f25c92ed7bf8ad9e883dfd07f77"
+    },
+    "renders/performance-sampler/bottom.jpg": {
+      "bytes": 37094,
+      "md5": "c0624ab07f4f030b6b9a4edda2fd45a4",
+      "sha256": "aba9bd0e498daa7b85ef5d19b31cd8609cd2429493f4abe4b3a4e0b0303d6539"
+    },
+    "renders/performance-sampler/diagonal-back-left.jpg": {
+      "bytes": 103159,
+      "md5": "464c3094442d44a5294c7e21b191eea6",
+      "sha256": "f04a070105c3d48f9b05a5321e685feccb97589151623dcc9082b7ce63732a7a"
+    },
+    "renders/performance-sampler/diagonal-back-right.jpg": {
+      "bytes": 126703,
+      "md5": "ceea7375959a53ddd3cc2167e21819db",
+      "sha256": "5495430e373a8567a55a6ee8c900c45758ec5dd41db0cb7318fcfe0379281a44"
+    },
+    "renders/performance-sampler/diagonal-front-left.jpg": {
+      "bytes": 106602,
+      "md5": "0a0cf5a1e3709115622e86ccc6e7470c",
+      "sha256": "45250113e4e3556b9cbc6a96c2f8bba35da25260bcdc1051d9269b2a5048098d"
+    },
+    "renders/performance-sampler/diagonal-front-right.jpg": {
+      "bytes": 101071,
+      "md5": "706edafb42f1ad081f4b21b88a9a87ce",
+      "sha256": "7fe6ea9356618d6504bb7a97e70b24cc1a45a769595bf23d54d47e739d6e9cea"
+    },
+    "renders/performance-sampler/front.jpg": {
+      "bytes": 33548,
+      "md5": "c8d4c35f6014c818e65192e3a885e53a",
+      "sha256": "687fb70718a733a5990910b396d16f20caa267eaae26472fb24eb74543f9368c"
+    },
+    "renders/performance-sampler/left.jpg": {
+      "bytes": 36327,
+      "md5": "b8e1cc50203397266c9a139ff6e4ed0d",
+      "sha256": "5f750284bce7e312dd0d35d7c9a2056d23a61bf6e843967c340d18f3c5727fd7"
+    },
+    "renders/performance-sampler/right.jpg": {
+      "bytes": 34333,
+      "md5": "d9a5809a01aace2757cf29cb5e627916",
+      "sha256": "3fa2252ea52bec0ff53b19d33ab12ee5e1179dfaec3bc93421e82b15ccadbfaf"
+    },
+    "renders/performance-sampler/top.jpg": {
+      "bytes": 75606,
+      "md5": "ac54cbc55743158a4cc2077fbbacb2ee",
+      "sha256": "a2acc396fa77d5bcadf55138ededd890c49f65cc9b119a3a1bb86d0442c839de"
+    },
+    "renders/studio-monitor/back.jpg": {
+      "bytes": 56821,
+      "md5": "14701d594daf1c73012dfd3f354e4a06",
+      "sha256": "93e4f2ad37371484e94cfc79b627bab4ffaf26125cc8438b726ff0d146217661"
+    },
+    "renders/studio-monitor/bottom.jpg": {
+      "bytes": 61802,
+      "md5": "068eea782ff766e2ccc0cf6acfd000eb",
+      "sha256": "95463a9c43c1445848d4bedc5d2b5bc42732231f7f47215ab7ac5d0e70bffb77"
+    },
+    "renders/studio-monitor/diagonal-back-left.jpg": {
+      "bytes": 126941,
+      "md5": "0bdee4f8c666dd2e0f32be2b2ef78af1",
+      "sha256": "1e033a75f69587eb930ccd5bf060689f125f4512438ebc4f81e9ec5c21b3d80a"
+    },
+    "renders/studio-monitor/diagonal-back-right.jpg": {
+      "bytes": 158517,
+      "md5": "a38b05ae6bcd0b900e68c1a54a30038a",
+      "sha256": "6e6b46af2857132e6270b4b4168bb9d9371e857f43cb351e88db05eab4b84dde"
+    },
+    "renders/studio-monitor/diagonal-front-left.jpg": {
+      "bytes": 139306,
+      "md5": "8742f9042e79d81ddde39c57ee0a748b",
+      "sha256": "688122f8155747ce1e3c3b53817b5d449894afa312e7811aebbd3f7953141d7d"
+    },
+    "renders/studio-monitor/diagonal-front-right.jpg": {
+      "bytes": 125643,
+      "md5": "4ef972abfc0432ab581056f828e5eb05",
+      "sha256": "d5b919c47e522b25d4621cf70f111f1b79f707aa8817eb7007afd0dceee7068a"
+    },
+    "renders/studio-monitor/front.jpg": {
+      "bytes": 58983,
+      "md5": "b11b6fe78b435943861a87b3fa3e09da",
+      "sha256": "a91a8e858494947dbc7d15a19bc7c639531e69a5ee5d04afdeb4ce06102e6a33"
+    },
+    "renders/studio-monitor/left.jpg": {
+      "bytes": 79096,
+      "md5": "a6eae22f548d516d46fee4df17f6304b",
+      "sha256": "4895f0a2c884d03d630ac0b71a75b6c5a54a25b8eba97ac535ec89cefacc93dc"
+    },
+    "renders/studio-monitor/right.jpg": {
+      "bytes": 72302,
+      "md5": "966aa1d884640c12510f161f7deb3ef3",
+      "sha256": "0b1156204e4ba7799fc6dab28ceb6831236f0a331ad1411fb3ec6f03054ca059"
+    },
+    "renders/studio-monitor/top.jpg": {
+      "bytes": 64703,
+      "md5": "ee2d21c4fca88d3a8cade39f3c477bcb",
+      "sha256": "b54d04e6461b963d5e63dbc0a6d20669bf87d5382f725597d4233244e56a41dc"
+    },
+    "renders/textile-loom/back.jpg": {
+      "bytes": 313188,
+      "md5": "65096a3f2198cd761d0cf3f6563fe295",
+      "sha256": "00c2b045a75b3a894d49a5facf2449c0886f42caeb1539fd2c8b3fe277a110a5"
+    },
+    "renders/textile-loom/bottom.jpg": {
+      "bytes": 326603,
+      "md5": "d268bde0d62aa1f285349ea282f8b238",
+      "sha256": "22b54fc452cad18ce339797f4da22574490d5546ce4f0b8bd0a0d37a2515477b"
+    },
+    "renders/textile-loom/diagonal-back-left.jpg": {
+      "bytes": 266232,
+      "md5": "86d49e85e4117e72ced042c966bcd41c",
+      "sha256": "c94895754a958d9868839b50529fcc2f9ac9a7997b4e5d7b9598df948853a80e"
+    },
+    "renders/textile-loom/diagonal-back-right.jpg": {
+      "bytes": 268353,
+      "md5": "2a1f859b2f9f04c77f6b389cd07fe3bf",
+      "sha256": "30eadf0918c972daf5f63488063fbb1e97e486bdc2e187dd3c2a740303995ada"
+    },
+    "renders/textile-loom/diagonal-front-left.jpg": {
+      "bytes": 305600,
+      "md5": "94b8c71382a8eb1b72be0dbca4943a05",
+      "sha256": "50f87c2aa654da9c6b35fda8492eeea3eafd955b19f6dde213d4d58fc61231b0"
+    },
+    "renders/textile-loom/diagonal-front-right.jpg": {
+      "bytes": 313158,
+      "md5": "ec3af74bc39b651f66e4e63ffa5c9efa",
+      "sha256": "c4f439540f1d08a72343ace834b80fafe77b300fad09301387072cd9dcd2cd00"
+    },
+    "renders/textile-loom/front.jpg": {
+      "bytes": 341540,
+      "md5": "06e20468ec775a9042abac5c6a33b849",
+      "sha256": "f3f379577baa47ef6d022b211b160ece6ba9e345bae69fd854f925b1ef2026c4"
+    },
+    "renders/textile-loom/left.jpg": {
+      "bytes": 147726,
+      "md5": "7da8db3a7b91b3c12b2df8b68d77dfc6",
+      "sha256": "a09749c557f15eb493873587f68c2fc94a1dc537fe1d2ad098f2b5bdbb9e96e6"
+    },
+    "renders/textile-loom/right.jpg": {
+      "bytes": 151946,
+      "md5": "12dcf28d6f7dc61f108fdc855e7ce576",
+      "sha256": "514e425c2d65fed23cf0a240eab767b57989052fb79dbf17cfb22d0b611900dd"
+    },
+    "renders/textile-loom/top.jpg": {
+      "bytes": 384750,
+      "md5": "31168a72f9b36e70a373c23c59666127",
+      "sha256": "1caf83514f09f7f4d0370a812d233d3517292e3db286d126f69eef5e94bbd9ab"
+    },
+    "renders/viewing-binoculars/back.jpg": {
+      "bytes": 52126,
+      "md5": "16b2898a4fbdf008aea8f8b6766a96a5",
+      "sha256": "dc3bd63a7e1d555662ef74dd17c8cf360ebc83be1a2d15482d7f966f1f559843"
+    },
+    "renders/viewing-binoculars/bottom.jpg": {
+      "bytes": 30562,
+      "md5": "9f46cb8383a33c532e80d81cd53b7b55",
+      "sha256": "73e58b45729366811d504c7fcfbf7a250308ea52d364eb6d3716b1565f9a754d"
+    },
+    "renders/viewing-binoculars/diagonal-back-left.jpg": {
+      "bytes": 41550,
+      "md5": "7267208ba3d79baeeb0c99e8c6563f9a",
+      "sha256": "a32de7ff48c35d4bcb128c6c20e070273a5f99c220779a4edfa013051a751193"
+    },
+    "renders/viewing-binoculars/diagonal-back-right.jpg": {
+      "bytes": 43329,
+      "md5": "9558c47ec57d85ce6bfdc24129782476",
+      "sha256": "f5a1bc79003806735d41fadf9f714cedd4e5a607b647b55e5e3a55538c44d0de"
+    },
+    "renders/viewing-binoculars/diagonal-front-left.jpg": {
+      "bytes": 57161,
+      "md5": "2b0f19ed41edeabc6f649ace7936be5a",
+      "sha256": "5e5109de32f74c17175cc815eebfb342570599288dc7b658985d4f74c0b7d2eb"
+    },
+    "renders/viewing-binoculars/diagonal-front-right.jpg": {
+      "bytes": 56401,
+      "md5": "23ae35f2457cc1f5e1b4f8c2740a41c9",
+      "sha256": "434afaa3ff57d84664346a7c37c572961d7a4e226988c37b8de352cc8c2fde9d"
+    },
+    "renders/viewing-binoculars/front.jpg": {
+      "bytes": 45698,
+      "md5": "13350c137258b80ac0c4c11ab6d884df",
+      "sha256": "e7d6c0b9a742906f3235fc22ec5e0cebbaf997f04cc93a06780e36cd56b1562c"
+    },
+    "renders/viewing-binoculars/left.jpg": {
+      "bytes": 42220,
+      "md5": "f0435303a96b60cda7b63fb1f83f19dc",
+      "sha256": "778ec47f51993d4c95c7693734554a89ad04fe7a132f71cf61fdd33f62f7f604"
+    },
+    "renders/viewing-binoculars/right.jpg": {
+      "bytes": 45154,
+      "md5": "1b312aee11571c1fce4c3a6881811d46",
+      "sha256": "f2378dbe031a12ba3c0b224a0c9f8391e2e2b8ab5aae7c183bab0b11b49197df"
+    },
+    "renders/viewing-binoculars/top.jpg": {
+      "bytes": 36437,
+      "md5": "8fa3a82a5554fc4c74e255e7a19192ff",
+      "sha256": "3b41565b3803547082fcb5005a6f5deed0b09490184fde12a6c2c887b09272ae"
+    },
+    "scenes/music-shop/music-shop-hero.jpg": {
+      "bytes": 510112,
+      "md5": "57b8fe4985e413ff6551615de2fc7fbe",
+      "sha256": "a06fb0592e5083543d6ba3f567144e2a55a5d828707c9174a98ea109437f3a62"
+    },
+    "scenes/music-shop/music-shop-scene.glb": {
+      "bytes": 23671332,
+      "md5": "45b7075c7d7c4b5f310c57f99be025e6",
+      "sha256": "1841b81e4f266c86dc15aa38e5ed8196e24e5d730ef25272ddf2f5357aca2e60"
+    },
+    "scenes/music-shop/music-shop.blend": {
+      "bytes": 32460444,
+      "md5": "a3b7832139d42cd1ca70325aa34ee0dd",
+      "sha256": "5a5057393a5f2af16e2634bd285cf21e787bad193e962ee64203bcd450435004"
+    },
+    "vendor/LICENSE": {
+      "bytes": 1081,
+      "md5": "b3fc5f5e1fb66bb4c7e45d1a905627e5",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    "vendor/controls/OrbitControls.js": {
+      "bytes": 40755,
+      "md5": "1ab4710f68ae8c9d8fa29a23618e4a50",
+      "sha256": "3d79d07ecb686b4e5d93232eedab255331c1beef711e13164eaa1f68655a5f2b"
+    },
+    "vendor/loaders/GLTFLoader.js": {
+      "bytes": 117570,
+      "md5": "7ab97b111a0983791ddc525895a196fb",
+      "sha256": "131c0f78c01d19368ae495caa65b3adaa10487810a36a05bb5901b769a35ac16"
+    },
+    "vendor/three.core.js": {
+      "bytes": 1458113,
+      "md5": "6bdce60e9b22a09cbd6815f58e63f1c6",
+      "sha256": "9edde002b066a9a05676a6127f67735b62baf399bdea529f2f7e31657da769e6"
+    },
+    "vendor/three.module.js": {
+      "bytes": 662772,
+      "md5": "3f776a49922e8a0b0e491c2c5fe641f1",
+      "sha256": "9052042d676cb0fdc1ddfefe193053f34b7ac0513a616fdac4535d49987812ea"
+    },
+    "vendor/utils/BufferGeometryUtils.js": {
+      "bytes": 37712,
+      "md5": "0bbf02d4791c526bfdfdd8bff1db26ff",
+      "sha256": "9fb63427ce6641fa14fd0baff9cc4d1b5f9c3d85fd084bf2e90e803c44ec1797"
+    },
+    "vendor/utils/SkeletonUtils.js": {
+      "bytes": 11535,
+      "md5": "81536ba470144a5b550b4de70eeeac6d",
+      "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+    }
+  }
+}

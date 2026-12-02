@@ -4,6 +4,7 @@ on:
     paths:
       - 'tools/unreal_test/**'
       - 'tests/unreal_test/**'
+      - 'public/test-unreal-worldifact/**'
       - '.github/workflows/unreal-asset-evidence.yml'
   workflow_dispatch:
 permissions:
@@ -19,3 +20,7 @@ jobs:
         run: |
           python3 -m py_compile tools/unreal_test/*.py
           python3 -m unittest discover -s tests/unreal_test -v
+      - name: Validate gallery and isolated publication worker
+        run: |
+          node --check public/test-unreal-worldifact/gallery.mjs
+          node tools/unreal_test/publication/test_worker.mjs

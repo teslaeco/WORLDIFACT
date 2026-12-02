@@ -1,6 +1,6 @@
 # WORLDIFACT Unreal asset review pipeline
 
-This toolset implements evidence collection for the December 2 owner request. It does not install Unreal, generate a human, certify photorealism, or turn a Blender render into an Unreal result. `task-catalog.json` is the complete initial work queue; its entries deliberately remain pending until actual output is recorded.
+This toolset implements evidence collection for the December 2 owner request. It does not install Unreal, generate a human, certify photorealism, or turn a Blender render into an Unreal result. `task-catalog.json` records the complete work queue and evidence-backed partial states. Generated or reviewed Blender candidates remain separate from Unreal-tested and final-quality acceptance.
 
 ## Run
 
@@ -47,3 +47,9 @@ python3 tools/unreal_test/prepare_gallery.py /private/music-assets public/test-u
 Each input contains `materials_note` and an `assets` array with `id`, measured `objects`, optional `evaluated_triangles`, relative `glb`/`blend` paths and ten `{view, image}` entries. Approved identifiers are the three music devices and optional `textile-loom`, `lighthouse` and `viewing-binoculars`. Each view declares `camera_direction` and the final GLB `source_sha256`; the manifest or asset declares its coordinate frame. Camera labels use `front`, `back`, `left`, `right`, `top`, `bottom` and `diagonal-{front|back}-{left|right}`. Input paths cannot escape their manifest directory. The catalog measures GLB triangles and hashes the models, editable master and source PNGs. Public JPEGs are web derivatives and must not be described as having the original PNG hash. The preparer does not convert or upload assets. It rejects stale triangle counts, duplicate views and missing files; it still cannot independently certify visual realism.
 
 The view count is derived from the actual catalog. Optional studies do not turn pending human, coastal-world, fabric-physics or Unreal work into completed tasks.
+
+Use `--music-scene` only when `music-shop-scene.glb`, `music-shop.blend` and `music-shop-hero.png` are complete in the music asset directory. It adds a separate shared-scene section; a single scene hero is not presented as a ten-view individual-asset inspection. Publication must upload the referenced `scenes/music-shop/` files before enabling this catalog entry.
+
+See [recorded validation and remaining limitations](docs/VALIDATION_STATUS.md) for actual checks, the GitLab quota block and unfinished full-suite/Unreal verification.
+
+The [full-master storage migration](docs/FULL_MASTER_STORAGE.md) identifies the existing 48 MiB generator barrier and separate buffered consumers. It proposes original/preview separation with bounded streaming and preserved access/budget guards. The live generator cap has not been removed. [Publication source and receipt](publication/README.md) describe the isolated deployed test route.

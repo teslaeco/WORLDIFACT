@@ -83,14 +83,24 @@ def read_manifest(path):
     return assets
 
 
-def prepare(manifests, destination):
+def prepare(manifests, destination, music_scene=False):
     assets = [asset for manifest in manifests for asset in read_manifest(manifest)]
     if not assets or len({asset["id"] for asset in assets}) != len(assets):
         raise ValueError("empty catalog or duplicate asset identifier")
     destination.mkdir(parents=True, exist_ok=True)
     view_count = sum(len(asset["views"]) for asset in assets)
-    (destination / "catalog.json").write_text(json.dumps({"assets": assets,
-        "receipt_note": f"Original Blender geometry · {view_count} model renders · Unreal test pending"}, indent=2) + "\n")
+    catalog = {"assets": assets, "receipt_note": f"Original Blender geometry · {view_count} model renders · Unreal test pending"}
+    if music_scene:
+        scene_root = manifests[0].parent
+        hero = source_file(scene_root, "music-shop-hero.png")
+        glb = source_file(scene_root, "music-shop-scene.glb")
+        blend = source_file(scene_root, "music-shop.blend")
+        dimensions, _ = png_info(hero, require_variation=True)
+        catalog["scene"] = {"name": "Music shop study", "image": "scenes/music-shop/music-shop-hero.jpg",
+                            "glb": "scenes/music-shop/music-shop-scene.glb", "blend": "scenes/music-shop/music-shop.blend",
+                            "triangles": glb_triangles(glb), "glb_sha256": sha256(glb), "blend_sha256": sha256(blend),
+                            "source_png_sha256": sha256(hero), "source_dimensions": dimensions, "unreal_verified": False}
+    (destination / "catalog.json").write_text(json.dumps(catalog, indent=2) + "\n")
     root = Path(__file__).resolve().parents[2]
     vendor = destination / "vendor"
     for source, target in [("build/three.module.js", "three.module.js"), ("build/three.core.js", "three.core.js"),
@@ -114,8 +124,9 @@ def main():
     parser.add_argument("assets", type=Path)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--extra-manifest", type=Path, action="append", default=[])
+    parser.add_argument("--music-scene", action="store_true", help="Include the completed music-shop scene and hero")
     args = parser.parse_args()
-    print(json.dumps(prepare([args.assets / "manifest.json", *args.extra_manifest], args.destination)))
+    print(json.dumps(prepare([args.assets / "manifest.json", *args.extra_manifest], args.destination, args.music_scene)))
 
 
 if __name__ == "__main__":

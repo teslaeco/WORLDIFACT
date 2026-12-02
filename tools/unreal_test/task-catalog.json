@@ -205,6 +205,17 @@
     "status": "blocked",
     "installed": false,
     "unreal_import": "not_tested",
-    "reason": "Official Windows launcher through Wine reported BV05; a working Unreal installation and GPU viewport have not been verified."
+    "reason": "Official Windows launcher through Wine reported BV05; RunPod also reported OOM, but causation is unverified. Unreal Engine installation/import and GPU viewport remain unverified. The Wine launcher archive was preserved on Oracle and compute stopped."
+  },
+  "publication": {
+    "url": "https://worldifact.com/test-unreal-worldifact/",
+    "standalone_models": 6,
+    "model_views": 60,
+    "triangles": 2632178,
+    "shared_scene": "music-shop",
+    "status": "published_asset_studies",
+    "unreal_verified": false,
+    "photorealistic_acceptance": "pending",
+    "receipt": "tools/unreal_test/publication/deployment-receipt.json"
   }
 }

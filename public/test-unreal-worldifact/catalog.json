@@ -92,7 +92,7 @@
         {
           "label": "Bottom",
           "path": "renders/performance-sampler/bottom.jpg",
-          "source_png_sha256": "9e0eb22c41f157faddd3a902ba36a18ce27b9e3508596ff8e17de156cfc4ccd5",
+          "source_png_sha256": "d1516c9ad8e8ae2a279af6d430f8aa12f9fda9fbf0d0b9114306a6579fbd3b00",
           "source_dimensions": [
             720,
             720
@@ -260,7 +260,7 @@
         {
           "label": "Bottom",
           "path": "renders/condenser-microphone/bottom.jpg",
-          "source_png_sha256": "24f157faf1f6acb105c404f26e06c998367fd00ef63332db14fda46aaeb384b4",
+          "source_png_sha256": "3f29b87dd673d2911b689fd7bcdc2c117df0c81743489e5f33ad6f2cf3c3212c",
           "source_dimensions": [
             720,
             720
@@ -428,7 +428,7 @@
         {
           "label": "Bottom",
           "path": "renders/studio-monitor/bottom.jpg",
-          "source_png_sha256": "2b3d73ecc40610fb84ad7007f2c30c3c12bc5e3cf7087a681a2cb4d26e89b89e",
+          "source_png_sha256": "8dbb95911c1083435a7cc6176ea932886c9ca23ea5ba294901034401feacb8c9",
           "source_dimensions": [
             720,
             720
@@ -503,7 +503,526 @@
       ],
       "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
       "unreal_verified": false
+    },
+    {
+      "id": "lighthouse",
+      "name": "Coastal lighthouse",
+      "description": "A reference-led lighthouse study with masonry courses, galleries, railings and lantern glazing.",
+      "triangles": 76788,
+      "mesh_objects": 301,
+      "glb": "models/lighthouse/lighthouse.glb",
+      "blend": "models/lighthouse/lighthouse.blend",
+      "coordinate_frame": "z_up_front_positive_x",
+      "glb_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+      "glb_bytes": 19595384,
+      "blend_sha256": "46ceeedf9e17b6d08d015df07c0a958f387dcc6189846046c09e4e35303afcf6",
+      "blend_bytes": 28372708,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/lighthouse/front.jpg",
+          "source_png_sha256": "da9381ef1b23d39440273aa27df127813222ef780be4114bb62df5b0fe79b212",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/lighthouse/back.jpg",
+          "source_png_sha256": "558fd7d9aa3c970449fcfffb85ee975684452b1b008e170ae314c517e2fd76b1",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/lighthouse/left.jpg",
+          "source_png_sha256": "fbd7df6a4ec8ef56ce4bc28a2991040a814d5b80c737757f21f1cf1524570039",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/lighthouse/right.jpg",
+          "source_png_sha256": "ba1c887d453523269a0f5e31c1d0758be1e9e8a97182204928e29c3d60e04f8f",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/lighthouse/top.jpg",
+          "source_png_sha256": "02a310bb4d97d4c63159f02af8538d3f710aba2b41232ec131371e7f06b6bedc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/lighthouse/bottom.jpg",
+          "source_png_sha256": "cdaa8e2e2e0a1f907343e5d65c87d9e08d97de52261851018bf15b15a706fdee",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/lighthouse/diagonal-front-left.jpg",
+          "source_png_sha256": "0ef4cc52a6aadca020c386527e4194ca2e3d8d4a5ab6c92a62c5f12179eedb86",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/lighthouse/diagonal-front-right.jpg",
+          "source_png_sha256": "d152fd8045815f58113737cb75b4e0a7e2c2526b4e749388affaf60858f8f7e2",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/lighthouse/diagonal-back-left.jpg",
+          "source_png_sha256": "4c17929340a0c5727129b8c0f179a4a140404525499d1f4845a7c067d5bab610",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/lighthouse/diagonal-back-right.jpg",
+          "source_png_sha256": "e695f2ef3c9c8091f5028061ef076a0155b95339ba676ed69d19e4e77b6d61db",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ]
+        }
+      ],
+      "material_status": "Embedded authored 2048px PBR base color, roughness and normal maps for eight materials; scalar metalness. Not 8K captured textures. Inferred geometry from incomplete coastal video references. Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "viewing-binoculars",
+      "name": "Viewing binoculars",
+      "description": "A modeled coastal viewing instrument with articulated supports, housings and optical details.",
+      "triangles": 148808,
+      "mesh_objects": 110,
+      "glb": "models/viewing-binoculars/viewing-binoculars.glb",
+      "blend": "models/viewing-binoculars/viewing-binoculars.blend",
+      "coordinate_frame": "z_up_front_positive_x",
+      "glb_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+      "glb_bytes": 15889036,
+      "blend_sha256": "62dc9d64d111640729af7cee373d9cf547726df926c6e1b138efe82d591c36cc",
+      "blend_bytes": 30915504,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/viewing-binoculars/front.jpg",
+          "source_png_sha256": "60a95dba1d0cb299a5c8bc6722e6828ab02d4afdf87a2d0cfeddb61bce63f46a",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/viewing-binoculars/back.jpg",
+          "source_png_sha256": "c059f8e8ae8a88e8e584b0984eae4c6b2cdcab2f7bcf444161dd902c3fb1ce72",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/viewing-binoculars/left.jpg",
+          "source_png_sha256": "2523677b581b10202dbbfa51b22d398e80ef5a3547fdc7a146e42fa6af60b1b4",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/viewing-binoculars/right.jpg",
+          "source_png_sha256": "09a371f844e699e7a3244ee5fc4a285d543956fa76a2f056c2d352af4ca578e2",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/viewing-binoculars/top.jpg",
+          "source_png_sha256": "cbae461da2ed30ce21bfe077ceaf25fea09e2ea4a0a08407f1dc62e328edcb3b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/viewing-binoculars/bottom.jpg",
+          "source_png_sha256": "c1fe8797d1240166698bf4f4a92fca21010613496b3975ed253a97d79e671eb3",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/viewing-binoculars/diagonal-front-left.jpg",
+          "source_png_sha256": "14eb87f3b4688bde35d7b538d0d665d5a962ef31f68234e95a0013c5ccc5e458",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/viewing-binoculars/diagonal-front-right.jpg",
+          "source_png_sha256": "dddb3959bb177c80a83d6497fd3d7cdd2098a40444c6bec5245c5f612fb5c187",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/viewing-binoculars/diagonal-back-left.jpg",
+          "source_png_sha256": "e394c32e0260f2eec9cfa4db461817ae3bbab8e37838f6470d48aa76a09fc542",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/viewing-binoculars/diagonal-back-right.jpg",
+          "source_png_sha256": "3d11cd95631772ed48e230f453275c33857a9c40b2640fd5b45682da998ae14d",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ]
+        }
+      ],
+      "material_status": "Embedded authored 2048px PBR base color, roughness and normal maps for eight materials; scalar metalness. Not 8K captured textures. Inferred geometry from incomplete coastal video references. Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "textile-loom",
+      "name": "Textile loom",
+      "description": "An original loom study with modeled warp, weft, rollers and textile hardware.",
+      "triangles": 2067672,
+      "mesh_objects": 769,
+      "glb": "models/textile-loom/textile-loom.glb",
+      "blend": "models/textile-loom/textile-loom.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+      "glb_bytes": 61133364,
+      "blend_sha256": "bc47c315008d58d3dff56a247739101182754b191393e9ef169d60e4e4f92bcb",
+      "blend_bytes": 29621608,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/textile-loom/front.jpg",
+          "source_png_sha256": "f1f5db9c2f45b4a9de6013b5e07b3a152760298c07ed5c3dbe15d5cb6d7ae2d8",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/textile-loom/back.jpg",
+          "source_png_sha256": "c68690ef8d5f979be72511e0828f346abecc62e84d44f109928238fc21efeffb",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/textile-loom/left.jpg",
+          "source_png_sha256": "ae011ef571c53effe22b113feb1ade5429c300fb556c8af96f2099c4f9907986",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/textile-loom/right.jpg",
+          "source_png_sha256": "9708b0d56b0a768e0d69969120d388c3644cf9c085d3269a04497c6c0067699e",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/textile-loom/top.jpg",
+          "source_png_sha256": "0c6fb711cc2479313aaffea8bcc9ca844a5f7b6a1c9f637e6742c7e48cc65969",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/textile-loom/bottom.jpg",
+          "source_png_sha256": "f43e8a8bd8f7e9b36a1995fa64b78c48c380597631f0e71067baaf48ef11649e",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/textile-loom/diagonal-front-left.jpg",
+          "source_png_sha256": "365e90173cfc4206d5260ea8aa18cb77b85a6c0f4bd317b8fcf5592973aafdc2",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/textile-loom/diagonal-front-right.jpg",
+          "source_png_sha256": "9adfad61205b18c98628d0f6ff70998c428212f50e7ddfcb56448f2c46101109",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/textile-loom/diagonal-back-left.jpg",
+          "source_png_sha256": "dbbdde46cc3407768ec02c2c1e407d1b9d90c09f904f87d7923efa20cb48db3e",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/textile-loom/diagonal-back-right.jpg",
+          "source_png_sha256": "0c0f89980a1d34bd76ba8c3bb148eb04d668857b365df773b7caae4879932f30",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Explicit interlaced yarn geometry; generated normal/roughness maps 1024 px; authored colors. Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false
     }
   ],
-  "receipt_note": "Original Blender geometry \u00b7 30 model renders \u00b7 Unreal test pending"
+  "receipt_note": "Original Blender geometry \u00b7 60 model renders \u00b7 Unreal test pending",
+  "scene": {
+    "name": "Music shop study",
+    "image": "scenes/music-shop/music-shop-hero.jpg",
+    "glb": "scenes/music-shop/music-shop-scene.glb",
+    "blend": "scenes/music-shop/music-shop.blend",
+    "triangles": 350274,
+    "glb_sha256": "1841b81e4f266c86dc15aa38e5ed8196e24e5d730ef25272ddf2f5357aca2e60",
+    "blend_sha256": "5a5057393a5f2af16e2634bd285cf21e787bad193e962ee64203bcd450435004",
+    "source_png_sha256": "a3e4d0d96f2d9874de1f124ba7cd8f794527086f7af2ecb7b46b8157b7bd97d9",
+    "source_dimensions": [
+      1600,
+      1100
+    ],
+    "unreal_verified": false
+  }
 }

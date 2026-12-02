@@ -37,6 +37,11 @@ const safePath = path => {
   if (typeof path !== 'string' || path.includes('..') || !/^[a-zA-Z0-9_./-]+$/.test(path) || path.startsWith('/')) throw Error('Invalid asset path');
   return new URL(path, import.meta.url).href;
 };
+function imagePath(view) {
+  const url = new URL(safePath(view.path));
+  if(/^[a-f0-9]{64}$/.test(view.source_png_sha256 || '')) url.searchParams.set('v',view.source_png_sha256);
+  return url.href;
+}
 function dispose(root) {
   const textures = new Set(), materials = new Set(), geometry = new Set();
   root.traverse(object => {
@@ -78,7 +83,7 @@ async function select(index) {
   $('views').replaceChildren();
   for(const view of asset.views) {
     const button=document.createElement('button'),image=document.createElement('img'),label=document.createElement('span');
-    button.type='button'; button.setAttribute('aria-pressed','false'); image.src=safePath(view.path); image.alt=asset.name+' — '+view.label; image.loading='lazy'; label.textContent=view.label;
+    button.type='button'; button.setAttribute('aria-pressed','false'); image.src=imagePath(view); image.alt=asset.name+' — '+view.label; image.loading='lazy'; label.textContent=view.label;
     button.append(image,label); button.addEventListener('click',()=>{
       document.querySelectorAll('#views button').forEach(other=>other.setAttribute('aria-pressed','false'));
       button.setAttribute('aria-pressed','true'); $('still').src=image.src; $('still').alt=image.alt; $('still').hidden=false; $('view-label').textContent=view.label+' · Blender render';
@@ -86,7 +91,7 @@ async function select(index) {
   }
   if(!renderer) {
     $('status').textContent='';
-    $('still').src=safePath(asset.views[0].path);$('still').alt=asset.name+' — '+asset.views[0].label;$('still').hidden=false;
+    $('still').src=imagePath(asset.views[0]);$('still').alt=asset.name+' — '+asset.views[0].label;$('still').hidden=false;
     $('view-label').textContent='Rendered view · WebGL unavailable';
     document.querySelector('.viewer-help').textContent='Choose a rendered view below';
     return;
@@ -109,6 +114,13 @@ try {
   if(!Array.isArray(assets)||!assets.length)throw Error('No assets published yet');
   assets.forEach((asset,i)=>{const button=document.createElement('button');button.type='button';button.textContent=asset.name;button.addEventListener('click',()=>select(i));$('asset-tabs').append(button);});
   $('receipt-note').textContent=catalog.receipt_note || 'Model evidence is separate from Unreal validation.';
+  if(catalog.scene) {
+    $('scene-hero').src=imagePath({path:catalog.scene.image,source_png_sha256:catalog.scene.source_png_sha256});
+    for(const [label,path] of [['Download scene GLB',catalog.scene.glb],['Download scene master',catalog.scene.blend]]) {
+      const link=document.createElement('a');link.href=safePath(path);link.textContent=label+' ↗';link.download='';$('scene-downloads').append(link);
+    }
+    $('scene-study').hidden=false;
+  }
   await select(0);
 } catch(error){$('status').textContent='The asset catalog is not available yet. No completed engine test is claimed.';console.error(error);}
 window.addEventListener('pagehide',()=>{disposed=true;selection++;renderer?.setAnimationLoop(null);observer.disconnect();controls?.dispose();if(model)dispose(model);renderer?.dispose();},{once:true});
