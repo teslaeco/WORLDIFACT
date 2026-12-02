@@ -53,3 +53,5 @@ Use `--music-scene` only when `music-shop-scene.glb`, `music-shop.blend` and `mu
 See [recorded validation and remaining limitations](docs/VALIDATION_STATUS.md) for actual checks, the GitLab quota block and unfinished full-suite/Unreal verification.
 
 The [full-master storage migration](docs/FULL_MASTER_STORAGE.md) identifies the existing 48 MiB generator barrier and separate buffered consumers. It proposes original/preview separation with bounded streaming and preserved access/budget guards. The live generator cap has not been removed. [Publication source and receipt](publication/README.md) describe the isolated deployed test route.
+
+[Optional browser agent tools](docs/WEBMCP.md) expose catalog reads, asset inspection and reversible view selection when native WebMCP is supported. The deployed test browser reported the API unavailable; implemented code/stub tests are not claimed as live native-agent execution. Full geometry now loads only after an explicit button press, with actual MB shown.

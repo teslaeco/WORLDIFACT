@@ -14,6 +14,8 @@ The new evidence and gallery utilities passed 20 offline regression tests. These
 | GitLab pipeline 3144233764 | Runner never started; `ci_quota_exceeded` |
 | GitHub workflow/status query | No runs or status checks returned at the time checked |
 | Live gallery browser check | Root verified six model buttons, ten rendered views per asset, download links and switching between views after the missing `SkeletonUtils.js` dependency was supplied. Final desktop viewport and document scroll widths both measured 1,348px, confirming the scene image no longer overflows |
+| Optional WebMCP | Module and argument/registration stub tests passed; the live browser reported no native WebMCP tools. Runtime integration unverified |
+| Image-first selection | Live UI shows sampler/loom file sizes and changes rendered views without requesting full models |
 | Live interactive 3D | Not verified: browser reported WebGL unavailable; image fallback worked |
 | Unreal import or game | Not tested; engine installation blocked |
 
@@ -23,4 +25,4 @@ A visual browser inspection found the three music-device bottom views too dark d
 
 Code is staged in [GitHub PR 526](https://github.com/teslaeco/WORLDIFACT/pull/526) and [GitLab MR 232](https://gitlab.com/xodobrox/worldifact/-/merge_requests/232). Neither main branch was merged by this change. Generated asset publication and engine testing have separate receipts.
 
-The publication agent verified all 86 served files against staged byte counts and R2 digests, with no mismatches. The final deployed UI/catalog bytes match this repository snapshot. Six standalone model GLBs contain 2,632,178 triangles; 60 model views and a separate music-shop scene are linked. The exact read-only Worker and sanitized receipt are under `../publication/`. The underlying generator's 48 MiB route limit remains unchanged; see `FULL_MASTER_STORAGE.md`.
+The publication agent verified all 88 served files against staged byte counts and R2 digests, with no mismatches. The receipt identifies the exact deployed snapshot. Later local loading-cancellation refinements await the next publication; do not infer deployed byte equality from a source commit. Six standalone model GLBs contain 2,632,178 triangles; 60 model views and a separate music-shop scene are linked. The exact read-only Worker and sanitized receipt are under `../publication/`. The underlying generator's 48 MiB route limit remains unchanged; see `FULL_MASTER_STORAGE.md`.

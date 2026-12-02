@@ -5,10 +5,10 @@
   "r2_prefix": "review/unreal-worldifact/20261202/music-v1/",
   "deployment": {
     "created_on": "2026-12-02T16:53:17.836641Z",
-    "modified_on": "2026-12-02T17:03:21.239778Z",
+    "modified_on": "2026-12-02T17:20:50.659742Z",
     "id": "worldifact-unreal-review-20261202",
-    "deployment_id": "30a8f9224bab4f4faca34c5062bbfd80",
-    "etag": "6bb197969efbd7c447f0783471c72a3221f71ca6a80d45e6140c479b5835ea2c",
+    "deployment_id": "997d52ab605c4eacae593ba7913a2ba2",
+    "etag": "6ca05300d105b722e13edc064c15f3f7c851eb2459890be2ebf8460b13650d8b",
     "compatibility_date": "2026-11-05"
   },
   "routes": [
@@ -30,7 +30,7 @@
     }
   ],
   "verification": {
-    "checked": 86,
+    "checked": 88,
     "mismatches": []
   },
   "source_geometry": {
@@ -46,31 +46,36 @@
     "These are authored technical asset studies; photorealistic acceptance is still pending."
   ],
   "oracle_epic_archive": {
-    "filename": "epic-wine-installed-20261202.tar.gz",
     "bytes": 929801183,
     "sha256": "acbdfc4546d0c9910cf15069ffdc16231bfd6bc53ae9722f6f38ab50cde366d6",
-    "verified": true
+    "verified": true,
+    "filename": "epic-wine-installed-20261202.tar.gz"
   },
   "files": {
+    "agent-manifest.json": {
+      "bytes": 1078,
+      "md5": "646d75dd5aae3ecd82add5568705c892",
+      "sha256": "933040f3f9fb7b17b636853a3ec5a94eae4511c8746ae90e89c323efefd111c7"
+    },
     "catalog.json": {
       "bytes": 35667,
       "md5": "87fab751f9f9bd390ddbda273eca67aa",
       "sha256": "712bc6ab5fed20052125649a1fc19b59e3da63dd6beccce50ac703a85a9856dd"
     },
     "gallery.css": {
-      "bytes": 5383,
-      "md5": "4e100af1bab76ca62fc4eb7a16342d70",
-      "sha256": "c363b7df24dc9318eb9d1bb67d1ffa7f25a1e3653b9f0badb518cd69c675ba1b"
+      "bytes": 5472,
+      "md5": "7492e24a5f2a54a185ae4c275804c49e",
+      "sha256": "34e69b8bc2ac131d7f00ae4727d4c1531e885bc190d296d584ee1b494b970878"
     },
     "gallery.mjs": {
-      "bytes": 8045,
-      "md5": "fcd6c1a9df832bf85a61fe8e6c85da9e",
-      "sha256": "040fb0f621a528b1cf22bae030f3b8f397350765c5492f1ad40813e60ec9fbd0"
+      "bytes": 9753,
+      "md5": "bece90b9dd351f79e19f75e74c82da43",
+      "sha256": "8c6706146623e8dbbf44e4596a8d994d198a6e03ba980fadd041f51ee6622daa"
     },
     "index.html": {
-      "bytes": 3521,
-      "md5": "1a59139569187271d948716d126d042a",
-      "sha256": "a313134315c85883fa1d76a5cf79cb0a7ad461a9fae91337c08ba02543a369e9"
+      "bytes": 3610,
+      "md5": "c1cfbf8d081652e217dda7baef552a14",
+      "sha256": "b155a54d21d955dfe724f328d596ad3706282546e11388539580fdb83a88cd16"
     },
     "models/condenser-microphone/condenser-microphone.blend": {
       "bytes": 14599400,
@@ -481,6 +486,30 @@
       "bytes": 11535,
       "md5": "81536ba470144a5b550b4de70eeeac6d",
       "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f"
+    },
+    "webmcp.mjs": {
+      "bytes": 4246,
+      "md5": "555fc92ce3a0afe5e6ed0a69a860e5c3",
+      "sha256": "2c4dba193b00235ba1e35ee0c800f2adb3f8079e26de9714e7edc5674b400a3e"
     }
+  },
+  "browser_verification": {
+    "six_asset_tabs": true,
+    "sixty_rendered_views": true,
+    "corrected_bottom_images": true,
+    "responsive_hero_no_overflow": true,
+    "webgl_available": false
+  },
+  "workers_dev_enabled": false,
+  "oracle_gallery_archive": {
+    "verified_files": 88,
+    "all_sha256_match": true,
+    "models": 6,
+    "views": 60,
+    "html_css_responsive_patch_applied": true,
+    "archive_sha256": "c3999b780ccdc7158ae5f436a9f4bf43296e5b038a7615520b8c379b9e2eb650",
+    "archive_bytes": 183663696,
+    "ui_version": 5,
+    "directory_name": "public-gallery-20261202"
   }
 }

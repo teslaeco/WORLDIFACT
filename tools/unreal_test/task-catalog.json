@@ -2,7 +2,7 @@
   "schema": "worldifact-unreal-test-plan-v1",
   "runpod_budget_usd": 10,
   "storage": "Oracle archive; temporary RunPod compute on demand",
-  "engine_preference": "Official Linux Unreal 5.8 stable; official Windows launcher through Wine if blocked",
+  "engine_preference": "Official Unreal 5.8.4 stable baseline, native Linux preferred; 5.9 Preview 2 only in a separate copy for MCP/Canvas/Web tests; Wine fallback if the native route is blocked.",
   "master_triangle_ceiling": null,
   "reference_images_are_not_render_evidence": true,
   "assets": [
@@ -205,7 +205,9 @@
     "status": "blocked",
     "installed": false,
     "unreal_import": "not_tested",
-    "reason": "Official Windows launcher through Wine reported BV05; RunPod also reported OOM, but causation is unverified. Unreal Engine installation/import and GPU viewport remain unverified. The Wine launcher archive was preserved on Oracle and compute stopped."
+    "reason": "Official Windows launcher through Wine reported BV05; RunPod also reported OOM, but causation is unverified. Unreal Engine installation/import and GPU viewport remain unverified. The Wine launcher archive was preserved on Oracle and compute stopped.",
+    "stable_target": "5.8.4",
+    "isolated_preview_target": "5.9 Preview 2"
   },
   "publication": {
     "url": "https://worldifact.com/test-unreal-worldifact/",

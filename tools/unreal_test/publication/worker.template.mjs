@@ -19,7 +19,7 @@ export default {async fetch(request,env){
  const meta=allowlist[path];
  const object=await env.REVIEW_ASSETS.get(prefix+path);
  if(!object)return new Response('Asset temporarily unavailable',{status:503,headers:{...headers,'Cache-Control':'no-store'}});
- const responseHeaders={...headers,'Content-Type':meta.type,'Content-Length':String(object.size),ETag:object.httpEtag,'Cache-Control':['.html','.json','.js','.mjs'].some(ext=>path.endsWith(ext))?'no-cache':'public, max-age=3600'};
+ const responseHeaders={...headers,'Content-Type':meta.type,'Content-Length':String(object.size),ETag:object.httpEtag,'Cache-Control':['.html','.json','.js','.mjs','.css'].some(ext=>path.endsWith(ext))?'no-cache':'public, max-age=3600'};
  if(path.endsWith('.blend'))responseHeaders['Content-Disposition']='attachment; filename="'+path.split('/').pop()+'"';
  return new Response(request.method==='HEAD'?null:object.body,{headers:responseHeaders});
 }};

@@ -18,6 +18,12 @@ NAMES = {
     "studio-monitor": ("Studio monitor", "A detailed loudspeaker enclosure with separate drivers, fasteners, rear panel and connectors."),
     "lighthouse": ("Coastal lighthouse", "A reference-led lighthouse study with masonry courses, galleries, railings and lantern glazing."),
     "viewing-binoculars": ("Viewing binoculars", "A modeled coastal viewing instrument with articulated supports, housings and optical details."),
+    "pilot-candidate": ("Pilot candidate", "A separate rigged human candidate. Reference likeness, final clothing and photorealistic acceptance remain pending; the existing flight game is unchanged."),
+    "mcc": ("MCC cabinet", "Recovered cabinet geometry with inspected repair work; not an electrical engineering certification."),
+    "pv-wheel": ("Photovoltaic wheel", "Recovered wheel geometry with authored photovoltaic materials; not a validated power-generation claim."),
+    "linen-curtain": ("Linen curtain", "A textile product study with modeled folds and fabric detail."),
+    "tartan-rug": ("Tartan rug", "Detailed woven rug geometry retained in the downloadable master."),
+    "upholstered-chair": ("Upholstered chair", "A furniture and fabric study with upholstery and structural detail."),
     "textile-loom": ("Textile loom", "An original loom study with modeled warp, weft, rollers and textile hardware."),
 }
 VIEW_NAMES = {"front", "back", "left", "right", "top", "bottom",

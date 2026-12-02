@@ -31,8 +31,10 @@ if(scene) scene.add(new THREE.HemisphereLight(0xf6f5e9, 0x526557, 3));
 if(scene) for (const [position, intensity] of [[[3,4,5],4],[[-3,1,-2],2],[[0,-4,2],1]]) {
   const light = new THREE.DirectionalLight(0xffffff, intensity); light.position.set(...position); scene.add(light);
 }
-let model, selection = 0, assets = [], disposed = false;
-const loader = GLTFLoader ? new GLTFLoader() : null;
+let model, modelAssetId, activeAsset, activeViewIndex = 0, selection = 0, assets = [], disposed = false;
+let stopAgentTools = () => {};
+const loadingManager = THREE ? new THREE.LoadingManager() : null;
+const loader = GLTFLoader ? new GLTFLoader(loadingManager) : null;
 const safePath = path => {
   if (typeof path !== 'string' || path.includes('..') || !/^[a-zA-Z0-9_./-]+$/.test(path) || path.startsWith('/')) throw Error('Invalid asset path');
   return new URL(path, import.meta.url).href;
@@ -59,53 +61,66 @@ function resize() {
   renderer.setSize(box.width, box.height, false); camera.aspect = box.width / box.height; camera.updateProjectionMatrix();
 }
 const observer = new ResizeObserver(resize); observer.observe(canvas.parentElement);
+const fileSize = value => Number.isSafeInteger(value) && value > 0 ? (value / 1000000).toFixed(1) + ' MB' : 'size unavailable';
+function showView(index) {
+  const view = activeAsset?.views[index];
+  if(!view)return;
+  ++selection; loadingManager?.abort(); activeViewIndex = index;
+  document.querySelectorAll('#views button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
+  $('still').src=imagePath(view);$('still').alt=activeAsset.name+' — '+view.label;$('still').hidden=false;
+  $('view-label').textContent=view.label+' · Blender render';$('status').textContent='';
+  $('orbit').disabled=!renderer;$('orbit').textContent=renderer ? (modelAssetId===activeAsset.id ? 'Show loaded 3D' : 'Load 3D · '+fileSize(activeAsset.glb_bytes)) : '3D unavailable';
+  document.querySelector('.viewer-help').textContent='Choose a view below · Full geometry loads only on request';
+}
 function show3D() {
   if(!renderer)return;
-  $('still').hidden = true; $('view-label').textContent = 'Interactive geometry';
-  document.querySelectorAll('#views button').forEach(button => button.setAttribute('aria-pressed','false'));
+  $('still').hidden=true;$('view-label').textContent='Interactive geometry';
+  document.querySelectorAll('#views button').forEach(button=>button.setAttribute('aria-pressed','false'));
+  document.querySelector('.viewer-help').textContent='Drag to orbit · Scroll or pinch to zoom';
 }
-$('orbit').addEventListener('click',show3D);
-async function select(index) {
-  const ticket = ++selection, asset = assets[index];
-  show3D(); $('status').textContent = 'Loading actual model geometry…';
-  $('asset-title').textContent = asset.name; $('asset-description').textContent = asset.description;
+async function load3D() {
+  if(!renderer || !activeAsset)return;
+  if(modelAssetId===activeAsset.id) {show3D();return;}
+  const ticket=++selection, asset=activeAsset;loadingManager?.abort();
+  $('status').textContent='Loading full geometry · '+fileSize(asset.glb_bytes)+'…';$('orbit').disabled=true;
+  try {
+    const result=await loader.loadAsync(safePath(asset.glb));
+    if(ticket!==selection || disposed) {dispose(result.scene);return;}
+    if(model){scene.remove(model);dispose(model);} model=result.scene;modelAssetId=asset.id;scene.add(model);
+    const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+    const radius=Math.max(size.length()/2,.01);controls.target.copy(center);
+    camera.position.copy(center).add(new THREE.Vector3(1,.75,1.25).normalize().multiplyScalar(radius*3.5));
+    camera.near=radius/100;camera.far=radius*100;camera.updateProjectionMatrix();controls.minDistance=radius*.2;controls.maxDistance=radius*12;controls.update();
+    $('status').textContent='';$('orbit').disabled=false;$('orbit').textContent='Show loaded 3D';show3D();
+  } catch(error) {
+    if(ticket!==selection || disposed)return;
+    $('status').textContent='The 3D file could not load. The rendered views and downloads remain available.';$('orbit').disabled=false;console.error(error);
+  }
+}
+$('orbit').addEventListener('click',load3D);
+function select(index) {
+  const asset=assets[index];if(!asset)throw Error('Unknown asset');
+  ++selection;loadingManager?.abort();activeAsset=asset;
+  if(model && modelAssetId!==asset.id){scene.remove(model);dispose(model);model=undefined;modelAssetId=undefined;}
+  $('asset-title').textContent=asset.name;$('asset-description').textContent=asset.description;
   $('metrics').replaceChildren();
-  for (const [label, value] of [['Triangles', Number(asset.triangles).toLocaleString('en-US')],['Mesh objects',asset.mesh_objects],['Renders',asset.views.length],['Engine status','Import pending']]) {
-    const row=document.createElement('div'), term=document.createElement('dt'), definition=document.createElement('dd');
-    term.textContent=label; definition.textContent=value; row.append(term,definition); $('metrics').append(row);
+  for(const [label,value] of [['Triangles',Number(asset.triangles).toLocaleString('en-US')],['Mesh objects',asset.mesh_objects],['Renders',asset.views.length],['Full GLB',fileSize(asset.glb_bytes)],['Engine status','Import pending']]) {
+    const row=document.createElement('div'),term=document.createElement('dt'),definition=document.createElement('dd');
+    term.textContent=label;definition.textContent=value;row.append(term,definition);$('metrics').append(row);
   }
   $('downloads').replaceChildren();
-  for(const [label,path] of [['Download GLB',asset.glb],['Download Blender master',asset.blend]]) {
-    if(!path)continue; const link=document.createElement('a'); link.href=safePath(path); link.textContent=label+' ↗'; link.download=''; $('downloads').append(link);
+  for(const [label,path,bytes] of [['Download GLB',asset.glb,asset.glb_bytes],['Download Blender master',asset.blend,asset.blend_bytes]]) {
+    if(!path)continue;const link=document.createElement('a');link.href=safePath(path);link.textContent=label+' · '+fileSize(bytes)+' ↗';link.download='';$('downloads').append(link);
   }
   $('asset-evidence').textContent=asset.material_status || 'Material fidelity and final texture baking remain under review.';
   document.querySelectorAll('#asset-tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
   $('views').replaceChildren();
-  for(const view of asset.views) {
+  asset.views.forEach((view,i)=>{
     const button=document.createElement('button'),image=document.createElement('img'),label=document.createElement('span');
-    button.type='button'; button.setAttribute('aria-pressed','false'); image.src=imagePath(view); image.alt=asset.name+' — '+view.label; image.loading='lazy'; label.textContent=view.label;
-    button.append(image,label); button.addEventListener('click',()=>{
-      document.querySelectorAll('#views button').forEach(other=>other.setAttribute('aria-pressed','false'));
-      button.setAttribute('aria-pressed','true'); $('still').src=image.src; $('still').alt=image.alt; $('still').hidden=false; $('view-label').textContent=view.label+' · Blender render';
-    }); $('views').append(button);
-  }
-  if(!renderer) {
-    $('status').textContent='';
-    $('still').src=imagePath(asset.views[0]);$('still').alt=asset.name+' — '+asset.views[0].label;$('still').hidden=false;
-    $('view-label').textContent='Rendered view · WebGL unavailable';
-    document.querySelector('.viewer-help').textContent='Choose a rendered view below';
-    return;
-  }
-  try {
-    const result=await loader.loadAsync(safePath(asset.glb));
-    if(ticket!==selection || disposed) {dispose(result.scene);return;}
-    if(model){scene.remove(model);dispose(model);} model=result.scene; scene.add(model);
-    const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
-    const radius=Math.max(size.length()/2,.01); controls.target.copy(center);
-    camera.position.copy(center).add(new THREE.Vector3(1,.75,1.25).normalize().multiplyScalar(radius*3.5));
-    camera.near=radius/100;camera.far=radius*100;camera.updateProjectionMatrix();controls.minDistance=radius*.2;controls.maxDistance=radius*12;controls.update();
-    $('status').textContent='';
-  } catch(error) {if(ticket!==selection || disposed)return;$('status').textContent='The 3D file could not load. The rendered views and downloads remain available.';console.error(error);}
+    button.type='button';button.setAttribute('aria-pressed','false');image.src=imagePath(view);image.alt=asset.name+' — '+view.label;image.loading='lazy';label.textContent=view.label;
+    button.append(image,label);button.addEventListener('click',()=>showView(i));$('views').append(button);
+  });
+  showView(0);
 }
 renderer?.setAnimationLoop(()=>{if(!document.hidden && $('still').hidden){controls.update();renderer.render(scene,camera);}});
 try {
@@ -121,6 +136,18 @@ try {
     }
     $('scene-study').hidden=false;
   }
-  await select(0);
+  select(0);
+  try {
+    const {registerGalleryTools}=await import('./webmcp.mjs');
+    const registration=await registerGalleryTools({catalog,
+      getSelected:()=>({assetId:activeAsset.id,viewIndex:activeViewIndex,mode:$('still').hidden?'interactive':'rendered'}),
+      selectView:(assetId,viewIndex)=>{select(assets.findIndex(asset=>asset.id===assetId));showView(viewIndex);}
+    });
+    stopAgentTools=registration.dispose;if(disposed)stopAgentTools();
+    $('agent-status').textContent=registration.available ? 'Browser agent tools ready · 3 local tools' : 'Browser agent tools unavailable in this browser';
+    $('agent-status').dataset.available=String(registration.available);
+    $('agent-status').dataset.reason=registration.reason || '';
+  } catch(error) {$('agent-status').textContent='Browser agent tools unavailable';console.warn(error);}
+
 } catch(error){$('status').textContent='The asset catalog is not available yet. No completed engine test is claimed.';console.error(error);}
-window.addEventListener('pagehide',()=>{disposed=true;selection++;renderer?.setAnimationLoop(null);observer.disconnect();controls?.dispose();if(model)dispose(model);renderer?.dispose();},{once:true});
+window.addEventListener('pagehide',()=>{disposed=true;selection++;loadingManager?.abort();stopAgentTools();renderer?.setAnimationLoop(null);observer.disconnect();controls?.dispose();if(model)dispose(model);renderer?.dispose();},{once:true});

@@ -1,0 +1,17 @@
+{
+  "schema": "worldifact-gallery-agent-manifest-v1",
+  "name": "WORLDIFACT asset-study gallery",
+  "scope": "/test-unreal-worldifact/",
+  "catalog": "catalog.json",
+  "browser_module": "webmcp.mjs",
+  "transport": "optional browser-native WebMCP; no HTTP MCP endpoint",
+  "support": "Feature-detected document.modelContext with legacy navigator fallback; browser support is reported on the page.",
+  "tools": [
+    {"name":"worldifact_gallery_catalog","effect":"read-only public catalog and current selection"},
+    {"name":"worldifact_gallery_inspect_asset","effect":"read-only counts, hashes, material limitations and view list"},
+    {"name":"worldifact_gallery_select_view","effect":"reversible local UI selection only; no GLB download or persistent write"}
+  ],
+  "prohibited_actions": ["provider calls", "paid compute", "model edits", "automatic GLB downloads", "credential access", "external-origin requests"],
+  "engine_status": "Unreal import unverified",
+  "manifest_note": "This project-specific JSON discovery document is not a standardized MCP server manifest."
+}
