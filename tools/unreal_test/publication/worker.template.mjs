@@ -1,6 +1,6 @@
 const base='/test-unreal-worldifact/';
 const prefix='review/unreal-worldifact/20261202/music-v1/';
-const allowlist = /*ALLOWLIST*/;
+const allowlist = /*ALLOWLIST*/{};
 const headers={
  'X-Content-Type-Options':'nosniff',
  'Referrer-Policy':'no-referrer',

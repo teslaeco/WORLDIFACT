@@ -18,7 +18,7 @@ assert.equal((await worker.fetch(new Request('https://worldifact.com/test-unreal
 const template=await readFile(new URL('./worker.template.mjs',import.meta.url),'utf8');
 const meta={type:'model/gltf-binary',parts:[{key:'private-parts/test/0.bin',size:3},{key:'private-parts/test/1.bin',size:2},{key:'private-parts/test/2.bin',size:4}],size:9,sha256:'a'.repeat(64)};
 for(const [index,bytes] of [[1,2,3],[4,5],[6,7,8,9]].entries()){meta.parts[index].etag=createHash('md5').update(Uint8Array.from(bytes)).digest('hex');meta.parts[index].sha256=createHash('sha256').update(Uint8Array.from(bytes)).digest('hex');}
-const source=template.replace('/*ALLOWLIST*/',JSON.stringify({'models/test/test.glb':meta}));
+const source=template.replace('/*ALLOWLIST*/{}',JSON.stringify({'models/test/test.glb':meta}));
 const multipart=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).default;
 const url='https://worldifact.com/test-unreal-worldifact/models/test/test.glb';
 function fixture(overrides={}){

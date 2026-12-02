@@ -133,7 +133,7 @@ def build(base):
         if path not in allow:
             raise ValueError("Missing gallery artifact: " + path)
     template = (base / "worker.template.mjs").read_text()
-    (base / "worker.mjs").write_text(template.replace("/*ALLOWLIST*/", json.dumps(allow, sort_keys=True)))
+    (base / "worker.mjs").write_text(template.replace("/*ALLOWLIST*/{}", json.dumps(allow, sort_keys=True)))
     return {"allowlisted": len(allow), "assets": len(catalog["assets"]), "multipart_originals": len(multipart)}
 
 

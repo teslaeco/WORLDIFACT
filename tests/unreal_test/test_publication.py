@@ -28,7 +28,7 @@ class PublicationTests(unittest.TestCase):
         self.mapping = {self.glb: {'parts': [{'key': 'private-parts/test/0.bin', 'size': 5}, {'key': 'private-parts/test/1.bin', 'size': 4}], 'size': 9, 'sha256': self.sha}}
         for path in [self.glb, self.blend, *[v['path'] for v in self.asset['views']], 'index.html', 'private-parts/test/0.bin']:
             target = self.root / path; target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(self.content)
-        (self.base / 'worker.template.mjs').write_text('const allowlist = /*ALLOWLIST*/;')
+        (self.base / 'worker.template.mjs').write_text('const allowlist = /*ALLOWLIST*/{};')
 
     def run_build(self):
         (self.root / 'catalog.json').write_text(json.dumps(self.catalog))
