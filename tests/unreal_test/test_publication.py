@@ -35,14 +35,19 @@ class PublicationTests(unittest.TestCase):
         (self.base / 'multipart-files.json').write_text(json.dumps(self.mapping))
         return builder.build(self.base)
 
-    def test_virtual_original_matches_catalog_and_hides_parts(self):
-        (self.root / self.glb).unlink()
+    def test_original_slices_bind_parts_and_hide_private_paths(self):
         result = self.run_build()
         self.assertEqual(result['multipart_originals'], 1)
         source = (self.base / 'worker.mjs').read_text()
         allow = json.loads(source.removeprefix('const allowlist = ').removesuffix(';'))
         self.assertNotIn('private-parts/test/0.bin', allow)
         self.assertEqual(allow[self.glb]['size'], 9)
+        self.assertEqual(allow[self.glb]['parts'][0]['sha256'], hashlib.sha256(b'12345').hexdigest())
+        self.assertEqual(allow[self.glb]['parts'][1]['etag'], hashlib.md5(b'6789', usedforsecurity=False).hexdigest())
+
+    def test_multipart_requires_full_source_to_bind_part_order(self):
+        (self.root / self.glb).unlink()
+        with self.assertRaisesRegex(ValueError, 'Staged original required'): self.run_build()
 
     def test_multipart_paths_hashes_sizes_and_reused_keys_are_rejected(self):
         original = copy.deepcopy(self.mapping)
@@ -75,6 +80,10 @@ class PublicationTests(unittest.TestCase):
     def test_staging_symlink_escape_is_rejected(self):
         outside = self.base / 'private'; outside.write_bytes(b'private')
         (self.root / 'leak.txt').symlink_to(outside)
+        with self.assertRaisesRegex(ValueError, 'symlink'): self.run_build()
+
+    def test_internal_symlink_cannot_publish_private_part_alias(self):
+        (self.root / 'alias.bin').symlink_to(self.root / 'private-parts/test/0.bin')
         with self.assertRaisesRegex(ValueError, 'symlink'): self.run_build()
 
 

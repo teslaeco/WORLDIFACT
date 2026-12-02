@@ -14,9 +14,10 @@ const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
 const state={phase:6,day:1,x:0,z:-54,y:30,heading:Math.PI,speed:17,bank:0,time:0,flight:0,throttle:.65,gate:0,score:0,landings:0,distance:0,paused:false,landT:0,peak:0,quality:mobile?'mobile':'high',ready:false};
 const keys={},target=new THREE.Vector3(),desired=new THREE.Vector3(),dir=new THREE.Vector3();
 const startPos={x:0,z:13};
+const fallbackProof=document.getElementById('preview-proof')?.outerHTML||'';
 let renderer;
 try{ renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); }
-catch(e){$('loading').innerHTML='<h2>Ta przeglądarka nie uruchomiła grafiki 3D</h2><p>Spróbuj w aktualnym Chrome lub Firefox z włączonym WebGL.</p><a href="./">Wróć do podglądu i modeli</a>';throw e; }
+catch(e){$('loading').innerHTML='<h2>Ta przeglądarka nie uruchomiła grafiki 3D</h2><p>Spróbuj w aktualnym Chrome lub Firefox z włączonym WebGL.</p><a href="./">Wróć do podglądu i modeli</a>'+fallbackProof;throw e; }
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.4:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -91,7 +92,7 @@ async function ready(){
  for(let i=0;i<(mobile?45:85);i++){const x=(rand()-.5)*1000,z=(rand()-.5)*1200;if(Math.abs(x)<40&&z>-150&&z<60)continue;if(Math.sin(x*.02+z*.01)>.2)trees.push([x,z,.7+rand()*.65,rand()*6.28]);}instanceTemplate(treeTemplate,trees,'tree');
  const patches=[];for(let i=0;i<(mobile?100:230);i++){const x=(rand()-.5)*80,z=30-rand()*150;if(Math.abs(x)<5&&z<-5)continue;patches.push([x,z,.65+rand()*.85,rand()*6.28]);}instanceTemplate(patchTemplate,patches,'grass');
  updateFoliage();state.ready=true;$('loading').hidden=true;$('next').disabled=false;updateUI();console.info('WORLDIFACT_WEB_SCENE_READY',JSON.stringify({version:'20261202-seated-pilot-preview',models:loaded,quality:state.quality,terrainVertices:pos.count,treeInstances:trees.length,meadowInstances:patches.length,renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER)}));
- }catch(e){$('loading').innerHTML='<h2>Nie udało się wczytać modeli</h2><p>Odśwież stronę, aby wznowić pobieranie.</p><a href="/review/ogrod-o-swicie/">Otwórz poprzedni podgląd</a>';console.error('WORLDIFACT_ASSET_LOAD_FAILED',e);}
+ }catch(e){$('loading').innerHTML='<h2>Nie udało się wczytać modeli</h2><p>Odśwież stronę, aby wznowić pobieranie.</p><a href="/review/ogrod-o-swicie/">Otwórz poprzedni podgląd</a>'+fallbackProof;console.error('WORLDIFACT_ASSET_LOAD_FAILED',e);}
 }
 
 const chapters=[['Poranek w ogrodzie','Przygotuj napęd i uprząż. Na końcu ścieżki czeka otwarte pole.','Załóż napęd'],['Droga na pole','Spokojnie przejdź z ogrodu na miejsce startu.','Idź na pole'],['Sprawdzenie skrzydła','Podepnij uprząż i rozłóż linki. Sprawdź kierunek na rękawie wiatrowym.','Podepnij skrzydło'],['Przed startem','Silnik i skrzydło są gotowe.','Uruchom silnik'],['Pod wiatr','Postaw skrzydło i rozpocznij rozbieg.','Postaw skrzydło'],['Pierwszy lot','Skrzydło jest nad głową. Możesz wystartować.','Wystartuj'],['Nad polami','Leć przez złote kręgi albo zwiedzaj dolinę. Wróć do pola, kiedy zechcesz.',''],['Podejście do pola','Wracamy na łąkę. Obserwuj skrzydło i kierunek podejścia.',''],['Z powrotem w ogrodzie','Lot zapisany. Jutro czeka drugi przelot nad tym samym miejscem.','Dzień drugi'],['Dwa dni nad doliną','Możesz wrócić na kolejny lot.','Leć swobodnie']];

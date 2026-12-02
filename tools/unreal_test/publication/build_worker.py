@@ -57,6 +57,8 @@ def build(base):
     allow = {}
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root).as_posix()
+        if path.is_symlink():
+            raise ValueError("Staging symlinks are not allowed")
         if not path.is_file() or any(p.startswith(".") for p in Path(relative).parts):
             continue
         relative_path(relative)
@@ -96,9 +98,27 @@ def build(base):
         source = root / path
         if not source.resolve().is_relative_to(root):
             raise ValueError("Multipart source escapes staging root")
-        if source.exists() and (source.stat().st_size != meta["size"] or digest(source) != meta["sha256"]):
+        if not source.is_file() or source.stat().st_size != meta["size"]:
+            raise ValueError("Staged original required for multipart binding")
+        whole = hashlib.sha256()
+        pinned_parts = []
+        with source.open("rb") as handle:
+            for part in parts:
+                part_sha, part_md5 = hashlib.sha256(), hashlib.md5(usedforsecurity=False)
+                remaining = part["size"]
+                while remaining:
+                    chunk = handle.read(min(1024 * 1024, remaining))
+                    if not chunk:
+                        raise ValueError("Staged original ended inside a part")
+                    remaining -= len(chunk)
+                    whole.update(chunk); part_sha.update(chunk); part_md5.update(chunk)
+                pinned_parts.append({**part, "etag": part_md5.hexdigest(), "sha256": part_sha.hexdigest()})
+            if handle.read(1):
+                raise ValueError("Staged original grew beyond receipt")
+        if whole.hexdigest() != meta["sha256"]:
             raise ValueError("Staged original differs from multipart receipt")
-        allow[path] = {"type": "model/gltf-binary" if path.endswith(".glb") else "application/octet-stream", **meta}
+        allow[path] = {"type": "model/gltf-binary" if path.endswith(".glb") else "application/octet-stream",
+                       "size": meta["size"], "sha256": meta["sha256"], "parts": pinned_parts}
     for path in linked:
         if path not in allow:
             raise ValueError("Missing gallery artifact: " + path)

@@ -18,9 +18,9 @@ function multipartBody(bucket, parts) {
      if(!reader) {
       if(index===parts.length){controller.close();return;}
       const part=parts[index];
-      const object=await bucket.get(prefix+part.key);
+      const object=await bucket.get(prefix+part.key,{onlyIf:{etagMatches:part.etag}});
       if(cancelled){if(object?.body)await object.body.cancel();return;}
-      if(!object?.body || object.size!==part.size){if(object?.body)await object.body.cancel();throw new Error('Part unavailable');}
+      if(!object?.body || object.size!==part.size || object.etag!==part.etag){if(object?.body)await object.body.cancel();throw new Error('Part unavailable');}
       reader=object.body.getReader();remaining=part.size;
      }
      const chunk=await reader.read();
@@ -55,7 +55,7 @@ export default {async fetch(request,env){
   if(meta.parts){
    // Preflight metadata before committing status 200. No part body is read for HEAD.
    let measured=0;
-   for(const part of meta.parts){const info=await bucket.head(prefix+part.key);if(!info || info.size!==part.size)return unavailable();measured+=info.size;}
+   for(const part of meta.parts){const info=await bucket.head(prefix+part.key);if(!info || info.size!==part.size || info.etag!==part.etag)return unavailable();measured+=info.size;}
    if(measured!==meta.size)return unavailable();
    size=measured;etag='"sha256-'+meta.sha256+'"';
    if(request.method!=='HEAD')body=multipartBody(bucket,meta.parts);

@@ -5,14 +5,14 @@
     {
       "path": "pilot-flight.html",
       "public": true,
-      "bytes": 4459,
-      "sha256": "b77ca5da925b6ea4514f7a636aeeba88bddb6e5bafa1dc70970827861579e64d"
+      "bytes": 4840,
+      "sha256": "43dba2cb108bb3ae5cbac7df543d54eba1acbf2e148967ce5ee2e9293660d24d"
     },
     {
       "path": "flight.mjs",
       "public": true,
-      "bytes": 24088,
-      "sha256": "a0de2dd0dc5869833a7d9bcbef7133bfa2ca79e41692cc3164744547e6a85ff6"
+      "bytes": 24193,
+      "sha256": "1040ce407a0e35c7e5018dd30277ab3f06043b7d74c5b310accde7e3ca655415"
     },
     {
       "path": "input.mjs",
@@ -23,14 +23,26 @@
     {
       "path": "boot.mjs",
       "public": true,
-      "bytes": 548,
-      "sha256": "d5b991ae543f725acb9bf996237b5240f709ce9b1a8fc744ca55ea3b02611574"
+      "bytes": 639,
+      "sha256": "b3835e5b8d6e4aca9f3e07a32024b608a6d28174a8e1102fea92f418bb72c534"
     },
     {
       "path": "flight.css",
       "public": true,
-      "bytes": 4654,
-      "sha256": "08985948c31f9c812d02fb3141f5131a69cf1480dc29d7c622cd87512a52b0d6"
+      "bytes": 5056,
+      "sha256": "56a86a8cd9f621188f5a9aba840a3309cf4ceaf60fbdc74b35ad0e1d0307647c"
+    },
+    {
+      "path": "pilot-paramotor-three-quarter.png",
+      "public": true,
+      "bytes": 1492971,
+      "sha256": "32ade6926b760aefc3aa9b68fc1316f3c117eed6e52461b293539e87a9a2472f"
+    },
+    {
+      "path": "pilot-paramotor-seat-side.png",
+      "public": true,
+      "bytes": 1711889,
+      "sha256": "0bc7683d11a515c19be41deff5b8bc350e479581a10cdecef6a586671b921e60"
     },
     {
       "path": "input.test.mjs",
@@ -41,8 +53,8 @@
     {
       "path": "pilot-flight.patch",
       "public": false,
-      "bytes": 31027,
-      "sha256": "8d979280a4fb65ebfde687cbbd441401de3a9636e50f73625b55681a29527e78"
+      "bytes": 32353,
+      "sha256": "e632b0819e1187f9fa2f5cbd5defacda17a6d8c3ecb0e2cd3211a58567443954"
     },
     {
       "path": "assembly-transform-proof.json",
@@ -60,7 +72,8 @@
     "visualCollisionApproved": false,
     "actualWebGL": false,
     "physicalGamepad": false,
-    "unreal": false
+    "unreal": false,
+    "offlineVisualSeatFitReviewed": true
   },
   "sourceAssetsBase": "/review/ogrod-o-swicie/assets/",
   "pilotAsset": "/test-unreal-worldifact/models/pilot-candidate/pilot-seated.glb",
