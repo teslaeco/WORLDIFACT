@@ -1,6 +1,6 @@
 # Isolated test-gallery publication record
 
-The `worker.mjs` snapshot is the read-only Worker identified by the deployment receipt and published for `https://worldifact.com/test-unreal-worldifact/`. Its explicit allowlist serves only the staged gallery files from the dedicated R2 prefix. It does not modify the main application or the existing flight route. The deployment receipt records six standalone models, 60 derived JPEGs, the music-shop scene and source-file hashes; the private Oracle archive path has been reduced to its filename.
+The `worker.mjs` snapshot is the read-only Worker identified by the deployment receipt and published for `https://worldifact.com/test-unreal-worldifact/`. Its explicit allowlist serves only the staged gallery files from the dedicated R2 prefix. It does not modify the main application or the existing flight route. The deployment receipt records 12 standalone models, 120 derived JPEGs, three macro renders, two scene studies, the isolated pilot preview and source-file hashes; the private Oracle archive path has been reduced to its filename.
 
 `node tools/unreal_test/publication/test_worker.mjs` checks method, host and path isolation against a local R2 stub. These checks do not replace the live upload/hash/browser checks in the receipt. WebGL was unavailable in the test browser, so browser verification covers rendered-view fallback and downloads, not actual interactive GPU rendering or Unreal import.
 
@@ -8,7 +8,7 @@ The `worker.mjs` snapshot is the read-only Worker identified by the deployment r
 
 ## Large original files
 
-`worker.template.mjs` and `build_worker.py` also support a candidate multipart delivery path. A connector truncated one 152,936,776-byte rug upload; byte-count and hash verification rejected it before publication. No geometry reduction is used to solve that transport problem.
+`worker.template.mjs` and `build_worker.py` support the deployed isolated multipart delivery path. A connector truncated one 152,936,776-byte rug upload; byte-count and hash verification rejected it before publication. No geometry reduction is used to solve that transport problem.
 
 An optional `multipart-files.json` maps a catalog-linked GLB/BLEND path to `{parts:[{key,size}],size,sha256}`. Each key must live under the dedicated `private-parts/` prefix, each part is bounded at 64 MiB, and the manifest is bounded at 1,024 parts. The total length and SHA-256 must equal the catalog evidence; the staged whole file is required and each exact ordered slice is stream-hashed into its own SHA-256 and expected R2 ETag (MD5 for these ordinary single-object uploads). These are explicit transport/manifest resource bounds, not a triangle limit. Part upload and whole-stream SHA-256 readback are separate publication prerequisites.
 

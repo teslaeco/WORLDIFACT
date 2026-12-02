@@ -1,0 +1,27 @@
+{
+  "logical_path": "models/tartan-rug/tartan-rug.glb",
+  "downloaded_bytes": 152936776,
+  "sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+  "whole_download_verified": true,
+  "verification_method": "Read all three R2 objects in order; incremental SHA256, validated against Node crypto boundary and fragmented-update vectors",
+  "parts": [
+    {
+      "key": "private-parts/tartan-rug/0.bin",
+      "size": 60000000,
+      "md5": "93ceb3540d8b585f277e56baa6b33c05",
+      "sha256": "4c95280e3c4436b01be411b11c7dee12130c7a412df441b53552b15fe46ab703"
+    },
+    {
+      "key": "private-parts/tartan-rug/1.bin",
+      "size": 60000000,
+      "md5": "f32acf249680480cefce8801672c5549",
+      "sha256": "fc303bed3a432ef2ba9318dce7857515608c322b908762581dc5fedaec3d78e2"
+    },
+    {
+      "key": "private-parts/tartan-rug/2.bin",
+      "size": 32936776,
+      "md5": "23c5e6edd83263c311332cdfe10cceef",
+      "sha256": "470e6e929ff8df5f12f5ea6f81859ffb066559559fc2c808e99990195118c1c9"
+    }
+  ]
+}

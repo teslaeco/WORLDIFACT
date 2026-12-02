@@ -1,6 +1,6 @@
 # WORLDIFACT GLB importer — prepared, not engine tested
 
-This tool has passed offline policy tests and preflight on the three authored music GLBs and the pilot candidate. It has **not been executed inside Unreal Engine**. The adapter requires the editor to report version `5.8.4` at runtime; another version is refused rather than silently treated as compatible.
+This tool has passed offline policy tests and preflight on all 12 GLBs in the final gallery staging directory; earlier music/pilot receipts are retained too. It has **not been executed inside Unreal Engine**. The adapter requires the editor to report version `5.8.4` at runtime; another version is refused rather than silently treated as compatible.
 
 `import_assets.py` uses the documented editor `AssetImportTask` / `AssetTools.import_asset_tasks` path. GLB is handled by the editor's enabled glTF/Interchange importer. No deprecated legacy `GLTFImportFactory` is selected, no engine files are installed, and no credentials, download, cloud or billing API is used.
 
@@ -72,3 +72,5 @@ The tests use an explicitly named `FakeEditor` only to verify safety policy and 
 - [Importing with Interchange, current guide](https://dev.epicgames.com/documentation/en-us/unreal-engine/importing-assets-using-interchange-in-unreal-engine): GLB/glTF Python workflow. The guide currently labels itself 5.9; it is context, not proof of a 5.8.4 execution.
 
 The engine version is checked at runtime because documentation alone cannot prove which binary is installed or that an import succeeded.
+
+Final staged-gallery preflight: `evidence/gallery-preflight.json` records12 actual GLBs from the complete publication staging directory, with SHA/size/container checks passed. It is an offline preparation receipt and explicitly sets engine_tested=false.

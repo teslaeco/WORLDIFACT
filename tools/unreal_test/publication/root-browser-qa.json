@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-02",
+  "method": "Live CUA browser interaction after final deployment",
+  "gallery_url": "https://worldifact.com/test-unreal-worldifact/",
+  "pilot_url": "https://worldifact.com/test-unreal-worldifact/pilot-flight.html",
+  "observations": {
+    "asset_controls": 12,
+    "advertised_model_bound_renders": 120,
+    "rug_triangles_displayed": 5429728,
+    "rug_glb_mb_displayed": 152.9,
+    "rug_front_to_bottom_selection": "passed",
+    "rug_selected_image_pixels": [900, 900],
+    "textile_macro_link_and_image": "visible",
+    "music_scene_image_pixels": [1600, 1100],
+    "coast_scene_image_pixels": [1920, 1280],
+    "gallery_viewport_width": 1348,
+    "gallery_document_scroll_width": 1348,
+    "pilot_start_button": "clicked",
+    "pilot_runtime_outcome": "WebGL context unavailable in the test browser",
+    "pilot_error_excerpt": "THREE.WebGLRenderer: Error creating WebGL context.",
+    "pilot_fallback": "Visible explanation and real Blender assembly render",
+    "pilot_fallback_image_pixels": [1200, 1100],
+    "pilot_viewport_width": 1363,
+    "pilot_document_scroll_width": 1363
+  },
+  "limits": {
+    "unreal_engine_execution": false,
+    "actual_webgl_gameplay_verified": false,
+    "physical_gamepad_verified": false,
+    "native_browser_agent_api_verified": false,
+    "photorealistic_acceptance": false,
+    "all_120_images_individually_clicked_in_browser": false,
+    "downloaded_files_rehashed_in_browser": false
+  }
+}

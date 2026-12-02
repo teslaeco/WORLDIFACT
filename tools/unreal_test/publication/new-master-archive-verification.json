@@ -1,0 +1,249 @@
+{
+  "archive": "new-master-archive-20261202.tar.xz",
+  "archive_bytes": 275680156,
+  "archive_sha256": "24f0f298436e71948d40c497f59a1523e340b0ee2709cfdba3b15c301ee81dc3",
+  "parts_verified": 77,
+  "extract_directory": "new-master-archive-20261202",
+  "regular_files": 48,
+  "checksummed_files": 47,
+  "all_checksums_match": true,
+  "sha256sums_sha256": "44ed42c6b91d7d2128806d710ef112ddfb875e9a218c963fcd11845e789c2c81",
+  "files": [
+    {
+      "path": "models/pilot-candidate/pilot-candidate.glb",
+      "sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+      "bytes": 43212064
+    },
+    {
+      "path": "models/pilot-candidate/pilot-candidate.blend",
+      "sha256": "124ab300efbb87e5639e4231a7dda68ee8d9c1e617de8d35ad801d9f4b906999",
+      "bytes": 63582332
+    },
+    {
+      "path": "models/pilot-candidate/pilot-seated.glb",
+      "sha256": "84656e92c4a12d4f5ea38bfb55e64d551918d77bd02c4f67cacc45603ca68581",
+      "bytes": 43212320
+    },
+    {
+      "path": "models/linen-curtain/linen-curtain.glb",
+      "sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+      "bytes": 29412052
+    },
+    {
+      "path": "models/linen-curtain/linen-curtain.blend",
+      "sha256": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d",
+      "bytes": 12064919
+    },
+    {
+      "path": "models/tartan-rug/tartan-rug.glb",
+      "sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+      "bytes": 152936776
+    },
+    {
+      "path": "models/tartan-rug/tartan-rug.blend",
+      "sha256": "50f5991d89129b4ea35ff65071c7f367a676d1cbe7d65e3e8777369a57cce883",
+      "bytes": 88553247
+    },
+    {
+      "path": "models/upholstered-chair/upholstered-chair.glb",
+      "sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+      "bytes": 8345024
+    },
+    {
+      "path": "models/upholstered-chair/upholstered-chair.blend",
+      "sha256": "cd86f153c1ae45e6f9ce2c3658949ded343969ac101153d8bfdbebb60ae54886",
+      "bytes": 6962334
+    },
+    {
+      "path": "scenes/coastal-8k/coastal-world-8k-material-study.blend",
+      "sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1",
+      "bytes": 75282213
+    },
+    {
+      "path": "evidence/WORLDIFACT_Asset_Evidence_Demo_96s.mp4",
+      "sha256": "38682c96450a18f0a91bce0fc32bd48289ef99cea197df52d6380a252e7a4638",
+      "bytes": 2525763
+    },
+    {
+      "path": "evidence/Worldifact-pilot-paramotor-placement-proof-20261202.zip",
+      "sha256": "59f10309ffb626f7f811c7dcd2caec80c7fb6a2939220c9c0da9e18770d72d60",
+      "bytes": 3380971
+    },
+    {
+      "path": "sources/pilot-candidate/verify_import.py",
+      "sha256": "a25761773f435b9cf0d73b4b830a55fde85098f668551fbe2dcd8c178c443e75",
+      "bytes": 1008
+    },
+    {
+      "path": "sources/pilot-candidate/verify_seated_roundtrip.py",
+      "sha256": "e4809bf38da98ca98f0df2d9cdcfa6d503578bf4226fb9814f64cf04f42a1483",
+      "bytes": 1148
+    },
+    {
+      "path": "sources/pilot-candidate/variant_parts.py",
+      "sha256": "df66d99bbaf579986d123ec7ebf81f2227251b96f27f302603828fb59140f3fa",
+      "bytes": 5437
+    },
+    {
+      "path": "sources/pilot-candidate/pose_candidate.py",
+      "sha256": "6d92d66bcc2c492a8ec5dbe883afebb8ff2685ea5c25369ae86e6fa101852e5c",
+      "bytes": 2039
+    },
+    {
+      "path": "sources/pilot-candidate/render_candidate_views.py",
+      "sha256": "2d854ff62422df1ee063863d6cc77453e1c2a102df8b82232130f8c0efe21657",
+      "bytes": 1909
+    },
+    {
+      "path": "sources/pilot-candidate/verify_candidate.py",
+      "sha256": "bbab6036e3afc388e560218eb07418ed7623e220435ae9c08db594cabc975c86",
+      "bytes": 2134
+    },
+    {
+      "path": "sources/pilot-candidate/finalize_delivery.py",
+      "sha256": "ed8eb658f629239c9222fb761218a9f5abfea60426594de90887f6c629b04153",
+      "bytes": 2666
+    },
+    {
+      "path": "sources/pilot-candidate/probe_mpfb.py",
+      "sha256": "75d902be3acc8ba01ff5cbe12c04cc01c70c25c84e2a7828c909f6c637f0ce95",
+      "bytes": 1293
+    },
+    {
+      "path": "sources/pilot-candidate/build_candidate.py",
+      "sha256": "c136babd4a1b57cbf7c1efd977bf2d87ffea46729eed3b8be5c76ab1245e5e6a",
+      "bytes": 6338
+    },
+    {
+      "path": "sources/pilot-candidate/delivery.json",
+      "sha256": "e7a5e6418c657805683766330e3e2588ed6df7eacf056a5c79ab0424a1672d20",
+      "bytes": 310
+    },
+    {
+      "path": "sources/pilot-candidate/inspect_seat.py",
+      "sha256": "dd83adc4c026532bcf2bce3d1028de78c72aa888b316bb60128a8f463f71dfc3",
+      "bytes": 1056
+    },
+    {
+      "path": "sources/pilot-candidate/fix_eye_alpha.py",
+      "sha256": "82537bfdda598937d4122e42933343d3d46f3ab771abd11203f536aae78b5bcc",
+      "bytes": 1614
+    },
+    {
+      "path": "sources/textile-products/products-manifest.json",
+      "sha256": "7fbdeb7bcdb168a7a0ab195e710dc3b20b944d7f9ac6a1f092dece4b40e753a0",
+      "bytes": 4539
+    },
+    {
+      "path": "sources/textile-products/build_textile_products.py",
+      "sha256": "7a98964bc863c3c0cddec896ee33ef3fe2652584426009f249c75b61983a3956",
+      "bytes": 23176
+    },
+    {
+      "path": "sources/textile-products/render_bottom_views.py",
+      "sha256": "ea946cd4c437622b8e20abdd47b24d95521d0c818c44404aee51a7d7b7b73424",
+      "bytes": 2015
+    },
+    {
+      "path": "sources/textile-products/geometry-validation.json",
+      "sha256": "30a4dee95d999ab0033a2ccce690f43aa5829da87c4e9f0d3461bc8760bbb6ea",
+      "bytes": 1279
+    },
+    {
+      "path": "sources/textile-products/render_products.py",
+      "sha256": "2d0becc9b205250d5836b6cef7bde84a6f3e273f0d6b3f6dd7a07146d3b73bbc",
+      "bytes": 4881
+    },
+    {
+      "path": "sources/textile-products/gallery-input.json",
+      "sha256": "0336fc64ab6f7d00c3f2867ecfac7ecd683e254742a47e3655a5de47aeb1f9ed",
+      "bytes": 13218
+    },
+    {
+      "path": "sources/textile-products/gallery-rug-only.json",
+      "sha256": "0e92f1eddbfa3f2acbcb96438e9aba1875d1ed7ff481a8c519918b07d2c93eec",
+      "bytes": 4679
+    },
+    {
+      "path": "sources/textile-products/README.md",
+      "sha256": "1ac45a801b8f083f9e1462602fa6825254505834f95ee89c9af2e8a3ddf14bce",
+      "bytes": 4163
+    },
+    {
+      "path": "sources/textile-products/verify_products.py",
+      "sha256": "ea20b3dd864a353a89db847514dfb0d8a0dfa21e04f5a4a5448305a782293c3a",
+      "bytes": 3107
+    },
+    {
+      "path": "sources/textile-products/validation.json",
+      "sha256": "401a002da889873df60e646a3f6d02c4d2b8fd513fb3b30ad7d4e86d3f2376d8",
+      "bytes": 13779
+    },
+    {
+      "path": "sources/textile-products/verify_chair_repair.py",
+      "sha256": "930e3871d03feab111cbc053bb01f546c9a36a329377367a2c4a3d2c5b9ee617",
+      "bytes": 1088
+    },
+    {
+      "path": "sources/textile-products/render_details.py",
+      "sha256": "4f50ae4341d9a0753cc8ff8494fa849c1282f684402a827e79c92ce06c2437a3",
+      "bytes": 1771
+    },
+    {
+      "path": "sources/textile-products/stable-model-receipts.json",
+      "sha256": "b8ac64ff2db819164572700ef76b344bf8ff7578d7e52952e83be2a613208cdd",
+      "bytes": 1834
+    },
+    {
+      "path": "sources/coastal-8k/material-provenance.json",
+      "sha256": "7ff70aeed23f5ceade9554e2c750cfe77bd98abff8111fa6207d8084f903e02a",
+      "bytes": 3241
+    },
+    {
+      "path": "sources/coastal-8k/fix_master_uv.py",
+      "sha256": "aa45b76b2ded1aedf0130dbf8360fbea296edd9af582deea14b3a881c69e1766",
+      "bytes": 1256
+    },
+    {
+      "path": "sources/coastal-8k/render_preview.py",
+      "sha256": "8c8c1ebe995e4884bf807402d6f30c3f5b7953e39b6307419a5d97e91f200be5",
+      "bytes": 1780
+    },
+    {
+      "path": "sources/coastal-8k/sky-provenance.json",
+      "sha256": "12ad77b2007564a1647f9910cadebb1d7218831422602ac2525484811e4465ba",
+      "bytes": 448
+    },
+    {
+      "path": "sources/coastal-8k/preview-settings.json",
+      "sha256": "c76ee44e736c66795da6b576b037a8e42ea2b150781f1fb1547817dfa6519d68",
+      "bytes": 488
+    },
+    {
+      "path": "sources/coastal-8k/scene-evidence.json",
+      "sha256": "c6892557a2aaa8784f766a52aa8aec624df611310265b756b9e26468ba47270e",
+      "bytes": 1214
+    },
+    {
+      "path": "sources/coastal-8k/polyhaven-files.json",
+      "sha256": "17dc78bccb4fe23eecdbf4e9c9292d083e58931913b50832e37028fef41042f6",
+      "bytes": 29004
+    },
+    {
+      "path": "sources/coastal-8k/upgrade_coast.py",
+      "sha256": "908c14b5892e6e700c1957245e2b9719a48f1b18a439cce3710e814a1f458592",
+      "bytes": 6792
+    },
+    {
+      "path": "sources/coastal-8k/README.md",
+      "sha256": "edbff9567d4968e5e82fd692a62040b1cf04aff1ef693b6e69b075043a804507",
+      "bytes": 2915
+    },
+    {
+      "path": "sources/coastal-8k/polyhaven-sky-files.json",
+      "sha256": "4a939af84b01df1468297a90aca768668974efbd572805fbb19784b3e8ab7ee3",
+      "bytes": 2765
+    }
+  ],
+  "transport": "authenticated Desktop Commander; no relay; new authorized artifacts only"
+}

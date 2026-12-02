@@ -1007,9 +1007,1053 @@
       ],
       "material_status": "Explicit interlaced yarn geometry; generated normal/roughness maps 1024 px; authored colors. Blender Cycles renders; Unreal import/test pending.",
       "unreal_verified": false
+    },
+    {
+      "id": "pilot-candidate",
+      "name": "Pilot candidate",
+      "description": "A separate rigged human candidate. Reference likeness, final clothing and photorealistic acceptance remain pending; the existing flight game is unchanged.",
+      "triangles": 302294,
+      "mesh_objects": 24,
+      "glb": "models/pilot-candidate/pilot-candidate.glb",
+      "blend": "models/pilot-candidate/pilot-candidate.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+      "glb_bytes": 43212064,
+      "blend_sha256": "124ab300efbb87e5639e4231a7dda68ee8d9c1e617de8d35ad801d9f4b906999",
+      "blend_bytes": 63582332,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/pilot-candidate/front.jpg",
+          "source_png_sha256": "723fadc38a36a8cc2967bef1daf531d76035b864e1e0ecebf5413771e9bab6d7",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/pilot-candidate/back.jpg",
+          "source_png_sha256": "7752df21731aba6cb56c027f728137f6a3dc7d10f9f6b014cf67acdb7684b796",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/pilot-candidate/left.jpg",
+          "source_png_sha256": "69a571312113655edcf442be79ab77b5fe487a11849a69fd1c940ea837a7f826",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/pilot-candidate/right.jpg",
+          "source_png_sha256": "ac654d35d2906c619fe93f88ddfe1ecd4a68cf20bbb291061ab2665af623e430",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/pilot-candidate/top.jpg",
+          "source_png_sha256": "bebf8dd5947318580e726ee9597dffa1ba0b2bd25a6ed2aa7869b113edc76932",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/pilot-candidate/bottom.jpg",
+          "source_png_sha256": "24a13e56414182e61ef7caa13ed5c0e425c9a5e6096f7998a070699cf6a4a3b6",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/pilot-candidate/diagonal-front-left.jpg",
+          "source_png_sha256": "4e7aeeaf94d5df67fe157ebfc132dac087bb34f0af1d4f3b2acb01e2c96c9670",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/pilot-candidate/diagonal-front-right.jpg",
+          "source_png_sha256": "824916db973498de90b35ead0a2f2d4064c099ba949b69f0119844481bb25390",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/pilot-candidate/diagonal-back-left.jpg",
+          "source_png_sha256": "5f9d3426403d20cfb83507043b2f2f50744ca8f0e047461fdeeee12edc470ba6",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/pilot-candidate/diagonal-back-right.jpg",
+          "source_png_sha256": "cfc651b7972b89121c783c765fe9d091f95ac1fc91a30ed5c987d1d9c5f96e0c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        }
+      ],
+      "material_status": "Isolated anatomical pilot candidate. Likeness and photorealism are pending approval. Skin uses a 2K base-colour map without scanned pores or displacement; hair is mesh/card geometry, not a strand groom. Clothing retains an official 4K normal map with original brown, cream and olive PBR colours. Source model assets are CC0; MPFB add-on code is separately GPL-3.0-or-later. The published pilot and game are unchanged.",
+      "unreal_verified": false
+    },
+    {
+      "id": "tartan-rug",
+      "name": "Tartan rug",
+      "description": "Detailed woven rug geometry retained in the downloadable master.",
+      "triangles": 5429728,
+      "mesh_objects": 5,
+      "glb": "models/tartan-rug/tartan-rug.glb",
+      "blend": "models/tartan-rug/tartan-rug.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+      "glb_bytes": 152936776,
+      "blend_sha256": "50f5991d89129b4ea35ff65071c7f367a676d1cbe7d65e3e8777369a57cce883",
+      "blend_bytes": 88553247,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/tartan-rug/front.jpg",
+          "source_png_sha256": "95912116dd074c11590a0c82a1ce2c8f09977418f3136f0348fab2787914a37a",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/tartan-rug/back.jpg",
+          "source_png_sha256": "8ff9c3189261eaab3b2d932ddbb865e16dafcff8c336898d5f60732aafbf9362",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/tartan-rug/left.jpg",
+          "source_png_sha256": "98495fa7db4671fa151fb7b110e68aa62cc50d81630167b862c5a039c2e31be4",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/tartan-rug/right.jpg",
+          "source_png_sha256": "207fb1474b6f8712299a65a6dea6d513eb4c27278b6a8324d32e5948f4c4ccaf",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/tartan-rug/top.jpg",
+          "source_png_sha256": "ec931ec18775b3cc6cb9b01017474183e5c2c2f408ec7a619ff648d2c6a8533d",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/tartan-rug/bottom.jpg",
+          "source_png_sha256": "6af85072e8bff8942263b49ea2a7a672d7e569b5ce93ae3eec2ef03c79921c24",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/tartan-rug/diagonal-front-left.jpg",
+          "source_png_sha256": "b065fa1b15cc03e5875115a343ac934ce3f5c6c6ea145794d3dcebb9f15c85ee",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/tartan-rug/diagonal-front-right.jpg",
+          "source_png_sha256": "303c3398dca8e9f6710b9e3852600d5890c96712fce00a76118dc98bb09eca56",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/tartan-rug/diagonal-back-left.jpg",
+          "source_png_sha256": "c879edbdba596528d7ddbd78b6772dc7cf695bf37b7aa1ca4b924d97c37b6b2e",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/tartan-rug/diagonal-back-right.jpg",
+          "source_png_sha256": "eafaecb17211762fdfd738b755749da31b21df573740c24d36f005a250478cdb",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Authored textile geometry and existing generated 1024px normal/roughness maps; colors are material parameters. Actual Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false,
+      "details": [
+        {
+          "label": "Over-under twill geometry and individual twisted fringe strands",
+          "path": "renders/tartan-rug/detail.png",
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "source_png_sha256": "004768f109e976fbf130b69ec9570d9968d196e8bf88bb460fb9d013e449400b",
+          "source_dimensions": [
+            900,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcc",
+      "name": "MCC cabinet",
+      "description": "Recovered cabinet geometry with inspected repair work; not an electrical engineering certification.",
+      "triangles": 409246,
+      "mesh_objects": 139,
+      "glb": "models/mcc/mcc.glb",
+      "blend": "models/mcc/mcc.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+      "glb_bytes": 43518912,
+      "blend_sha256": "1d1f5d750b8e3115cb7b34329eb620ea7d6609d0ff082e4f75d43c442be0d836",
+      "blend_bytes": 64183329,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/mcc/front.jpg",
+          "source_png_sha256": "5a83c669222ab45965c9f19d0b7d6ca500b3179286d4289f6712c0c946145be4",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/mcc/back.jpg",
+          "source_png_sha256": "e7f1ee9290be2afd6aef31c607e5269938d9dee2f06b700377b080d7f09f04a3",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/mcc/left.jpg",
+          "source_png_sha256": "2a2ad8aee5ac3e18e4e1d3274699c5fae4ba8bb2106ce2a03a437b16997513d2",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/mcc/right.jpg",
+          "source_png_sha256": "932c017469e99153213dd72dc8dbea9520733acb5b2ca8be598b285d58c8621f",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/mcc/top.jpg",
+          "source_png_sha256": "8cff8efc26f0d0fe39828517c5b59f7084e63f4939f27f09f99452d164fffefa",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/mcc/bottom.jpg",
+          "source_png_sha256": "cc200c04aa8e9eb7db971de4b5f0ed40acc9d04ea3b9174d9166e8d4125c1043",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/mcc/diagonal-front-left.jpg",
+          "source_png_sha256": "c663a26271c0fb46eb156427eebb3c876d393c19f95ac14268cf0565c3e50ab5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            -1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/mcc/diagonal-front-right.jpg",
+          "source_png_sha256": "739ffd54c180f3cb3265e4d64010a10cf99126495da2046fc3c0b8b0c00e72f5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/mcc/diagonal-back-left.jpg",
+          "source_png_sha256": "6d1671348aa5fc37c0f855dc53d02e0d35c77b11aee4de1f0733934e3630a045",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            -1,
+            1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/mcc/diagonal-back-right.jpg",
+          "source_png_sha256": "d038f8472fa067bc81a31f25aefb7407f3cf7453332830ed95519896bf7220fb",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            1,
+            1,
+            0.55
+          ]
+        }
+      ],
+      "material_status": "Recovered original PBR materials preserved; zero-area faces repaired only if present. No arbitrary simplification. Blender review; Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "pv-wheel",
+      "name": "Photovoltaic wheel",
+      "description": "Recovered wheel geometry with authored photovoltaic materials; not a validated power-generation claim.",
+      "triangles": 29168,
+      "mesh_objects": 171,
+      "glb": "models/pv-wheel/pv-wheel.glb",
+      "blend": "models/pv-wheel/pv-wheel.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+      "glb_bytes": 21819744,
+      "blend_sha256": "634380362307df751179953e4ef0b3d277fe390a670a4388ec8ee44888e3e1f8",
+      "blend_bytes": 24950525,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/pv-wheel/front.jpg",
+          "source_png_sha256": "cc85454913102b613fa1cb1a6cd3c82d89d23fe34286f539fbbbb15df5c6a394",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/pv-wheel/back.jpg",
+          "source_png_sha256": "7c87a9b81ab97825e1d4353c321cea3019e20de2f19e0efef158202bb3c137b3",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/pv-wheel/left.jpg",
+          "source_png_sha256": "d6a9319161381e5eb9d1c37856fdc3a22de9571c4e96d446877106617345e1a7",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/pv-wheel/right.jpg",
+          "source_png_sha256": "f0d0fe4b87c11c4eaf6c447e3947a5741f032ee025553bdc93e8dc62599a79a6",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/pv-wheel/top.jpg",
+          "source_png_sha256": "1abacf88e94bd7a48fc7268e945abcf5b402f2c6bdcfb03c29684e2370e8300f",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/pv-wheel/bottom.jpg",
+          "source_png_sha256": "c170a4a13a941052c2ac170075a3f5fcc20ca3e7a634a4a75472bf585c788731",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/pv-wheel/diagonal-front-left.jpg",
+          "source_png_sha256": "3235aa6d64b2abb3633ba0b3c49d08a42f7ef071172d3614c8a156abbc466520",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            -1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/pv-wheel/diagonal-front-right.jpg",
+          "source_png_sha256": "e1562269f510f9f14a3eb091436924d2b14fd1064adc6e231819e520190b8d11",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/pv-wheel/diagonal-back-left.jpg",
+          "source_png_sha256": "f1a97a8c8026af1d568710ca4a0cd0cfea04bc95513b8b853edff34ff563fe14",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            -1,
+            1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/pv-wheel/diagonal-back-right.jpg",
+          "source_png_sha256": "6099ae69ebb7ecc792bb6d739178560153b94aa5c1777842f1adebdc94e6a50b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            1,
+            1,
+            0.55
+          ]
+        }
+      ],
+      "material_status": "New authored 4096px PV laminate basecolor/ORM/normal; original mesh and UV preserved, original metal maps remain512px. No arbitrary simplification. Blender review; Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "linen-curtain",
+      "name": "Linen curtain",
+      "description": "A textile product study with modeled folds and fabric detail.",
+      "triangles": 999884,
+      "mesh_objects": 59,
+      "glb": "models/linen-curtain/linen-curtain.glb",
+      "blend": "models/linen-curtain/linen-curtain.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+      "glb_bytes": 29412052,
+      "blend_sha256": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d",
+      "blend_bytes": 12064919,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/linen-curtain/front.jpg",
+          "source_png_sha256": "b660cfe85ce19a55884485b8fefb96a3f57f492b05fcc6dce4d243c0755aef7c",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/linen-curtain/back.jpg",
+          "source_png_sha256": "e51e2eab456cb1455035621acf9c18d2ae914ec01578426a6f14e1e513b3b27c",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/linen-curtain/left.jpg",
+          "source_png_sha256": "aea20cfdb7fa581869137cc4420674f26e18be8df7c91e16f898a3058f12c9db",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/linen-curtain/right.jpg",
+          "source_png_sha256": "34dc3d3fc956a199ceb92ae344c0962b6871ef1e74d08a10b7c3334dc2398fb2",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/linen-curtain/top.jpg",
+          "source_png_sha256": "c22f9d5d4e4127ae219fc5436e30e5b65ac3d1311c229d63bc074d0ac250775e",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/linen-curtain/bottom.jpg",
+          "source_png_sha256": "8bb5d47b4229cdf26cb80477533380e3f8e9c53e5c72dde83dc98c445538063b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/linen-curtain/diagonal-front-left.jpg",
+          "source_png_sha256": "d3e0b54e35bf54f1cb87bb5c4c25496598fb63184c77cd98e88f965d0bf994e1",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/linen-curtain/diagonal-front-right.jpg",
+          "source_png_sha256": "9d40b161bb3d3881757b9b1badc6e29488174f52a2f069bcfc0c2a9b47de939f",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/linen-curtain/diagonal-back-left.jpg",
+          "source_png_sha256": "da1a11c69a5dd6e008918b9710c223eb8ad268d81b9456ca5f01951672d052ee",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/linen-curtain/diagonal-back-right.jpg",
+          "source_png_sha256": "009d82dbad941f00358c6d4d2d929d9718ab56da837e044b0e9d33ce5da52144",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Authored textile geometry and existing generated 1024px normal/roughness maps; colors are material parameters. Actual Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false,
+      "details": [
+        {
+          "label": "Open eyelet, header backing and separate geometric stitches",
+          "path": "renders/linen-curtain/detail.png",
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "source_png_sha256": "323f44112ee9b3e2e4899ff0903ae14340415efdc5240f9606b5bad3713f80cf",
+          "source_dimensions": [
+            900,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upholstered-chair",
+      "name": "Upholstered chair",
+      "description": "A furniture and fabric study with upholstery and structural detail.",
+      "triangles": 252276,
+      "mesh_objects": 35,
+      "glb": "models/upholstered-chair/upholstered-chair.glb",
+      "blend": "models/upholstered-chair/upholstered-chair.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+      "glb_bytes": 8345024,
+      "blend_sha256": "cd86f153c1ae45e6f9ce2c3658949ded343969ac101153d8bfdbebb60ae54886",
+      "blend_bytes": 6962334,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/upholstered-chair/front.jpg",
+          "source_png_sha256": "9f852838d651e13b6aa38d3bcba58f5b9ededd349539cb9c9fe9d1a1ed173d21",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/upholstered-chair/back.jpg",
+          "source_png_sha256": "e4d017e94213103df1aac738139dafdf9a2d1b327124045e3770f1bbcdad9766",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/upholstered-chair/left.jpg",
+          "source_png_sha256": "134e91b88af059546f87516f890f0adee810c736bedf4977f6e91e3720c67f4e",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/upholstered-chair/right.jpg",
+          "source_png_sha256": "e51f5abcaac99153143352d6dc3826fb77be2126a5c35fb628b09862d0bbd08b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/upholstered-chair/top.jpg",
+          "source_png_sha256": "50ff51ad2bfa2a56294de1d1ec0a2131d91fd3f82b51847fe4ae5c37cd286e83",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/upholstered-chair/bottom.jpg",
+          "source_png_sha256": "9833150dcb0af0d6ae2a13bb315ad0c7610c3405c776f274724a7a8d7c50351b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/upholstered-chair/diagonal-front-left.jpg",
+          "source_png_sha256": "9f2bce1da0f872beef5bcc22f314e1ac7124e811323c3357e076d831d4ecb418",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/upholstered-chair/diagonal-front-right.jpg",
+          "source_png_sha256": "969d216219e55413967ef7ddb7ac2afefde6d6d2821074a20334ade06d2eefe5",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/upholstered-chair/diagonal-back-left.jpg",
+          "source_png_sha256": "2e95a39ece58ddcb793492b04206bb335aa54c13baaaceb1a25ab6682906bf54",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/upholstered-chair/diagonal-back-right.jpg",
+          "source_png_sha256": "48d6774b278bf8b2d1f32948743b9465678bd2e99082370ea2f524a66312c07b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Authored textile geometry and existing generated 1024px normal/roughness maps; colors are material parameters. Actual Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false,
+      "details": [
+        {
+          "label": "Seat panel surface, separate piping and individual sewn stitches",
+          "path": "renders/upholstered-chair/detail.png",
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "source_png_sha256": "9c0cb1595ff7ca326c9907527ba0ecce8c8b3da3a1a63321612b7b9964fcf967",
+          "source_dimensions": [
+            900,
+            900
+          ]
+        }
+      ]
     }
   ],
-  "receipt_note": "Original Blender geometry \u00b7 60 model renders \u00b7 Unreal test pending",
+  "receipt_note": "Twelve inspected asset candidates and 120 model-bound renders. Unreal import and final photorealistic acceptance remain pending.",
   "scene": {
     "name": "Music shop study",
     "image": "scenes/music-shop/music-shop-hero.jpg",
@@ -1023,6 +2067,52 @@
       1600,
       1100
     ],
-    "unreal_verified": false
-  }
+    "unreal_verified": false,
+    "description": "Three original music devices arranged in an authored Blender shop study. Unreal import and gameplay remain pending."
+  },
+  "supplementary_files": [
+    {
+      "path": "models/pilot-candidate/pilot-seated.glb",
+      "size": 43212320,
+      "sha256": "84656e92c4a12d4f5ea38bfb55e64d551918d77bd02c4f67cacc45603ca68581"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Music shop study",
+      "image": "scenes/music-shop/music-shop-hero.jpg",
+      "glb": "scenes/music-shop/music-shop-scene.glb",
+      "blend": "scenes/music-shop/music-shop.blend",
+      "triangles": 350274,
+      "glb_sha256": "1841b81e4f266c86dc15aa38e5ed8196e24e5d730ef25272ddf2f5357aca2e60",
+      "blend_sha256": "5a5057393a5f2af16e2634bd285cf21e787bad193e962ee64203bcd450435004",
+      "source_png_sha256": "a3e4d0d96f2d9874de1f124ba7cd8f794527086f7af2ecb7b46b8157b7bd97d9",
+      "source_dimensions": [
+        1600,
+        1100
+      ],
+      "unreal_verified": false,
+      "description": "Three original music devices arranged in an authored Blender shop study. Unreal import and gameplay remain pending."
+    },
+    {
+      "id": "coastal-8k",
+      "name": "Coast \u00b7 native 8K material master",
+      "description": "The separate Blender master uses native 8192px scanned sand maps and an 8192\u00d74096 photographic sky. These 96-sample inspection renders use a 4K texture-cache limit; two full-8K render attempts exited with code 137. Terrain, surf, vegetation and site likeness remain technical studies. Unreal import is untested.",
+      "image": "scenes/coastal-8k/coastal-world-8k-master-preview.png",
+      "source_png_sha256": "82fd63e8762aff90334116534819f1908127902da2457cf452b29088ea7cc642",
+      "image_alt": "Blender coastal material study rendered using a 4K texture cache",
+      "blend": "scenes/coastal-8k/coastal-world-8k-material-study.blend",
+      "blend_bytes": 75282213,
+      "blend_sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1",
+      "views": [
+        {
+          "label": "Viewpoint scene render",
+          "path": "scenes/coastal-8k/coastal-viewpoint-8k-master-preview.png",
+          "source_png_sha256": "0cb6c2c9d0b5874fdc0af7a6559398d8de27c3078e48a3359a2693dcfe8b6957"
+        }
+      ],
+      "credits": "CC0 source assets: Aerial Beach 01 \u2014 Rob Tuytel / Poly Haven; Kloppenheim 03 (Pure Sky) \u2014 Greg Zaal and Jarod Guest / Poly Haven. Other scene materials are not all 8K.",
+      "unreal_verified": false
+    }
+  ]
 }

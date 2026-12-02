@@ -86,7 +86,7 @@
         "blender_import": "passed",
         "scope": "CC0 anatomical male and seated-pose candidate; reference likeness, skin microdetail, strand groom and final rig integration remain pending. Original published pilot unchanged.",
         "provenance": "tools/unreal_test/docs/PILOT_PROVENANCE.json",
-        "publication": "awaiting final upload receipt",
+        "publication": "published_candidate",
         "unreal_import": "not_tested"
       }
     },
@@ -110,11 +110,11 @@
         "blender_import": "passed",
         "scope": "CC0 anatomical male and seated-pose candidate; reference likeness, skin microdetail, strand groom and final rig integration remain pending. Original published pilot unchanged.",
         "provenance": "tools/unreal_test/docs/PILOT_PROVENANCE.json",
-        "publication": "awaiting final upload receipt",
+        "publication": "published_candidate",
         "unreal_import": "not_tested",
         "flight_preview": {
           "route": "/test-unreal-worldifact/pilot-flight.html",
-          "status": "prepared_for_isolated_publication",
+          "status": "published_preview",
           "offline_seat_fit": "reviewed",
           "input_logic_tests": 8,
           "actual_webgl": false,
@@ -248,7 +248,7 @@
         "removed_zero_area_faces": 3304,
         "render_count": 10,
         "scope": "Original source preserved. Only zero-area faces removed; surviving geometry, UVs, materials and split normals preserved. Actual Oracle-byte validator passed.",
-        "publication": "awaiting final upload receipt",
+        "publication": "published_candidate",
         "unreal_import": "not_tested"
       }
     }
@@ -276,19 +276,26 @@
       "status": "prepared_not_engine_tested",
       "source": "tools/unreal_test/importer/import_assets.py",
       "offline_policy_tests": 27,
-      "actual_preflight_assets": 4,
-      "actual_editor_execution": false
+      "actual_preflight_assets": 12,
+      "actual_editor_execution": false,
+      "gallery_preflight": "tools/unreal_test/importer/evidence/gallery-preflight.json"
     }
   },
   "publication": {
     "url": "https://worldifact.com/test-unreal-worldifact/",
-    "standalone_models": 6,
-    "model_views": 60,
-    "triangles": 2632178,
-    "shared_scene": "music-shop",
+    "standalone_models": 12,
+    "model_views": 120,
+    "triangles": 10054774,
     "status": "published_asset_studies",
     "unreal_verified": false,
     "photorealistic_acceptance": "pending",
-    "receipt": "tools/unreal_test/publication/deployment-receipt.json"
+    "receipt": "tools/unreal_test/publication/deployment-receipt.json",
+    "scene_studies": [
+      "music-shop",
+      "coastal-8k"
+    ],
+    "detail_renders": 3,
+    "public_files": 174,
+    "deployment_id": "8ec2614bd3e34e4daa2bc4d02e900c9c"
   }
 }
