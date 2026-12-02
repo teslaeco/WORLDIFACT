@@ -1,0 +1,15 @@
+{
+  "name": "worldifact-unreal-desktop",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": { "SESSION_END_AT": "2026-12-03T00:17:37Z" },
+  "routes": [
+    { "pattern": "worldifact.com/portal/games/unreal-studio", "zone_name": "worldifact.com" },
+    { "pattern": "worldifact.com/portal/games/unreal-studio/*", "zone_name": "worldifact.com" }
+  ],
+  "services": [
+    { "binding": "OWNER_GATE", "service": "worldifact-roblox-owner" }
+  ]
+}

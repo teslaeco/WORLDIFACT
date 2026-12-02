@@ -20,6 +20,8 @@ jobs:
         run: |
           python3 -m py_compile tools/unreal_test/*.py
           python3 -m unittest discover -s tests/unreal_test -v
+      - name: Validate owner-only desktop
+        run: node --test tools/unreal_test/desktop/worker.test.mjs
       - name: Validate gallery and isolated publication worker
         run: |
           node --check public/test-unreal-worldifact/gallery.mjs

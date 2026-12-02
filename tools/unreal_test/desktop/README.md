@@ -1,0 +1,17 @@
+# WORLDIFACT Epic Linux desktop
+
+Open https://worldifact.com/portal/games/unreal-studio/. Sign in using the WORLDIFACT account page in the new tab. Return to the portal and reload. Select the desktop button to open the authenticated noVNC desktop on the same WORLDIFACT site. Open the WORLDIFACT controls to use the virtual keyboard or original Creator Mouse. Epic account entry takes place inside the remote Epic process.
+
+## Operation
+
+The Worker pins the desktop origin to the replacement pod rivlq09il68ufe. Every private request uses the same live owner test as the Roblox portal through a Worker service binding and an uncached HEAD request to its protected plan. Anonymous users can view the introduction and login link. A status request uses a signed RFB health probe on the running pod. Private noVNC assets and WebSocket upgrades require origin-specific server-side Ed25519 signatures. The key binding is EDGE_PRIVATE_KEY, in base64url-encoded PKCS8 format. Key generation and provisioning take place in the deployment environment. Only the raw public key is provisioned at the GPU origin. No WORLDIFACT cookie, user authorization header, password or Jupyter token goes to RunPod. Upgrades require an exact browser Origin. The upstream expires RFB streams after five minutes; the noVNC client can reconnect and renew authorization. The origin and Worker both reject arbitrary destinations.
+
+The POST power interface requires a fresh owner check, exact Origin and an explicit same-origin X-WF-Action header. The binding to the previous pod’s power controller is deliberately omitted from the replacement installation. A future matching controller can implement the dedicated PortalPower entrypoint. Starting a stopped pod requires the broker's server-side account credential, budget and verified cold restoration service. Without those bindings, the page can open an already-running desktop and shows the unavailable status for a stopped pod. The site introduces no provider billing for mere page visits.
+
+## Verification
+
+Run `node --test worker.test.mjs`. Tests cover the existing owner probe, anonymous and rejected access, mock power dispatch, CSRF, origin checks, path restrictions, Ed25519 signature verification, and stripping credentials. See ops/ for the separately tested launcher and viewer restoration steps. The native launcher and the Unreal Editor are separate installations.
+
+After cold restoration on the replacement pod, a private Cloudflare Queue callback ran in the deployed Worker at 2026-12-02T23:17:09.860Z. The signed health probe completed the RFB handshake, the viewer returned HTTP 200 with the WORLDIFACT panel, and the defaults enabled automatic connection, reconnect and scaling. Two separately signed WebSocket upgrades each returned HTTP 101 and a valid RFB version banner. Each test socket closed before requesting a framebuffer or sending input. The temporary queue, callback and its results namespace were removed. A separate anonymous request from Oracle received 200 for the login page, 401 for private viewer HTML and status, and 403 for a WebSocket request without the required Origin. Completing Epic sign-in is a separate owner action.
+
+Use separate secrets and dedicated origin scopes when adapting this to another pod. Do not put the private key in a file, repository, command-line argument or client response. Maintain the owner checks when updating the Roblox Worker. Preserve the existing EDGE_PRIVATE_KEY binding when uploading the Worker module.

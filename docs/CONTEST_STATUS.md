@@ -1,5 +1,9 @@
 # Offline Unreal test preparations — 2026-12-02
 
+## Private Epic desktop · 3 December 2026
+
+The [Unreal test gallery](https://worldifact.com/test-unreal-worldifact/) links to the [WORLDIFACT owner desktop](https://worldifact.com/portal/games/unreal-studio/). After restoration from Oracle to a replacement RunPod, the production gateway verified the signed readiness handshake, the control panel and two independent live RFB WebSocket handshakes. The private viewer requires WORLDIFACT owner authentication. Installing the Unreal Editor and verifying engine import still require an actual owner session. Operational sources, regression tests and the restoration procedure are in `tools/unreal_test/desktop/`.
+
 While engine login is handled manually, added read-only host/GLB checks and a prepared UE 5.8.4 post-import audit. The integrated Python suite passes 122 tests; the isolated, unpublished flight candidate passes 26 Node tests. The actual 12-model GLB audit has zero measured structural errors and six warnings, including collapsed sampled UVs in four models. The preparation executor is blocked for native Unreal work: no engine/GPU and insufficient task-policy RAM. It is not a RunPod measurement.
 
 No gallery, source model, published flight preview, browser or GPU was changed/used during this preparation stage. The new flight source remains under tools/unreal_test/flight_candidate. Actual editor execution, physical gamepad and WebGL acceptance remain pending. See [preparation evidence](../tools/unreal_test/docs/TEST_PREPARATION.md). Full npm verification is still interrupted; provider CI status is not inferred from local tests.
