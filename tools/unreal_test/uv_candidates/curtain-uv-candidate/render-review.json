@@ -1,0 +1,37 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "images_inspected": true,
+  "resolution": [
+    1100,
+    1100
+  ],
+  "real_cycles_renders": true,
+  "same_camera_light_seed": true,
+  "original_material_maps_used": true,
+  "image_editing_used": false,
+  "mean_abs_rgb_difference_255": 0.017236363636363636,
+  "max_abs_rgb_difference_255": 15,
+  "changed_pixels": 30989,
+  "total_pixels": 1210000,
+  "changed_pixel_fraction": 0.02561074380165289,
+  "changed_pixel_bbox": [
+    508,
+    0,
+    590,
+    1099
+  ],
+  "observations": [
+    "Both renders are nonblank and show the same 55mm-wide detail of selvedge, 1.4mm sidewall and adjacent stitches.",
+    "Pixel changes are confined to the narrow sidewall strip (x508\u2013590); the difference is visually subtle.",
+    "No silhouette displacement or newly black seam is visible in this single macro pair.",
+    "The pair is not sufficient to accept full-fabric realism, all camera angles or target-engine shading."
+  ],
+  "engine_tested": false,
+  "formal_visual_acceptance": false,
+  "hashes_after_render": {
+    "source_glb": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+    "source_blend": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d",
+    "candidate_glb": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+    "candidate_blend": "078481e4d7264fba8944dda59963967791b75d433a62dfffe9a4013b8bfd55bb"
+  }
+}

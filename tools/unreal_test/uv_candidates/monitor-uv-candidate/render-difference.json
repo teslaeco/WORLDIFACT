@@ -1,0 +1,11 @@
+{
+  "dimensions": [
+    1024,
+    1024,
+    3
+  ],
+  "mean_abs_channel_difference_8bit": 0.0,
+  "max_abs_channel_difference_8bit": 0,
+  "pixels_with_any_change": 0,
+  "note": "Diagnostic pair uses the same baked surface/normals, lights/camera/seed; differences are localized UV effects and resulting path changes, not final visual acceptance."
+}

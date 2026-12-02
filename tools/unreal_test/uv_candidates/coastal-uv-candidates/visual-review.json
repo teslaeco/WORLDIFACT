@@ -1,0 +1,42 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "self_review": "Eight images inspected. Letter silhouette/layout retained. Macro views remove source contour-band artifacts caused by collapsed cap UV; neutral-texture variation remains subtle. No photorealism or Unreal claim.",
+  "pairs": [
+    {
+      "asset": "lighthouse",
+      "shot": "plaque",
+      "mean_absolute_channel_difference_8bit": 0.12304548611111112,
+      "maximum_channel_difference_8bit": 14,
+      "changed_pixels": 45064,
+      "same_camera_lighting_sampling": true
+    },
+    {
+      "asset": "lighthouse",
+      "shot": "letter-detail",
+      "mean_absolute_channel_difference_8bit": 0.5080666666666667,
+      "maximum_channel_difference_8bit": 15,
+      "changed_pixels": 174467,
+      "same_camera_lighting_sampling": true
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "coin-label",
+      "mean_absolute_channel_difference_8bit": 0.17624618055555555,
+      "maximum_channel_difference_8bit": 13,
+      "changed_pixels": 68855,
+      "same_camera_lighting_sampling": true
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "operator-panel",
+      "mean_absolute_channel_difference_8bit": 0.19094166666666668,
+      "maximum_channel_difference_8bit": 66,
+      "changed_pixels": 73580,
+      "same_camera_lighting_sampling": true
+    }
+  ],
+  "renderer": "Blender4.3.2 Cycles CPU",
+  "source_models_modified": false,
+  "target_engine_tested": false,
+  "future_tangent_generation_required": true
+}

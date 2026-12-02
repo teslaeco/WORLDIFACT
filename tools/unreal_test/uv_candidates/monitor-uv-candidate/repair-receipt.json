@@ -1,0 +1,47 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "source_glb_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+  "source_master_sha256": "268d9ee0977a1c3e01139ce95add38f58a14a8da97f15b8468edf036fa52f91f",
+  "candidate_glb_sha256": "99a1c819d2bd7bade785edbf93b4f260b6b5112d3be441feecc721bdd68de690",
+  "candidate_blend_sha256": "5f221f7c78dadc4c28ee2a2e793eedf927656bb2a4c4263be5acc7374d246c5f",
+  "source_mesh": "Cube.178",
+  "source_blender_object": "Monitor dense wood enclosure",
+  "bad_textured_triangles_before": 55,
+  "bad_textured_triangles_after": 0,
+  "triangles_changed_uv_only": 55,
+  "attribute_vertices_added": 165,
+  "whole_model_triangles": 57686,
+  "enclosure_triangles": 6126,
+  "glb_expanded_attributes_exact": {
+    "POSITION": true,
+    "NORMAL": true
+  },
+  "healthy_uv_exact": true,
+  "blender_vertices_positions_exact": true,
+  "blender_expanded_triangle_positions_exact": true,
+  "blender_triangle_materials_exact": true,
+  "blender_custom_normals_max_component_difference": 0.001650691032409668,
+  "object_transform_exact": true,
+  "original_bin_prefix_exact": true,
+  "baked_modifier_stack": [
+    {
+      "name": "Manufactured edge radius",
+      "type": "BEVEL"
+    },
+    {
+      "name": "Weighted corner normals",
+      "type": "WEIGHTED_NORMAL"
+    }
+  ],
+  "other_objects_untouched": true,
+  "texture_pixels_and_resolutions_unchanged": true,
+  "unreal_verified": false,
+  "visual_acceptance": "pending",
+  "uv_method": "Intrinsic per-triangle flattening anchored to the original noncollapsed UV edge; orientation follows nearest healthy triangle in the same UV chart. Only the formerly collapsed third corner changes.",
+  "tangent_channel_present": false,
+  "editable_blend_limitation": "Custom normal quantization changes a component by up to 0.001650691; not yet accepted. Use the GLB as the exact expanded-normal candidate.",
+  "remaining_scope": "66 collapsed-UV evaluated triangles on non-image-textured baffle and mains inlet are unchanged; target image-textured enclosure has zero remaining.",
+  "comparison_images_inspected": true,
+  "comparison_8bit_pixels_changed": 0,
+  "comparison_limitation": "The two actual matched renders are pixel-identical at this view/output; they do not prove a visible improvement or visual acceptance."
+}

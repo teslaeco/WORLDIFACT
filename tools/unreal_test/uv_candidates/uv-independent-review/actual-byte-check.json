@@ -1,0 +1,291 @@
+{
+  "checker": "oracle_archive independent raw GLB decoder",
+  "target_engine_tested": false,
+  "publication_modified": false,
+  "models": {
+    "lighthouse": {
+      "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+      "candidate_sha256": "52dad93172e0d6a55fb519d50c83656fbbf2b2de8f88255512ef0e6d54ce50bc",
+      "triangles": 76788,
+      "primitives": 301,
+      "collapsed_sampled_before": 1988,
+      "collapsed_sampled_after": 22,
+      "changed_uv_triangles": 1966,
+      "tangent_primitives": 0,
+      "expanded_non_uv_attributes_materials_nodes_and_textures_exact": true,
+      "healthy_uv_bit_exact": true,
+      "changed_uv_only_previously_collapsed": true,
+      "expanded_non_uv_digest": "75abc24680c3ca281febb8cba7bfc5748d414ae3ea55cc5173bb1084f092a96f",
+      "images": [
+        {
+          "sha256": "1b3146d95cf2d2b2f00f3a09ed837d1dfa78651fd8e3f46c4f84bceeb9bd713c",
+          "bytes": 2535146
+        },
+        {
+          "sha256": "b9fa250eb4bff20e730cf79c37ef77c2a78f8beaabc9e7328d2e1c815c566ffa",
+          "bytes": 1286397
+        },
+        {
+          "sha256": "b36f2eb36426d9f5cebd4758469012469fb6b3a8370100fb8b747b77033eca78",
+          "bytes": 852840
+        },
+        {
+          "sha256": "1b3146d95cf2d2b2f00f3a09ed837d1dfa78651fd8e3f46c4f84bceeb9bd713c",
+          "bytes": 2535146
+        },
+        {
+          "sha256": "1edc5ed7c53f609f67c556c7bdd4f1ef08f1ae2b6fa0f52dd930f3a32a2da290",
+          "bytes": 1338229
+        },
+        {
+          "sha256": "8cda97b82031c4000bcdcec3f666cfadb229e2afe8cb5cb90e1e53edc1cad8b3",
+          "bytes": 852593
+        },
+        {
+          "sha256": "bbf209f06790ed1f4a64438d9d1087db48e4ee0dc96ece29c3ad09a8de2b265c",
+          "bytes": 1744456
+        },
+        {
+          "sha256": "3b7e36ad135d62eec0b070e078c3e96438b53c17db5f790043b2f54f7573b0b0",
+          "bytes": 1073045
+        },
+        {
+          "sha256": "dcb69fff016cb1dea804c34b68c05595c4b92d19a2db4e4252f9e980d58af83a",
+          "bytes": 852307
+        },
+        {
+          "sha256": "d4e1a8fb6767ebca8305e61a468260856074c821d71f00b94715f0844c5ec8b6",
+          "bytes": 1358607
+        },
+        {
+          "sha256": "b64e779a76f3ed1c803c4f968737c85126e6bd021b4ec13136d3cacf9ff0471c",
+          "bytes": 64456
+        },
+        {
+          "sha256": "dcb69fff016cb1dea804c34b68c05595c4b92d19a2db4e4252f9e980d58af83a",
+          "bytes": 852307
+        },
+        {
+          "sha256": "5c8e0f4eca31fee6e7b1c33375c0346a4395bcf4f058e6edeae1d926cb359887",
+          "bytes": 543938
+        },
+        {
+          "sha256": "83180ab3b5e044d4756af8e5c3f6565b4f73b5be2da9c1272753593b18a2d7ba",
+          "bytes": 357018
+        },
+        {
+          "sha256": "77b1a66790f3f3640a450f29fdd0e9d7a3a412c0a373990ec22662e71a7ef0ee",
+          "bytes": 553858
+        }
+      ],
+      "changed_primitives": [
+        {
+          "mesh": 300,
+          "name": "Plaque inscription",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 1966
+        }
+      ]
+    },
+    "viewing-binoculars": {
+      "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+      "candidate_sha256": "0a9f8019628058471df3e078b8f607e2b4e27251016d127a95d51ae0166e1cdc",
+      "triangles": 148808,
+      "primitives": 110,
+      "collapsed_sampled_before": 2080,
+      "collapsed_sampled_after": 26,
+      "changed_uv_triangles": 2054,
+      "tangent_primitives": 0,
+      "expanded_non_uv_attributes_materials_nodes_and_textures_exact": true,
+      "healthy_uv_bit_exact": true,
+      "changed_uv_only_previously_collapsed": true,
+      "expanded_non_uv_digest": "d72f569937815a856de9e82c4b63bc0ff037d39fa47e8e0766cb7084eb8b6cdf",
+      "images": [
+        {
+          "sha256": "5c8e0f4eca31fee6e7b1c33375c0346a4395bcf4f058e6edeae1d926cb359887",
+          "bytes": 543938
+        },
+        {
+          "sha256": "83180ab3b5e044d4756af8e5c3f6565b4f73b5be2da9c1272753593b18a2d7ba",
+          "bytes": 357018
+        },
+        {
+          "sha256": "77b1a66790f3f3640a450f29fdd0e9d7a3a412c0a373990ec22662e71a7ef0ee",
+          "bytes": 553858
+        },
+        {
+          "sha256": "e512ddc55633c0542f006ee64b0c1a97b4b8fd945d7be0662d1837746a9680b6",
+          "bytes": 1574600
+        },
+        {
+          "sha256": "1a1c668c26e3b725f5cce3b10fd38ef29c773c6682d40f806e4aa756126444cb",
+          "bytes": 407059
+        },
+        {
+          "sha256": "cc32ad95d81680438a9df02b6791e2df49e2c9a9f2f90c5d58c0be68d47a3cd2",
+          "bytes": 851945
+        },
+        {
+          "sha256": "d4e1a8fb6767ebca8305e61a468260856074c821d71f00b94715f0844c5ec8b6",
+          "bytes": 1358607
+        },
+        {
+          "sha256": "b64e779a76f3ed1c803c4f968737c85126e6bd021b4ec13136d3cacf9ff0471c",
+          "bytes": 64456
+        },
+        {
+          "sha256": "dcb69fff016cb1dea804c34b68c05595c4b92d19a2db4e4252f9e980d58af83a",
+          "bytes": 852307
+        },
+        {
+          "sha256": "bbf209f06790ed1f4a64438d9d1087db48e4ee0dc96ece29c3ad09a8de2b265c",
+          "bytes": 1744456
+        },
+        {
+          "sha256": "3b7e36ad135d62eec0b070e078c3e96438b53c17db5f790043b2f54f7573b0b0",
+          "bytes": 1073045
+        },
+        {
+          "sha256": "dcb69fff016cb1dea804c34b68c05595c4b92d19a2db4e4252f9e980d58af83a",
+          "bytes": 852307
+        },
+        {
+          "sha256": "769add9b1737f84a44929f97c739c75ac2d4a004fea8c7d0802a9a3055cdc8ab",
+          "bytes": 1160660
+        },
+        {
+          "sha256": "133d29695e9951de4e8c5724cf6a2e7caffb38f27f1010258821cfa7a52219f8",
+          "bytes": 378354
+        },
+        {
+          "sha256": "b53643dd51ac388fc0728a4aaaeb2ebaf5c3e21cb83a0dc7f7cbfd9c0a1eb88e",
+          "bytes": 852300
+        }
+      ],
+      "changed_primitives": [
+        {
+          "mesh": 12,
+          "name": "Coin text",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 364
+        },
+        {
+          "mesh": 13,
+          "name": "Time label",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 220
+        },
+        {
+          "mesh": 109,
+          "name": "Operator panel",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 1470
+        }
+      ]
+    },
+    "linen-curtain": {
+      "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+      "candidate_sha256": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+      "triangles": 999884,
+      "primitives": 59,
+      "collapsed_sampled_before": 12264,
+      "collapsed_sampled_after": 0,
+      "changed_uv_triangles": 12264,
+      "tangent_primitives": 0,
+      "expanded_non_uv_attributes_materials_nodes_and_textures_exact": true,
+      "healthy_uv_bit_exact": true,
+      "changed_uv_only_previously_collapsed": true,
+      "expanded_non_uv_digest": "5824dc93c5f677209cf78d94688da4377e62bffa010afd840467f648e83f2ab1",
+      "images": [
+        {
+          "sha256": "bbcebdfb5e57eb85bcaab2276133a67afd3d98216bf6dc5776469294f8588a64",
+          "bytes": 2187388
+        },
+        {
+          "sha256": "28a1bb471d0ae7c26f8b7c20f89450c55aa0bb84a5d21aea775f277626861b71",
+          "bytes": 1303599
+        }
+      ],
+      "changed_primitives": [
+        {
+          "mesh": 0,
+          "name": "Continuous pleated curtain with open eyelet holes",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 4200
+        },
+        {
+          "mesh": 1,
+          "name": "Bottom doubled hem",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 1536
+        },
+        {
+          "mesh": 2,
+          "name": "Header backing tape",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 2592
+        },
+        {
+          "mesh": 3,
+          "name": "Left folded selvedge",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 1968
+        },
+        {
+          "mesh": 4,
+          "name": "Right folded selvedge",
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "count": 1968
+        }
+      ]
+    }
+  },
+  "coastal_render_pairs": [
+    {
+      "asset": "lighthouse",
+      "shot": "plaque",
+      "matched_settings": true,
+      "before_sha256": "5794a874bf69e4f19f0a832d4dab64f0bb827128c8fb6c79c81f549521e39e9d",
+      "candidate_sha256": "66616755580b782dbc2b9489a4c7f53e13b0f5722b028b1d836fa7ce614e432b",
+      "mean_absolute_channel_difference_8bit": 0.12304548611111112,
+      "changed_pixels": 45064
+    },
+    {
+      "asset": "lighthouse",
+      "shot": "letter-detail",
+      "matched_settings": true,
+      "before_sha256": "7706c109f44eeb0b16d050280f1a360b378b58aa2f71e0db0bc8fab4a44e8d6e",
+      "candidate_sha256": "6561d918ec96e5e5040949a3589d0818f78f28221ac5f9b6d5450d320459e8e7",
+      "mean_absolute_channel_difference_8bit": 0.5080666666666667,
+      "changed_pixels": 174467
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "coin-label",
+      "matched_settings": true,
+      "before_sha256": "94feb437fa0abbbdf3a2405be6e2e0d5d4708298069d653c4d8bf8b84b1d90da",
+      "candidate_sha256": "a4593110c8ec0472a8f5caf826f34530470eb8d1595f4a2fdb24a24d4495bdf2",
+      "mean_absolute_channel_difference_8bit": 0.17624618055555555,
+      "changed_pixels": 68855
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "operator-panel",
+      "matched_settings": true,
+      "before_sha256": "c23b97bc6f069d25580f1e47fe693324ae56118acb73c9aa2ecfc0172e797126",
+      "candidate_sha256": "7a5491339ff511bd122875c35f48c7b3e58d160f80de3a6f0bdfe7d712e663bb",
+      "mean_absolute_channel_difference_8bit": 0.19094166666666668,
+      "changed_pixels": 73580
+    }
+  ],
+  "checks_passed": true
+}

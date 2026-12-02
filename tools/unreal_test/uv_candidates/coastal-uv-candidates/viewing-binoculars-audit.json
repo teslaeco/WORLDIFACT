@@ -1,0 +1,4504 @@
+{
+  "id": "viewing-binoculars-uv-candidate",
+  "path": "viewing-binoculars-uv-candidate.glb",
+  "issues": [
+    {
+      "severity": "warning",
+      "code": "collapsed_sampled_uv",
+      "message": "Nonzero geometry triangles have collapsed UV in a channel actually sampled by the material; texture/normal detail can collapse into a line or point.",
+      "count": 26
+    },
+    {
+      "severity": "info",
+      "code": "tangent_generation_needed",
+      "message": "Normal-mapped primitives omit TANGENT; legal glTF, importer must generate a consistent tangent basis.",
+      "count": 95
+    }
+  ],
+  "bytes": 16149680,
+  "sha256": "0a9f8019628058471df3e078b8f607e2b4e27251016d127a95d51ae0166e1cdc",
+  "extensions_used": [
+    "KHR_materials_transmission",
+    "KHR_materials_ior"
+  ],
+  "extensions_required": [],
+  "accessors": {
+    "count": 366,
+    "nonfinite": []
+  },
+  "images": [
+    {
+      "index": 0,
+      "name": "steel-normal-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 543938,
+      "sha256": "5c8e0f4eca31fee6e7b1c33375c0346a4395bcf4f058e6edeae1d926cb359887",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          68,
+          186
+        ],
+        [
+          126,
+          129
+        ],
+        [
+          240,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 1,
+      "name": "steel-basecolor-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 357018,
+      "sha256": "83180ab3b5e044d4756af8e5c3f6565b4f73b5be2da9c1272753593b18a2d7ba",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          89,
+          99
+        ],
+        [
+          97,
+          107
+        ],
+        [
+          99,
+          109
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 2,
+      "name": "steel-roughness-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 553858,
+      "sha256": "77b1a66790f3f3640a450f29fdd0e9d7a3a412c0a373990ec22662e71a7ef0ee",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          61,
+          91
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 3,
+      "name": "blue-paint-normal-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 1574600,
+      "sha256": "e512ddc55633c0542f006ee64b0c1a97b4b8fd945d7be0662d1837746a9680b6",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          118,
+          136
+        ],
+        [
+          116,
+          139
+        ],
+        [
+          254,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 4,
+      "name": "blue-paint-basecolor-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 407059,
+      "sha256": "1a1c668c26e3b725f5cce3b10fd38ef29c773c6682d40f806e4aa756126444cb",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          8,
+          12
+        ],
+        [
+          17,
+          25
+        ],
+        [
+          35,
+          51
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 5,
+      "name": "blue-paint-roughness-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 851945,
+      "sha256": "cc32ad95d81680438a9df02b6791e2df49e2c9a9f2f90c5d58c0be68d47a3cd2",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          137,
+          168
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 6,
+      "name": "rubber-normal-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 1358607,
+      "sha256": "d4e1a8fb6767ebca8305e61a468260856074c821d71f00b94715f0844c5ec8b6",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          121,
+          133
+        ],
+        [
+          120,
+          135
+        ],
+        [
+          254,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 7,
+      "name": "rubber-basecolor-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 64456,
+      "sha256": "b64e779a76f3ed1c803c4f968737c85126e6bd021b4ec13136d3cacf9ff0471c",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 8,
+      "name": "rubber-roughness-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 852307,
+      "sha256": "dcb69fff016cb1dea804c34b68c05595c4b92d19a2db4e4252f9e980d58af83a",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          163,
+          193
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 9,
+      "name": "lighthouse-render-normal-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 1744456,
+      "sha256": "bbf209f06790ed1f4a64438d9d1087db48e4ee0dc96ece29c3ad09a8de2b265c",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          116,
+          139
+        ],
+        [
+          112,
+          142
+        ],
+        [
+          253,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 10,
+      "name": "lighthouse-render-basecolor-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 1073045,
+      "sha256": "3b7e36ad135d62eec0b070e078c3e96438b53c17db5f790043b2f54f7573b0b0",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          163,
+          208
+        ],
+        [
+          163,
+          208
+        ],
+        [
+          152,
+          194
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 11,
+      "name": "lighthouse-render-roughness-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 852307,
+      "sha256": "dcb69fff016cb1dea804c34b68c05595c4b92d19a2db4e4252f9e980d58af83a",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          163,
+          193
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 12,
+      "name": "red-paint-normal-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 1160660,
+      "sha256": "769add9b1737f84a44929f97c739c75ac2d4a004fea8c7d0802a9a3055cdc8ab",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          123,
+          132
+        ],
+        [
+          121,
+          133
+        ],
+        [
+          254,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 13,
+      "name": "red-paint-basecolor-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 378354,
+      "sha256": "133d29695e9951de4e8c5724cf6a2e7caffb38f27f1010258821cfa7a52219f8",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          120,
+          139
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 14,
+      "name": "red-paint-roughness-2048",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 852300,
+      "sha256": "b53643dd51ac388fc0728a4aaaeb2ebaf5c3e21cb83a0dc7f7cbfd9c0a1eb88e",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          61,
+          91
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    }
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "Brushed stainless steel",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 0,
+          "image": 0,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "texture": 1,
+          "image": 1,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 2,
+          "image": 2,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic_factor": 0.8500000238418579,
+      "roughness_factor": 1,
+      "extensions": {},
+      "primitive_uses": 27
+    },
+    {
+      "index": 1,
+      "name": "Weathered navy coin housing",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 3,
+          "image": 3,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "texture": 4,
+          "image": 4,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 5,
+          "image": 5,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic_factor": 0.30000001192092896,
+      "roughness_factor": 1,
+      "extensions": {},
+      "primitive_uses": 1
+    },
+    {
+      "index": 2,
+      "name": "Rubber optical seals",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 6,
+          "image": 6,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "texture": 7,
+          "image": 7,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 8,
+          "image": 8,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic_factor": 0,
+      "roughness_factor": 1,
+      "extensions": {},
+      "primitive_uses": 62
+    },
+    {
+      "index": 3,
+      "name": "Engraved marking",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [],
+      "base_color_factor": [
+        0.009999999776482582,
+        0.012000000104308128,
+        0.013000000268220901,
+        1
+      ],
+      "metallic_factor": 0,
+      "roughness_factor": 0.699999988079071,
+      "extensions": {},
+      "primitive_uses": 11
+    },
+    {
+      "index": 4,
+      "name": "Weathered ivory lighthouse render",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 9,
+          "image": 9,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "texture": 10,
+          "image": 10,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 11,
+          "image": 11,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic_factor": 0,
+      "roughness_factor": 1,
+      "extensions": {},
+      "primitive_uses": 2
+    },
+    {
+      "index": 5,
+      "name": "Red powder coated binocular shell",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 12,
+          "image": 12,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.baseColorTexture",
+          "texture": 13,
+          "image": 13,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 14,
+          "image": 14,
+          "texcoord": 0,
+          "dimensions": [
+            2048,
+            2048
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic_factor": 0.2800000011920929,
+      "roughness_factor": 1,
+      "extensions": {},
+      "primitive_uses": 3
+    },
+    {
+      "index": 6,
+      "name": "Coated optical glass",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [],
+      "base_color_factor": [
+        0.014999999664723873,
+        0.07000000029802322,
+        0.09000000357627869,
+        1
+      ],
+      "metallic_factor": 0.3499999940395355,
+      "roughness_factor": 0.07999999821186066,
+      "extensions": {
+        "KHR_materials_transmission": {
+          "transmissionFactor": 0.3199999928474426
+        },
+        "KHR_materials_ior": {
+          "ior": 1.4800000190734863
+        }
+      },
+      "primitive_uses": 4
+    }
+  ],
+  "skins": [],
+  "animations": 0,
+  "geometry": {
+    "primitives": 110,
+    "vertices": 98052,
+    "triangles": 148808,
+    "normal_vectors": 98052,
+    "nonfinite_normals": 0,
+    "zero_normals": 0,
+    "nonunit_normals": 0,
+    "normal_mapped_primitives_without_tangent": 95,
+    "sampled_uv_channels": 95,
+    "collapsed_sampled_uv_nonzero_geometry": 26,
+    "nonfinite_sampled_uv_vertices": 0,
+    "normal_length_range": [
+      0.9999999241952306,
+      1.0000001285227775
+    ]
+  },
+  "primitives": [
+    {
+      "mesh": 0,
+      "mesh_name": "Cube.140",
+      "primitive": 0,
+      "vertices": 271,
+      "triangles": 188,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 1,
+      "mesh_name": "Cylinder.045",
+      "primitive": 0,
+      "vertices": 196,
+      "triangles": 284,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -0.002668691100552678,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9861571788787842
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 2,
+      "mesh_name": "Cylinder.046",
+      "primitive": 0,
+      "vertices": 196,
+      "triangles": 284,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -0.002668691100552678,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9861571788787842
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 3,
+      "mesh_name": "Cylinder.047",
+      "primitive": 0,
+      "vertices": 196,
+      "triangles": 284,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -0.002668691100552678,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9861571788787842
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 4,
+      "mesh_name": "Cylinder.048",
+      "primitive": 0,
+      "vertices": 196,
+      "triangles": 284,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -0.002668691100552678,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9861571788787842
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 5,
+      "mesh_name": "Cube.141",
+      "primitive": 0,
+      "vertices": 231,
+      "triangles": 188,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 6,
+      "mesh_name": "Cube.142",
+      "primitive": 0,
+      "vertices": 311,
+      "triangles": 188,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 7,
+      "mesh_name": "Cube.143",
+      "primitive": 0,
+      "vertices": 256,
+      "triangles": 188,
+      "material": 1,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 8,
+      "mesh_name": "Cube.144",
+      "primitive": 0,
+      "vertices": 262,
+      "triangles": 188,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 26,
+          "collapsed_uv_on_nonzero_geometry": 26,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 9,
+      "mesh_name": "Cube.145",
+      "primitive": 0,
+      "vertices": 285,
+      "triangles": 188,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 10,
+      "mesh_name": "Cube.146",
+      "primitive": 0,
+      "vertices": 290,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 11,
+      "mesh_name": "Cube.147",
+      "primitive": 0,
+      "vertices": 279,
+      "triangles": 188,
+      "material": 4,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 12,
+      "mesh_name": "Coin text",
+      "primitive": 0,
+      "vertices": 1138,
+      "triangles": 740,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 13,
+      "mesh_name": "Time label",
+      "primitive": 0,
+      "vertices": 716,
+      "triangles": 456,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 14,
+      "mesh_name": "Cube.148",
+      "primitive": 0,
+      "vertices": 309,
+      "triangles": 188,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 15,
+      "mesh_name": "Cube.149",
+      "primitive": 0,
+      "vertices": 286,
+      "triangles": 188,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 16,
+      "mesh_name": "Cylinder.049",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 17,
+      "mesh_name": "Cube.150",
+      "primitive": 0,
+      "vertices": 229,
+      "triangles": 188,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 18,
+      "mesh_name": "Cylinder.050",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 19,
+      "mesh_name": "Cube.151",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 20,
+      "mesh_name": "Cylinder.051",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 21,
+      "mesh_name": "Cube.152",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 22,
+      "mesh_name": "Cylinder.052",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 23,
+      "mesh_name": "Cube.153",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 24,
+      "mesh_name": "Cylinder.053",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 25,
+      "mesh_name": "Cube.154",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 26,
+      "mesh_name": "Cylinder.054",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 27,
+      "mesh_name": "Cube.155",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 28,
+      "mesh_name": "Cylinder.055",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 29,
+      "mesh_name": "Cube.156",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 30,
+      "mesh_name": "Cylinder.056",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 31,
+      "mesh_name": "Cube.157",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 32,
+      "mesh_name": "Cylinder.057",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 33,
+      "mesh_name": "Cube.158",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 34,
+      "mesh_name": "Cylinder.058",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 35,
+      "mesh_name": "Cube.159",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 36,
+      "mesh_name": "Cylinder.059",
+      "primitive": 0,
+      "vertices": 338,
+      "triangles": 380,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.862645149230957e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899547696113586
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 37,
+      "mesh_name": "Cube.160",
+      "primitive": 0,
+      "vertices": 305,
+      "triangles": 188,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 38,
+      "mesh_name": "Cylinder.060",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899963140487671
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 39,
+      "mesh_name": "Cylinder.061",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899951219558716
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 40,
+      "mesh_name": "Cube.161",
+      "primitive": 0,
+      "vertices": 273,
+      "triangles": 188,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 41,
+      "mesh_name": "Cube.162",
+      "primitive": 0,
+      "vertices": 273,
+      "triangles": 188,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 42,
+      "mesh_name": "Cylinder.062",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 43,
+      "mesh_name": "Cylinder.063",
+      "primitive": 0,
+      "vertices": 1346,
+      "triangles": 1532,
+      "material": 5,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -7.469207048416138e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899980425834656
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 44,
+      "mesh_name": "Torus.008",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 45,
+      "mesh_name": "Torus.009",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 46,
+      "mesh_name": "Torus.010",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 47,
+      "mesh_name": "Cylinder.064",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 48,
+      "mesh_name": "Cylinder.065",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 49,
+      "mesh_name": "Torus.011",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 50,
+      "mesh_name": "Cylinder.066",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 6,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 51,
+      "mesh_name": "Torus.012",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 52,
+      "mesh_name": "Cylinder.067",
+      "primitive": 0,
+      "vertices": 1346,
+      "triangles": 1532,
+      "material": 6,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 53,
+      "mesh_name": "Torus.013",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 54,
+      "mesh_name": "Torus.014",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 55,
+      "mesh_name": "Torus.015",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 56,
+      "mesh_name": "Torus.016",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 57,
+      "mesh_name": "Torus.017",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 58,
+      "mesh_name": "Torus.018",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 59,
+      "mesh_name": "Torus.019",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 60,
+      "mesh_name": "Torus.020",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 61,
+      "mesh_name": "Torus.021",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 62,
+      "mesh_name": "Torus.022",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 63,
+      "mesh_name": "Torus.023",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 64,
+      "mesh_name": "Torus.024",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 65,
+      "mesh_name": "Torus.025",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 66,
+      "mesh_name": "Torus.026",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 67,
+      "mesh_name": "Cylinder.068",
+      "primitive": 0,
+      "vertices": 1346,
+      "triangles": 1532,
+      "material": 5,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -7.469207048416138e-07,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899980425834656
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 68,
+      "mesh_name": "Torus.027",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 69,
+      "mesh_name": "Torus.028",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 70,
+      "mesh_name": "Torus.029",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 71,
+      "mesh_name": "Cylinder.069",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 72,
+      "mesh_name": "Cylinder.070",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 73,
+      "mesh_name": "Torus.030",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 74,
+      "mesh_name": "Cylinder.071",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 6,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 75,
+      "mesh_name": "Torus.031",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 76,
+      "mesh_name": "Cylinder.072",
+      "primitive": 0,
+      "vertices": 1346,
+      "triangles": 1532,
+      "material": 6,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 77,
+      "mesh_name": "Torus.032",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 78,
+      "mesh_name": "Torus.033",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 79,
+      "mesh_name": "Torus.034",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 80,
+      "mesh_name": "Torus.035",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 81,
+      "mesh_name": "Torus.036",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 82,
+      "mesh_name": "Torus.037",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 83,
+      "mesh_name": "Torus.038",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 84,
+      "mesh_name": "Torus.039",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 85,
+      "mesh_name": "Torus.040",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 86,
+      "mesh_name": "Torus.041",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 87,
+      "mesh_name": "Torus.042",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 88,
+      "mesh_name": "Torus.043",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 89,
+      "mesh_name": "Torus.044",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 90,
+      "mesh_name": "Torus.045",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 91,
+      "mesh_name": "Cube.163",
+      "primitive": 0,
+      "vertices": 279,
+      "triangles": 188,
+      "material": 5,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.125,
+            0.0
+          ],
+          "range_max": [
+            0.875,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 92,
+      "mesh_name": "Cylinder.073",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 93,
+      "mesh_name": "Torus.046",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 94,
+      "mesh_name": "Torus.047",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 95,
+      "mesh_name": "Torus.048",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 96,
+      "mesh_name": "Torus.049",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 97,
+      "mesh_name": "Torus.050",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 98,
+      "mesh_name": "Torus.051",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 99,
+      "mesh_name": "Torus.052",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 100,
+      "mesh_name": "Torus.053",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 101,
+      "mesh_name": "Torus.054",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 102,
+      "mesh_name": "Torus.055",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 103,
+      "mesh_name": "Torus.056",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 104,
+      "mesh_name": "Torus.057",
+      "primitive": 0,
+      "vertices": 1261,
+      "triangles": 2304,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -1.7763568394002505e-15,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 105,
+      "mesh_name": "Cylinder.074",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 106,
+      "mesh_name": "Cylinder.075",
+      "primitive": 0,
+      "vertices": 196,
+      "triangles": 284,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -0.002668691100552678,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9861571788787842
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 107,
+      "mesh_name": "Cylinder.076",
+      "primitive": 0,
+      "vertices": 898,
+      "triangles": 1020,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9899938106536865
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 108,
+      "mesh_name": "Cylinder.077",
+      "primitive": 0,
+      "vertices": 196,
+      "triangles": 284,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            -0.002668691100552678,
+            0.0
+          ],
+          "range_max": [
+            1.0,
+            0.9861571788787842
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 109,
+      "mesh_name": "Operator panel",
+      "primitive": 0,
+      "vertices": 4650,
+      "triangles": 3008,
+      "material": 4,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            1.1502000093460083,
+            1.0
+          ],
+          "collapsed_uv_triangles": 8,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 8,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.baseColorTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    }
+  ],
+  "texture_summary": {
+    "image_count": 15,
+    "used_image_count": 15,
+    "dimensions": {
+      "2048x2048": 15
+    },
+    "embedded_images": 15,
+    "factor_only_materials": [
+      3,
+      6
+    ],
+    "unused_images": []
+  },
+  "status": "pass_with_warnings"
+}

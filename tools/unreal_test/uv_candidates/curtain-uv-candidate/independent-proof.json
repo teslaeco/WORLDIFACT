@@ -1,0 +1,16 @@
+{
+  "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+  "candidate_sha256": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+  "independent_checker": "references agent; numpy raw accessor comparisons",
+  "triangles": 999884,
+  "changed_uv_triangles": 12264,
+  "healthy_uv_corners_exact": true,
+  "ordered_expanded_non_uv_attributes_exact": true,
+  "material_corners_exact": true,
+  "node_transforms_and_material_definitions_exact": true,
+  "encoded_image_bytes_exact": true,
+  "audit_errors": 0,
+  "remaining_collapsed_sampled_uv": 0,
+  "engine_tested": false,
+  "visual_accepted": false
+}

@@ -1,0 +1,341 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "renders": [
+    {
+      "asset": "lighthouse",
+      "shot": "plaque",
+      "variant": "before",
+      "image": "lighthouse-plaque-before.png",
+      "source_glb_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+      "settings": {
+        "camera_position": [
+          6.4019999504089355,
+          0.002880007028579712,
+          -12.06907844543457
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          3.2300000190734863,
+          0.002880007028579712,
+          -12.06907844543457
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 1.22,
+        "label_object": "Plaque inscription",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "5794a874bf69e4f19f0a832d4dab64f0bb827128c8fb6c79c81f549521e39e9d",
+      "image_bytes": 991308
+    },
+    {
+      "asset": "lighthouse",
+      "shot": "plaque",
+      "variant": "candidate",
+      "image": "lighthouse-plaque-candidate.png",
+      "source_glb_sha256": "52dad93172e0d6a55fb519d50c83656fbbf2b2de8f88255512ef0e6d54ce50bc",
+      "settings": {
+        "camera_position": [
+          6.4019999504089355,
+          0.002880007028579712,
+          -12.06907844543457
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          3.2300000190734863,
+          0.002880007028579712,
+          -12.06907844543457
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 1.22,
+        "label_object": "Plaque inscription",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "66616755580b782dbc2b9489a4c7f53e13b0f5722b028b1d836fa7ce614e432b",
+      "image_bytes": 989922
+    },
+    {
+      "asset": "lighthouse",
+      "shot": "letter-detail",
+      "variant": "before",
+      "image": "lighthouse-letter-detail-before.png",
+      "source_glb_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+      "settings": {
+        "camera_position": [
+          4.113999843597412,
+          0.04288000613451004,
+          -12.019078254699707
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          3.2300000190734863,
+          0.04288000613451004,
+          -12.019078254699707
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 0.34,
+        "label_object": "Plaque inscription",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "7706c109f44eeb0b16d050280f1a360b378b58aa2f71e0db0bc8fab4a44e8d6e",
+      "image_bytes": 996558
+    },
+    {
+      "asset": "lighthouse",
+      "shot": "letter-detail",
+      "variant": "candidate",
+      "image": "lighthouse-letter-detail-candidate.png",
+      "source_glb_sha256": "52dad93172e0d6a55fb519d50c83656fbbf2b2de8f88255512ef0e6d54ce50bc",
+      "settings": {
+        "camera_position": [
+          4.113999843597412,
+          0.04288000613451004,
+          -12.019078254699707
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          3.2300000190734863,
+          0.04288000613451004,
+          -12.019078254699707
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 0.34,
+        "label_object": "Plaque inscription",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "6561d918ec96e5e5040949a3589d0818f78f28221ac5f9b6d5450d320459e8e7",
+      "image_bytes": 994243
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "coin-label",
+      "variant": "before",
+      "image": "viewing-binoculars-coin-label-before.png",
+      "source_glb_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+      "settings": {
+        "camera_position": [
+          0.4127832055091858,
+          0.09318742156028748,
+          0.25029540061950684
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          0.19178321957588196,
+          0.09318742156028748,
+          0.25029540061950684
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 0.085,
+        "label_object": "Coin text",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "94feb437fa0abbbdf3a2405be6e2e0d5d4708298069d653c4d8bf8b84b1d90da",
+      "image_bytes": 918402
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "coin-label",
+      "variant": "candidate",
+      "image": "viewing-binoculars-coin-label-candidate.png",
+      "source_glb_sha256": "0a9f8019628058471df3e078b8f607e2b4e27251016d127a95d51ae0166e1cdc",
+      "settings": {
+        "camera_position": [
+          0.4127832055091858,
+          0.09318742156028748,
+          0.25029540061950684
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          0.19178321957588196,
+          0.09318742156028748,
+          0.25029540061950684
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 0.085,
+        "label_object": "Coin text",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "a4593110c8ec0472a8f5caf826f34530470eb8d1595f4a2fdb24a24d4495bdf2",
+      "image_bytes": 916067
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "operator-panel",
+      "variant": "before",
+      "image": "viewing-binoculars-operator-panel-before.png",
+      "source_glb_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+      "settings": {
+        "camera_position": [
+          0.5517829656600952,
+          -0.10365302860736847,
+          0.32736679911613464
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          0.17478300631046295,
+          -0.10365302860736847,
+          0.32736679911613464
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 0.145,
+        "label_object": "Operator panel",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "c23b97bc6f069d25580f1e47fe693324ae56118acb73c9aa2ecfc0172e797126",
+      "image_bytes": 1019987
+    },
+    {
+      "asset": "viewing-binoculars",
+      "shot": "operator-panel",
+      "variant": "candidate",
+      "image": "viewing-binoculars-operator-panel-candidate.png",
+      "source_glb_sha256": "0a9f8019628058471df3e078b8f607e2b4e27251016d127a95d51ae0166e1cdc",
+      "settings": {
+        "camera_position": [
+          0.5517829656600952,
+          -0.10365302860736847,
+          0.32736679911613464
+        ],
+        "camera_rotation": [
+          1.5707963705062866,
+          -0.0,
+          1.5707963705062866
+        ],
+        "target": [
+          0.17478300631046295,
+          -0.10365302860736847,
+          0.32736679911613464
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          -2.220446049250313e-16
+        ],
+        "span": 0.145,
+        "label_object": "Operator panel",
+        "resolution": [
+          1200,
+          800
+        ],
+        "samples": 64,
+        "seed": 17,
+        "engine": "Blender Cycles CPU",
+        "threads": 2,
+        "unchanged_geometry_and_materials": true
+      },
+      "image_sha256": "7a5491339ff511bd122875c35f48c7b3e58d160f80de3a6f0bdfe7d712e663bb",
+      "image_bytes": 1016326
+    }
+  ]
+}

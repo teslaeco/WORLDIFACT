@@ -1,0 +1,5273 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "source_blend": "/workspace/scratch/75de9c266c02/textile-products/linen-curtain/linen-curtain.blend",
+  "source_blend_sha256": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d",
+  "source_glb": "/workspace/scratch/75de9c266c02/textile-products/linen-curtain/linen-curtain.glb",
+  "source_glb_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+  "candidate_blend_sha256": "078481e4d7264fba8944dda59963967791b75d433a62dfffe9a4013b8bfd55bb",
+  "raw_mesh_geometry_uv_and_materials_identical": true,
+  "evaluated_geometry_corner_normals_and_materials_identical": true,
+  "all_object_transforms_identical": true,
+  "original_texture_bytes_and_dimensions_identical": true,
+  "healthy_front_back_uv_identical": true,
+  "affected_objects": [
+    {
+      "name": "Continuous pleated curtain with open eyelet holes",
+      "uv_layer": "Sewn fabric UV",
+      "rim_corner_start": 1375360,
+      "original_vertex_count": 173641,
+      "thickness_m": 0.00139999995008111,
+      "uv_thickness_u": 0.0030434781523502393,
+      "uv_thickness_v": 0.004516128871229387
+    },
+    {
+      "name": "Bottom doubled hem",
+      "uv_layer": "Sewn fabric UV",
+      "rim_corner_start": 69120,
+      "original_vertex_count": 9025,
+      "thickness_m": 0.00139999995008111,
+      "uv_thickness_u": 0.0030434781523502393,
+      "uv_thickness_v": 0.004516128871229387
+    },
+    {
+      "name": "Header backing tape",
+      "uv_layer": "Sewn fabric UV",
+      "rim_corner_start": 129600,
+      "original_vertex_count": 17689,
+      "thickness_m": 0.00139999995008111,
+      "uv_thickness_u": 0.0030434781523502393,
+      "uv_thickness_v": 0.004516128871229387
+    },
+    {
+      "name": "Left folded selvedge",
+      "uv_layer": "Sewn fabric UV",
+      "rim_corner_start": 46080,
+      "original_vertex_count": 6253,
+      "thickness_m": 0.00139999995008111,
+      "uv_thickness_u": 0.0030434781523502393,
+      "uv_thickness_v": 0.004516128871229387
+    },
+    {
+      "name": "Right folded selvedge",
+      "uv_layer": "Sewn fabric UV",
+      "rim_corner_start": 46080,
+      "original_vertex_count": 6253,
+      "thickness_m": 0.00139999995008111,
+      "uv_thickness_u": 0.0030434781523502393,
+      "uv_thickness_v": 0.004516128871229387
+    }
+  ],
+  "uv_validation": [
+    {
+      "name": "Continuous pleated curtain with open eyelet holes",
+      "collapsed_uv_triangles_after": 0,
+      "healthy_surface_uv_identical": true,
+      "uv_layer": "Sewn fabric UV"
+    },
+    {
+      "name": "Bottom doubled hem",
+      "collapsed_uv_triangles_after": 0,
+      "healthy_surface_uv_identical": true,
+      "uv_layer": "Sewn fabric UV"
+    },
+    {
+      "name": "Header backing tape",
+      "collapsed_uv_triangles_after": 0,
+      "healthy_surface_uv_identical": true,
+      "uv_layer": "Sewn fabric UV"
+    },
+    {
+      "name": "Left folded selvedge",
+      "collapsed_uv_triangles_after": 0,
+      "healthy_surface_uv_identical": true,
+      "uv_layer": "Sewn fabric UV"
+    },
+    {
+      "name": "Right folded selvedge",
+      "collapsed_uv_triangles_after": 0,
+      "healthy_surface_uv_identical": true,
+      "uv_layer": "Sewn fabric UV"
+    }
+  ],
+  "source_state": {
+    "Continuous pleated curtain with open eyelet holes": {
+      "raw_positions": "b8710052b8dcdce95b9fc50e63b29d96a7470cd13e13db8f1f90e1c0d4595e20",
+      "raw_loops": "fc8499f0b0845ee1d6b14e0ad615785745ee3aae67b9b71643523231dff187e3",
+      "raw_polygons": "9e95b4e9e23b5f0809640ec26a96805c06b2ca896f261ab79686430475161d69",
+      "raw_material_indices": "e800b18931bfd6f00cdaa04af928de50c26257eaddc46df3d83da33f47dcdd7b",
+      "raw_uv": "a6762219f9a94faf5d4dd526ec7380f26d154df2b2b4a55b4cd892d49026e5f1",
+      "raw_vertices": 173641,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "fbed858881ab35c47db613f6f46e96b1ee989e01814a71f61f1c3a5928beb6c4",
+      "evaluated_loops": "8c8011401f9f496fe83aa1f7e7474c12170b0825c54e9a6cb47d154563ed32d3",
+      "evaluated_material_indices": "9a1f998b0d4e73a028a015149e8cc7aac15a5cce9ea6bbd9628b6b2124240af9",
+      "evaluated_triangles": "de674393eeb0e8ed98cba6c846388a8bf619313ff90e74e950b29a9b5e0ee524",
+      "evaluated_corner_normals": "5aed0e008f873b41f8e7f5b9240196f86c238d1ff59a85558bbd0a80fb27b077",
+      "triangles": 691880
+    },
+    "Bottom doubled hem": {
+      "raw_positions": "9b389cd4653d92eef194d15879fcdb7dc869ba27fc5e8595e6460fe98ed0f2ea",
+      "raw_loops": "1993345ebf47fdd2b26178214fb1f6d4a610a8a4a931297723c48b12d6c368eb",
+      "raw_polygons": "19a95656fec87c55c8471871d316d27e50bb4792fe90b50c3ef87d41bafc2b37",
+      "raw_material_indices": "63e3673ea97b5a8ad9f1c250c5d2c19def5cd61d2fb61ed6b8c2656c46ab4f58",
+      "raw_uv": "b9d6807d81b572912bce2ffb3efb200f93dd2a00b1d994accdc9b299f89166d6",
+      "raw_vertices": 9025,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "7c8eddab67881d16c08e0afe01da09016a35aa562fb65b05960f87fecb205e85",
+      "evaluated_loops": "470572eb036adcfd46739fdd8bf8334208717e302595925062950365ce45f9f3",
+      "evaluated_material_indices": "2e69ecb4f11d0e05bbb0dbb71590cf33cde3200ab1609cff3af60ab50ebc434f",
+      "evaluated_triangles": "77e1302d2a95b78a772fe8b33f0b7e917c6773774526c57f874c8f51fbb11226",
+      "evaluated_corner_normals": "16fc4541fe4ebd5b0b8ec779745dc2b63942e26bb2f1be6d588626c34f302c48",
+      "triangles": 36096
+    },
+    "Header backing tape": {
+      "raw_positions": "e8185ce26612263dd800cdb9f6c693c1648c0de651cd349c5c0f3ba68c3e241e",
+      "raw_loops": "059e4947dea3eb12b083d8c377525905debfec37a834813742f095b923e73f4f",
+      "raw_polygons": "61fa6fa1b2950fad092520c60e46f0370447ed0316d99671457379e7b1e9a80f",
+      "raw_material_indices": "d043a2d604f110e5746b2875778ccc2f90f76c0e8056aa8d5dd0cca27501ed2c",
+      "raw_uv": "7fce89a73cdfce5ae0572349ec84a28620d234bc8808d9e6285a05ca5d7cffb0",
+      "raw_vertices": 17689,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "8d79e01a30cfe74ab1239994ebb46696914129b7333fba7c5fb2908e8e71dc0f",
+      "evaluated_loops": "45d06eaf51caaa3dc7d9113a63fcde49737e14e79e9d04bde3d6555675485851",
+      "evaluated_material_indices": "842ec134935376e133e9d2b4e2a4f1ed4f0c52d40bedd7071aa05423478edcfb",
+      "evaluated_triangles": "35d3be15a8dbb64ff7082dbefc4ee94f0eed7e7137857aab1ca9891dfd0cbfae",
+      "evaluated_corner_normals": "2d23d804d69d79887ea4139cd9fef5a211d3ad892aaa49e1d78d2dd1c2bc1c07",
+      "triangles": 67392
+    },
+    "Left folded selvedge": {
+      "raw_positions": "afdd443cb56bc55bcc01f66cac6567e1054b7cdfac6889e69edf3ac25a65cd2a",
+      "raw_loops": "333422028b8a0b4818a6cb39767193537c761e9ba7f1c58f13b99239e24ad1d9",
+      "raw_polygons": "832926f9ef55565b351564f2da3e2b011f3d21d49cb8e5c45dd69103947983bb",
+      "raw_material_indices": "46e2096b907947368d310929303a04005b39c4a278e3a7de2225c355b4522694",
+      "raw_uv": "c3c6131f9a7ea12f39ed1bd02e27ff79939fc378d6f800b76750654a9a667642",
+      "raw_vertices": 6253,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "ba7e88f2c807c92da2619f7d9c5868e3e57a9fdef91d20a9138066a8eb45316f",
+      "evaluated_loops": "17ff7520e2423405b2c75727194a02a8e43e869fef599867ee4b09e61c81789c",
+      "evaluated_material_indices": "86342871bbbfc697e429eb49db23113d013637ad35cf534c957fe81f6b15cc45",
+      "evaluated_triangles": "a11a0e2dac76c3b15bc50df94ae99b4421223587055821645f5e3991e08c8f68",
+      "evaluated_corner_normals": "72e27373e7906bdca3dd08b2a36e464a59ec5061e46dbdada928cd830c69de5e",
+      "triangles": 25008
+    },
+    "Right folded selvedge": {
+      "raw_positions": "d6bf48160eb72eaceca8f77d8e3ccac53a5fd5b93dc9d8e7b076c4749cc8f02c",
+      "raw_loops": "333422028b8a0b4818a6cb39767193537c761e9ba7f1c58f13b99239e24ad1d9",
+      "raw_polygons": "832926f9ef55565b351564f2da3e2b011f3d21d49cb8e5c45dd69103947983bb",
+      "raw_material_indices": "46e2096b907947368d310929303a04005b39c4a278e3a7de2225c355b4522694",
+      "raw_uv": "ba3d29900308935e336383fdb74c9e62fb9971a36d7be005a1d0a542dd3f573a",
+      "raw_vertices": 6253,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "482e3d042f625ef0f7d04bf994caef08de594a9d36ac8bb0b06df71b9f5c02e1",
+      "evaluated_loops": "17ff7520e2423405b2c75727194a02a8e43e869fef599867ee4b09e61c81789c",
+      "evaluated_material_indices": "86342871bbbfc697e429eb49db23113d013637ad35cf534c957fe81f6b15cc45",
+      "evaluated_triangles": "a11a0e2dac76c3b15bc50df94ae99b4421223587055821645f5e3991e08c8f68",
+      "evaluated_corner_normals": "4889b05df4626f162cc3c5c0a3b631b95e7634f60c436640ffce1e5c170eeba1",
+      "triangles": 25008
+    },
+    "Individual stitched hem and header threads": {
+      "raw_positions": "16e52e0488673db43cbf1dc805d17603f3743fdce619b4102a2687bc2a2abdc4",
+      "raw_loops": "481861e16daa3258edb71e88565f4b26bcd0728086cdfb3b7bd13cda711b025f",
+      "raw_polygons": "6873352285913f615891231338dd7dabecffd99405cf408de2cc29eab1c3a03f",
+      "raw_material_indices": "c37639fcef269052594ee39a1486e64c89b5472f8a68f287cb02ae7f55b92aeb",
+      "raw_uv": "50503ddb580c04c29d8dd44270c8d14c4567f7d1b661bc492d72eb475706d55b",
+      "raw_vertices": 28512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Warm linen sewing thread"
+      ],
+      "evaluated_positions": "16e52e0488673db43cbf1dc805d17603f3743fdce619b4102a2687bc2a2abdc4",
+      "evaluated_loops": "481861e16daa3258edb71e88565f4b26bcd0728086cdfb3b7bd13cda711b025f",
+      "evaluated_material_indices": "c37639fcef269052594ee39a1486e64c89b5472f8a68f287cb02ae7f55b92aeb",
+      "evaluated_triangles": "61a29cfde9a242f18b6946c9399349ab6d245ff7744f3dd7ecac3fa396636b81",
+      "evaluated_corner_normals": "a89f3c46a2b48108336db7affaa41a1c20a3d712922450d32415a3ea473e7307",
+      "triangles": 42768
+    },
+    "Brass eyelet 1 continuous inner barrel": {
+      "raw_positions": "8503afc29f2e1fabaec4aa8db3722776e2b43b72fde518c38bef77020885720a",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "6513f7e7744e602409e110ac467a84c0b2a36328ebbaa18a9efd7439da1a1af9",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "0b6c940c12b0fe7e2d1517aa5feff456bfe09cd3af03f6dfb1ac2eb6f1c3e342",
+      "triangles": 4096
+    },
+    "Eyelet hanger 1": {
+      "raw_positions": "1d7ce24e3244c6c0a3ec59625fc3d707f23939eb8d6cfdfb63f2a52c84963c4f",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "d254178b1b61bb7a800d5f78a624605ccf3392d04a9d053211ea86f580160d3c",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "1d7ce24e3244c6c0a3ec59625fc3d707f23939eb8d6cfdfb63f2a52c84963c4f",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "f988915af841d2d00da796da14ce767cb99cbf8d8e75028e8d387ffcd9bd2136",
+      "triangles": 620
+    },
+    "Brass eyelet 2 continuous inner barrel": {
+      "raw_positions": "4f87b7421ec33eb0911bd30936068e22fe181a53536a1009644003a700ee8cbd",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "faf810464cada63794b1cba52443daea923ee9616a6afb35ed1a2eb788729442",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "050737a0722152f948b2fdbe5caee2c25e519812f824e8ae690af302236bd692",
+      "triangles": 4096
+    },
+    "Eyelet hanger 2": {
+      "raw_positions": "b07a8e139870bcb5f0bbcc4bc823eebdb80ca4103dde5812e1254d81590952d7",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "1ab4a24a6bf7e7aa5146dfa307eba3acd58e54543f2208035504edcfd85fdd69",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "b07a8e139870bcb5f0bbcc4bc823eebdb80ca4103dde5812e1254d81590952d7",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "364cf62670f1a08cbac4a86b5deac242e55b6cc0d83c432575275b485fb83a2c",
+      "triangles": 620
+    },
+    "Brass eyelet 3 continuous inner barrel": {
+      "raw_positions": "c4adb934098fe05b0d78c71ea07fd3539bc40de8ad91d24430a3deed43840172",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "f783fed45b106ecdd415ec724c8aa48da462ef99792e63ef97bc71e3c3fb406b",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "5b9228c5614ba379d8b40f3240f1318ae710ea00e09561ed916306b2b8b46717",
+      "triangles": 4096
+    },
+    "Eyelet hanger 3": {
+      "raw_positions": "02d7087f83fcfad7477075c14aa857c5c15c0ddab3599026651d89b90ef5a14b",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "d8621eacee10f7cbea40383aa25bfcd066209640eaae4aec2a96f4c5755b1d83",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "02d7087f83fcfad7477075c14aa857c5c15c0ddab3599026651d89b90ef5a14b",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "2b6287c3a6e08628f2beb4c1cfb76772b88d32df29deb611982e53fc22f280e6",
+      "triangles": 620
+    },
+    "Brass eyelet 4 continuous inner barrel": {
+      "raw_positions": "bc2776012f8e4d44daf326dc6ca56597f80f751af595c0fa1a391841f3411ada",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "86bc84217a3dc76bd88acdb7d9f98239bcfb856974535bb717bc50553e603c21",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "1260d9142230770e70b5207b3a353e892f9a3d6dac30feec116129cdd14a96cb",
+      "triangles": 4096
+    },
+    "Eyelet hanger 4": {
+      "raw_positions": "7a8979a954a2d3e3b0e71e45efc9880c80751018301b6300d6156869c3acaced",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "f21f4b9b607bccc7ca2da961205ccd8340122ed57448ca940739562f31762b07",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "7a8979a954a2d3e3b0e71e45efc9880c80751018301b6300d6156869c3acaced",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "4c25cb9dde4d70f644d98a7995512f16fc9451ec6715e0811b8cb703043e7c69",
+      "triangles": 620
+    },
+    "Brass eyelet 5 continuous inner barrel": {
+      "raw_positions": "3709742c8bbc341309125dd4b098ae2a71258d34500e09ab5ba84358ea6cdb9c",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "e62f3c8ddd6d035599d16ace53add4879d41d35a02476f4935aa8910ca5025f9",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "49b4e0e343355608e081505bf9e5387af0262ab6c8ef87608146c158167345c6",
+      "triangles": 4096
+    },
+    "Eyelet hanger 5": {
+      "raw_positions": "0a2dd44ce156cbe7de0105206da7bcb3b45b73fe9fec4c3782b6fd28405bc616",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "861f6da490800fad46deaa4fed7105fadf2ccccec327df67ec855cb3af810ec2",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "0a2dd44ce156cbe7de0105206da7bcb3b45b73fe9fec4c3782b6fd28405bc616",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "bd0b960fad36c0058d572a230487ada3a9074d069c2d2aa5811130855242fdcc",
+      "triangles": 620
+    },
+    "Brass eyelet 6 continuous inner barrel": {
+      "raw_positions": "151fb18ce138c6c1b6f94cc2886de0af013fe4f061552d283469e103e9c8ccb8",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "aea8e662e2d18764354c893acef747e1e5134ef0d817bdb9cc900bfc77ea9a83",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "be5e0db34585990d3fb81bc631ab0720aa0e1f6de20ff09df415fb1440227c17",
+      "triangles": 4096
+    },
+    "Eyelet hanger 6": {
+      "raw_positions": "13034d78a9bf3b811d87674e141d6da19cdaaa106c305adcac8a31aec22357da",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "c66045b0b45ccd25dd16283b183a09509dca82a587ac278d982deff9ab73c404",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "13034d78a9bf3b811d87674e141d6da19cdaaa106c305adcac8a31aec22357da",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "3575450ffa78667f9a2e6bdd4200d8343f860ad60f7d3cb87499ebbc303a3a92",
+      "triangles": 620
+    },
+    "Brass eyelet 7 continuous inner barrel": {
+      "raw_positions": "f5813650df4e076f9d96e00cb39dbe2ba47072d47d46a2e81514ab6c49fe3075",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "f3f7a37e1548c6a2ef1df06946a501c8bebaab9a7dd86922a5de551bb4445419",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "955ca6026c79712750e971fed67cb8197834eee20a3d7cb5ba17c24b268a5343",
+      "triangles": 4096
+    },
+    "Eyelet hanger 7": {
+      "raw_positions": "c720366b3ec6f4d809b0c750f53312bb2a090203a82710c77c54ce635625e29f",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "4c42daade0f37822ef34eb60136df271d620dbcfa55d1a77ebf9ef01e611ae7c",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "c720366b3ec6f4d809b0c750f53312bb2a090203a82710c77c54ce635625e29f",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "71b359db7186e64a29decb21a03ddb22febc0d170cd7d3f239539b70080482e9",
+      "triangles": 620
+    },
+    "Brass eyelet 8 continuous inner barrel": {
+      "raw_positions": "433958fce7da7c416e590add2fcdf88ac1d4b9ccbcbd2d7bd09a0ec8fe7bb324",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "d47e39d3a48079e9e6af453f60835dfc30405162fdbb1f8f8cbc80afbb8ec450",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "dac574bdbecf98302b4a6571612be05bed3058dfa68716fc89de852c041da230",
+      "triangles": 4096
+    },
+    "Eyelet hanger 8": {
+      "raw_positions": "2f601f249ef0fc735bbc8ac54f021bcfa1411cf3f33fcfdf808656636991192b",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "ef3a5a8d308ea53d0619d2e0a76a9572cde29174c1a4bcab6137ce3139f6469c",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "2f601f249ef0fc735bbc8ac54f021bcfa1411cf3f33fcfdf808656636991192b",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "390d478799dd80c7736e4c801dd8571909e6af8fc3e957c58b6568418a3d8c9f",
+      "triangles": 620
+    },
+    "Brass eyelet 9 continuous inner barrel": {
+      "raw_positions": "7ac501563a5da0c4f747f0e1f31bf2d9623323865b1938a4c1a50d40953f04e7",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "f31633c29455bd35fc237f945368b0aa6ae7c656cfa27091ac8d53af242ac7a5",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "81fcd34b4ff8cd035d853ce43c7eacc9c1d95915abf6a56da033e69f107962f1",
+      "triangles": 4096
+    },
+    "Eyelet hanger 9": {
+      "raw_positions": "93ecf0a33e875358fab1945d38e8e62feec758a286233f81f9df245f33e00fce",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "a6beaaea5ff500ee60afaf793d9b53f9e298b2b0fc957028734cc2d9faccfe68",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "93ecf0a33e875358fab1945d38e8e62feec758a286233f81f9df245f33e00fce",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "41dc508bc342eb77e01b28b9ba25479c5edc4fb8628ad983e15fb69ef0e3b945",
+      "triangles": 620
+    },
+    "Brass eyelet 10 continuous inner barrel": {
+      "raw_positions": "6c204d356beb271e1bb284e94bca002b2b6e173cbcc09bd6dcad15e9b4b5a511",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "51f96196385c1873c4feb2e97eaba2f552f4c4d75e5529877020da339a4cc1f2",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "b7cc4ec0a68648a8dbe2486ed1dbf9ae647aee706a17de39b7dc3a21d301f57a",
+      "triangles": 4096
+    },
+    "Eyelet hanger 10": {
+      "raw_positions": "773a219098cbbb78c8c2711a8e577e49125736afd8aa8f66c100627ebc041b98",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "d63caab25e94c81136ef97bd629abd850eb574a435e5cead3e034bce86807e16",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "773a219098cbbb78c8c2711a8e577e49125736afd8aa8f66c100627ebc041b98",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "a10d2de9ffc3ed220eab23e015f61ed786a85bbfc3156fc223db7027e0ea9ca1",
+      "triangles": 620
+    },
+    "Brass eyelet 1 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.51936306389689e-07,
+          -0.00016823745681904256,
+          -1.0342354774475098
+        ],
+        [
+          -0.00016823959595058113,
+          0.005583452060818672,
+          0.9999843835830688,
+          -0.10207603871822357
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005583452060818672,
+          2.468414068222046
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 1 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.51936306389689e-07,
+          -0.00016823745681904256,
+          -1.0342363119125366
+        ],
+        [
+          -0.00016823959595058113,
+          0.005583452060818672,
+          0.9999843835830688,
+          -0.09707611054182053
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005583452060818672,
+          2.468385934829712
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 1": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -1.0342358350753784
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 2 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          2.9302400434971787e-06,
+          0.0004272272635716945,
+          -0.8027834296226501
+        ],
+        [
+          0.00042723730439320207,
+          0.006505160592496395,
+          0.9999787211418152,
+          -0.10211975872516632
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999788403511047,
+          -0.00650516152381897,
+          2.468416213989258
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 2 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          2.9302400434971787e-06,
+          0.0004272272635716945,
+          -0.8027812838554382
+        ],
+        [
+          0.00042723730439320207,
+          0.006505160592496395,
+          0.9999787211418152,
+          -0.09711986780166626
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999788403511047,
+          -0.00650516152381897,
+          2.4683837890625
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 2": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.8027823567390442
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 3 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.591484856879106e-07,
+          -9.58129603532143e-05,
+          -0.5715456604957581
+        ],
+        [
+          -9.581669291947037e-05,
+          0.0073907459154725075,
+          0.9999727010726929,
+          -0.1021757572889328
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999727010726929,
+          -0.0073907459154725075,
+          2.4684183597564697
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 3 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.591484856879106e-07,
+          -9.58129603532143e-05,
+          -0.5715461373329163
+        ],
+        [
+          -9.581669291947037e-05,
+          0.0073907459154725075,
+          0.9999727010726929,
+          -0.09717588871717453
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999727010726929,
+          -0.0073907459154725075,
+          2.468381404876709
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 3": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.5715458989143372
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 4 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.038347247435013e-06,
+          -0.00036915543023496866,
+          -0.3406466841697693
+        ],
+        [
+          -0.0003691610472742468,
+          0.005930583458393812,
+          0.9999823570251465,
+          -0.10209742188453674
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999824166297913,
+          -0.005930583458393812,
+          2.468414783477783
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 4 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.038347247435013e-06,
+          -0.00036915543023496866,
+          -0.3406485319137573
+        ],
+        [
+          -0.0003691610472742468,
+          0.005930583458393812,
+          0.9999823570251465,
+          -0.09709751605987549
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999824166297913,
+          -0.005930583458393812,
+          2.4683852195739746
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 4": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.3406476080417633
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 5 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          1.7773904801288154e-06,
+          0.0003247691784054041,
+          -0.11017615348100662
+        ],
+        [
+          0.0003247740096412599,
+          0.005937616806477308,
+          0.9999822974205017,
+          -0.10208983719348907
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999823570251465,
+          -0.005937616806477308,
+          2.468414783477783
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 5 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          1.7773904801288154e-06,
+          0.0003247691784054041,
+          -0.11017452925443649
+        ],
+        [
+          0.0003247740096412599,
+          0.005937616806477308,
+          0.9999822974205017,
+          -0.09708992391824722
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999823570251465,
+          -0.005937616806477308,
+          2.4683852195739746
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 5": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.11017534136772156
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 6 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          1.4044604768059799e-06,
+          0.00016952019359450787,
+          0.11982423067092896
+        ],
+        [
+          0.00016952594160102308,
+          0.007393964100629091,
+          0.9999726414680481,
+          -0.1021728590130806
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999726414680481,
+          -0.007393964100629091,
+          2.468418598175049
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 6 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          1.4044604768059799e-06,
+          0.00016952019359450787,
+          0.119825080037117
+        ],
+        [
+          0.00016952594160102308,
+          0.007393964100629091,
+          0.9999726414680481,
+          -0.09717299044132233
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999726414680481,
+          -0.007393964100629091,
+          2.468381404876709
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 6": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.11982465535402298
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 7 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          -2.9473444556060713e-06,
+          -0.0004310731019359082,
+          0.34935346245765686
+        ],
+        [
+          -0.00043108317186124623,
+          0.006486802827566862,
+          0.9999788403511047,
+          -0.10212913155555725
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999789595603943,
+          -0.006486803293228149,
+          2.468416213989258
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 7 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          -2.9473444556060713e-06,
+          -0.0004310731019359082,
+          0.34935131669044495
+        ],
+        [
+          -0.00043108317186124623,
+          0.006486802827566862,
+          0.9999788403511047,
+          -0.09712924063205719
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999789595603943,
+          -0.006486803293228149,
+          2.4683837890625
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 7": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.3493523895740509
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 8 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          4.5353576183515543e-07,
+          9.672369196778163e-05,
+          0.5784538388252258
+        ],
+        [
+          9.672471787780523e-05,
+          0.005592749919742346,
+          0.9999843835830688,
+          -0.10207314044237137
+        ],
+        [
+          -8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005592750385403633,
+          2.468414068222046
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 8 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          4.5353576183515543e-07,
+          9.672369196778163e-05,
+          0.578454315662384
+        ],
+        [
+          9.672471787780523e-05,
+          0.005592749919742346,
+          0.9999843835830688,
+          -0.09707321971654892
+        ],
+        [
+          -8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005592750385403633,
+          2.468385934829712
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 8": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.5784540772438049
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 9 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          2.4788823793642223e-06,
+          0.0003724853741005063,
+          0.8072167038917542
+        ],
+        [
+          0.00037249361048452556,
+          0.007060186471790075,
+          0.9999750256538391,
+          -0.10215146839618683
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999750852584839,
+          -0.007060186937451363,
+          2.4684176445007324
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 9 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          2.4788823793642223e-06,
+          0.0003724853741005063,
+          0.807218611240387
+        ],
+        [
+          0.00037249361048452556,
+          0.007060186471790075,
+          0.9999750256538391,
+          -0.09715159237384796
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999750852584839,
+          -0.007060186937451363,
+          2.4683823585510254
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 9": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.8072176575660706
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 10 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.2147044091980206e-06,
+          -0.00032726299832575023,
+          1.0357649326324463
+        ],
+        [
+          -0.0003272704780101776,
+          0.00703431898728013,
+          0.9999752044677734,
+          -0.1021590530872345
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999752640724182,
+          -0.007034319452941418,
+          2.4684176445007324
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 10 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.2147044091980206e-06,
+          -0.00032726299832575023,
+          1.0357633829116821
+        ],
+        [
+          -0.0003272704780101776,
+          0.00703431898728013,
+          0.9999752044677734,
+          -0.09715917706489563
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999752640724182,
+          -0.007034319452941418,
+          2.4683823585510254
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 10": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          1.0357640981674194
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Walnut curtain pole": {
+      "raw_positions": "2a45c68517dbd4155e02767a2b5d8d9cce3e2f686309c7f01800f3603faae035",
+      "raw_loops": "bd00c392d4f9bb1efe9129b042b39b28de577950cb11cc0f91ab92affd972129",
+      "raw_polygons": "98c4704f103b90f42b5048dc131f3756977c11aa89a05403b4aa99634038c642",
+      "raw_material_indices": "44b8aa4d28701168922acf61435ea4bb442f97b0b14ad7a2510ed68874ee2a72",
+      "raw_uv": "b9aed61f87e04c3f5605db45fae23d7c84c1f7aef927b718ca019deed0b555ed",
+      "raw_vertices": 128,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7149999141693115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Walnut frame"
+      ],
+      "evaluated_positions": "1a0a5547044013302ab6c3aa82923d6deceef4271397207f8e156b3bb3f55214",
+      "evaluated_loops": "90b7698cfbed02ad8c676530bbe793b2d9b4937ad9c2d5049421aaa761dc643d",
+      "evaluated_material_indices": "09cec5a5bd8afffbb758753810a20c55ccb06a46d7bf54eda69ecd2ad645ef11",
+      "evaluated_triangles": "9a29866eb350990a431f3bc61b7e2465877d6536873a9ed3ba642ea56b2c4c90",
+      "evaluated_corner_normals": "cf5cd1d03856ebd21738dfdf821a796407644c09e4deae82e0cd7cb45bcc4cb4",
+      "triangles": 1020
+    },
+    "Turned pole finial": {
+      "raw_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "raw_loops": "08d40847f45d17835dff39890a2b2ab6f99f1e69cba7c2383eb3f03b8489447c",
+      "raw_polygons": "98f582cb6698b373c83bbb7e85305d803335233acf35d32e74c0aa1cd6b4130f",
+      "raw_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "raw_uv": "b99c170d0d838434d59bd77ce75141ad6b642a701ba7a942ea6bd083ce59b292",
+      "raw_vertices": 1490,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -1.2999999523162842
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          2.7149999141693115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Walnut frame"
+      ],
+      "evaluated_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "evaluated_loops": "08d40847f45d17835dff39890a2b2ab6f99f1e69cba7c2383eb3f03b8489447c",
+      "evaluated_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "evaluated_triangles": "7be46609da33688cf523e27aaaaa95db9a8293021ca46f64a4691b7db3e00be2",
+      "evaluated_corner_normals": "0906a9a3a0b4aec25f5d0befe7bf46e6aa6741371839766d242ea40c65ea222d",
+      "triangles": 2976
+    },
+    "Turned pole finial.001": {
+      "raw_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "raw_loops": "e6b6a5a0a65975b73c680d9b84cb5c6d8190e5a18e6091dae6a6589bad67a2bf",
+      "raw_polygons": "b6f4ce62ab5965c0a50533e0d0c6eb4fbdd16976ed109a5df038be12e9e376c1",
+      "raw_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "raw_uv": "f48eec061e75ec91a787d4378068fb017148bb0964cae19e00bc07a07e82cd63",
+      "raw_vertices": 1490,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.2999999523162842
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          2.7149999141693115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Walnut frame"
+      ],
+      "evaluated_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "evaluated_loops": "e6b6a5a0a65975b73c680d9b84cb5c6d8190e5a18e6091dae6a6589bad67a2bf",
+      "evaluated_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "evaluated_triangles": "1835d566206b2c869ea705f55feb205bf98edad51838d706e94cf8a8b3c7bf1c",
+      "evaluated_corner_normals": "f479a95b611fa1f4871a55854c573e4eb31a154a6c221bf1c0217e091d3774fa",
+      "triangles": 2976
+    },
+    "Studio floor not exported": {
+      "raw_positions": "8df2cc4fbf01a290dcd9f1e94c3bb805543f1770b848a702131843b47336896d",
+      "raw_loops": "9e97865f268fbcc4190687a97d459d7ac09dfaded381b251528e2041ffe51739",
+      "raw_polygons": "fb5e512425fc9449316ec95969ebe71e2d576dbab833d61e2a5b9330fd70ee02",
+      "raw_material_indices": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "raw_uv": "eeb394f1726eac2bb9656979b5b3190f0fc2bfc9a3df8e179d13da2ebc8c513a",
+      "raw_vertices": 4,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.07998013496398926
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Warm studio floor"
+      ],
+      "evaluated_positions": "8df2cc4fbf01a290dcd9f1e94c3bb805543f1770b848a702131843b47336896d",
+      "evaluated_loops": "9e97865f268fbcc4190687a97d459d7ac09dfaded381b251528e2041ffe51739",
+      "evaluated_material_indices": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "evaluated_triangles": "46b39b610dc2cd4e110ae89a789cd92bbdc81c72db452f315ae3e336bb2c95ef",
+      "evaluated_corner_normals": "796f0b940d4268e7d9ccbd67f52dca773c768e372dae64d3c1b1caf59e6c8247",
+      "triangles": 2
+    }
+  },
+  "candidate_state": {
+    "Continuous pleated curtain with open eyelet holes": {
+      "raw_positions": "b8710052b8dcdce95b9fc50e63b29d96a7470cd13e13db8f1f90e1c0d4595e20",
+      "raw_loops": "fc8499f0b0845ee1d6b14e0ad615785745ee3aae67b9b71643523231dff187e3",
+      "raw_polygons": "9e95b4e9e23b5f0809640ec26a96805c06b2ca896f261ab79686430475161d69",
+      "raw_material_indices": "e800b18931bfd6f00cdaa04af928de50c26257eaddc46df3d83da33f47dcdd7b",
+      "raw_uv": "a6762219f9a94faf5d4dd526ec7380f26d154df2b2b4a55b4cd892d49026e5f1",
+      "raw_vertices": 173641,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "fbed858881ab35c47db613f6f46e96b1ee989e01814a71f61f1c3a5928beb6c4",
+      "evaluated_loops": "8c8011401f9f496fe83aa1f7e7474c12170b0825c54e9a6cb47d154563ed32d3",
+      "evaluated_material_indices": "9a1f998b0d4e73a028a015149e8cc7aac15a5cce9ea6bbd9628b6b2124240af9",
+      "evaluated_triangles": "de674393eeb0e8ed98cba6c846388a8bf619313ff90e74e950b29a9b5e0ee524",
+      "evaluated_corner_normals": "5aed0e008f873b41f8e7f5b9240196f86c238d1ff59a85558bbd0a80fb27b077",
+      "triangles": 691880
+    },
+    "Bottom doubled hem": {
+      "raw_positions": "9b389cd4653d92eef194d15879fcdb7dc869ba27fc5e8595e6460fe98ed0f2ea",
+      "raw_loops": "1993345ebf47fdd2b26178214fb1f6d4a610a8a4a931297723c48b12d6c368eb",
+      "raw_polygons": "19a95656fec87c55c8471871d316d27e50bb4792fe90b50c3ef87d41bafc2b37",
+      "raw_material_indices": "63e3673ea97b5a8ad9f1c250c5d2c19def5cd61d2fb61ed6b8c2656c46ab4f58",
+      "raw_uv": "b9d6807d81b572912bce2ffb3efb200f93dd2a00b1d994accdc9b299f89166d6",
+      "raw_vertices": 9025,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "7c8eddab67881d16c08e0afe01da09016a35aa562fb65b05960f87fecb205e85",
+      "evaluated_loops": "470572eb036adcfd46739fdd8bf8334208717e302595925062950365ce45f9f3",
+      "evaluated_material_indices": "2e69ecb4f11d0e05bbb0dbb71590cf33cde3200ab1609cff3af60ab50ebc434f",
+      "evaluated_triangles": "77e1302d2a95b78a772fe8b33f0b7e917c6773774526c57f874c8f51fbb11226",
+      "evaluated_corner_normals": "16fc4541fe4ebd5b0b8ec779745dc2b63942e26bb2f1be6d588626c34f302c48",
+      "triangles": 36096
+    },
+    "Header backing tape": {
+      "raw_positions": "e8185ce26612263dd800cdb9f6c693c1648c0de651cd349c5c0f3ba68c3e241e",
+      "raw_loops": "059e4947dea3eb12b083d8c377525905debfec37a834813742f095b923e73f4f",
+      "raw_polygons": "61fa6fa1b2950fad092520c60e46f0370447ed0316d99671457379e7b1e9a80f",
+      "raw_material_indices": "d043a2d604f110e5746b2875778ccc2f90f76c0e8056aa8d5dd0cca27501ed2c",
+      "raw_uv": "7fce89a73cdfce5ae0572349ec84a28620d234bc8808d9e6285a05ca5d7cffb0",
+      "raw_vertices": 17689,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "8d79e01a30cfe74ab1239994ebb46696914129b7333fba7c5fb2908e8e71dc0f",
+      "evaluated_loops": "45d06eaf51caaa3dc7d9113a63fcde49737e14e79e9d04bde3d6555675485851",
+      "evaluated_material_indices": "842ec134935376e133e9d2b4e2a4f1ed4f0c52d40bedd7071aa05423478edcfb",
+      "evaluated_triangles": "35d3be15a8dbb64ff7082dbefc4ee94f0eed7e7137857aab1ca9891dfd0cbfae",
+      "evaluated_corner_normals": "2d23d804d69d79887ea4139cd9fef5a211d3ad892aaa49e1d78d2dd1c2bc1c07",
+      "triangles": 67392
+    },
+    "Left folded selvedge": {
+      "raw_positions": "afdd443cb56bc55bcc01f66cac6567e1054b7cdfac6889e69edf3ac25a65cd2a",
+      "raw_loops": "333422028b8a0b4818a6cb39767193537c761e9ba7f1c58f13b99239e24ad1d9",
+      "raw_polygons": "832926f9ef55565b351564f2da3e2b011f3d21d49cb8e5c45dd69103947983bb",
+      "raw_material_indices": "46e2096b907947368d310929303a04005b39c4a278e3a7de2225c355b4522694",
+      "raw_uv": "c3c6131f9a7ea12f39ed1bd02e27ff79939fc378d6f800b76750654a9a667642",
+      "raw_vertices": 6253,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "ba7e88f2c807c92da2619f7d9c5868e3e57a9fdef91d20a9138066a8eb45316f",
+      "evaluated_loops": "17ff7520e2423405b2c75727194a02a8e43e869fef599867ee4b09e61c81789c",
+      "evaluated_material_indices": "86342871bbbfc697e429eb49db23113d013637ad35cf534c957fe81f6b15cc45",
+      "evaluated_triangles": "a11a0e2dac76c3b15bc50df94ae99b4421223587055821645f5e3991e08c8f68",
+      "evaluated_corner_normals": "72e27373e7906bdca3dd08b2a36e464a59ec5061e46dbdada928cd830c69de5e",
+      "triangles": 25008
+    },
+    "Right folded selvedge": {
+      "raw_positions": "d6bf48160eb72eaceca8f77d8e3ccac53a5fd5b93dc9d8e7b076c4749cc8f02c",
+      "raw_loops": "333422028b8a0b4818a6cb39767193537c761e9ba7f1c58f13b99239e24ad1d9",
+      "raw_polygons": "832926f9ef55565b351564f2da3e2b011f3d21d49cb8e5c45dd69103947983bb",
+      "raw_material_indices": "46e2096b907947368d310929303a04005b39c4a278e3a7de2225c355b4522694",
+      "raw_uv": "ba3d29900308935e336383fdb74c9e62fb9971a36d7be005a1d0a542dd3f573a",
+      "raw_vertices": 6253,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Ivory linen with 1024px fiber maps"
+      ],
+      "evaluated_positions": "482e3d042f625ef0f7d04bf994caef08de594a9d36ac8bb0b06df71b9f5c02e1",
+      "evaluated_loops": "17ff7520e2423405b2c75727194a02a8e43e869fef599867ee4b09e61c81789c",
+      "evaluated_material_indices": "86342871bbbfc697e429eb49db23113d013637ad35cf534c957fe81f6b15cc45",
+      "evaluated_triangles": "a11a0e2dac76c3b15bc50df94ae99b4421223587055821645f5e3991e08c8f68",
+      "evaluated_corner_normals": "4889b05df4626f162cc3c5c0a3b631b95e7634f60c436640ffce1e5c170eeba1",
+      "triangles": 25008
+    },
+    "Individual stitched hem and header threads": {
+      "raw_positions": "16e52e0488673db43cbf1dc805d17603f3743fdce619b4102a2687bc2a2abdc4",
+      "raw_loops": "481861e16daa3258edb71e88565f4b26bcd0728086cdfb3b7bd13cda711b025f",
+      "raw_polygons": "6873352285913f615891231338dd7dabecffd99405cf408de2cc29eab1c3a03f",
+      "raw_material_indices": "c37639fcef269052594ee39a1486e64c89b5472f8a68f287cb02ae7f55b92aeb",
+      "raw_uv": "50503ddb580c04c29d8dd44270c8d14c4567f7d1b661bc492d72eb475706d55b",
+      "raw_vertices": 28512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Warm linen sewing thread"
+      ],
+      "evaluated_positions": "16e52e0488673db43cbf1dc805d17603f3743fdce619b4102a2687bc2a2abdc4",
+      "evaluated_loops": "481861e16daa3258edb71e88565f4b26bcd0728086cdfb3b7bd13cda711b025f",
+      "evaluated_material_indices": "c37639fcef269052594ee39a1486e64c89b5472f8a68f287cb02ae7f55b92aeb",
+      "evaluated_triangles": "61a29cfde9a242f18b6946c9399349ab6d245ff7744f3dd7ecac3fa396636b81",
+      "evaluated_corner_normals": "a89f3c46a2b48108336db7affaa41a1c20a3d712922450d32415a3ea473e7307",
+      "triangles": 42768
+    },
+    "Brass eyelet 1 continuous inner barrel": {
+      "raw_positions": "8503afc29f2e1fabaec4aa8db3722776e2b43b72fde518c38bef77020885720a",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "6513f7e7744e602409e110ac467a84c0b2a36328ebbaa18a9efd7439da1a1af9",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "0b6c940c12b0fe7e2d1517aa5feff456bfe09cd3af03f6dfb1ac2eb6f1c3e342",
+      "triangles": 4096
+    },
+    "Eyelet hanger 1": {
+      "raw_positions": "1d7ce24e3244c6c0a3ec59625fc3d707f23939eb8d6cfdfb63f2a52c84963c4f",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "d254178b1b61bb7a800d5f78a624605ccf3392d04a9d053211ea86f580160d3c",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "1d7ce24e3244c6c0a3ec59625fc3d707f23939eb8d6cfdfb63f2a52c84963c4f",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "f988915af841d2d00da796da14ce767cb99cbf8d8e75028e8d387ffcd9bd2136",
+      "triangles": 620
+    },
+    "Brass eyelet 2 continuous inner barrel": {
+      "raw_positions": "4f87b7421ec33eb0911bd30936068e22fe181a53536a1009644003a700ee8cbd",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "faf810464cada63794b1cba52443daea923ee9616a6afb35ed1a2eb788729442",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "050737a0722152f948b2fdbe5caee2c25e519812f824e8ae690af302236bd692",
+      "triangles": 4096
+    },
+    "Eyelet hanger 2": {
+      "raw_positions": "b07a8e139870bcb5f0bbcc4bc823eebdb80ca4103dde5812e1254d81590952d7",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "1ab4a24a6bf7e7aa5146dfa307eba3acd58e54543f2208035504edcfd85fdd69",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "b07a8e139870bcb5f0bbcc4bc823eebdb80ca4103dde5812e1254d81590952d7",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "364cf62670f1a08cbac4a86b5deac242e55b6cc0d83c432575275b485fb83a2c",
+      "triangles": 620
+    },
+    "Brass eyelet 3 continuous inner barrel": {
+      "raw_positions": "c4adb934098fe05b0d78c71ea07fd3539bc40de8ad91d24430a3deed43840172",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "f783fed45b106ecdd415ec724c8aa48da462ef99792e63ef97bc71e3c3fb406b",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "5b9228c5614ba379d8b40f3240f1318ae710ea00e09561ed916306b2b8b46717",
+      "triangles": 4096
+    },
+    "Eyelet hanger 3": {
+      "raw_positions": "02d7087f83fcfad7477075c14aa857c5c15c0ddab3599026651d89b90ef5a14b",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "d8621eacee10f7cbea40383aa25bfcd066209640eaae4aec2a96f4c5755b1d83",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "02d7087f83fcfad7477075c14aa857c5c15c0ddab3599026651d89b90ef5a14b",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "2b6287c3a6e08628f2beb4c1cfb76772b88d32df29deb611982e53fc22f280e6",
+      "triangles": 620
+    },
+    "Brass eyelet 4 continuous inner barrel": {
+      "raw_positions": "bc2776012f8e4d44daf326dc6ca56597f80f751af595c0fa1a391841f3411ada",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "86bc84217a3dc76bd88acdb7d9f98239bcfb856974535bb717bc50553e603c21",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "1260d9142230770e70b5207b3a353e892f9a3d6dac30feec116129cdd14a96cb",
+      "triangles": 4096
+    },
+    "Eyelet hanger 4": {
+      "raw_positions": "7a8979a954a2d3e3b0e71e45efc9880c80751018301b6300d6156869c3acaced",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "f21f4b9b607bccc7ca2da961205ccd8340122ed57448ca940739562f31762b07",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "7a8979a954a2d3e3b0e71e45efc9880c80751018301b6300d6156869c3acaced",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "4c25cb9dde4d70f644d98a7995512f16fc9451ec6715e0811b8cb703043e7c69",
+      "triangles": 620
+    },
+    "Brass eyelet 5 continuous inner barrel": {
+      "raw_positions": "3709742c8bbc341309125dd4b098ae2a71258d34500e09ab5ba84358ea6cdb9c",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "e62f3c8ddd6d035599d16ace53add4879d41d35a02476f4935aa8910ca5025f9",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "49b4e0e343355608e081505bf9e5387af0262ab6c8ef87608146c158167345c6",
+      "triangles": 4096
+    },
+    "Eyelet hanger 5": {
+      "raw_positions": "0a2dd44ce156cbe7de0105206da7bcb3b45b73fe9fec4c3782b6fd28405bc616",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "861f6da490800fad46deaa4fed7105fadf2ccccec327df67ec855cb3af810ec2",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "0a2dd44ce156cbe7de0105206da7bcb3b45b73fe9fec4c3782b6fd28405bc616",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "bd0b960fad36c0058d572a230487ada3a9074d069c2d2aa5811130855242fdcc",
+      "triangles": 620
+    },
+    "Brass eyelet 6 continuous inner barrel": {
+      "raw_positions": "151fb18ce138c6c1b6f94cc2886de0af013fe4f061552d283469e103e9c8ccb8",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "aea8e662e2d18764354c893acef747e1e5134ef0d817bdb9cc900bfc77ea9a83",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "be5e0db34585990d3fb81bc631ab0720aa0e1f6de20ff09df415fb1440227c17",
+      "triangles": 4096
+    },
+    "Eyelet hanger 6": {
+      "raw_positions": "13034d78a9bf3b811d87674e141d6da19cdaaa106c305adcac8a31aec22357da",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "c66045b0b45ccd25dd16283b183a09509dca82a587ac278d982deff9ab73c404",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "13034d78a9bf3b811d87674e141d6da19cdaaa106c305adcac8a31aec22357da",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "3575450ffa78667f9a2e6bdd4200d8343f860ad60f7d3cb87499ebbc303a3a92",
+      "triangles": 620
+    },
+    "Brass eyelet 7 continuous inner barrel": {
+      "raw_positions": "f5813650df4e076f9d96e00cb39dbe2ba47072d47d46a2e81514ab6c49fe3075",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "f3f7a37e1548c6a2ef1df06946a501c8bebaab9a7dd86922a5de551bb4445419",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "955ca6026c79712750e971fed67cb8197834eee20a3d7cb5ba17c24b268a5343",
+      "triangles": 4096
+    },
+    "Eyelet hanger 7": {
+      "raw_positions": "c720366b3ec6f4d809b0c750f53312bb2a090203a82710c77c54ce635625e29f",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "4c42daade0f37822ef34eb60136df271d620dbcfa55d1a77ebf9ef01e611ae7c",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "c720366b3ec6f4d809b0c750f53312bb2a090203a82710c77c54ce635625e29f",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "71b359db7186e64a29decb21a03ddb22febc0d170cd7d3f239539b70080482e9",
+      "triangles": 620
+    },
+    "Brass eyelet 8 continuous inner barrel": {
+      "raw_positions": "433958fce7da7c416e590add2fcdf88ac1d4b9ccbcbd2d7bd09a0ec8fe7bb324",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "d47e39d3a48079e9e6af453f60835dfc30405162fdbb1f8f8cbc80afbb8ec450",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "dac574bdbecf98302b4a6571612be05bed3058dfa68716fc89de852c041da230",
+      "triangles": 4096
+    },
+    "Eyelet hanger 8": {
+      "raw_positions": "2f601f249ef0fc735bbc8ac54f021bcfa1411cf3f33fcfdf808656636991192b",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "ef3a5a8d308ea53d0619d2e0a76a9572cde29174c1a4bcab6137ce3139f6469c",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "2f601f249ef0fc735bbc8ac54f021bcfa1411cf3f33fcfdf808656636991192b",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "390d478799dd80c7736e4c801dd8571909e6af8fc3e957c58b6568418a3d8c9f",
+      "triangles": 620
+    },
+    "Brass eyelet 9 continuous inner barrel": {
+      "raw_positions": "7ac501563a5da0c4f747f0e1f31bf2d9623323865b1938a4c1a50d40953f04e7",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "f31633c29455bd35fc237f945368b0aa6ae7c656cfa27091ac8d53af242ac7a5",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "81fcd34b4ff8cd035d853ce43c7eacc9c1d95915abf6a56da033e69f107962f1",
+      "triangles": 4096
+    },
+    "Eyelet hanger 9": {
+      "raw_positions": "93ecf0a33e875358fab1945d38e8e62feec758a286233f81f9df245f33e00fce",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "a6beaaea5ff500ee60afaf793d9b53f9e298b2b0fc957028734cc2d9faccfe68",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "93ecf0a33e875358fab1945d38e8e62feec758a286233f81f9df245f33e00fce",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "41dc508bc342eb77e01b28b9ba25479c5edc4fb8628ad983e15fb69ef0e3b945",
+      "triangles": 620
+    },
+    "Brass eyelet 10 continuous inner barrel": {
+      "raw_positions": "6c204d356beb271e1bb284e94bca002b2b6e173cbcc09bd6dcad15e9b4b5a511",
+      "raw_loops": "c9dbd7275369cda9225dfb644a6fc57429052c2dbfae3d696dd9cd2dafc1e27f",
+      "raw_polygons": "378a7d90a548378fe5f0412bd99d612dcf8b566dfe6b709943e6786a72abb299",
+      "raw_material_indices": "e5a00aa9991ac8a5ee3109844d84a55583bd20572ad3ffcd42792f3c36b183ad",
+      "raw_uv": null,
+      "raw_vertices": 512,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "51f96196385c1873c4feb2e97eaba2f552f4c4d75e5529877020da339a4cc1f2",
+      "evaluated_loops": "ac1ea09cbeed47b00bb14096a2e720c2713385d197d6d8714313cd4660ec9cef",
+      "evaluated_material_indices": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+      "evaluated_triangles": "fe6274dcf90667c75075ad25ded24c0807d081a117788cb84baec5fd91b6eff3",
+      "evaluated_corner_normals": "b7cc4ec0a68648a8dbe2486ed1dbf9ae647aee706a17de39b7dc3a21d301f57a",
+      "triangles": 4096
+    },
+    "Eyelet hanger 10": {
+      "raw_positions": "773a219098cbbb78c8c2711a8e577e49125736afd8aa8f66c100627ebc041b98",
+      "raw_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "raw_polygons": "69c56ea690508adc4538f7370e76b7c1d416d787ac66a777af727a4242bcb7dc",
+      "raw_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "raw_uv": "d63caab25e94c81136ef97bd629abd850eb574a435e5cead3e034bce86807e16",
+      "raw_vertices": 320,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "773a219098cbbb78c8c2711a8e577e49125736afd8aa8f66c100627ebc041b98",
+      "evaluated_loops": "1726a1059cdcc63d23c4eca5d2dc489732ddca1a5c4fac30ed4fad2ea2c92f1a",
+      "evaluated_material_indices": "be35dae855452c2ddbc5fb9264fd7325e2d0fa3392fdf5ef30ac94b9439e7532",
+      "evaluated_triangles": "b07beda4d49d4a397d461d7def065aea6d76c676a6d303b63a9879ca13aee152",
+      "evaluated_corner_normals": "a10d2de9ffc3ed220eab23e015f61ed786a85bbfc3156fc223db7027e0ea9ca1",
+      "triangles": 620
+    },
+    "Brass eyelet 1 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.51936306389689e-07,
+          -0.00016823745681904256,
+          -1.0342354774475098
+        ],
+        [
+          -0.00016823959595058113,
+          0.005583452060818672,
+          0.9999843835830688,
+          -0.10207603871822357
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005583452060818672,
+          2.468414068222046
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 1 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.51936306389689e-07,
+          -0.00016823745681904256,
+          -1.0342363119125366
+        ],
+        [
+          -0.00016823959595058113,
+          0.005583452060818672,
+          0.9999843835830688,
+          -0.09707611054182053
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005583452060818672,
+          2.468385934829712
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 1": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -1.0342358350753784
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 2 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          2.9302400434971787e-06,
+          0.0004272272635716945,
+          -0.8027834296226501
+        ],
+        [
+          0.00042723730439320207,
+          0.006505160592496395,
+          0.9999787211418152,
+          -0.10211975872516632
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999788403511047,
+          -0.00650516152381897,
+          2.468416213989258
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 2 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          2.9302400434971787e-06,
+          0.0004272272635716945,
+          -0.8027812838554382
+        ],
+        [
+          0.00042723730439320207,
+          0.006505160592496395,
+          0.9999787211418152,
+          -0.09711986780166626
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999788403511047,
+          -0.00650516152381897,
+          2.4683837890625
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 2": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.8027823567390442
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 3 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.591484856879106e-07,
+          -9.58129603532143e-05,
+          -0.5715456604957581
+        ],
+        [
+          -9.581669291947037e-05,
+          0.0073907459154725075,
+          0.9999727010726929,
+          -0.1021757572889328
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999727010726929,
+          -0.0073907459154725075,
+          2.4684183597564697
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 3 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          -8.591484856879106e-07,
+          -9.58129603532143e-05,
+          -0.5715461373329163
+        ],
+        [
+          -9.581669291947037e-05,
+          0.0073907459154725075,
+          0.9999727010726929,
+          -0.09717588871717453
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999727010726929,
+          -0.0073907459154725075,
+          2.468381404876709
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 3": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.5715458989143372
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 4 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.038347247435013e-06,
+          -0.00036915543023496866,
+          -0.3406466841697693
+        ],
+        [
+          -0.0003691610472742468,
+          0.005930583458393812,
+          0.9999823570251465,
+          -0.10209742188453674
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999824166297913,
+          -0.005930583458393812,
+          2.468414783477783
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 4 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.038347247435013e-06,
+          -0.00036915543023496866,
+          -0.3406485319137573
+        ],
+        [
+          -0.0003691610472742468,
+          0.005930583458393812,
+          0.9999823570251465,
+          -0.09709751605987549
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999824166297913,
+          -0.005930583458393812,
+          2.4683852195739746
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 4": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.3406476080417633
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 5 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          1.7773904801288154e-06,
+          0.0003247691784054041,
+          -0.11017615348100662
+        ],
+        [
+          0.0003247740096412599,
+          0.005937616806477308,
+          0.9999822974205017,
+          -0.10208983719348907
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999823570251465,
+          -0.005937616806477308,
+          2.468414783477783
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 5 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          1.7773904801288154e-06,
+          0.0003247691784054041,
+          -0.11017452925443649
+        ],
+        [
+          0.0003247740096412599,
+          0.005937616806477308,
+          0.9999822974205017,
+          -0.09708992391824722
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999823570251465,
+          -0.005937616806477308,
+          2.4683852195739746
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 5": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          -0.11017534136772156
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 6 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          1.4044604768059799e-06,
+          0.00016952019359450787,
+          0.11982423067092896
+        ],
+        [
+          0.00016952594160102308,
+          0.007393964100629091,
+          0.9999726414680481,
+          -0.1021728590130806
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999726414680481,
+          -0.007393964100629091,
+          2.468418598175049
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 6 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          1.4044604768059799e-06,
+          0.00016952019359450787,
+          0.119825080037117
+        ],
+        [
+          0.00016952594160102308,
+          0.007393964100629091,
+          0.9999726414680481,
+          -0.09717299044132233
+        ],
+        [
+          1.5099580252808664e-07,
+          0.9999726414680481,
+          -0.007393964100629091,
+          2.468381404876709
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 6": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.11982465535402298
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 7 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          -2.9473444556060713e-06,
+          -0.0004310731019359082,
+          0.34935346245765686
+        ],
+        [
+          -0.00043108317186124623,
+          0.006486802827566862,
+          0.9999788403511047,
+          -0.10212913155555725
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999789595603943,
+          -0.006486803293228149,
+          2.468416213989258
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 7 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999998807907104,
+          -2.9473444556060713e-06,
+          -0.0004310731019359082,
+          0.34935131669044495
+        ],
+        [
+          -0.00043108317186124623,
+          0.006486802827566862,
+          0.9999788403511047,
+          -0.09712924063205719
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999789595603943,
+          -0.006486803293228149,
+          2.4683837890625
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 7": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.3493523895740509
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 8 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          4.5353576183515543e-07,
+          9.672369196778163e-05,
+          0.5784538388252258
+        ],
+        [
+          9.672471787780523e-05,
+          0.005592749919742346,
+          0.9999843835830688,
+          -0.10207314044237137
+        ],
+        [
+          -8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005592750385403633,
+          2.468414068222046
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 8 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -1.0,
+          4.5353576183515543e-07,
+          9.672369196778163e-05,
+          0.578454315662384
+        ],
+        [
+          9.672471787780523e-05,
+          0.005592749919742346,
+          0.9999843835830688,
+          -0.09707321971654892
+        ],
+        [
+          -8.742277657347586e-08,
+          0.9999843835830688,
+          -0.005592750385403633,
+          2.468385934829712
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 8": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.5784540772438049
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 9 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          2.4788823793642223e-06,
+          0.0003724853741005063,
+          0.8072167038917542
+        ],
+        [
+          0.00037249361048452556,
+          0.007060186471790075,
+          0.9999750256538391,
+          -0.10215146839618683
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999750852584839,
+          -0.007060186937451363,
+          2.4684176445007324
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 9 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          2.4788823793642223e-06,
+          0.0003724853741005063,
+          0.807218611240387
+        ],
+        [
+          0.00037249361048452556,
+          0.007060186471790075,
+          0.9999750256538391,
+          -0.09715159237384796
+        ],
+        [
+          -1.5099580252808664e-07,
+          0.9999750852584839,
+          -0.007060186937451363,
+          2.4683823585510254
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 9": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.8072176575660706
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Brass eyelet 10 flange -1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.2147044091980206e-06,
+          -0.00032726299832575023,
+          1.0357649326324463
+        ],
+        [
+          -0.0003272704780101776,
+          0.00703431898728013,
+          0.9999752044677734,
+          -0.1021590530872345
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999752640724182,
+          -0.007034319452941418,
+          2.4684176445007324
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Brass eyelet 10 flange 1": {
+      "raw_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -0.9999999403953552,
+          -2.2147044091980206e-06,
+          -0.00032726299832575023,
+          1.0357633829116821
+        ],
+        [
+          -0.0003272704780101776,
+          0.00703431898728013,
+          0.9999752044677734,
+          -0.09715917706489563
+        ],
+        [
+          8.742277657347586e-08,
+          0.9999752640724182,
+          -0.007034319452941418,
+          2.4683823585510254
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72e0f367e1a3b357ff5fd65b5ae1a13d500b321b1384b0a7523909e05aa8769d",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "ef8f814823199a6d1a38af12d1ec26b0d60545d81718e4e3b28eb65a6391d6d6",
+      "triangles": 1920
+    },
+    "Suspension ring 10": {
+      "raw_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "raw_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "raw_polygons": "01947b5b1894688427342c634e12e3c88c7baf127cde77d158b115967c8f7513",
+      "raw_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "raw_uv": "e79ea3fa3e898e21c933ba3b9e1a94794318d398b06dd6e339f321a51c12bf4a",
+      "raw_vertices": 960,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          1.0357640981674194
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7039999961853027
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Brushed antique brass"
+      ],
+      "evaluated_positions": "72416d7abf334f93cb4f94d9e8b9284b73c009cba462e7a0f80481ef39609f0c",
+      "evaluated_loops": "f375d2bccde2e06527563531250971e35bad36d987039620dd11207af4fcf82f",
+      "evaluated_material_indices": "a8eac8b0d3b1fde368813438dd5ba415a796fd6dd0a2a42fb6a5a2dfb2429576",
+      "evaluated_triangles": "d91fe7e295d54ff7af6fb5c068333d10fa3b8117af3920ebb94182fa39563c77",
+      "evaluated_corner_normals": "267207165c69e6d9871118ee9c6ff4bf0616b519d8c6cca45d60ba23d98a6233",
+      "triangles": 1920
+    },
+    "Walnut curtain pole": {
+      "raw_positions": "2a45c68517dbd4155e02767a2b5d8d9cce3e2f686309c7f01800f3603faae035",
+      "raw_loops": "bd00c392d4f9bb1efe9129b042b39b28de577950cb11cc0f91ab92affd972129",
+      "raw_polygons": "98c4704f103b90f42b5048dc131f3756977c11aa89a05403b4aa99634038c642",
+      "raw_material_indices": "44b8aa4d28701168922acf61435ea4bb442f97b0b14ad7a2510ed68874ee2a72",
+      "raw_uv": "b9aed61f87e04c3f5605db45fae23d7c84c1f7aef927b718ca019deed0b555ed",
+      "raw_vertices": 128,
+      "matrix": [
+        [
+          -4.371138828673793e-08,
+          4.371138828673793e-08,
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          1.910685676922942e-15,
+          4.371138828673793e-08,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          -4.371138828673793e-08,
+          2.7149999141693115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Walnut frame"
+      ],
+      "evaluated_positions": "1a0a5547044013302ab6c3aa82923d6deceef4271397207f8e156b3bb3f55214",
+      "evaluated_loops": "90b7698cfbed02ad8c676530bbe793b2d9b4937ad9c2d5049421aaa761dc643d",
+      "evaluated_material_indices": "09cec5a5bd8afffbb758753810a20c55ccb06a46d7bf54eda69ecd2ad645ef11",
+      "evaluated_triangles": "9a29866eb350990a431f3bc61b7e2465877d6536873a9ed3ba642ea56b2c4c90",
+      "evaluated_corner_normals": "cf5cd1d03856ebd21738dfdf821a796407644c09e4deae82e0cd7cb45bcc4cb4",
+      "triangles": 1020
+    },
+    "Turned pole finial": {
+      "raw_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "raw_loops": "08d40847f45d17835dff39890a2b2ab6f99f1e69cba7c2383eb3f03b8489447c",
+      "raw_polygons": "98f582cb6698b373c83bbb7e85305d803335233acf35d32e74c0aa1cd6b4130f",
+      "raw_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "raw_uv": "b99c170d0d838434d59bd77ce75141ad6b642a701ba7a942ea6bd083ce59b292",
+      "raw_vertices": 1490,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -1.2999999523162842
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          2.7149999141693115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Walnut frame"
+      ],
+      "evaluated_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "evaluated_loops": "08d40847f45d17835dff39890a2b2ab6f99f1e69cba7c2383eb3f03b8489447c",
+      "evaluated_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "evaluated_triangles": "7be46609da33688cf523e27aaaaa95db9a8293021ca46f64a4691b7db3e00be2",
+      "evaluated_corner_normals": "0906a9a3a0b4aec25f5d0befe7bf46e6aa6741371839766d242ea40c65ea222d",
+      "triangles": 2976
+    },
+    "Turned pole finial.001": {
+      "raw_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "raw_loops": "e6b6a5a0a65975b73c680d9b84cb5c6d8190e5a18e6091dae6a6589bad67a2bf",
+      "raw_polygons": "b6f4ce62ab5965c0a50533e0d0c6eb4fbdd16976ed109a5df038be12e9e376c1",
+      "raw_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "raw_uv": "f48eec061e75ec91a787d4378068fb017148bb0964cae19e00bc07a07e82cd63",
+      "raw_vertices": 1490,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.2999999523162842
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          2.7149999141693115
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Walnut frame"
+      ],
+      "evaluated_positions": "27a5c841ffc675978d5209027c088f5830e3f2d64dfec05100399d64d30aaba8",
+      "evaluated_loops": "e6b6a5a0a65975b73c680d9b84cb5c6d8190e5a18e6091dae6a6589bad67a2bf",
+      "evaluated_material_indices": "fd9243e1ba57263ed469c3bdbd7ade6ec5254e7ed924a9f5737fa44749933cc0",
+      "evaluated_triangles": "1835d566206b2c869ea705f55feb205bf98edad51838d706e94cf8a8b3c7bf1c",
+      "evaluated_corner_normals": "f479a95b611fa1f4871a55854c573e4eb31a154a6c221bf1c0217e091d3774fa",
+      "triangles": 2976
+    },
+    "Studio floor not exported": {
+      "raw_positions": "8df2cc4fbf01a290dcd9f1e94c3bb805543f1770b848a702131843b47336896d",
+      "raw_loops": "9e97865f268fbcc4190687a97d459d7ac09dfaded381b251528e2041ffe51739",
+      "raw_polygons": "fb5e512425fc9449316ec95969ebe71e2d576dbab833d61e2a5b9330fd70ee02",
+      "raw_material_indices": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "raw_uv": "eeb394f1726eac2bb9656979b5b3190f0fc2bfc9a3df8e179d13da2ebc8c513a",
+      "raw_vertices": 4,
+      "matrix": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.07998013496398926
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "material_slots": [
+        "Warm studio floor"
+      ],
+      "evaluated_positions": "8df2cc4fbf01a290dcd9f1e94c3bb805543f1770b848a702131843b47336896d",
+      "evaluated_loops": "9e97865f268fbcc4190687a97d459d7ac09dfaded381b251528e2041ffe51739",
+      "evaluated_material_indices": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "evaluated_triangles": "46b39b610dc2cd4e110ae89a789cd92bbdc81c72db452f315ae3e336bb2c95ef",
+      "evaluated_corner_normals": "796f0b940d4268e7d9ccbd67f52dca773c768e372dae64d3c1b1caf59e6c8247",
+      "triangles": 2
+    }
+  },
+  "textures": {
+    "wool_fiber_normal_1024": {
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_sha256": "bbcebdfb5e57eb85bcaab2276133a67afd3d98216bf6dc5776469294f8588a64"
+    },
+    "wool_roughness_1024": {
+      "size": [
+        1024,
+        1024
+      ],
+      "packed_sha256": "3cfbdc0f78263f075614ac44e747b555d1b8910e3e58ba13fd61a8253ea59b47"
+    }
+  },
+  "method": "Additional non-destructive Geometry Nodes modifiers write FLOAT2 UV only on generated Solidify rim corners; original mesh and modifiers are not applied or altered."
+}

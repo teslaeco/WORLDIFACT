@@ -1,0 +1,280 @@
+{
+  "objects": [
+    {
+      "name": "Continuous pleated curtain with open eyelet holes",
+      "raw_vertices": 173641,
+      "raw_polygons": 171920,
+      "raw_loops": 687680,
+      "evaluated_vertices": 347282,
+      "evaluated_polygons": 345940,
+      "evaluated_loops": 1383760,
+      "bad_triangles": 4200,
+      "bad_poly_min": 343840,
+      "bad_poly_max": 345939,
+      "bad_poly_count": 2100,
+      "all_after_two_raw_polygons": true,
+      "uv_name": "Sewn fabric UV",
+      "modifiers": [
+        {
+          "name": "Woven cloth thickness 1.4mm",
+          "type": "SOLIDIFY",
+          "thickness": 0.00139999995008111,
+          "offset": 0.0,
+          "use_rim": true
+        }
+      ]
+    },
+    {
+      "name": "Bottom doubled hem",
+      "raw_vertices": 9025,
+      "raw_polygons": 8640,
+      "raw_loops": 34560,
+      "evaluated_vertices": 18050,
+      "evaluated_polygons": 18048,
+      "evaluated_loops": 72192,
+      "bad_triangles": 1536,
+      "bad_poly_min": 17280,
+      "bad_poly_max": 18047,
+      "bad_poly_count": 768,
+      "all_after_two_raw_polygons": true,
+      "uv_name": "Sewn fabric UV",
+      "modifiers": [
+        {
+          "name": "Actual fabric thickness",
+          "type": "SOLIDIFY",
+          "thickness": 0.00139999995008111,
+          "offset": 0.0,
+          "use_rim": true
+        }
+      ]
+    },
+    {
+      "name": "Header backing tape",
+      "raw_vertices": 17689,
+      "raw_polygons": 16200,
+      "raw_loops": 64800,
+      "evaluated_vertices": 35378,
+      "evaluated_polygons": 33696,
+      "evaluated_loops": 134784,
+      "bad_triangles": 2592,
+      "bad_poly_min": 32400,
+      "bad_poly_max": 33695,
+      "bad_poly_count": 1296,
+      "all_after_two_raw_polygons": true,
+      "uv_name": "Sewn fabric UV",
+      "modifiers": [
+        {
+          "name": "Header tape thickness",
+          "type": "SOLIDIFY",
+          "thickness": 0.00139999995008111,
+          "offset": -1.0,
+          "use_rim": true
+        }
+      ]
+    },
+    {
+      "name": "Left folded selvedge",
+      "raw_vertices": 6253,
+      "raw_polygons": 5760,
+      "raw_loops": 23040,
+      "evaluated_vertices": 12506,
+      "evaluated_polygons": 12504,
+      "evaluated_loops": 50016,
+      "bad_triangles": 1968,
+      "bad_poly_min": 11520,
+      "bad_poly_max": 12503,
+      "bad_poly_count": 984,
+      "all_after_two_raw_polygons": true,
+      "uv_name": "Sewn fabric UV",
+      "modifiers": [
+        {
+          "name": "Actual fabric thickness",
+          "type": "SOLIDIFY",
+          "thickness": 0.00139999995008111,
+          "offset": 0.0,
+          "use_rim": true
+        }
+      ]
+    },
+    {
+      "name": "Right folded selvedge",
+      "raw_vertices": 6253,
+      "raw_polygons": 5760,
+      "raw_loops": 23040,
+      "evaluated_vertices": 12506,
+      "evaluated_polygons": 12504,
+      "evaluated_loops": 50016,
+      "bad_triangles": 1968,
+      "bad_poly_min": 11520,
+      "bad_poly_max": 12503,
+      "bad_poly_count": 984,
+      "all_after_two_raw_polygons": true,
+      "uv_name": "Sewn fabric UV",
+      "modifiers": [
+        {
+          "name": "Actual fabric thickness",
+          "type": "SOLIDIFY",
+          "thickness": 0.00139999995008111,
+          "offset": 0.0,
+          "use_rim": true
+        }
+      ]
+    }
+  ],
+  "node_capabilities": {
+    "GeometryNodeStoreNamedAttribute": {
+      "inputs": [
+        [
+          "Geometry",
+          "GEOMETRY"
+        ],
+        [
+          "Selection",
+          "BOOLEAN"
+        ],
+        [
+          "Name",
+          "STRING"
+        ],
+        [
+          "Value",
+          "VALUE"
+        ]
+      ],
+      "outputs": [
+        [
+          "Geometry",
+          "GEOMETRY"
+        ]
+      ],
+      "data_type_options": [
+        "FLOAT",
+        "INT",
+        "FLOAT_VECTOR",
+        "FLOAT_COLOR",
+        "BYTE_COLOR",
+        "STRING",
+        "BOOLEAN",
+        "FLOAT2",
+        "INT8",
+        "INT32_2D",
+        "QUATERNION",
+        "FLOAT4X4"
+      ]
+    },
+    "GeometryNodeInputNamedAttribute": {
+      "inputs": [
+        [
+          "Name",
+          "STRING"
+        ]
+      ],
+      "outputs": [
+        [
+          "Attribute",
+          "VALUE"
+        ],
+        [
+          "Exists",
+          "BOOLEAN"
+        ]
+      ],
+      "data_type_options": [
+        "FLOAT",
+        "INT",
+        "FLOAT_VECTOR",
+        "FLOAT_COLOR",
+        "BYTE_COLOR",
+        "STRING",
+        "BOOLEAN",
+        "FLOAT2",
+        "INT8",
+        "INT32_2D",
+        "QUATERNION",
+        "FLOAT4X4"
+      ]
+    },
+    "GeometryNodeOffsetCornerInFace": {
+      "inputs": [
+        [
+          "Corner Index",
+          "INT"
+        ],
+        [
+          "Offset",
+          "INT"
+        ]
+      ],
+      "outputs": [
+        [
+          "Corner Index",
+          "INT"
+        ]
+      ]
+    },
+    "GeometryNodeVertexOfCorner": {
+      "inputs": [
+        [
+          "Corner Index",
+          "INT"
+        ]
+      ],
+      "outputs": [
+        [
+          "Vertex Index",
+          "INT"
+        ]
+      ]
+    },
+    "GeometryNodeFieldAtIndex": {
+      "inputs": [
+        [
+          "Index",
+          "INT"
+        ],
+        [
+          "Value",
+          "VALUE"
+        ]
+      ],
+      "outputs": [
+        [
+          "Value",
+          "VALUE"
+        ]
+      ],
+      "data_type_options": [
+        "FLOAT",
+        "INT",
+        "FLOAT_VECTOR",
+        "FLOAT_COLOR",
+        "BYTE_COLOR",
+        "STRING",
+        "BOOLEAN",
+        "FLOAT2",
+        "INT8",
+        "INT32_2D",
+        "QUATERNION",
+        "FLOAT4X4"
+      ]
+    },
+    "GeometryNodeInputIndex": {
+      "inputs": [],
+      "outputs": [
+        [
+          "Index",
+          "INT"
+        ]
+      ]
+    },
+    "GeometryNodeInputPosition": {
+      "inputs": [],
+      "outputs": [
+        [
+          "Position",
+          "VECTOR"
+        ]
+      ]
+    }
+  }
+}

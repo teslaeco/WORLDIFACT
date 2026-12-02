@@ -1,0 +1,40 @@
+{
+  "feature": "Left selvedge cut thickness and folded hem; original linen normal/roughness maps",
+  "target_m": [
+    -1.149999976158142,
+    0.11215676367282867,
+    1.215999960899353
+  ],
+  "camera_direction": [
+    -0.941179096698761,
+    -0.32941266894340515,
+    0.07529432326555252
+  ],
+  "ortho_scale_m": 0.055,
+  "resolution": [
+    1100,
+    1100
+  ],
+  "samples": 96,
+  "seed": 18206,
+  "threads": 2,
+  "denoising": false,
+  "adaptive_sampling": false,
+  "status": "candidate_pending_visual_and_engine_review",
+  "renders": [
+    {
+      "label": "before",
+      "source_blend": "/workspace/scratch/75de9c266c02/textile-products/linen-curtain/linen-curtain.blend",
+      "source_blend_sha256": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d",
+      "image": "detail_before.png",
+      "image_sha256": "064cd38cc7d4e06c53d90c566ba20c00308308bac40ffdd0453819d6b684638c"
+    },
+    {
+      "label": "after",
+      "source_blend": "/workspace/scratch/75de9c266c02/curtain-uv-candidate/linen-curtain-uv-candidate.blend",
+      "source_blend_sha256": "078481e4d7264fba8944dda59963967791b75d433a62dfffe9a4013b8bfd55bb",
+      "image": "detail_after.png",
+      "image_sha256": "0c34831565272c6c37c01c16183013cd63d78e7c35225181ee1a64a7b66806b1"
+    }
+  ]
+}

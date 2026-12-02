@@ -1,0 +1,1264 @@
+{
+  "id": "linen-curtain-uv-candidate",
+  "path": "linen-curtain-uv-candidate.glb",
+  "issues": [
+    {
+      "severity": "info",
+      "code": "tangent_generation_needed",
+      "message": "Normal-mapped primitives omit TANGENT; legal glTF, importer must generate a consistent tangent basis.",
+      "count": 6
+    }
+  ],
+  "bytes": 29625556,
+  "sha256": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+  "extensions_used": [
+    "KHR_materials_sheen"
+  ],
+  "extensions_required": [],
+  "accessors": {
+    "count": 178,
+    "nonfinite": []
+  },
+  "images": [
+    {
+      "index": 0,
+      "name": "wool_fiber_normal_1024",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 2187388,
+      "sha256": "bbcebdfb5e57eb85bcaab2276133a67afd3d98216bf6dc5776469294f8588a64",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGBA",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          50,
+          211
+        ],
+        [
+          96,
+          157
+        ],
+        [
+          251,
+          251
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    },
+    {
+      "index": 1,
+      "name": "wool_roughness_1024",
+      "mime_type": "image/png",
+      "storage": "bufferView",
+      "bytes": 1303599,
+      "sha256": "28a1bb471d0ae7c26f8b7c20f89450c55aa0bb84a5d21aea775f277626861b71",
+      "width": 1024,
+      "height": 1024,
+      "mode": "RGB",
+      "format": "PNG",
+      "channel_extrema": [
+        [
+          255,
+          255
+        ],
+        [
+          152,
+          255
+        ],
+        [
+          255,
+          255
+        ],
+        [
+          255,
+          255
+        ]
+      ],
+      "alpha_below_255": 0,
+      "alpha_zero": 0,
+      "alpha_partial": 0
+    }
+  ],
+  "materials": [
+    {
+      "index": 0,
+      "name": "Ivory linen with 1024px fiber maps",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 0,
+          "image": 0,
+          "texcoord": 0,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 1,
+          "image": 1,
+          "texcoord": 0,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        0.5099999904632568,
+        0.46000000834465027,
+        0.36000001430511475,
+        1
+      ],
+      "metallic_factor": 0,
+      "roughness_factor": 1,
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "sheenRoughnessFactor": 0.5
+        }
+      },
+      "primitive_uses": 5
+    },
+    {
+      "index": 1,
+      "name": "Warm linen sewing thread",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [
+        {
+          "slot": "normalTexture",
+          "texture": 2,
+          "image": 0,
+          "texcoord": 0,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "transform": null
+        },
+        {
+          "slot": "pbrMetallicRoughness.metallicRoughnessTexture",
+          "texture": 3,
+          "image": 1,
+          "texcoord": 0,
+          "dimensions": [
+            1024,
+            1024
+          ],
+          "transform": null
+        }
+      ],
+      "base_color_factor": [
+        0.3100000023841858,
+        0.27000001072883606,
+        0.20000000298023224,
+        1
+      ],
+      "metallic_factor": 0,
+      "roughness_factor": 1,
+      "extensions": {
+        "KHR_materials_sheen": {
+          "sheenColorFactor": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "sheenRoughnessFactor": 0.5
+        }
+      },
+      "primitive_uses": 1
+    },
+    {
+      "index": 2,
+      "name": "Brushed antique brass",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [],
+      "base_color_factor": [
+        0.4300000071525574,
+        0.2849999964237213,
+        0.10000000149011612,
+        1
+      ],
+      "metallic_factor": 0.8500000238418579,
+      "roughness_factor": 0.30000001192092896,
+      "extensions": {},
+      "primitive_uses": 50
+    },
+    {
+      "index": 3,
+      "name": "Walnut frame",
+      "alpha_mode": "OPAQUE",
+      "double_sided": true,
+      "texture_slots": [],
+      "base_color_factor": [
+        0.0949999988079071,
+        0.03799999877810478,
+        0.01600000075995922,
+        1
+      ],
+      "metallic_factor": 0,
+      "roughness_factor": 0.3799999952316284,
+      "extensions": {},
+      "primitive_uses": 3
+    }
+  ],
+  "skins": [],
+  "animations": 0,
+  "geometry": {
+    "primitives": 59,
+    "vertices": 526176,
+    "triangles": 999884,
+    "normal_vectors": 526176,
+    "nonfinite_normals": 0,
+    "zero_normals": 0,
+    "nonunit_normals": 0,
+    "normal_mapped_primitives_without_tangent": 6,
+    "sampled_uv_channels": 6,
+    "collapsed_sampled_uv_nonzero_geometry": 0,
+    "nonfinite_sampled_uv_vertices": 0,
+    "normal_length_range": [
+      0.9999999014166008,
+      1.0000001637003209
+    ]
+  },
+  "primitives": [
+    {
+      "mesh": 0,
+      "mesh_name": "Continuous pleated curtain with open eyelet holes",
+      "primitive": 0,
+      "vertices": 348266,
+      "triangles": 691880,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            -7.0045166015625
+          ],
+          "range_max": [
+            5.0030436515808105,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 1,
+      "mesh_name": "Bottom doubled hem",
+      "primitive": 0,
+      "vertices": 18822,
+      "triangles": 36096,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            -7.0045166015625
+          ],
+          "range_max": [
+            5.0030436515808105,
+            -6.736000061035156
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 2,
+      "mesh_name": "Header backing tape",
+      "primitive": 0,
+      "vertices": 35258,
+      "triangles": 67392,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.35548388957977295
+          ],
+          "range_max": [
+            5.0030436515808105,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 3,
+      "mesh_name": "Left folded selvedge",
+      "primitive": 0,
+      "vertices": 13494,
+      "triangles": 25008,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            -6.740516185760498
+          ],
+          "range_max": [
+            0.07304348051548004,
+            0.36000001430511475
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 4,
+      "mesh_name": "Right folded selvedge",
+      "primitive": 0,
+      "vertices": 13494,
+      "triangles": 25008,
+      "material": 0,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            4.929999828338623,
+            -6.740516185760498
+          ],
+          "range_max": [
+            5.0030436515808105,
+            0.36000001430511475
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 5,
+      "mesh_name": "Individual stitched hem and header threads",
+      "primitive": 0,
+      "vertices": 28512,
+      "triangles": 42768,
+      "material": 1,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [
+        {
+          "channel": 0,
+          "nonfinite_vertices": 0,
+          "range_min": [
+            0.0,
+            0.0
+          ],
+          "range_max": [
+            0.8333333134651184,
+            1.0
+          ],
+          "collapsed_uv_triangles": 0,
+          "collapsed_uv_on_nonzero_geometry": 0,
+          "geometric_zero_triangles": 0,
+          "sampled_slots": [
+            "normalTexture",
+            "pbrMetallicRoughness.metallicRoughnessTexture"
+          ]
+        }
+      ],
+      "skin": []
+    },
+    {
+      "mesh": 6,
+      "mesh_name": "Brass eyelet 1 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 7,
+      "mesh_name": "Eyelet hanger 1",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 8,
+      "mesh_name": "Brass eyelet 2 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 9,
+      "mesh_name": "Eyelet hanger 2",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 10,
+      "mesh_name": "Brass eyelet 3 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 11,
+      "mesh_name": "Eyelet hanger 3",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 12,
+      "mesh_name": "Brass eyelet 4 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 13,
+      "mesh_name": "Eyelet hanger 4",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 14,
+      "mesh_name": "Brass eyelet 5 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 15,
+      "mesh_name": "Eyelet hanger 5",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 16,
+      "mesh_name": "Brass eyelet 6 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 17,
+      "mesh_name": "Eyelet hanger 6",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 18,
+      "mesh_name": "Brass eyelet 7 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 19,
+      "mesh_name": "Eyelet hanger 7",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 20,
+      "mesh_name": "Brass eyelet 8 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 21,
+      "mesh_name": "Eyelet hanger 8",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 22,
+      "mesh_name": "Brass eyelet 9 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 23,
+      "mesh_name": "Eyelet hanger 9",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 24,
+      "mesh_name": "Brass eyelet 10 continuous inner barrel",
+      "primitive": 0,
+      "vertices": 2048,
+      "triangles": 4096,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 25,
+      "mesh_name": "Eyelet hanger 10",
+      "primitive": 0,
+      "vertices": 320,
+      "triangles": 620,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 26,
+      "mesh_name": "Torus",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 27,
+      "mesh_name": "Torus.001",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 28,
+      "mesh_name": "Torus.002",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 29,
+      "mesh_name": "Torus.003",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 30,
+      "mesh_name": "Torus.004",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 31,
+      "mesh_name": "Torus.005",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 32,
+      "mesh_name": "Torus.006",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 33,
+      "mesh_name": "Torus.007",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 34,
+      "mesh_name": "Torus.008",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 35,
+      "mesh_name": "Torus.009",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 36,
+      "mesh_name": "Torus.010",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 37,
+      "mesh_name": "Torus.011",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 38,
+      "mesh_name": "Torus.012",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 39,
+      "mesh_name": "Torus.013",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 40,
+      "mesh_name": "Torus.014",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 41,
+      "mesh_name": "Torus.015",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 42,
+      "mesh_name": "Torus.016",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 43,
+      "mesh_name": "Torus.017",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 44,
+      "mesh_name": "Torus.018",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 45,
+      "mesh_name": "Torus.019",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 46,
+      "mesh_name": "Torus.020",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 47,
+      "mesh_name": "Torus.021",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 48,
+      "mesh_name": "Torus.022",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 49,
+      "mesh_name": "Torus.023",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 50,
+      "mesh_name": "Torus.024",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 51,
+      "mesh_name": "Torus.025",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 52,
+      "mesh_name": "Torus.026",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 53,
+      "mesh_name": "Torus.027",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 54,
+      "mesh_name": "Torus.028",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 55,
+      "mesh_name": "Torus.029",
+      "primitive": 0,
+      "vertices": 1053,
+      "triangles": 1920,
+      "material": 2,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 56,
+      "mesh_name": "Cylinder",
+      "primitive": 0,
+      "vertices": 964,
+      "triangles": 1020,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 57,
+      "mesh_name": "Sphere",
+      "primitive": 0,
+      "vertices": 6048,
+      "triangles": 2976,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    },
+    {
+      "mesh": 58,
+      "mesh_name": "Sphere.001",
+      "primitive": 0,
+      "vertices": 6048,
+      "triangles": 2976,
+      "material": 3,
+      "normal": {
+        "nonfinite": 0,
+        "zero": 0,
+        "nonunit_1e_3": 0
+      },
+      "uv": [],
+      "skin": []
+    }
+  ],
+  "texture_summary": {
+    "image_count": 2,
+    "used_image_count": 2,
+    "dimensions": {
+      "1024x1024": 2
+    },
+    "embedded_images": 2,
+    "factor_only_materials": [
+      2,
+      3
+    ],
+    "unused_images": []
+  },
+  "status": "pass"
+}

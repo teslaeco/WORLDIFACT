@@ -1,0 +1,18 @@
+{
+  "assets": [
+    {
+      "id": "lighthouse-uv-candidate",
+      "glb": "lighthouse-uv-candidate.glb",
+      "glb_sha256": "52dad93172e0d6a55fb519d50c83656fbbf2b2de8f88255512ef0e6d54ce50bc",
+      "glb_bytes": 19841884,
+      "status": "candidate_pending_visual_and_engine_review"
+    },
+    {
+      "id": "viewing-binoculars-uv-candidate",
+      "glb": "viewing-binoculars-uv-candidate.glb",
+      "glb_sha256": "0a9f8019628058471df3e078b8f607e2b4e27251016d127a95d51ae0166e1cdc",
+      "glb_bytes": 16149680,
+      "status": "candidate_pending_visual_and_engine_review"
+    }
+  ]
+}
