@@ -1,0 +1,10 @@
+{
+  "verified_changed_meshes": [
+    "Seat perimeter individual topstitches",
+    "Back front panel individual topstitches",
+    "Arm sewn edge individual topstitches",
+    "Arm sewn edge individual topstitches.001"
+  ],
+  "unchanged_meshes": 31,
+  "scope": "Only topstitch vertex positions; cushions, frame and piping unchanged"
+}

@@ -55,3 +55,7 @@ See [recorded validation and remaining limitations](docs/VALIDATION_STATUS.md) f
 The [full-master storage migration](docs/FULL_MASTER_STORAGE.md) identifies the existing 48 MiB generator barrier and separate buffered consumers. It proposes original/preview separation with bounded streaming and preserved access/budget guards. The live generator cap has not been removed. [Publication source and receipt](publication/README.md) describe the isolated deployed test route.
 
 [Optional browser agent tools](docs/WEBMCP.md) expose catalog reads, asset inspection and reversible view selection when native WebMCP is supported. The deployed test browser reported the API unavailable; implemented code/stub tests are not claimed as live native-agent execution. Full geometry now loads only after an explicit button press, with actual MB shown.
+
+## Prepared engine importer
+
+`importer/import_assets.py` and its README provide a hash-bound offline preflight and explicitly enabled import adapter for UE5.8.4. It uses unique isolated Content destinations, refuses source control/overwrites, and checks canonical returned object paths before saving. There are27 offline importer tests and four real GLB preflight receipts. Neither a FakeEditor fixture nor a successful preflight establishes engine compatibility or import. See `importer/README.md` for the actual editor procedure and limitations.

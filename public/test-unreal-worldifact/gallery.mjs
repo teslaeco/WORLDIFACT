@@ -120,7 +120,32 @@ function select(index) {
     button.type='button';button.setAttribute('aria-pressed','false');image.src=imagePath(view);image.alt=asset.name+' — '+view.label;image.loading='lazy';label.textContent=view.label;
     button.append(image,label);button.addEventListener('click',()=>showView(i));$('views').append(button);
   });
+  const detail=asset.details?.[0], detailPanel=$('asset-detail');
+  if(detailPanel){
+    detailPanel.hidden=!detail;
+    if(detail){$('detail-image').src=imagePath(detail);$('detail-image').alt=asset.name+' — '+detail.label;$('detail-link').href=imagePath(detail);$('detail-caption').textContent=detail.label+' · Additional detail render, separate from the ten inspection views.';}
+  }
   showView(0);
+}
+function showSceneStudies(catalog) {
+  const studies=Array.isArray(catalog.scenes)?catalog.scenes:(catalog.scene?[catalog.scene]:[]);
+  const first=$('scene-study');
+  studies.forEach((study,index)=>{
+    const section=index===0?first:document.createElement('section');section.className='scene-study';section.hidden=false;
+    if(index)first.parentNode.insertBefore(section,first.parentNode.querySelector('.next'));
+    section.replaceChildren();const copy=document.createElement('div'),eyebrow=document.createElement('p'),heading=document.createElement('h2'),description=document.createElement('p'),downloads=document.createElement('div');
+    eyebrow.className='eyebrow';eyebrow.textContent='SCENE STUDY';heading.textContent=study.name;
+    description.textContent=study.description||'An authored Blender environment study. Unreal import and gameplay remain pending.';
+    downloads.className='downloads';if(!index)downloads.id='scene-downloads';
+    for(const [label,path,bytes] of [['Download scene GLB',study.glb,study.glb_bytes],['Download scene master',study.blend,study.blend_bytes]]){
+      if(!path)continue;const link=document.createElement('a');link.href=safePath(path);link.textContent=label+(bytes?' · '+fileSize(bytes):'')+' ↗';link.download='';downloads.append(link);
+    }
+    for(const view of study.views||[]){const link=document.createElement('a');link.href=imagePath(view);link.textContent=view.label+' ↗';downloads.append(link);}
+    copy.append(eyebrow,heading,description,downloads);
+    if(study.credits){const credit=document.createElement('p');credit.className='small';credit.textContent=study.credits;copy.append(credit);}
+    const hero=document.createElement('img');hero.id=index?'scene-hero-'+index:'scene-hero';hero.src=imagePath({path:study.image,source_png_sha256:study.source_png_sha256});hero.alt=study.image_alt||study.name+' — Blender scene render';hero.loading='lazy';
+    section.append(copy,hero);
+  });
 }
 renderer?.setAnimationLoop(()=>{if(!document.hidden && $('still').hidden){controls.update();renderer.render(scene,camera);}});
 try {
@@ -129,13 +154,7 @@ try {
   if(!Array.isArray(assets)||!assets.length)throw Error('No assets published yet');
   assets.forEach((asset,i)=>{const button=document.createElement('button');button.type='button';button.textContent=asset.name;button.addEventListener('click',()=>select(i));$('asset-tabs').append(button);});
   $('receipt-note').textContent=catalog.receipt_note || 'Model evidence is separate from Unreal validation.';
-  if(catalog.scene) {
-    $('scene-hero').src=imagePath({path:catalog.scene.image,source_png_sha256:catalog.scene.source_png_sha256});
-    for(const [label,path] of [['Download scene GLB',catalog.scene.glb],['Download scene master',catalog.scene.blend]]) {
-      const link=document.createElement('a');link.href=safePath(path);link.textContent=label+' ↗';link.download='';$('scene-downloads').append(link);
-    }
-    $('scene-study').hidden=false;
-  }
+  showSceneStudies(catalog);
   select(0);
   try {
     const {registerGalleryTools}=await import('./webmcp.mjs');

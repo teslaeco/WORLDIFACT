@@ -111,7 +111,17 @@
         "scope": "CC0 anatomical male and seated-pose candidate; reference likeness, skin microdetail, strand groom and final rig integration remain pending. Original published pilot unchanged.",
         "provenance": "tools/unreal_test/docs/PILOT_PROVENANCE.json",
         "publication": "awaiting final upload receipt",
-        "unreal_import": "not_tested"
+        "unreal_import": "not_tested",
+        "flight_preview": {
+          "route": "/test-unreal-worldifact/pilot-flight.html",
+          "status": "prepared_for_isolated_publication",
+          "offline_seat_fit": "reviewed",
+          "input_logic_tests": 8,
+          "actual_webgl": false,
+          "physical_gamepad": false,
+          "animation": "authored static seated pose; walking and brake-toggle grips not implemented",
+          "receipt": "tools/unreal_test/docs/PILOT_FLIGHT_INTEGRATION.json"
+        }
       }
     },
     {
@@ -140,7 +150,15 @@
         ],
         "render_count": 20,
         "scope": "Two modeled reference-led objects; full coastline, terrain, water and gameplay remain pending.",
-        "unreal_import": "not_tested"
+        "unreal_import": "not_tested",
+        "material_study": {
+          "master": "scenes/coastal-8k/coastal-world-8k-material-study.blend",
+          "source_resolution": 8192,
+          "inspection_texture_cache": 4096,
+          "terrain_triangles": 320000,
+          "full_native_render": "exited137 twice; not verified",
+          "scope": "Separate native8K sand/HDRI master and two inspection images. Site likeness, surf, vegetation and gameplay remain pending."
+        }
       }
     },
     {
@@ -188,9 +206,15 @@
       "status": "generated_partial",
       "evidence": {
         "asset_ids": [
-          "textile-loom"
+          "textile-loom",
+          "linen-curtain",
+          "tartan-rug",
+          "upholstered-chair"
         ],
-        "scope": "Warp/weft geometry study produced. Tailored clothing, rugs, upholstery, curtains and cloth simulation remain pending.",
+        "render_count": 40,
+        "scope": "Original loom plus three authored products, with continuous eyelet barrels, surface-projected stitches and explicit woven geometry. Tailored clothing production, a factory-wide process and cloth simulation remain pending.",
+        "geometry_receipt": "tools/unreal_test/docs/TEXTILE_GEOMETRY.json",
+        "stitch_repair_receipt": "tools/unreal_test/docs/CHAIR_STITCH_REPAIR.json",
         "unreal_import": "not_tested"
       }
     },
@@ -198,8 +222,18 @@
       "id": "pv_wheel",
       "task": "Recover original photovoltaic wheel; preserve geometry and improve details",
       "operation": "repair",
-      "status": "pending",
-      "evidence": null
+      "status": "repaired_candidate",
+      "evidence": {
+        "asset_id": "pv-wheel",
+        "triangles": 29168,
+        "mesh_objects": 171,
+        "render_count": 10,
+        "source_sha256": "1e72dac6716db9781972cd48e3278c0628ecbfbfef8a0706ed70b144f860dd4a",
+        "glb_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+        "scope": "Original geometry and original UV preserved. Separate metric UV fixes2304 collapsed source UV faces for authored4K PV maps; unrelated metal maps remain512px.",
+        "receipt": "tools/unreal_test/docs/PV_REPAIR.json",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "mcc",
@@ -237,7 +271,14 @@
     "unreal_import": "not_tested",
     "reason": "Official Windows launcher through Wine reported BV05; RunPod also reported OOM, but causation is unverified. Unreal Engine installation/import and GPU viewport remain unverified. The Wine launcher archive was preserved on Oracle and compute stopped.",
     "stable_target": "5.8.4",
-    "isolated_preview_target": "5.9 Preview 2"
+    "isolated_preview_target": "5.9 Preview 2",
+    "importer": {
+      "status": "prepared_not_engine_tested",
+      "source": "tools/unreal_test/importer/import_assets.py",
+      "offline_policy_tests": 27,
+      "actual_preflight_assets": 4,
+      "actual_editor_execution": false
+    }
   },
   "publication": {
     "url": "https://worldifact.com/test-unreal-worldifact/",

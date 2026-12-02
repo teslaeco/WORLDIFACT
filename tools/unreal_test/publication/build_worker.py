@@ -36,11 +36,21 @@ def build(base):
             originals[path] = (asset.get(kind + "_bytes"), asset.get(kind + "_sha256"))
         for view in asset["views"]:
             linked.add(relative_path(view["path"]))
+        for detail in asset.get("details", []):
+            if detail.get("source_sha256") != asset.get("glb_sha256"):
+                raise ValueError("Detail render is bound to another model")
+            linked.add(relative_path(detail["path"]))
         if len(asset["views"]) != 10 or asset["unreal_verified"] is not False:
             raise ValueError("Invalid evidence claim")
-    if scene := catalog.get("scene"):
+    scenes = catalog.get("scenes") if isinstance(catalog.get("scenes"), list) else ([catalog["scene"]] if catalog.get("scene") else [])
+    for scene in scenes:
+        if scene.get("unreal_verified") is not False:
+            raise ValueError("Invalid scene evidence claim")
         for kind in ("image", "glb", "blend"):
-            linked.add(relative_path(scene[kind]))
+            if scene.get(kind):
+                linked.add(relative_path(scene[kind]))
+        for view in scene.get("views", []):
+            linked.add(relative_path(view["path"]))
     for extra in catalog.get("supplementary_files", []):
         path = relative_path(extra["path"])
         if path in linked or not path.startswith(("scenes/", "models/")):

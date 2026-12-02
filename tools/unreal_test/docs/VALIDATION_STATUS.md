@@ -1,10 +1,10 @@
 # Validation recorded on December 2, 2026
 
-The new evidence and gallery utilities passed 28 offline regression tests. These fixtures reject forged accessor counts, negative GLB node indices, truncated PNGs, duplicated decoded captures, wrong camera frames, stale source hashes, path escapes, missing views and unreviewed readiness claims. Actual preparation also passed for six generated models and 60 PNGs. This establishes file/receipt consistency, not final photorealistic acceptance.
+The new evidence and gallery utilities passed 57 offline regression tests. These fixtures reject forged accessor counts, negative GLB node indices, truncated PNGs, duplicated decoded captures, wrong camera frames, stale source hashes, path escapes, missing views and unreviewed readiness claims. Actual preparation also passed for six generated models and 60 PNGs. This establishes file/receipt consistency, not final photorealistic acceptance.
 
 | Check | Observed result |
 | --- | --- |
-| `python3 -m unittest discover -s tests/unreal_test -v` | 28 tests passed |
+| `python3 -m unittest discover -s tests/unreal_test -v` | 57 tests passed |
 | Python compilation and gallery JavaScript syntax | Passed |
 | Isolated pilot input | Eight Node tests passed; code review fixed CSP styling; offline pose placement measured. Physical controller and live WebGL remain unverified |
 | Repository lint | Passed with existing warnings |
@@ -28,8 +28,12 @@ Code is staged in [GitHub PR 526](https://github.com/teslaeco/WORLDIFACT/pull/52
 
 The publication agent verified all 88 served files against staged byte counts and R2 digests, with no mismatches. The receipt identifies the exact deployed snapshot. Later local loading-cancellation refinements await the next publication; do not infer deployed byte equality from a source commit. Six standalone model GLBs contain 2,632,178 triangles; 60 model views and a separate music-shop scene are linked. The exact read-only Worker and sanitized receipt are under `../publication/`. The underlying generator's 48 MiB route limit remains unchanged; see `FULL_MASTER_STORAGE.md`.
 
-Multipart transport tests additionally verify exact assembled bytes, size-only HEAD requests, private part isolation, backpressure, cancellation, and missing/short/oversized part failures. Eight build tests bind multipart metadata to catalog hashes and reject unlinked paths, reused keys, unsafe sizes, altered originals and symlink escapes. These checks cover the candidate streaming template; the deployed Worker remains identified by its separate receipt.
+Multipart transport tests additionally verify exact assembled bytes, size-only HEAD requests, private part isolation, backpressure, cancellation, and missing/short/oversized part failures. Ten build tests bind multipart metadata to catalog hashes and reject unlinked paths, reused keys, unsafe sizes, altered originals and symlink escapes. These checks cover the candidate streaming template; the deployed Worker remains identified by its separate receipt.
 
 Independent review caught an equal-length part mutation gap before publication. The corrected builder hashes each exact original slice; the Worker pins expected R2 ETags on both HEAD and conditional GET. Added tests cover same-size mutation, stale GET, and cancellation races during pending fetch/read.
 
 Staging rejects all symlinks, including aliases to an internal private part. This closes a second independently reproduced allowlist bypass.
+
+The gallery supports multiple scene studies while retaining the legacy scene field. Separate textile close-ups do not count toward each model’s ten required views. Builder tests require current model hashes for detail links and exclude unlinked scene files. The coastal master preserves native 8K sources, while its inspection images explicitly disclose the 4K texture-cache limit and failed full 8K render attempts.
+
+The guarded Unreal importer adds27 offline policy/adapter tests (including canonical returned paths and zero saves on escape), for57 Python tests total. Real preflight receipts cover the three music GLBs and corrected pilot. A clearly named FakeEditor verifies failure policy only; no test imports into Unreal. The root independently reviewed and reran all27 importer tests.

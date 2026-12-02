@@ -1,0 +1,382 @@
+{
+  "material_upgrade": {
+    "change": "New procedural PV basecolor, ORM and tangent normal maps, not an upscale of original texture",
+    "resolution": [
+      4096,
+      4096
+    ],
+    "analytic_uv_bake": true,
+    "tile_m": 0.064,
+    "cell_pitch_m": 0.008,
+    "busbar_width_m": 0.00012,
+    "finger_width_m": 0.00003,
+    "finger_pitch_m": 0.0005,
+    "inferred_design_not_engineering_validated": true,
+    "maps": [
+      {
+        "file": "textures/PV_cells_4K_64mm_BaseColor.png",
+        "sha256": "75b6182207625c8491cc16e6d7de5ee27864865805b834a4746849c4d261cb85"
+      },
+      {
+        "file": "textures/PV_cells_4K_64mm_ORM.png",
+        "sha256": "74de1b0e2c7ec2f1e2ba711435d814555eb057861c6f674ba54d7717ad8ce73e"
+      },
+      {
+        "file": "textures/PV_cells_4K_64mm_Normal.png",
+        "sha256": "55b04837f3c716442117e12521d1ff07a5ef9b39fb3723ecc16f1fc66438d8b1"
+      }
+    ],
+    "material_scale_variants": 1,
+    "changed_faces": 5760,
+    "changed_meshes": 130,
+    "vertex_position_sha256": "a8e9cb04fc2ef6f9832760fad9a2aa92823b317e247d63311fd5410a4a4a8915",
+    "original_uv_sha256": "031dc980c1d9a3bea4c3180569d881ff3538fd574d3047e933ae2e6b5fdb07ad",
+    "geometry_and_original_uv_unchanged": true,
+    "added_metric_uv_channel": "PV_Physical_64mm",
+    "source_max_uv_axis_cosine": 0.011896312236785889,
+    "degenerate_source_uv_faces": 2304,
+    "retained_metal_textures_resolution": [
+      512,
+      512
+    ]
+  },
+  "id": "pv-wheel",
+  "source_sha256": "1e72dac6716db9781972cd48e3278c0628ecbfbfef8a0706ed70b144f860dd4a",
+  "source_unchanged": true,
+  "repair": "Replace original 512px PV color map with newly authored physically scaled 4K basecolor/ORM/normal maps; geometry and original UV unchanged; no topology repair needed",
+  "before": {
+    "objects": 171,
+    "triangles": 29168,
+    "zero_area_faces": 0,
+    "bounds": [
+      [
+        -0.30000001192092896,
+        -0.10300000011920929,
+        0.009999999776482582
+      ],
+      [
+        0.30000001192092896,
+        0.10300000011920929,
+        0.6100000143051147
+      ]
+    ]
+  },
+  "after": {
+    "objects": 171,
+    "triangles": 29168,
+    "zero_area_faces": 0,
+    "bounds": [
+      [
+        -0.30000001192092896,
+        -0.10300000011920929,
+        0.009999999776482582
+      ],
+      [
+        0.30000001192092896,
+        0.10300000011920929,
+        0.6100000143051147
+      ]
+    ]
+  },
+  "exported_roundtrip": {
+    "objects": 171,
+    "triangles": 29168,
+    "zero_area_faces": 0,
+    "bounds": [
+      [
+        -0.30000001192092896,
+        -0.10300000011920929,
+        0.009999999776482582
+      ],
+      [
+        0.30000001192092896,
+        0.10300000011920929,
+        0.6100000143051147
+      ]
+    ]
+  },
+  "changes": [],
+  "glb": "pv-wheel-material-upgrade.glb",
+  "glb_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+  "glb_bytes": 21819744,
+  "coordinate_frame": "z_up_front_negative_y",
+  "render_note": "CPU Cycles48 samples; no floor; added underside inspection light; ten views from exported GLB; no Unreal test",
+  "blend_sha256": "634380362307df751179953e4ef0b3d277fe390a670a4388ec8ee44888e3e1f8",
+  "blend_bytes": 24950525,
+  "views": [
+    {
+      "view": "front",
+      "image": "pv-wheel/front.png",
+      "camera_direction": [
+        0,
+        -1,
+        0
+      ],
+      "png_sha256": "cc85454913102b613fa1cb1a6cd3c82d89d23fe34286f539fbbbb15df5c6a394",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "back",
+      "image": "pv-wheel/back.png",
+      "camera_direction": [
+        0,
+        1,
+        0
+      ],
+      "png_sha256": "7c87a9b81ab97825e1d4353c321cea3019e20de2f19e0efef158202bb3c137b3",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "left",
+      "image": "pv-wheel/left.png",
+      "camera_direction": [
+        -1,
+        0,
+        0
+      ],
+      "png_sha256": "d6a9319161381e5eb9d1c37856fdc3a22de9571c4e96d446877106617345e1a7",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "right",
+      "image": "pv-wheel/right.png",
+      "camera_direction": [
+        1,
+        0,
+        0
+      ],
+      "png_sha256": "f0d0fe4b87c11c4eaf6c447e3947a5741f032ee025553bdc93e8dc62599a79a6",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "top",
+      "image": "pv-wheel/top.png",
+      "camera_direction": [
+        0,
+        0,
+        1
+      ],
+      "png_sha256": "1abacf88e94bd7a48fc7268e945abcf5b402f2c6bdcfb03c29684e2370e8300f",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "bottom",
+      "image": "pv-wheel/bottom.png",
+      "camera_direction": [
+        0,
+        0,
+        -1
+      ],
+      "png_sha256": "c170a4a13a941052c2ac170075a3f5fcc20ca3e7a634a4a75472bf585c788731",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "diagonal-front-left",
+      "image": "pv-wheel/diagonal-front-left.png",
+      "camera_direction": [
+        -1,
+        -1,
+        0.55
+      ],
+      "png_sha256": "3235aa6d64b2abb3633ba0b3c49d08a42f7ef071172d3614c8a156abbc466520",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "diagonal-front-right",
+      "image": "pv-wheel/diagonal-front-right.png",
+      "camera_direction": [
+        1,
+        -1,
+        0.55
+      ],
+      "png_sha256": "e1562269f510f9f14a3eb091436924d2b14fd1064adc6e231819e520190b8d11",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "diagonal-back-left",
+      "image": "pv-wheel/diagonal-back-left.png",
+      "camera_direction": [
+        -1,
+        1,
+        0.55
+      ],
+      "png_sha256": "f1a97a8c8026af1d568710ca4a0cd0cfea04bc95513b8b853edff34ff563fe14",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    },
+    {
+      "view": "diagonal-back-right",
+      "image": "pv-wheel/diagonal-back-right.png",
+      "camera_direction": [
+        1,
+        1,
+        0.55
+      ],
+      "png_sha256": "6099ae69ebb7ecc792bb6d739178560153b94aa5c1777842f1adebdc94e6a50b",
+      "dimensions": [
+        720,
+        720
+      ],
+      "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9"
+    }
+  ],
+  "packed_image_textures": [
+    {
+      "name": "Machined_Silver-UV.001",
+      "dimensions": [
+        512,
+        512
+      ],
+      "packed": true
+    },
+    {
+      "name": "PV_cells_4K_64mm_BaseColor.001",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "packed": true
+    },
+    {
+      "name": "PV_cells_4K_64mm_Normal.001",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "packed": true
+    },
+    {
+      "name": "PV_cells_4K_64mm_ORM.001",
+      "dimensions": [
+        4096,
+        4096
+      ],
+      "packed": true
+    },
+    {
+      "name": "Satin_Aluminium-UV.001",
+      "dimensions": [
+        512,
+        512
+      ],
+      "packed": true
+    }
+  ],
+  "before_after_linear_rgb_difference": {
+    "mean_absolute": 0.012968671508133411,
+    "root_mean_square": 0.028633350506424904,
+    "max": 0.4078431725502014,
+    "same_camera_lighting_and_seed": true
+  },
+  "view_pixel_checks": [
+    {
+      "view": "front",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "96c24243f949d5e36800af35aca0b56c4b35f2b1f9ae4f021fa567307d82e057",
+      "rgb_stddev": 0.10858278721570969
+    },
+    {
+      "view": "back",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "41624ef3fa7df4953011cbd1a2dc2dbc96bb9472823fc380ebeafca70c2bcaf7",
+      "rgb_stddev": 0.106340192258358
+    },
+    {
+      "view": "left",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "2c76298958f7c7c76e6450c9eee4873b9889bd849488ab5e028d03704d5d084a",
+      "rgb_stddev": 0.11438652127981186
+    },
+    {
+      "view": "right",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "6b434a9323cf84bed1a6f9f012b03b949789a2f809af739e41ee853e0f35c0dd",
+      "rgb_stddev": 0.13110831379890442
+    },
+    {
+      "view": "top",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "081003702ef77e5e0a069accc80f59bb02dd47ab5a84c7f7fafa81636877be40",
+      "rgb_stddev": 0.11741751432418823
+    },
+    {
+      "view": "bottom",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "c3188d1d34573ac86479149c473000c0e3adb6a1885e0304c9d2ab620475946b",
+      "rgb_stddev": 0.13250714540481567
+    },
+    {
+      "view": "diagonal-front-left",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "565c7f71bedd38fa9d2e1d5cc60f87e20a473a4759e34a830407c478a822024a",
+      "rgb_stddev": 0.19409096240997314
+    },
+    {
+      "view": "diagonal-front-right",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "c2e6633617e9ff3636a20ce66fa19b9759fe33d00bc2518ad241c71a20294b6f",
+      "rgb_stddev": 0.18713976442813873
+    },
+    {
+      "view": "diagonal-back-left",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "ef89ac0de51d6b37c2f11d6e9e3f9a36aecf4afe251a162c5369db92fa312580",
+      "rgb_stddev": 0.20100705325603485
+    },
+    {
+      "view": "diagonal-back-right",
+      "decoded": true,
+      "pixel_sha256_linear_rgba": "1708562bcde7eb3a605e426cc46f65b0f0e85fa89716e6eb48ae6e691218d6b0",
+      "rgb_stddev": 0.19704534113407135
+    }
+  ],
+  "contact_sheet_order": [
+    "front",
+    "back",
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "diagonal-front-left",
+    "diagonal-front-right",
+    "diagonal-back-left",
+    "diagonal-back-right"
+  ],
+  "ten_view_contact": "ten-view-contact.png",
+  "comparison_note": "Same diagnostic detail crop before/after; full object in all ten square views"
+}

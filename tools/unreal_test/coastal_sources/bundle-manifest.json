@@ -1,0 +1,110 @@
+{
+  "files": [
+    {
+      "file": "coastal-world-8k-material-study.blend",
+      "bytes": 75282213,
+      "sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1"
+    },
+    {
+      "file": "README.md",
+      "bytes": 2915,
+      "sha256": "edbff9567d4968e5e82fd692a62040b1cf04aff1ef693b6e69b075043a804507"
+    },
+    {
+      "file": "scene-evidence.json",
+      "bytes": 1214,
+      "sha256": "c6892557a2aaa8784f766a52aa8aec624df611310265b756b9e26468ba47270e"
+    },
+    {
+      "file": "preview-settings.json",
+      "bytes": 1077,
+      "sha256": "d8c761ac8547ae5260dbcce275e8b2e16292db9d6304debd9b995538f2b01097"
+    },
+    {
+      "file": "material-provenance.json",
+      "bytes": 3241,
+      "sha256": "7ff70aeed23f5ceade9554e2c750cfe77bd98abff8111fa6207d8084f903e02a"
+    },
+    {
+      "file": "sky-provenance.json",
+      "bytes": 448,
+      "sha256": "12ad77b2007564a1647f9910cadebb1d7218831422602ac2525484811e4465ba"
+    },
+    {
+      "file": "polyhaven-files.json",
+      "bytes": 29004,
+      "sha256": "17dc78bccb4fe23eecdbf4e9c9292d083e58931913b50832e37028fef41042f6"
+    },
+    {
+      "file": "polyhaven-sky-files.json",
+      "bytes": 2765,
+      "sha256": "4a939af84b01df1468297a90aca768668974efbd572805fbb19784b3e8ab7ee3"
+    },
+    {
+      "file": "upgrade_coast.py",
+      "bytes": 6792,
+      "sha256": "908c14b5892e6e700c1957245e2b9719a48f1b18a439cce3710e814a1f458592"
+    },
+    {
+      "file": "fix_master_uv.py",
+      "bytes": 1256,
+      "sha256": "aa45b76b2ded1aedf0130dbf8360fbea296edd9af582deea14b3a881c69e1766"
+    },
+    {
+      "file": "render_preview.py",
+      "bytes": 1780,
+      "sha256": "8c8c1ebe995e4884bf807402d6f30c3f5b7953e39b6307419a5d97e91f200be5"
+    },
+    {
+      "file": "textures/aerial_beach_01_diff_8k.exr",
+      "bytes": 28192648,
+      "sha256": "095a50cfc138c1f8911b958460329a354dfe2bcfa2ab8d1a180be5bce2fc45ea"
+    },
+    {
+      "file": "textures/aerial_beach_01_diff_8k.jpg",
+      "bytes": 4827362,
+      "sha256": "492b89604cd79f733557b590f561ddc9ea51739705d96d9768c4ca1614b44b60"
+    },
+    {
+      "file": "textures/aerial_beach_01_disp_8k.exr",
+      "bytes": 19479791,
+      "sha256": "42af977bbd5e1d3f97cf889593c239907d6314efdf52f6958861c70aecac5dfa"
+    },
+    {
+      "file": "textures/aerial_beach_01_nor_gl_8k.jpg",
+      "bytes": 6612668,
+      "sha256": "0a59f38f2dd43985619d3574b9ec67845cce5e86baa9a4767333ab7f539e635f"
+    },
+    {
+      "file": "textures/aerial_beach_01_nor_gl_8k.png",
+      "bytes": 57334291,
+      "sha256": "bd4076557c09a91ba5a84c096e504c50de74d29e8b24b3777c355eb34d9b8c8f"
+    },
+    {
+      "file": "textures/aerial_beach_01_rough_8k.jpg",
+      "bytes": 4601301,
+      "sha256": "d0c488cf571f146161d60dd2fb090038ea1f166cd35883580eea892f4668da6c"
+    },
+    {
+      "file": "textures/aerial_beach_01_rough_8k.png",
+      "bytes": 21832902,
+      "sha256": "a948d5bd2acf2b8c7c5a1fd35d77a2427028511b0ed800c36566a31f3500c46b"
+    },
+    {
+      "file": "textures/kloppenheim_03_puresky_8k.hdr",
+      "bytes": 72416931,
+      "sha256": "c6e58ef3b5581264633c96a1b93a92b1f5df960071fe5499cfd11af49f8403d0"
+    },
+    {
+      "file": "renders/coastal-viewpoint-8k-master-preview.png",
+      "bytes": 2769775,
+      "sha256": "0cb6c2c9d0b5874fdc0af7a6559398d8de27c3078e48a3359a2693dcfe8b6957"
+    },
+    {
+      "file": "renders/coastal-world-8k-master-preview.png",
+      "bytes": 3741331,
+      "sha256": "82fd63e8762aff90334116534819f1908127902da2457cf452b29088ea7cc642"
+    }
+  ],
+  "quality_status": "technical material/lighting candidate; Unreal and full 8K rendering unverified"
+}

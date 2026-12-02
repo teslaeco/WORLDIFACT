@@ -20,3 +20,5 @@ Engine versions checked against official Epic pages on December 2, 2026:
 - [Preview 2 announcement and experimental Web target requirements](https://forums.unrealengine.com/t/preview-2-unreal-engine-5-9-preview/2852840).
 
 These are verified available target versions, not installed engines in this run. Both engine installation and actual engine-MCP/WebGPU tests remain unverified.
+
+Use the reviewed `tools/unreal_test/importer/import_assets.py` preflight before any actual editor import. Its 27 offline tests and real GLB receipts establish input/policy checks only. Run its explicitly enabled adapter in the disposable UE5.8.4 project, preserve the normal editor log, and keep actual engine, visual, physics and gameplay results separate. Do not mark the import complete from a FakeEditor fixture.

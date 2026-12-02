@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "prepared_not_engine_tested",
+  "engine_tested": false,
+  "target_engine_version": "5.8.4",
+  "engine_version": null,
+  "created_utc": "2026-12-02T17:53:11.229887+00:00",
+  "results": [],
+  "plan": {
+    "schema_version": 1,
+    "status": "prepared_not_engine_tested",
+    "engine_tested": false,
+    "engine_version": null,
+    "target_engine_version": "5.8.4",
+    "created_utc": "2026-12-02T17:53:11.304307+00:00",
+    "run_id": "80dcee10daf04c0c88fbe4520d65c0e5",
+    "staging_root": "[redacted local staging root]",
+    "manifest_relative": "pilot-candidate/output/manifest.json",
+    "manifest_sha256": "f36f27d654266b4da0ca362671cda9e90a8994f3c36280931b6c758684faae46",
+    "content_root": "/Game/WORLDIFACT/Test20261202",
+    "assets": [
+      {
+        "id": "pilot-candidate",
+        "source_relative": "pilot-candidate/output/pilot-candidate.glb",
+        "sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+        "bytes": 43212064,
+        "destination": "/Game/WORLDIFACT/Test20261202/Run_80dcee10daf04c0c88fbe4520d65c0e5/pilot_candidate",
+        "container_check": {
+          "container_bytes": 43212064,
+          "glb_version": 2,
+          "mesh_definitions": 24,
+          "skins": 1,
+          "external_resources": false
+        }
+      }
+    ],
+    "claims": {
+      "visual_quality_accepted": false,
+      "nanite_verified": false,
+      "gpu_or_fps_measured": false,
+      "gameplay_verified": false
+    }
+  },
+  "publication_note": "Sanitized copy of a real offline preflight receipt. Only the absolute local staging-root value was redacted; this report is evidence, not an executable import plan."
+}

@@ -1,0 +1,17 @@
+{
+  "validator": "prepare_gallery.read_manifest",
+  "runtime": "Oracle Python3.9.25 Pillow11.3.0",
+  "asset": "pv-wheel",
+  "passed": true,
+  "checks": [
+    "GLB typed accessor/index byte-range validation",
+    "decoded nonuniform PNGs",
+    "unique pixel hashes",
+    "10camera directions",
+    "per-view finalGLB SHA256 binding"
+  ],
+  "validator_sha256": {
+    "evidence.py": "4aad92afb8bce84afea17333b485dc72139580db56c76ff4d4c83ef6b2f87f31",
+    "prepare_gallery.py": "2fbcfa4d8a4a798450e0e5e34f8f5c66eaaac06087304ac1c9c000fcc2e68ed3"
+  }
+}

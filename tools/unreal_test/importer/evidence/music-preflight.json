@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "prepared_not_engine_tested",
+  "engine_tested": false,
+  "target_engine_version": "5.8.4",
+  "engine_version": null,
+  "created_utc": "2026-12-02T17:53:11.126583+00:00",
+  "results": [],
+  "plan": {
+    "schema_version": 1,
+    "status": "prepared_not_engine_tested",
+    "engine_tested": false,
+    "engine_version": null,
+    "target_engine_version": "5.8.4",
+    "created_utc": "2026-12-02T17:53:11.186021+00:00",
+    "run_id": "3017141155c4412497fe28e5725c0488",
+    "staging_root": "[redacted local staging root]",
+    "manifest_relative": "music-assets/manifest.json",
+    "manifest_sha256": "56a7c81228bfb4cdf9de8519c5afabbf55b875a2f3eccf079297d0f8bafb2016",
+    "content_root": "/Game/WORLDIFACT/Test20261202",
+    "assets": [
+      {
+        "id": "performance-sampler",
+        "source_relative": "music-assets/performance-sampler/performance-sampler.glb",
+        "sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+        "bytes": 18773508,
+        "destination": "/Game/WORLDIFACT/Test20261202/Run_3017141155c4412497fe28e5725c0488/performance_sampler",
+        "container_check": {
+          "container_bytes": 18773508,
+          "glb_version": 2,
+          "mesh_definitions": 405,
+          "skins": 0,
+          "external_resources": false
+        }
+      },
+      {
+        "id": "condenser-microphone",
+        "source_relative": "music-assets/condenser-microphone/condenser-microphone.glb",
+        "sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+        "bytes": 2588420,
+        "destination": "/Game/WORLDIFACT/Test20261202/Run_3017141155c4412497fe28e5725c0488/condenser_microphone",
+        "container_check": {
+          "container_bytes": 2588420,
+          "glb_version": 2,
+          "mesh_definitions": 246,
+          "skins": 0,
+          "external_resources": false
+        }
+      },
+      {
+        "id": "studio-monitor",
+        "source_relative": "music-assets/studio-monitor/studio-monitor.glb",
+        "sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+        "bytes": 15623144,
+        "destination": "/Game/WORLDIFACT/Test20261202/Run_3017141155c4412497fe28e5725c0488/studio_monitor",
+        "container_check": {
+          "container_bytes": 15623144,
+          "glb_version": 2,
+          "mesh_definitions": 64,
+          "skins": 0,
+          "external_resources": false
+        }
+      }
+    ],
+    "claims": {
+      "visual_quality_accepted": false,
+      "nanite_verified": false,
+      "gpu_or_fps_measured": false,
+      "gameplay_verified": false
+    }
+  },
+  "publication_note": "Sanitized copy of a real offline preflight receipt. Only the absolute local staging-root value was redacted; this report is evidence, not an executable import plan."
+}

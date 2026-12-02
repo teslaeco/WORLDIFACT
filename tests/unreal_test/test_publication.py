@@ -86,5 +86,24 @@ class PublicationTests(unittest.TestCase):
         (self.root / 'alias.bin').symlink_to(self.root / 'private-parts/test/0.bin')
         with self.assertRaisesRegex(ValueError, 'symlink'): self.run_build()
 
+    def test_multiple_scenes_and_details_stay_separate_from_ten_views(self):
+        scene = {'image': 'scenes/coast/hero.png', 'blend': 'scenes/coast/master.blend', 'views': [{'path': 'scenes/coast/viewpoint.png'}], 'unreal_verified': False}
+        self.catalog['scenes'] = [scene]
+        detail = {'path': 'renders/test/detail.png', 'source_sha256': self.sha}
+        self.asset['details'] = [detail]
+        for relative in [scene['image'], scene['blend'], scene['views'][0]['path'], detail['path'], 'scenes/coast/private.bin']:
+            path = self.root / relative; path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(b'proof')
+        self.run_build()
+        allow = json.loads((self.base / 'worker.mjs').read_text().removeprefix('const allowlist = ').removesuffix(';'))
+        self.assertIn(scene['blend'], allow); self.assertIn(detail['path'], allow)
+        self.assertNotIn('scenes/coast/private.bin', allow)
+        self.assertEqual(len(self.asset['views']), 10)
+        self.catalog.pop('scenes'); self.catalog['scene'] = scene
+        self.run_build()  # Legacy single-scene catalogs remain valid.
+
+    def test_detail_render_requires_current_model_hash(self):
+        self.asset['details'] = [{'path': 'renders/test/detail.png', 'source_sha256': 'b' * 64}]
+        with self.assertRaisesRegex(ValueError, 'another model'): self.run_build()
+
 
 if __name__ == '__main__': unittest.main()
