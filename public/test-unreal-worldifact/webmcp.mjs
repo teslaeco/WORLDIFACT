@@ -22,7 +22,7 @@ export function createGalleryTools({catalog,getSelected,selectView}) {
   return [
     {name:'worldifact_gallery_catalog',description:'Read the published asset catalog and current selection. Does not load models or contact a generation provider.',
       inputSchema:schema({}),annotations:{readOnlyHint:true,consequentialHint:false,untrustedContentHint:true},
-      execute(input,context){notCancelled(context);argumentsOnly(input,[]);return {assets:catalog.assets.map(summary),selected:getSelected(),engine_status:'Unreal import unverified'};}},
+      execute(input,context){notCancelled(context);argumentsOnly(input,[]);return {assets:catalog.assets.map(summary),selected:getSelected(),engine_status:catalog.assets.some(a=>a.unreal_verified===true)?'See individual asset import receipts':'Unreal import unverified'};}},
     {name:'worldifact_gallery_inspect_asset',description:'Read geometry counts, material limitations, hashes and available rendered views for a published asset.',
       inputSchema:{...schema({assetId:{type:'string',enum:ids}}),required:['assetId']},
       annotations:{readOnlyHint:true,consequentialHint:false,untrustedContentHint:true},

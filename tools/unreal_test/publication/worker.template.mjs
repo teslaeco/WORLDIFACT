@@ -47,7 +47,9 @@ export default {async fetch(request,env){
  if(!['worldifact.com','www.worldifact.com'].includes(url.hostname))return new Response('Not found',{status:404,headers});
  if(url.pathname===base.slice(0,-1))return new Response(null,{status:308,headers:{...headers,Location:base}});
  if(!url.pathname.startsWith(base))return new Response('Not found',{status:404,headers});
- const path=url.pathname.slice(base.length)||'index.html';
+ const relative=url.pathname.slice(base.length);
+ if(['unreal-export','canopy-flight'].includes(relative))return new Response(null,{status:308,headers:{...headers,Location:base+relative+'/'}});
+ const path=['unreal-export/','canopy-flight/'].includes(relative) ? relative+'index.html' : relative || 'index.html';
  if(!Object.prototype.hasOwnProperty.call(allowlist,path))return new Response('Not found',{status:404,headers});
  const meta=allowlist[path], bucket=env.REVIEW_ASSETS;
  let body=null,size,etag;

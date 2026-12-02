@@ -45,6 +45,19 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(allow[self.glb]['parts'][0]['sha256'], hashlib.sha256(b'12345').hexdigest())
         self.assertEqual(allow[self.glb]['parts'][1]['etag'], hashlib.md5(b'6789', usedforsecurity=False).hexdigest())
 
+    def test_render_only_entry_keeps_both_source_files_private(self):
+        self.asset['release_mode'] = 'renders'
+        self.mapping = {}
+        with self.assertRaisesRegex(ValueError, 'unpublished'):
+            self.run_build()
+        del self.asset['glb'], self.asset['blend']
+        self.run_build()
+        source = (self.base / 'worker.mjs').read_text()
+        allow = json.loads(source.removeprefix('const allowlist = ').removesuffix(';'))
+        self.assertNotIn(self.glb, allow)
+        self.assertNotIn(self.blend, allow)
+        self.assertIn('renders/test/0.jpg', allow)
+
     def test_multipart_requires_full_source_to_bind_part_order(self):
         (self.root / self.glb).unlink()
         with self.assertRaisesRegex(ValueError, 'Staged original required'): self.run_build()

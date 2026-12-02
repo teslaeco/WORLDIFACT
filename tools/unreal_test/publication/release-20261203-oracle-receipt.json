@@ -1,0 +1,13 @@
+{
+  "base": "https://worldifact.com/test-unreal-worldifact/",
+  "verified_from": "Oracle owner archive",
+  "sha256": "9480c0c61557fcb7b15aa3be5689723ccbe19e82564eaa971e6c87c391bbfc3c",
+  "verified_files": 107,
+  "verified_bytes": 76874666,
+  "canonical_downloads_verified": [
+    "models/estuary-gt/estuary-gt.glb",
+    "models/solar-coast-train/solar-coast-train.glb"
+  ],
+  "private_garment_masters_http": 404,
+  "raw_inputs_in_receipt": false
+}

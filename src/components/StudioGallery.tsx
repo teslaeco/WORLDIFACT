@@ -1,3 +1,4 @@
+import { packageForUnreal } from '../lib/unrealExport'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import OracleModelPreview from './OracleModelPreview'
@@ -253,10 +254,11 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
     setActivity({ owner, busyId: '', error: '' })
   }
 
-  async function open(item: Row, download: boolean, trigger?: HTMLButtonElement, format: 'model' | 'fbx' | 'blend' | 'pbr' | { artifactId: string } = 'model') {
+  async function open(item: Row, download: boolean, trigger?: HTMLButtonElement, format: 'model' | 'unreal' | 'fbx' | 'blend' | 'pbr' | { artifactId: string } = 'model') {
     const activeOwner = owner
     if (currentOwner.current !== activeOwner || (item.origin === 'account' && !activeOwner)) return
-    if (format !== 'model' && (item.origin !== 'account' || !download)) return
+    const usesGlb = format === 'model' || format === 'unreal'
+    if (!usesGlb && (item.origin !== 'account' || !download)) return
     if (!download) previewTrigger.current = trigger ?? null
     operation.current?.controller.abort()
     const active = { owner: activeOwner, controller: new AbortController() }
@@ -296,11 +298,16 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
       const blob = selectedItem.origin === 'account'
         ? typeof format === 'object'
           ? await readStudioLibraryArtifact(activeOwner, selectedItem.model, format.artifactId, active.controller.signal, undefined, progress)
-          : format === 'model'
+          : usesGlb
           ? await readStudioLibraryModel(activeOwner, selectedItem.model, active.controller.signal, undefined, undefined, progress)
           : await readStudioLibraryExport(activeOwner, selectedItem.model, format, active.controller.signal)
         : await readStudioModel(selectedItem.model.id)
       if (!valid()) return
+      if (format === 'unreal') {
+        const kit = await packageForUnreal(blob, { signal: active.controller.signal, onProgress: progress })
+        if (valid()) downloadBlob(kit.blob, kit.name)
+        return
+      }
       if (format === 'model') {
         const data = await blob.arrayBuffer()
         if (!valid()) return
@@ -427,6 +434,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         <div className="studio-gallery-actions">
           <button type="button" disabled={!!busyId} onClick={event => void open(item, false, event.currentTarget)}>{busyId === item.key ? 'Opening…' : 'Preview 3D'}</button>
           <button type="button" disabled={!!busyId} onClick={() => void open(item, true)}>{item.origin === 'account' && item.model.imported ? 'Download preview GLB' : 'Download GLB'}</button>
+          <button type="button" disabled={!!busyId || (item.origin === 'account' && !item.model.downloadAllowed)} onClick={() => void open(item, true, undefined, 'unreal')}>{item.origin === 'account' && item.model.imported ? 'Export preview to Unreal' : 'Export to Unreal'}</button>
         </div>
         {importedFiles(item)}
       </article>)}

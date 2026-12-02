@@ -31,7 +31,13 @@ def build(base):
     catalog = json.loads((root / "catalog.json").read_text())
     linked, originals = set(), {}
     for asset in catalog["assets"]:
-        for kind in ("glb", "blend"):
+        mode = asset.get("release_mode", "originals")
+        if mode not in ("originals", "glb", "renders"):
+            raise ValueError("Unknown asset release mode")
+        kinds = {"originals": ("glb", "blend"), "glb": ("glb",), "renders": ()}[mode]
+        if any(asset.get(kind) for kind in {"glb", "blend"} - set(kinds)):
+            raise ValueError("An unpublished file is linked by this asset")
+        for kind in kinds:
             path = relative_path(asset[kind]); linked.add(path)
             originals[path] = (asset.get(kind + "_bytes"), asset.get(kind + "_sha256"))
         for view in asset["views"]:
@@ -40,8 +46,23 @@ def build(base):
             if detail.get("source_sha256") != asset.get("glb_sha256"):
                 raise ValueError("Detail render is bound to another model")
             linked.add(relative_path(detail["path"]))
-        if len(asset["views"]) != 10 or asset["unreal_verified"] is not False:
+        if len(asset["views"]) != 10 or type(asset.get("unreal_verified")) is not bool:
             raise ValueError("Invalid evidence claim")
+        if asset["unreal_verified"]:
+            review = asset.get("engine_review") or {}
+            report = relative_path(review.get("report"))
+            if not report.startswith("engine-evidence/") or not report.endswith(".json"):
+                raise ValueError("Engine proof is outside the evidence directory")
+            local = root / report
+            if not local.is_file() or digest(local) != review.get("report_sha256"):
+                raise ValueError("Engine receipt does not match staged proof")
+            evidence = json.loads(local.read_text())
+            if (evidence.get("source_sha256") != asset.get("glb_sha256")
+                    or not evidence.get("engine_version")
+                    or type(evidence.get("imported_assets")) is not int or evidence["imported_assets"] <= 0):
+                raise ValueError("Engine receipt does not substantiate this model import")
+            linked.add(report)
+
     scenes = catalog.get("scenes") if isinstance(catalog.get("scenes"), list) else ([catalog["scene"]] if catalog.get("scene") else [])
     for scene in scenes:
         if scene.get("unreal_verified") is not False:
@@ -79,7 +100,7 @@ def build(base):
         if relative.startswith(("models/", "renders/", "scenes/")) and relative not in linked:
             continue
         mime = {".mjs": "application/javascript", ".js": "application/javascript",
-                ".glb": "model/gltf-binary", ".blend": "application/octet-stream"}.get(path.suffix)
+                ".py": "text/plain; charset=utf-8", ".gz": "application/gzip", ".glb": "model/gltf-binary", ".blend": "application/octet-stream"}.get(path.suffix)
         allow[relative] = {"type": mime or mimetypes.guess_type(path)[0] or "text/plain"}
     for path, meta in multipart.items():
         relative_path(path)

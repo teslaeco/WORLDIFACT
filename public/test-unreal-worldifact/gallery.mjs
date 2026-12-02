@@ -41,7 +41,8 @@ const safePath = path => {
 };
 function imagePath(view) {
   const url = new URL(safePath(view.path));
-  if(/^[a-f0-9]{64}$/.test(view.source_png_sha256 || '')) url.searchParams.set('v',view.source_png_sha256);
+  const digest=view.image_sha256 || view.source_png_sha256;
+  if(/^[a-f0-9]{64}$/.test(digest || '')) url.searchParams.set('v',digest);
   return url.href;
 }
 function dispose(root) {
@@ -69,8 +70,9 @@ function showView(index) {
   document.querySelectorAll('#views button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
   $('still').src=imagePath(view);$('still').alt=activeAsset.name+' — '+view.label;$('still').hidden=false;
   $('view-label').textContent=view.label+' · Blender render';$('status').textContent='';
-  $('orbit').disabled=!renderer;$('orbit').textContent=renderer ? (modelAssetId===activeAsset.id ? 'Show loaded 3D' : 'Load 3D · '+fileSize(activeAsset.glb_bytes)) : '3D unavailable';
-  document.querySelector('.viewer-help').textContent='Choose a view below · Full geometry loads only on request';
+  $('orbit').hidden=!activeAsset.glb;
+  $('orbit').disabled=!renderer || !activeAsset.glb;$('orbit').textContent=renderer ? (modelAssetId===activeAsset.id ? 'Show loaded 3D' : 'Load 3D · '+fileSize(activeAsset.glb_bytes)) : '3D unavailable';
+  document.querySelector('.viewer-help').textContent=activeAsset.glb ? 'Choose a view below · Full geometry loads only on request' : 'Choose one of ten rendered views';
 }
 function show3D() {
   if(!renderer)return;
@@ -79,7 +81,7 @@ function show3D() {
   document.querySelector('.viewer-help').textContent='Drag to orbit · Scroll or pinch to zoom';
 }
 async function load3D() {
-  if(!renderer || !activeAsset)return;
+  if(!renderer || !activeAsset?.glb)return;
   if(modelAssetId===activeAsset.id) {show3D();return;}
   const ticket=++selection, asset=activeAsset;loadingManager?.abort();
   $('status').textContent='Loading full geometry · '+fileSize(asset.glb_bytes)+'…';$('orbit').disabled=true;
@@ -104,13 +106,17 @@ function select(index) {
   if(model && modelAssetId!==asset.id){scene.remove(model);dispose(model);model=undefined;modelAssetId=undefined;}
   $('asset-title').textContent=asset.name;$('asset-description').textContent=asset.description;
   $('metrics').replaceChildren();
-  for(const [label,value] of [['Triangles',Number(asset.triangles).toLocaleString('en-US')],['Mesh objects',asset.mesh_objects],['Renders',asset.views.length],['Full GLB',fileSize(asset.glb_bytes)],['Engine status','Import pending']]) {
+  for(const [label,value] of [['Triangles',Number(asset.triangles).toLocaleString('en-US')],['Mesh objects',asset.mesh_objects],['Renders',asset.views.length],['Full GLB',fileSize(asset.glb_bytes)],['Engine status',asset.unreal_verified ? 'Imported in UE '+asset.engine_review.engine_version : 'Import pending']]) {
+    if(label==='Full GLB' && !asset.glb)continue;
     const row=document.createElement('div'),term=document.createElement('dt'),definition=document.createElement('dd');
     term.textContent=label;definition.textContent=value;row.append(term,definition);$('metrics').append(row);
   }
   $('downloads').replaceChildren();
   for(const [label,path,bytes] of [['Download GLB',asset.glb,asset.glb_bytes],['Download Blender master',asset.blend,asset.blend_bytes]]) {
     if(!path)continue;const link=document.createElement('a');link.href=safePath(path);link.textContent=label+' · '+fileSize(bytes)+' ↗';link.download='';$('downloads').append(link);
+  }
+  if(asset.unreal_verified && asset.engine_review?.report) {
+    const link=document.createElement('a');link.href=safePath(asset.engine_review.report);link.textContent='Engine import receipt ↗';$('downloads').append(link);
   }
   $('asset-evidence').textContent=asset.material_status || 'Material fidelity and final texture baking remain under review.';
   document.querySelectorAll('#asset-tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));

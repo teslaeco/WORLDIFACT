@@ -1,0 +1,172 @@
+{
+  "assets": [
+    {
+      "id": "ram-air-canopy",
+      "name": "Skrzydło paralotni · 42 komory",
+      "description": "Czasza ripstop z 43 żebrami, 123 otworami w żebrach, kaskadami linek i pętlami dopasowanymi do dłoni siedzącego pilota.",
+      "triangles": 191666,
+      "mesh_objects": 8,
+      "glb": "canopy-flight/models/ram-air-canopy/ram-air-canopy.glb",
+      "blend": "canopy-flight/models/ram-air-canopy/ram-air-canopy.blend",
+      "coordinate_frame": "z_up_front_positive_y",
+      "glb_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+      "glb_bytes": 10223088,
+      "blend_sha256": "22e95dc740722993407354efd7f6b469a4729f3e4123d2f73586a86a926d9bc7",
+      "blend_bytes": 3603148,
+      "views": [
+        {
+          "label": "Front",
+          "path": "canopy-flight/renders/ram-air-canopy/front.png",
+          "source_png_sha256": "188442b488fb62d58c4a9f2ceb030882bc395a50ef5c3cc571470e962242c44b",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "canopy-flight/renders/ram-air-canopy/back.png",
+          "source_png_sha256": "abd029f5bfe3d24f36945893ddd522983225c840b318c130c681d93f3399e836",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "canopy-flight/renders/ram-air-canopy/left.png",
+          "source_png_sha256": "f2d14293e37514b2df42c52f67cf3c608028e79a42caff2a2195b46eb4ddc1fd",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "canopy-flight/renders/ram-air-canopy/right.png",
+          "source_png_sha256": "bb14af365f377a632aa88e1feba0ff655c68a9b494f26e2e5b56e2a03fa59fa5",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "canopy-flight/renders/ram-air-canopy/top.png",
+          "source_png_sha256": "c9a5af5968d87b47bb62746716fd4b20fbd9ae7df8e45cceecf4dc255e32b0dd",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "canopy-flight/renders/ram-air-canopy/bottom.png",
+          "source_png_sha256": "4dd8ad2ba80c5685e5666c6807993f4010b1a90fd4514ace1c71b6af0b35922e",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front left",
+          "path": "canopy-flight/renders/ram-air-canopy/front-left.png",
+          "source_png_sha256": "d9f158efe4322f1dbb89c1ee54a7d16853667ab36285e564f1405fca7f594311",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -0.6509445905685425,
+            0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Front right",
+          "path": "canopy-flight/renders/ram-air-canopy/front-right.png",
+          "source_png_sha256": "87e80b338f104d71015bb67a7f952584195897b15dbb40d850b76f121de874a0",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.6509445905685425,
+            0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Back left",
+          "path": "canopy-flight/renders/ram-air-canopy/back-left.png",
+          "source_png_sha256": "39f61ce12a647fbc240eaa897b3f19e9426ef86015807973a9c024df6cdcfc12",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -0.6509445905685425,
+            -0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Back right",
+          "path": "canopy-flight/renders/ram-air-canopy/back-right.png",
+          "source_png_sha256": "2491572e937bba7fd83039de70f972a47aff619dc10122ffe6a432d530e0077d",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.6509445905685425,
+            -0.6509445905685425,
+            0.39056676626205444
+          ]
+        }
+      ],
+      "material_status": "15 materiałów, w tym nylon z fizyczną skalą mapowania, mapą normalnych i chropowatości.",
+      "unreal_verified": false
+    }
+  ]
+}

@@ -17,3 +17,9 @@ The Worker exposes only the original virtual URL. Private part URLs are absent f
 `catalog.supplementary_files` may explicitly authorize an additional original, such as a separate seated pilot used by the isolated flight preview. Each record requires a safe relative `path`, byte `size` and `sha256`, all verified against staged bytes. Unlinked model/render/scene files remain excluded. No private source photographs or transfer chunks belong in public staging.
 
 R2 conditional-read semantics: https://developers.cloudflare.com/r2/api/workers/workers-api-reference/ (checked December 2, 2026). Runtime tests include same-size ETag mutation, failed conditional GET and cancellation while either R2 GET or a body read is pending.
+
+## 3 December release
+
+The public gallery includes the Estuary GT and Solar Coast Train with ten views apiece, the render-only tartan waistcoat, and the forty-two-cell canopy. Open the browser coast or flight from the gallery, or download the 25 MB native coast project. Only the microphone currently carries a native 5.8.4 import receipt. The exporter builds a ZIP with an independently checked GLB, an Editor Python importer and a project file in the browser.
+
+The public-files manifest and Oracle receipt record an initial verified batch. The deployed R2 gallery serves large released assets separately from this source repository. The web demos load those assets from the canonical gallery. For the native project, use the linked ZIP for a complete runnable source tree including meshes. The repository copy under `tools/unreal_test/native_coast/` contains code and build settings.

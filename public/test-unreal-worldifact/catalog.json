@@ -334,7 +334,12 @@
         }
       ],
       "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
-      "unreal_verified": false
+      "unreal_verified": true,
+      "engine_review": {
+        "engine_version": "5.8.4",
+        "report": "engine-evidence/microphone-import.json",
+        "report_sha256": "918e8458658c926e0709eb969fc4ef56276e0f9468e369e7efdcdf4280722d98"
+      }
     },
     {
       "id": "studio-monitor",
@@ -2051,9 +2056,1326 @@
           ]
         }
       ]
+    },
+    {
+      "id": "tartan-waistcoat",
+      "name": "Tailored tartan waistcoat",
+      "description": "Six shaped panels, a satin lining, bound armholes, three welt pockets, five sewn four-hole buttons and an adjustable brass-backed waist cinch.",
+      "triangles": 288344,
+      "mesh_objects": 87,
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+      "glb_bytes": 29401428,
+      "blend_sha256": "1f960572e7c0d5da11259388806488a8a2d5e113d0a011d93652ae3d9f4b50bd",
+      "blend_bytes": 19156587,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/tartan-waistcoat/front.jpg",
+          "source_png_sha256": "5e631611facdfd35ce1eba9cc8d133216b9d8c52f491f0cb0d4ed74680a113d6",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/tartan-waistcoat/back.jpg",
+          "source_png_sha256": "89692d013476a6436d977782281610b654af9db6c01e0397ff55a540660095b8",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/tartan-waistcoat/left.jpg",
+          "source_png_sha256": "2294e2ea62589688fd168a9c5d3cce04611ae3f2de1413d53e48bc1c18c5d3a7",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/tartan-waistcoat/right.jpg",
+          "source_png_sha256": "5e4bfc5acd6bf2fa62466b953dc10007f9f3a8e35265592111edf7b4b84a6134",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/tartan-waistcoat/top.jpg",
+          "source_png_sha256": "5cefbf9de4dc4247c08be4cc2993f7f9c606ef3129f1379fd12d302f27dfab87",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/tartan-waistcoat/bottom.jpg",
+          "source_png_sha256": "d62733fe0f2daebb3924a96f15ab7b71c22e47682a5492f35a9d22b28cea8299",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/tartan-waistcoat/diagonal-front-left.jpg",
+          "source_png_sha256": "3ccea46401049e163cf6da0c1ef500b98f11cdaba778a3293c4654456fd89c5e",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            -1,
+            -1,
+            0.65
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/tartan-waistcoat/diagonal-front-right.jpg",
+          "source_png_sha256": "9b707d565fdbfbd0cefd4cb0d03387a7fca2c55ca1514f264e13aa171748171e",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            1,
+            -1,
+            0.65
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/tartan-waistcoat/diagonal-back-left.jpg",
+          "source_png_sha256": "3aa220534ba38cdec16205eb35f2e2bb3ee9e4b87a187ee897a415fc3f0d4763",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            -1,
+            1,
+            0.65
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/tartan-waistcoat/diagonal-back-right.jpg",
+          "source_png_sha256": "931243121a259c71d37905e179280493be04398942fe9c3f674c9d23a7a268b0",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            1,
+            1,
+            0.65
+          ]
+        }
+      ],
+      "material_status": "Original 4096 px tartan base colour, normal and roughness maps, laid out to the garment panels. Blender Cycles renders; Unreal runtime verification pending. Published artwork includes ten rendered views. The editable model is kept in the owner's private archive.",
+      "unreal_verified": false,
+      "release_mode": "renders"
+    },
+    {
+      "id": "estuary-gt",
+      "name": "Estuary GT",
+      "description": "An original two-seat coastal touring coupe with four independent wheel origins, split spokes, disc brakes, twin optics, a two-seat cabin and flared arches.",
+      "triangles": 108908,
+      "mesh_objects": 10,
+      "glb": "models/estuary-gt/estuary-gt.glb",
+      "blend": "models/estuary-gt/estuary-gt.blend",
+      "glb_bytes": 3913124,
+      "glb_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+      "coordinate_frame": "z_up_front_positive_y",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/estuary-gt/front.jpg",
+          "image_sha256": "f79b7626ad68910c3efd16ed241998c11b715353d308766522f92fbc6efdbbe0",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              -1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              10.805363655090332
+            ],
+            [
+              1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/estuary-gt/back.jpg",
+          "image_sha256": "5feb49521569be3ee9ccc3c2493bd0e58f4a03e3fd8abe5480c3b6fc0a809703",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -10.763915061950684
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/estuary-gt/left.jpg",
+          "image_sha256": "e5d0df6ae62b721cfcf579f1e607abc32dad37279c4353eecf8bfe5e4b964c1d",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -10.784639358520508
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.02072429656982422
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/estuary-gt/right.jpg",
+          "image_sha256": "ca540946daf2072fdf19b83e0228518e0df9c1359276725347c41ba3d6fafa3d",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              10.784639358520508
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.02072429656982422
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/estuary-gt/top.jpg",
+          "image_sha256": "50b7afc375f6fc2451858121a649d58899fa2ef68ab52404edc9101f0b353b11",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              0.0,
+              0.0
+            ],
+            [
+              -1.5099580252808664e-07,
+              -1.0,
+              0.0,
+              0.02072429656982422
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              11.47102165222168
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/estuary-gt/bottom.jpg",
+          "image_sha256": "a3e4f0ba411faf1110052ad467410e0c9471d43c4462da4cf5fa03ddfa1f0823",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              8.74227694680485e-08,
+              -8.742279078433057e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              1.0,
+              -8.74227694680485e-08,
+              0.02072429656982422
+            ],
+            [
+              8.742277657347586e-08,
+              -8.742277657347586e-08,
+              -1.0,
+              -10.098257064819336
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/estuary-gt/diagonal-front-left.jpg",
+          "image_sha256": "d3f392bf9b04a1fce59b73e82cb9193e7c3618a64522c123608eb0f31a2159a0",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -6.2265143394470215
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              6.247238636016846
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/estuary-gt/diagonal-front-right.jpg",
+          "image_sha256": "20758d1be0100743afd55311d6570388c699e0d38fd691410c231b3394838b47",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              6.2265143394470215
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              6.247238636016846
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/estuary-gt/diagonal-back-left.jpg",
+          "image_sha256": "f8eba60c52a7ca9ffa60b9e5bf40fb38bde58e0bcd95607d0b67beb0fb9f976b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -6.2265143394470215
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -6.205790042877197
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/estuary-gt/diagonal-back-right.jpg",
+          "image_sha256": "43fb3fef772209a8ebdc4a392c05b34d3ff7a3dd5d6f94df86671cb26a768622",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              6.2265143394470215
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -6.205790042877197
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        }
+      ],
+      "blend_bytes": 1948598,
+      "blend_sha256": "4d4fd3cf41cd328a286d9f423df890e1485960af7b3f53ecb403e09cc99dff70",
+      "dimensions_m": [
+        2.2209999561309814,
+        4.589208126068115,
+        1.3769545555114746
+      ],
+      "details": [
+        {
+          "label": "Studio three-quarter view",
+          "path": "renders/estuary-gt/hero.jpg",
+          "image_sha256": "304485fdf19e3dff65e7aad3029dda410c74ce0c99a80bc3a57e485c4c58af4e",
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249"
+        }
+      ],
+      "material_status": "Fitted metric UVs, seven original periodic roughness maps and material-specific metallic, clearcoat and emission properties. Other finishes use scalar PBR. Blender Cycles review renders.",
+      "unreal_verified": false
+    },
+    {
+      "id": "solar-coast-train",
+      "name": "Solstrand coastal railcar",
+      "description": "An original double-ended coastal railcar with 228 roof cells, collector strips, cab glazing, passenger doors, sprung bogies, disc brakes and couplers. Photovoltaic equipment is a visual design study.",
+      "triangles": 179880,
+      "mesh_objects": 13,
+      "glb": "models/solar-coast-train/solar-coast-train.glb",
+      "blend": "models/solar-coast-train/solar-coast-train.blend",
+      "glb_bytes": 6522496,
+      "glb_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+      "coordinate_frame": "z_up_front_positive_y",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/solar-coast-train/front.jpg",
+          "image_sha256": "2c7da8219a8f65512d21608ef1678cca3b6ece88a17610de034c9b51ec64b81a",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              -1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              42.11199951171875
+            ],
+            [
+              1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/solar-coast-train/back.jpg",
+          "image_sha256": "0d0e10cee71cdc8968a49d3561dbf72f72951fe282956922111728ab749b16b1",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -42.11199951171875
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/solar-coast-train/left.jpg",
+          "image_sha256": "a675c7092795dcb408813caadd8352ed20343dede7612297d96de43a33c2c6f8",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -42.11199951171875
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/solar-coast-train/right.jpg",
+          "image_sha256": "a1facaa30018996fee4c96f6af819226341736e1957c131d89ad91143060dff2",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              42.11199951171875
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/solar-coast-train/top.jpg",
+          "image_sha256": "4239519713dfd4910f48f73f7cbd7b7cf479d44c23acbb278ad0561fc9d58d29",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              0.0,
+              0.0
+            ],
+            [
+              -1.5099580252808664e-07,
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              43.922264099121094
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/solar-coast-train/bottom.jpg",
+          "image_sha256": "d10fce6bdcd818c5e5c674e5da6debbdbf2d4e0294d46ffdf408de50465e3897",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              8.74227694680485e-08,
+              -8.742279078433057e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              1.0,
+              -8.74227694680485e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              -8.742277657347586e-08,
+              -1.0,
+              -40.301734924316406
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/solar-coast-train/diagonal-front-left.jpg",
+          "image_sha256": "5fb841b704ab85082b2300808db3227c642e24a02a0c1df894f37ff382f439fb",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -24.313373565673828
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              24.313373565673828
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/solar-coast-train/diagonal-front-right.jpg",
+          "image_sha256": "85b923b929d81cfbdd1884d3124449498ed577f346647bb0cfff92143baeac21",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              24.313373565673828
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              24.313373565673828
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/solar-coast-train/diagonal-back-left.jpg",
+          "image_sha256": "1c7f87e981afaed47dd363dc731680bcf04303200fe998bad6b26bbad9c2ab71",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -24.313373565673828
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -24.313373565673828
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/solar-coast-train/diagonal-back-right.jpg",
+          "image_sha256": "95745290a6247145a94c3f1add767ce5ca51052c949ae6ec44acc835549c3582",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              24.313373565673828
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -24.313373565673828
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        }
+      ],
+      "blend_bytes": 3004677,
+      "blend_sha256": "977402ea99a4c2dfe0447cd9fcda4218c1dd0a02500b2d83920c9d4c544d357e",
+      "dimensions_m": [
+        2.8789803981781006,
+        17.920000076293945,
+        3.6765289306640625
+      ],
+      "details": [
+        {
+          "label": "Studio three-quarter view",
+          "path": "renders/solar-coast-train/hero.jpg",
+          "image_sha256": "00e8feca69bcb16dbcef4f6123ec1c1fcfb5bb58f6bc6916b8c211111d5d1653",
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67"
+        }
+      ],
+      "material_status": "Fitted metric UVs, seven original periodic roughness maps and material-specific metallic, clearcoat and emission properties. Other finishes use scalar PBR. Blender Cycles review renders.",
+      "unreal_verified": false
+    },
+    {
+      "id": "ram-air-canopy",
+      "name": "Skrzydło paralotni · 42 komory",
+      "description": "Czasza ripstop z 43 żebrami, 123 otworami w żebrach, kaskadami linek i pętlami dopasowanymi do dłoni siedzącego pilota.",
+      "triangles": 191666,
+      "mesh_objects": 8,
+      "glb": "canopy-flight/models/ram-air-canopy/ram-air-canopy.glb",
+      "blend": "canopy-flight/models/ram-air-canopy/ram-air-canopy.blend",
+      "coordinate_frame": "z_up_front_positive_y",
+      "glb_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+      "glb_bytes": 10223088,
+      "blend_sha256": "22e95dc740722993407354efd7f6b469a4729f3e4123d2f73586a86a926d9bc7",
+      "blend_bytes": 3603148,
+      "views": [
+        {
+          "label": "Front",
+          "path": "canopy-flight/renders/ram-air-canopy/front.png",
+          "source_png_sha256": "188442b488fb62d58c4a9f2ceb030882bc395a50ef5c3cc571470e962242c44b",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "canopy-flight/renders/ram-air-canopy/back.png",
+          "source_png_sha256": "abd029f5bfe3d24f36945893ddd522983225c840b318c130c681d93f3399e836",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "canopy-flight/renders/ram-air-canopy/left.png",
+          "source_png_sha256": "f2d14293e37514b2df42c52f67cf3c608028e79a42caff2a2195b46eb4ddc1fd",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "canopy-flight/renders/ram-air-canopy/right.png",
+          "source_png_sha256": "bb14af365f377a632aa88e1feba0ff655c68a9b494f26e2e5b56e2a03fa59fa5",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "canopy-flight/renders/ram-air-canopy/top.png",
+          "source_png_sha256": "c9a5af5968d87b47bb62746716fd4b20fbd9ae7df8e45cceecf4dc255e32b0dd",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "canopy-flight/renders/ram-air-canopy/bottom.png",
+          "source_png_sha256": "4dd8ad2ba80c5685e5666c6807993f4010b1a90fd4514ace1c71b6af0b35922e",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front left",
+          "path": "canopy-flight/renders/ram-air-canopy/front-left.png",
+          "source_png_sha256": "d9f158efe4322f1dbb89c1ee54a7d16853667ab36285e564f1405fca7f594311",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -0.6509445905685425,
+            0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Front right",
+          "path": "canopy-flight/renders/ram-air-canopy/front-right.png",
+          "source_png_sha256": "87e80b338f104d71015bb67a7f952584195897b15dbb40d850b76f121de874a0",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.6509445905685425,
+            0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Back left",
+          "path": "canopy-flight/renders/ram-air-canopy/back-left.png",
+          "source_png_sha256": "39f61ce12a647fbc240eaa897b3f19e9426ef86015807973a9c024df6cdcfc12",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -0.6509445905685425,
+            -0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Back right",
+          "path": "canopy-flight/renders/ram-air-canopy/back-right.png",
+          "source_png_sha256": "2491572e937bba7fd83039de70f972a47aff619dc10122ffe6a432d530e0077d",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.6509445905685425,
+            -0.6509445905685425,
+            0.39056676626205444
+          ]
+        }
+      ],
+      "material_status": "15 materiałów, w tym nylon z fizyczną skalą mapowania, mapą normalnych i chropowatości.",
+      "unreal_verified": false
     }
   ],
-  "receipt_note": "Twelve inspected asset candidates and 120 model-bound renders. Unreal import and final photorealistic acceptance remain pending.",
+  "receipt_note": "16 model studies · 160 inspection views · Engine import is verified separately.",
   "scene": {
     "name": "Music shop study",
     "image": "scenes/music-shop/music-shop-hero.jpg",
@@ -2075,6 +3397,11 @@
       "path": "models/pilot-candidate/pilot-seated.glb",
       "size": 43212320,
       "sha256": "84656e92c4a12d4f5ea38bfb55e64d551918d77bd02c4f67cacc45603ca68581"
+    },
+    {
+      "path": "scenes/native-coast/worldifact-native-coast.zip",
+      "size": 24985505,
+      "sha256": "fef13e587a269876b0236903841b2dce2cdd0b11d70981515166fcf12bdc1cfc"
     }
   ],
   "scenes": [
@@ -2096,8 +3423,8 @@
     },
     {
       "id": "coastal-8k",
-      "name": "Coast \u00b7 native 8K material master",
-      "description": "The separate Blender master uses native 8192px scanned sand maps and an 8192\u00d74096 photographic sky. These 96-sample inspection renders use a 4K texture-cache limit; two full-8K render attempts exited with code 137. Terrain, surf, vegetation and site likeness remain technical studies. Unreal import is untested.",
+      "name": "Coast · native 8K material master",
+      "description": "The separate Blender master uses native 8192px scanned sand maps and an 8192×4096 photographic sky. These 96-sample inspection renders use a 4K texture-cache limit; two full-8K render attempts exited with code 137. Terrain, surf, vegetation and site likeness remain technical studies. Unreal import is untested.",
       "image": "scenes/coastal-8k/coastal-world-8k-master-preview.png",
       "source_png_sha256": "82fd63e8762aff90334116534819f1908127902da2457cf452b29088ea7cc642",
       "image_alt": "Blender coastal material study rendered using a 4K texture cache",
@@ -2111,7 +3438,7 @@
           "source_png_sha256": "0cb6c2c9d0b5874fdc0af7a6559398d8de27c3078e48a3359a2693dcfe8b6957"
         }
       ],
-      "credits": "CC0 source assets: Aerial Beach 01 \u2014 Rob Tuytel / Poly Haven; Kloppenheim 03 (Pure Sky) \u2014 Greg Zaal and Jarod Guest / Poly Haven. Other scene materials are not all 8K.",
+      "credits": "CC0 source assets: Aerial Beach 01 — Rob Tuytel / Poly Haven; Kloppenheim 03 (Pure Sky) — Greg Zaal and Jarod Guest / Poly Haven. Other scene materials are not all 8K.",
       "unreal_verified": false
     }
   ]

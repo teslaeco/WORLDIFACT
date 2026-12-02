@@ -1,0 +1,13 @@
+{
+  "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+  "engine_version": "5.8.4-58902052+++UE5+Release-5.8",
+  "imported_assets": 253,
+  "importer_saved_level": false,
+  "review_map": "/Game/WORLDIFACT/Checks/Microphone",
+  "new_actors": 247,
+  "static_mesh_actors": 246,
+  "import_receipt_sha256": "af0dde94797d90f2a4762ba7e58ac7673e1bdfd8bbdedb773f47b746a30298f2",
+  "acceptance_sha256": "40b8ad42cb9adbe9055c8ab170ec524049401c72732ef327b722dd74912b1681",
+  "platform": "Linux",
+  "render_verified": false
+}

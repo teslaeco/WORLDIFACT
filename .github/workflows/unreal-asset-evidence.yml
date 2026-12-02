@@ -21,7 +21,16 @@ jobs:
           python3 -m py_compile tools/unreal_test/*.py
           python3 -m unittest discover -s tests/unreal_test -v
       - name: Validate owner-only desktop
-        run: node --test tools/unreal_test/desktop/worker.test.mjs
+        run: |
+          node --test tools/unreal_test/desktop/worker.test.mjs
+          node --test tools/unreal_test/coast_game/simulation.test.mjs public/test-unreal-worldifact/canopy-flight/runtime/*.test.mjs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Test the browser Unreal exporter
+        run: |
+          npm ci --ignore-scripts
+          node --test tests/unrealExport.test.mjs
       - name: Validate gallery and isolated publication worker
         run: |
           node --check public/test-unreal-worldifact/gallery.mjs

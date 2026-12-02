@@ -1,0 +1,146 @@
+{
+  "glb_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+  "renderer": "Blender 4.3.2 Cycles. All images taken from re-imported master GLB.",
+  "views": [
+    {
+      "view": "front",
+      "camera_direction_blender": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "file": "front.png",
+      "sha256": "188442b488fb62d58c4a9f2ceb030882bc395a50ef5c3cc571470e962242c44b",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "back",
+      "camera_direction_blender": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "file": "back.png",
+      "sha256": "abd029f5bfe3d24f36945893ddd522983225c840b318c130c681d93f3399e836",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "left",
+      "camera_direction_blender": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "file": "left.png",
+      "sha256": "f2d14293e37514b2df42c52f67cf3c608028e79a42caff2a2195b46eb4ddc1fd",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "right",
+      "camera_direction_blender": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "file": "right.png",
+      "sha256": "bb14af365f377a632aa88e1feba0ff655c68a9b494f26e2e5b56e2a03fa59fa5",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "top",
+      "camera_direction_blender": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "file": "top.png",
+      "sha256": "c9a5af5968d87b47bb62746716fd4b20fbd9ae7df8e45cceecf4dc255e32b0dd",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "bottom",
+      "camera_direction_blender": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "file": "bottom.png",
+      "sha256": "4dd8ad2ba80c5685e5666c6807993f4010b1a90fd4514ace1c71b6af0b35922e",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "front-left",
+      "camera_direction_blender": [
+        -0.6509445905685425,
+        0.6509445905685425,
+        0.39056676626205444
+      ],
+      "file": "front-left.png",
+      "sha256": "d9f158efe4322f1dbb89c1ee54a7d16853667ab36285e564f1405fca7f594311",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "front-right",
+      "camera_direction_blender": [
+        0.6509445905685425,
+        0.6509445905685425,
+        0.39056676626205444
+      ],
+      "file": "front-right.png",
+      "sha256": "87e80b338f104d71015bb67a7f952584195897b15dbb40d850b76f121de874a0",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "back-left",
+      "camera_direction_blender": [
+        -0.6509445905685425,
+        -0.6509445905685425,
+        0.39056676626205444
+      ],
+      "file": "back-left.png",
+      "sha256": "39f61ce12a647fbc240eaa897b3f19e9426ef86015807973a9c024df6cdcfc12",
+      "pixels": [
+        1152,
+        864
+      ]
+    },
+    {
+      "view": "back-right",
+      "camera_direction_blender": [
+        0.6509445905685425,
+        -0.6509445905685425,
+        0.39056676626205444
+      ],
+      "file": "back-right.png",
+      "sha256": "2491572e937bba7fd83039de70f972a47aff619dc10122ffe6a432d530e0077d",
+      "pixels": [
+        1152,
+        864
+      ]
+    }
+  ]
+}

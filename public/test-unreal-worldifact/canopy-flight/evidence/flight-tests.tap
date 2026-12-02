@@ -1,0 +1,34 @@
+✔ equal wall time at 2, 10, 15, 30, 60 and 144 FPS produces identical flight and throttle (22.338713ms)
+✔ variable frame durations preserve all ordinary frame time without a growing backlog (0.407575ms)
+✔ pause drops accumulated fractions and a five-minute resume frame never catches up (0.262236ms)
+✔ unexpected long frame is reported as an interruption without moving the pilot (1.240922ms)
+✔ negative/non-finite clock samples cannot move simulation backward or contaminate state (0.210728ms)
+✔ paused and not-ready states remain unchanged even if called directly (0.347664ms)
+✔ free flight maintains world altitude over rising terrain instead of following the slope (0.303568ms)
+✔ crossing a valley at the climb ceiling does not snap world altitude downward (0.228955ms)
+✔ ground impact ends a flight without tunnelling through terrain or awarding a landing (0.351871ms)
+✔ swept heightfield sampling catches a ridge between clear endpoints (0.323047ms)
+✔ gate collision uses the gate world altitude and the travelled segment (3.02926ms)
+✔ landing preconditions reject loading, pause, too-early flight and repeated requests (0.385732ms)
+✔ assisted landing finishes exactly once, stays finite at a vertical approach and counts flight time (4.383553ms)
+✔ restart resets transient flight state, preserves accumulated results and cannot interrupt flight (0.268284ms)
+✔ radial dead zone rejects drift and rescales smoothly without diagonal overspeed (2.224055ms)
+✔ standard axes, both sticks, triggers and dpad map to bounded controls (0.638453ms)
+✔ held buttons on connection cannot restart, land, pause or change camera (0.632263ms)
+✔ pause is sampled independently of flight simulation; reconnect and focus reset edges (0.367624ms)
+✔ unknown mappings never assume standard button positions (0.208454ms)
+✔ controller switch does not inherit held actions and disconnected entries are ignored (0.23216ms)
+✔ throttle is time based, finite, bounded and limits stalled frame spikes (0.473264ms)
+✔ keyboard and controller merge without exceeding physical input bounds (0.260192ms)
+✔ a different device reusing an index cannot fire a held action (0.624212ms)
+✔ disconnection clears axes, triggers and action history (0.370549ms)
+✔ releasing one keyboard alias or touch finger does not cancel another held source (0.568507ms)
+✔ partial or non-finite optional pad controls cannot poison flight state (0.161914ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.634343
