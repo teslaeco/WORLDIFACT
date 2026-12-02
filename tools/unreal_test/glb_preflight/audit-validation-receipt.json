@@ -1,0 +1,81 @@
+{
+  "tests_passed": 21,
+  "structural_errors": 0,
+  "warnings": 6,
+  "source_mutations": false,
+  "publication_mutations": false,
+  "oracle_calls": false,
+  "gpu_calls": false,
+  "engine_tested": false,
+  "script_sha256": "08f08ce0f334de6a59ca47c727bd5a5bfbcb527f9f33133721e7c25d094ca87c",
+  "report_sha256": "a760e799ec4d697a53196cc8e126ca19112e12edc45e8cf38ef065b40cb458c8",
+  "images_fully_decoded": 60,
+  "totals": {
+    "vertices": 5928295,
+    "triangles": 10054774,
+    "normal_vectors": 5928295,
+    "normal_mapped_primitives_without_tangent": 688
+  },
+  "sources": [
+    {
+      "id": "performance-sampler",
+      "sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "condenser-microphone",
+      "sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "studio-monitor",
+      "sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "lighthouse",
+      "sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "viewing-binoculars",
+      "sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "textile-loom",
+      "sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "pilot-candidate",
+      "sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "tartan-rug",
+      "sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "mcc",
+      "sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "pv-wheel",
+      "sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "linen-curtain",
+      "sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+      "unchanged_after_audit": true
+    },
+    {
+      "id": "upholstered-chair",
+      "sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+      "unchanged_after_audit": true
+    }
+  ]
+}

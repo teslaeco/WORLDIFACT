@@ -58,4 +58,13 @@ The [full-master storage migration](docs/FULL_MASTER_STORAGE.md) identifies the 
 
 ## Prepared engine importer
 
-`importer/import_assets.py` and its README provide a hash-bound offline preflight and explicitly enabled import adapter for UE5.8.4. It uses unique isolated Content destinations, refuses source control/overwrites, and checks canonical returned object paths before saving. There are27 offline importer tests and four real GLB preflight receipts. Neither a FakeEditor fixture nor a successful preflight establishes engine compatibility or import. See `importer/README.md` for the actual editor procedure and limitations.
+`importer/import_assets.py` and its README provide a hash-bound offline preflight and explicitly enabled import adapter for UE5.8.4. It uses unique isolated Content destinations, refuses source control/overwrites, and checks canonical returned object paths before saving. There are 27 offline importer tests and real offline preflight receipts covering all 12 staged GLBs. Neither a FakeEditor fixture nor a successful preflight establishes engine compatibility or import. See `importer/README.md` for the actual editor procedure and limitations.
+
+## Preparation while engine access is pending
+
+The new tools remain separate from the published gallery and source assets. See [preparation status](docs/TEST_PREPARATION.md).
+
+- [Saved-asset audit](post_import/README.md): read-only UE 5.8.4 adapter for one imported run, saved mesh/material/texture/skeleton inventory, direct dependencies and clean Texture2D dimensions. Prepared, not engine tested.
+- [Host preflight](runtime_preflight/README.md): native Linux x86-64 binary/version, effective RAM, explicit disk budget and hardware Vulkan checks. It starts no engine or paid host.
+- [GLB preflight](glb_preflight/README.md): actual embedded image/UV/material/rig measurements. The published 12-model snapshot has zero measured structural errors and six warnings; collapsed sampled UVs affect four models. This is not visual or Unreal acceptance.
+- [Flight candidate](flight_candidate/README.md): isolated, unserved gameplay changes with a fixed simulation step and input regressions. It is not a published gameplay update.

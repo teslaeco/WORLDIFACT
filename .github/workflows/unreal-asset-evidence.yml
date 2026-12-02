@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install PNG decoder
+      - name: Install offline audit dependencies
         run: python3 -m pip install --isolated -r tools/unreal_test/requirements.txt
       - name: Validate source and negative evidence fixtures
         run: |
@@ -27,3 +27,4 @@ jobs:
           node tests/unreal_test/webmcp.test.mjs
           node --test tests/unreal_test/pilot_input.test.mjs
           node --check public/test-unreal-worldifact/pilot-flight/flight.mjs
+          node --test tools/unreal_test/flight_candidate/*.test.mjs

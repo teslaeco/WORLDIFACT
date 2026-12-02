@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "kind": "read_only_host_preflight",
+  "snapshot": {
+    "system": "Linux",
+    "architecture": "x86_64",
+    "cpu_count": 9,
+    "cpu_affinity_count": 9,
+    "memory": {
+      "host_total_bytes": 10451402752,
+      "host_available_bytes": 6698303488,
+      "effective_total_bytes": 10451402752,
+      "effective_available_bytes": 6698303488,
+      "cgroup_source": "not_detected",
+      "visible_cgroup_limits": []
+    },
+    "disk_free_bytes": 8163463168,
+    "engine": {
+      "root_provided": false,
+      "version": null,
+      "native_x86_64_editor": false,
+      "editor_executable": false
+    },
+    "nvidia": {
+      "status": "not_installed",
+      "devices": []
+    },
+    "vulkan": {
+      "status": "not_installed",
+      "device_types": [],
+      "device_names": []
+    }
+  },
+  "assessment": {
+    "status": "blocked",
+    "blockers": [
+      "target_engine_version_not_found",
+      "native_editor_binary_not_found",
+      "effective_ram_below_task_threshold_or_unknown",
+      "hardware_vulkan_device_not_confirmed"
+    ],
+    "review_items": [
+      "available_ram_below_task_threshold_or_unknown",
+      "container_memory_limits_not_detected",
+      "disk_budget_not_supplied"
+    ],
+    "policy": {
+      "min_ram_gib": 32.0,
+      "required_free_gib": null,
+      "target_engine_version": "5.8.4",
+      "thresholds_are_task_policy_not_a_guarantee": true
+    },
+    "engine_started": false,
+    "render_verified": false,
+    "nanite_lumen_or_raytracing_verified": false,
+    "budget_enforced": false
+  }
+}

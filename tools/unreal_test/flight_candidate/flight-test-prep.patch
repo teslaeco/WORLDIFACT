@@ -1,0 +1,455 @@
+--- a/flight.mjs
++++ b/flight.mjs
+@@ -1,18 +1,19 @@
+ /* WORLDIFACT — Ogród o świcie. Authored gameplay; no authentication data. */
+ import * as THREE from 'three';
+ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+-import {GamepadInput,neutralInput,mergeFlightInput,updateThrottle} from './input.mjs';
++import {GamepadInput,HeldInput,neutralInput,mergeFlightInput} from './input.mjs';
++import {FixedStepClock,startLanding,restartFlight,stepFlight} from './flight-core.mjs';
+ 
+ const $=id=>document.getElementById(id), mobile=matchMedia('(pointer:coarse)').matches;
+ const base='/review/ogrod-o-swicie/assets/'; const seed=20261202;
+ const pilotAsset='/test-unreal-worldifact/models/pilot-candidate/pilot-seated.glb';
+-const controller=new GamepadInput();let controllerInput=neutralInput(),cameraYaw=0,cameraPitch=0;
++const controller=new GamepadInput(),frameClock=new FixedStepClock();let controllerInput=neutralInput(),cameraYaw=0,cameraPitch=0;
+ // Authored wing line endpoints sit 4.8 m below its origin; harness risers are 1.4 m above ground.
+ const wingLineDrop=4.8, harnessRiserHeight=1.4, wingFlightHeight=wingLineDrop+harnessRiserHeight;
+ let rng=seed; const rand=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296);
+ const clamp=THREE.MathUtils.clamp, lerp=THREE.MathUtils.lerp;
+ const state={phase:6,day:1,x:0,z:-54,y:30,heading:Math.PI,speed:17,bank:0,time:0,flight:0,throttle:.65,gate:0,score:0,landings:0,distance:0,paused:false,landT:0,peak:0,quality:mobile?'mobile':'high',ready:false};
+-const keys={},target=new THREE.Vector3(),desired=new THREE.Vector3(),dir=new THREE.Vector3();
++const held=new HeldInput(),target=new THREE.Vector3(),desired=new THREE.Vector3(),dir=new THREE.Vector3();
+ const startPos={x:0,z:13};
+ const fallbackProof=document.getElementById('preview-proof')?.outerHTML||'';
+ let renderer;
+@@ -96,51 +97,52 @@
+ }
+ 
+ const chapters=[['Poranek w ogrodzie','Przygotuj napęd i uprząż. Na końcu ścieżki czeka otwarte pole.','Załóż napęd'],['Droga na pole','Spokojnie przejdź z ogrodu na miejsce startu.','Idź na pole'],['Sprawdzenie skrzydła','Podepnij uprząż i rozłóż linki. Sprawdź kierunek na rękawie wiatrowym.','Podepnij skrzydło'],['Przed startem','Silnik i skrzydło są gotowe.','Uruchom silnik'],['Pod wiatr','Postaw skrzydło i rozpocznij rozbieg.','Postaw skrzydło'],['Pierwszy lot','Skrzydło jest nad głową. Możesz wystartować.','Wystartuj'],['Nad polami','Leć przez złote kręgi albo zwiedzaj dolinę. Wróć do pola, kiedy zechcesz.',''],['Podejście do pola','Wracamy na łąkę. Obserwuj skrzydło i kierunek podejścia.',''],['Z powrotem w ogrodzie','Lot zapisany. Jutro czeka drugi przelot nad tym samym miejscem.','Dzień drugi'],['Dwa dni nad doliną','Możesz wrócić na kolejny lot.','Leć swobodnie']];
+-let phaseAge=0,walking=false,walkStart,landStart,camMode=3,audio,soundOn=false,elapsed=0;
++let phaseAge=0,walking=false,walkStart,camMode=3,audio,soundOn=false,elapsed=0;
+ function updateUI(){const c=state.phase===6?['Próba lotu z nowym pilotem','Pozycja siedząca. Dopasowanie uprzęży i chwytów wymaga kontroli 3D.','']:state.phase===7?['Podejście do pola','Powrót do pola według istniejącej mechaniki lotu.','']:['Próba zakończona','To podgląd integracji postaci; animacja chodu pozostaje do wykonania.','Powtórz próbę'];$('chapter').textContent='Dzień '+state.day+' · '+(state.day===1?'Pilot':'Drugi pilot');$('title').textContent=c[0];$('description').textContent=c[1];$('next').textContent=c[2];$('next').hidden=!c[2];$('next').disabled=walking||!state.ready;$('flight').hidden=state.phase!==6;$('stats').hidden=state.phase<6||state.phase>7;$('panel').classList.toggle('flying',state.phase===6||state.phase===7);$('progress').innerHTML=chapters.slice(0,9).map((_,i)=>'<i class="'+(i<=state.phase?'on':'')+'"></i>').join('');document.body.dataset.phase=state.phase;}
+ function phase(n){state.phase=n;phaseAge=0;updateUI();}
+ function save(){try{localStorage.setItem('worldifact-pilot-flight-test-v1',JSON.stringify({day:state.day,score:state.score,landings:state.landings,peak:state.peak,distance:state.distance}));}catch{}}
+-function reset(day=1){Object.assign(state,{phase:0,day,x:0,z:13,y:0,heading:Math.PI,speed:0,bank:0,flight:0,gate:0});walking=false;landStart=null;for(const k in keys)delete keys[k];for(const g of gateObjects)g.material.color.set('#d7bb79');phase(0);}
+-function next(){if(!state.ready||state.paused||state.phase===6||state.phase===7)return;reset(1);Object.assign(state,{x:0,z:-54,y:30,speed:17,throttle:.65});phase(6);}
+-function land(){if(state.paused||state.phase!==6||state.flight<3)return;landStart={x:state.x,z:state.z,y:state.y,t:0,duration:Math.max(13,Math.min(28,Math.hypot(state.x,state.z+54)/27)),heading:state.heading};phase(7);}
++function next(){if(!restartFlight(state))return;walking=false;held.clear();frameClock.reset();for(const g of gateObjects)g.material.color.set('#d7bb79');phase(6);}
++function land(){if(startLanding(state))phase(7);}
+ function initAudio(){if(audio)return;try{const ac=new(window.AudioContext||window.webkitAudioContext)(),gain=ac.createGain(),osc=ac.createOscillator(),filter=ac.createBiquadFilter();osc.type='sawtooth';filter.type='lowpass';filter.frequency.value=180;gain.gain.value=0;osc.connect(filter).connect(gain).connect(ac.destination);osc.start();audio={ac,gain,osc};}catch{}}
+ $('next').onclick=next;$('land').onclick=land;$('camera').onclick=()=>{camMode=(camMode+1)%4;$('camera').textContent=['Kamera: filmowa','Kamera: za plecami','Kamera: pilot','Kamera: postać'][camMode];};
+-$('pause').onclick=()=>{state.paused=!state.paused;$('pause').textContent=state.paused?'Wznów':'Pauza';};
++function setPaused(paused,reason='user'){state.paused=paused;state.pauseReason=paused?reason:null;frameClock.reset();if(paused){held.clear();controllerInput=neutralInput();if(audio)audio.gain.gain.value=0;}$('pause').textContent=paused?'Wznów':'Pauza';}
++$('pause').onclick=()=>setPaused(!state.paused);
+ $('sound').onclick=()=>{initAudio();soundOn=!soundOn;$('sound').textContent=soundOn?'Dźwięk: wł.':'Dźwięk: wył.';};
+ $('quality').onclick=()=>{state.quality=state.quality==='mobile'?'high':'mobile';nextFoliageUpdate=0;updateFoliage();renderer.setPixelRatio(Math.min(devicePixelRatio,state.quality==='mobile'?1:1.75));renderer.shadowMap.enabled=state.quality!=='mobile';$('quality').textContent=state.quality==='mobile'?'Grafika: oszczędna':'Grafika: wysoka';};
+-const keyMap={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',ArrowUp:'up',w:'up',ArrowDown:'down',s:'down'};
+-addEventListener('keydown',e=>{if(keyMap[e.key]){keys[keyMap[e.key]]=true;e.preventDefault();}if(!e.repeat){if(e.code==='Space'){e.preventDefault();next();}if(e.key.toLowerCase()==='l')land();if(e.key.toLowerCase()==='c')$('camera').click();if(e.key==='Escape')$('pause').click();}});
+-addEventListener('keyup',e=>delete keys[keyMap[e.key]]);addEventListener('blur',()=>{for(const k in keys)delete keys[k];});
+-for(const btn of document.querySelectorAll('[data-hold]')){btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);keys[btn.dataset.hold]=true;};for(const ev of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(ev,()=>delete keys[btn.dataset.hold]);}
++const keyMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
++addEventListener('keydown',e=>{if(keyMap[e.code]){if(!state.paused)held.set('key:'+e.code,keyMap[e.code]);e.preventDefault();}if(!e.repeat){if(e.code==='Space'){e.preventDefault();next();}if(e.code==='KeyL')land();if(e.code==='KeyC')$('camera').click();if(e.code==='Escape')$('pause').click();}});
++addEventListener('keyup',e=>held.release('key:'+e.code));addEventListener('blur',()=>{setPaused(true,'focus-lost');controller.reset();});
++for(const btn of document.querySelectorAll('[data-hold]')){btn.onpointerdown=e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);if(!state.paused)held.set('pointer:'+e.pointerId,btn.dataset.hold);};for(const ev of ['pointerup','pointercancel','lostpointercapture'])btn.addEventListener(ev,e=>held.release('pointer:'+e.pointerId));}
++addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===controller.index){setPaused(true,'controller-disconnected');controller.reset();}});
+ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+-document.addEventListener('visibilitychange',()=>{if(document.hidden){state.paused=true;$('pause').textContent='Wznów';if(audio)audio.gain.gain.value=0;}});
+-function pollController(dt){
++document.addEventListener('visibilitychange',()=>{if(document.hidden){setPaused(true,'document-hidden');controller.reset();}});
++function pollController(){
++ const previous={index:controller.index,id:controller.id};
+  let pads=[];try{pads=navigator.getGamepads?.()||[];}catch{controller.reset();}
+  controllerInput=controller.sample(pads,!document.hidden&&document.hasFocus());
+  const labels={standard:'Pad: standardowy · aktywny',disconnected:'Pad: naciśnij przycisk, aby wykryć',inactive:'Pad: okno nieaktywne','unsupported-mapping':'Pad: nieznany układ — użyj klawiatury'};
+  $('padstatus').textContent=labels[controllerInput.status];
++ if(previous.index!==null&&(previous.index!==controller.index||previous.id!==controller.id)){setPaused(true,'controller-lost-or-changed');return;}
++ // Pause/resume takes priority over simultaneous action buttons and consumes this sample.
++ if(controllerInput.actions.includes('pause')){$('pause').click();return;}
++ if(state.paused)return;
+  for(const action of controllerInput.actions){
+-   if(action==='pause')$('pause').click();
+-   else if(action==='land')land();
++   if(action==='land')land();
+    else if(action==='camera')$('camera').click();
+    else if(action==='restart')next();
+  }
+- if(!state.paused){
+-   cameraYaw+=controllerInput.cameraX*dt*1.5;
+-   cameraPitch=clamp(cameraPitch+controllerInput.cameraY*dt*.8,-.35,1.1);
+-   state.throttle=updateThrottle(state.throttle,controllerInput.throttleDelta,dt);
+- }
+ }
+-function input(){return mergeFlightInput(keys,controllerInput);}
++function input(){return {...mergeFlightInput(held.snapshot(),controllerInput),throttleDelta:controllerInput.throttleDelta};}
+ 
+ function simulate(dt){
+- phaseAge+=dt;state.time+=dt;
++ phaseAge+=dt;
++ cameraYaw+=controllerInput.cameraX*dt*1.5;
++ cameraPitch=clamp(cameraPitch+controllerInput.cameraY*dt*.8,-.35,1.1);
+  if(walking){walkStart.t+=dt/7;const t=clamp(walkStart.t,0,1),s=t*t*(3-2*t);state.x=lerp(walkStart.x,0,s);state.z=lerp(walkStart.z,-26,s);state.heading=0;if(t===1){walking=false;phase(2);}}
+- if(state.phase===6){const {turn,climb}=input();state.flight+=dt;state.speed=lerp(state.speed,11+state.throttle*10+climb*1.5,1-Math.exp(-dt*.8));state.bank=lerp(state.bank,-turn*.48,1-Math.exp(-dt*3));state.heading+=turn*dt*.55;state.y=clamp(state.y+(state.flight<5?4.6:climb*7+.25*Math.sin(state.time*.35))*dt,.3,230);state.x+=Math.sin(state.heading)*state.speed*dt;state.z-=Math.cos(state.heading)*state.speed*dt;state.distance+=state.speed*dt;state.peak=Math.max(state.peak,state.y);
+- const gate=gates[state.gate];if(gate&&Math.hypot(state.x-gate[0],state.z-gate[1],state.y-gate[2])<12){state.score+=100;gateObjects[state.gate].material.color.set('#77bb8b');state.gate++;save();}
+- if(Math.hypot(state.x,state.z)>900){state.heading+=Math.atan2(Math.sin(Math.atan2(-state.x,state.z)-state.heading),Math.cos(Math.atan2(-state.x,state.z)-state.heading))*dt*.5;}
++ for(const event of stepFlight(state,input(),dt,{terrainHeight,gates})){
++  if(event.type==='gate'){gateObjects[event.index].material.color.set('#77bb8b');save();}
++  else{phase(event.phase);save();$('description').textContent=event.type==='terrain-contact'?'Kontakt z terenem — próba zakończona. Za taki kontakt nie przyznajemy punktów za lądowanie.':'Próba zakończona · '+state.score+' pkt. Pozycja siedząca jest zachowana; animacja wstawania nie została wykonana.';}
+  }
+- if(state.phase===7&&landStart){landStart.t+=dt/landStart.duration;const t=clamp(landStart.t,0,1),s=t*t*(3-2*t),oldx=state.x,oldz=state.z;state.x=lerp(landStart.x,0,s);state.z=lerp(landStart.z,-54,s);state.y=landStart.y*(1-t*t);if(t<.97)state.heading=Math.atan2(state.x-oldx,-(state.z-oldz));state.bank=lerp(state.bank,0,dt*3);state.speed=lerp(17,0,t*t);if(t===1){state.y=0;state.landings++;state.score+=150;save();phase(state.day===1?8:9);$('description').textContent='Próba zakończona · '+state.score+' pkt. Pozycja siedząca jest zachowana; animacja wstawania nie została wykonana.';}}
+ }
+ function visuals(dt){
+  updateFoliage();
+@@ -161,6 +163,6 @@
+  $('height').textContent=Math.round(state.y)+' m';$('speed').textContent=Math.round(state.speed*3.6)+' km/h';$('time').textContent=Math.floor(state.flight/60).toString().padStart(2,'0')+':'+Math.floor(state.flight%60).toString().padStart(2,'0');$('mission').textContent='Trasa '+Math.min(state.gate,6)+' / 6 · '+state.score+' pkt';
+  if(audio){audio.osc.frequency.value=35+state.speed*2;audio.gain.gain.setTargetAtTime(soundOn&&!state.paused&&state.phase>=4&&state.phase<8?.035:0,audio.ac.currentTime,.12);}
+ }
+-let last=performance.now(),frames=0;function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;pollController(dt);if(state.ready&&!state.paused)simulate(dt);visuals(dt);renderer.render(scene,camera);frames++;if(frames===180)console.info('WORLDIFACT_WEB_FRAME_OK',JSON.stringify({frames,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height,loadedModels:loaded}));requestAnimationFrame(frame);}camera.position.set(1.15,terrainHeight(0,13)+1.35,15.8);updateUI();ready();requestAnimationFrame(frame);
++let frames=0;function frame(now){pollController();const timing=frameClock.advance(now,state.ready&&!state.paused,simulate);if(timing.interrupted)setPaused(true,'long-frame-gap');visuals(timing.seconds);renderer.render(scene,camera);frames++;if(frames===180)console.info('WORLDIFACT_WEB_FRAME_OK',JSON.stringify({frames,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height,loadedModels:loaded}));requestAnimationFrame(frame);}camera.position.set(1.15,terrainHeight(0,13)+1.35,15.8);updateUI();ready();requestAnimationFrame(frame);
+ // Read-only diagnostics support reproducible checks, without hidden control paths.
+ window.worldifactDiagnostics=()=>({version:'20261202-seated-pilot-preview',state:{...state},frames,models:loaded,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,foliage:foliageBatches.map(b=>({kind:b.kind,instances:b.mesh.count})),pixels:[renderer.domElement.width,renderer.domElement.height],pilot:{asset:'pilot-seated.glb',pose:'authored seated',seatFit,hasSkeleton:!!pilotModel?.getObjectByName('pelvis')},gamepad:{status:controllerInput.status,mapping:'standard-only',deadzone:.15},validation:{unreal:false,physicalController:false,liveWebGL:false}});
+--- a/input.mjs
++++ b/input.mjs
+@@ -19,13 +19,13 @@
+ }
+ export function mergeFlightInput(keyboard = {}, pad = neutralInput()) {
+   return {
+-    turn: clamp((keyboard.right ? 1 : 0) - (keyboard.left ? 1 : 0) + pad.turn, -1, 1),
+-    climb: clamp((keyboard.up ? 1 : 0) - (keyboard.down ? 1 : 0) + pad.climb, -1, 1),
++    turn: clamp((keyboard.right ? 1 : 0) - (keyboard.left ? 1 : 0) + finite(pad.turn), -1, 1),
++    climb: clamp((keyboard.up ? 1 : 0) - (keyboard.down ? 1 : 0) + finite(pad.climb), -1, 1),
+   };
+ }
+ export class GamepadInput {
+   constructor() { this.reset(); }
+-  reset() { this.index = null; this.previous = null; }
++  reset() { this.index = null; this.id = null; this.previous = null; }
+   sample(pads, active = true) {
+     if (!active) { this.reset(); return neutralInput('inactive'); }
+     const available = Array.from(pads || []).filter(pad => pad?.connected !== false && pad);
+@@ -34,12 +34,13 @@
+     if (!pad) { this.reset(); return neutralInput(available.length ? 'unsupported-mapping' : 'disconnected'); }
+     const buttons = Array.from({ length: 17 }, (_, i) => pressed(pad.buttons?.[i]));
+     // Connecting, regaining focus and changing controllers cannot fire held actions.
+-    const previous = pad.index === this.index ? this.previous : null;
++    const identity = typeof pad.id === 'string' ? pad.id : '';
++    const previous = pad.index === this.index && identity === this.id ? this.previous : null;
+     const actions = [];
+     if (previous) for (const [index, action] of [[0, 'restart'], [1, 'land'], [3, 'camera'], [9, 'pause']]) {
+       if (buttons[index] && !previous[index]) actions.push(action);
+     }
+-    this.index = pad.index; this.previous = buttons;
++    this.index = pad.index; this.id = identity; this.previous = buttons;
+     const left = radialStick(pad.axes?.[0], pad.axes?.[1]);
+     const right = radialStick(pad.axes?.[2], pad.axes?.[3]);
+     return {
+@@ -51,3 +52,12 @@
+     };
+   }
+ }
++
++// Keyboard aliases and touch pointers own their presses independently.
++export class HeldInput {
++  constructor() { this.sources = new Map(); }
++  set(source, action) { if (['left', 'right', 'up', 'down'].includes(action)) this.sources.set(source, action); }
++  release(source) { this.sources.delete(source); }
++  clear() { this.sources.clear(); }
++  snapshot() { return Object.fromEntries([...this.sources.values()].map(action => [action, true])); }
++}
+--- a/input.test.mjs
++++ b/input.test.mjs
+@@ -1,6 +1,6 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { GamepadInput, radialStick, updateThrottle, mergeFlightInput } from './input.mjs';
++import { GamepadInput, HeldInput, radialStick, updateThrottle, mergeFlightInput } from './input.mjs';
+ const makePad = (index = 0) => ({ index, connected: true, mapping: 'standard', axes: [0,0,0,0], buttons: Array.from({length:17},()=>({pressed:false,value:0})) });
+ const press = (pad, i, down = true) => { pad.buttons[i] = {pressed:down,value:down?1:0}; };
+ test('radial dead zone rejects drift and rescales smoothly without diagonal overspeed',()=>{
+@@ -42,3 +42,21 @@
+   assert.deepEqual(mergeFlightInput({right:true,up:true},{turn:1,climb:1}),{turn:1,climb:1});
+   assert.deepEqual(mergeFlightInput({left:true},{turn:1,climb:0}),{turn:0,climb:0});
+ });
++test('a different device reusing an index cannot fire a held action',()=>{
++  const first=makePad(0),second=makePad(0),driver=new GamepadInput();first.id='Device A';second.id='Device B';
++  driver.sample([first]);press(second,1);assert.deepEqual(driver.sample([second]).actions,[]);
++  press(second,1,false);driver.sample([second]);press(second,1);assert.deepEqual(driver.sample([second]).actions,['land']);
++});
++test('disconnection clears axes, triggers and action history',()=>{
++  const pad=makePad(),driver=new GamepadInput();pad.axes=[1,1,1,1];press(pad,7);driver.sample([pad]);
++  const input=driver.sample([]);for(const field of ['turn','climb','cameraX','cameraY','throttleDelta'])assert.equal(input[field],0);
++  assert.deepEqual(input.actions,[]);assert.equal(driver.index,null);assert.equal(driver.id,null);
++});
++test('releasing one keyboard alias or touch finger does not cancel another held source',()=>{
++  const held=new HeldInput();held.set('key:KeyA','left');held.set('key:ArrowLeft','left');held.set('pointer:10','left');
++  held.release('key:KeyA');assert.equal(held.snapshot().left,true);held.release('pointer:10');assert.equal(held.snapshot().left,true);
++  held.release('key:ArrowLeft');assert.deepEqual(held.snapshot(),{});held.set('pointer:20','right');held.clear();assert.deepEqual(held.snapshot(),{});
++});
++test('partial or non-finite optional pad controls cannot poison flight state',()=>{
++  assert.deepEqual(mergeFlightInput({right:true},{climb:NaN}),{turn:1,climb:0});
++});
+--- /dev/null
++++ b/flight-core.mjs
+@@ -0,0 +1,136 @@
++// Pure gameplay logic for the isolated seated-pilot preview. Not an aerodynamic solver.
++import {clamp, updateThrottle} from './input.mjs';
++
++export const FIXED_SECONDS = 1 / 120;
++export const MAX_FRAME_GAP_SECONDS = .5;
++export const CLIMB_CEILING_AGL = 230;
++const lerp = (a, b, t) => a + (b - a) * t;
++const smooth = t => t * t * (3 - 2 * t);
++
++export class FixedStepClock {
++  constructor() { this.reset(); }
++  reset() { this.last = null; this.accumulator = 0; this.wasActive = false; }
++  advance(now, active, step) {
++    if (!Number.isFinite(now)) { this.reset(); return {steps: 0, seconds: 0, interrupted: true}; }
++    const delta = this.last === null ? 0 : (now - this.last) / 1000;
++    this.last = now;
++    if (!active) { this.accumulator = 0; this.wasActive = false; return {steps: 0, seconds: delta >= 0 && delta <= MAX_FRAME_GAP_SECONDS ? delta : 0, interrupted: false}; }
++    if (!this.wasActive) { this.wasActive = true; this.accumulator = 0; return {steps: 0, seconds: 0, interrupted: false}; }
++    if (delta < 0 || delta > MAX_FRAME_GAP_SECONDS) {
++      this.accumulator = 0; this.wasActive = false;
++      return {steps: 0, seconds: 0, interrupted: true};
++    }
++    this.accumulator += delta;
++    let steps = 0;
++    // At most 60 tiny steps for a 500 ms frame; a longer stall never becomes catch-up time.
++    while (this.accumulator + 1e-12 >= FIXED_SECONDS) {
++      step(FIXED_SECONDS); this.accumulator -= FIXED_SECONDS; steps++;
++    }
++    this.accumulator = Math.max(0, this.accumulator);
++    return {steps, seconds: delta, interrupted: false};
++  }
++}
++
++export function restartFlight(state) {
++  if (!state.ready || state.paused || state.phase === 6 || state.phase === 7) return false;
++  Object.assign(state, {phase: 6, day: 1, x: 0, z: -54, y: 30, heading: Math.PI,
++    speed: 17, bank: 0, flight: 0, throttle: .65, gate: 0, landing: null, finishReason: null});
++  return true;
++}
++
++export function startLanding(state) {
++  if (!state.ready || state.paused || state.phase !== 6 || state.flight < 3) return false;
++  state.landing = {x: state.x, z: state.z, y: state.y, elapsed: 0,
++    duration: clamp(Math.hypot(state.x, state.z + 54) / 27, 13, 28)};
++  state.phase = 7;
++  return true;
++}
++
++export function segmentDistance(point, start, end) {
++  const delta = end.map((value, i) => value - start[i]);
++  const length2 = delta.reduce((sum, value) => sum + value * value, 0);
++  const t = length2 ? clamp(delta.reduce((sum, value, i) => sum + (point[i] - start[i]) * value, 0) / length2, 0, 1) : 0;
++  return Math.hypot(...point.map((value, i) => value - start[i] - delta[i] * t));
++}
++
++// Point clearance against the existing analytic height field, sampled every <=25 cm.
++// This does not claim capsule/wing/propeller collision or collision against buildings.
++export function groundContact(start, end, terrainHeight) {
++  const clearance = t => lerp(start.y, end.y, t) - terrainHeight(lerp(start.x, end.x, t), lerp(start.z, end.z, t));
++  if (clearance(0) <= 0) return {fraction: 0, x: start.x, z: start.z};
++  const slices = Math.max(1, Math.ceil(Math.hypot(end.x - start.x, end.y - start.y, end.z - start.z) / .25));
++  for (let i = 1; i <= slices; i++) {
++    let high = i / slices;
++    if (clearance(high) > 0) continue;
++    let low = (i - 1) / slices;
++    for (let j = 0; j < 20; j++) { const middle = (low + high) / 2; if (clearance(middle) > 0) low = middle; else high = middle; }
++    return {fraction: high, x: lerp(start.x, end.x, high), z: lerp(start.z, end.z, high)};
++  }
++  return null;
++}
++
++function finish(state, reason) {
++  state.y = 0; state.speed = 0; state.bank = 0; state.landing = null;
++  state.finishReason = reason; state.phase = state.day === 1 ? 8 : 9;
++  if (reason === 'landed') { state.landings++; state.score += 150; }
++  return {type: reason, phase: state.phase};
++}
++
++export function stepFlight(state, controls, dt, {terrainHeight, gates = []}) {
++  if (!state.ready || state.paused || !Number.isFinite(dt) || dt <= 0) return [];
++  state.time += dt;
++  if (state.phase !== 6 && state.phase !== 7) return [];
++  const events = [], start = {x: state.x, z: state.z, y: terrainHeight(state.x, state.z) + state.y};
++  state.flight += dt;
++  let end, landingComplete = false;
++  if (state.phase === 6) {
++    const turn = clamp(Number.isFinite(controls.turn) ? controls.turn : 0, -1, 1);
++    const climb = clamp(Number.isFinite(controls.climb) ? controls.climb : 0, -1, 1);
++    state.throttle = updateThrottle(state.throttle, controls.throttleDelta, dt);
++    state.speed = lerp(state.speed, 11 + state.throttle * 10 + climb * 1.5, 1 - Math.exp(-dt * .8));
++    state.bank = lerp(state.bank, -turn * .48, 1 - Math.exp(-dt * 3));
++    state.heading += turn * dt * .55;
++    const verticalRate = state.flight < 5 ? 4.6 : climb * 7 + .25 * Math.sin(state.time * .35);
++    // The existing 230 m AGL ceiling limits climb only; a falling ground surface
++    // must not teleport the pilot downward or drag its absolute altitude with it.
++    const rise = verticalRate > 0 ? Math.min(verticalRate * dt, Math.max(0, CLIMB_CEILING_AGL - state.y)) : verticalRate * dt;
++    end = {x: state.x + Math.sin(state.heading) * state.speed * dt,
++      z: state.z - Math.cos(state.heading) * state.speed * dt,
++      y: start.y + rise};
++    if (Math.hypot(end.x, end.z) > 900) {
++      const desiredHeading = Math.atan2(-end.x, end.z);
++      state.heading += Math.atan2(Math.sin(desiredHeading - state.heading), Math.cos(desiredHeading - state.heading)) * dt * .5;
++    }
++  } else {
++    const landing = state.landing;
++    if (!landing) throw new Error('Approach phase requires landing state');
++    landing.elapsed += dt;
++    const t = clamp(landing.elapsed / landing.duration, 0, 1), s = smooth(t);
++    end = {x: lerp(landing.x, 0, s), z: lerp(landing.z, -54, s)};
++    // Existing assisted approach deliberately follows terrain; free flight does not.
++    end.y = terrainHeight(end.x, end.z) + landing.y * (1 - t * t);
++    if (t < .97 && Math.hypot(end.x - state.x, end.z - state.z) > 1e-10)
++      state.heading = Math.atan2(end.x - state.x, -(end.z - state.z));
++    state.bank = lerp(state.bank, 0, 1 - Math.exp(-dt * 3));
++    state.speed = lerp(17, 0, t * t);
++    landingComplete = t === 1;
++  }
++  const contact = groundContact(start, end, terrainHeight);
++  const moved = contact ? {x: contact.x, z: contact.z, y: terrainHeight(contact.x, contact.z)} : end;
++  state.x = moved.x; state.z = moved.z;
++  state.y = Math.max(0, moved.y - terrainHeight(moved.x, moved.z));
++  state.distance += Math.hypot(moved.x - start.x, moved.z - start.z);
++  state.peak = Math.max(state.peak, state.y);
++  if (state.phase === 6) {
++    const gate = gates[state.gate];
++    if (gate && segmentDistance([gate[0], terrainHeight(gate[0], gate[1]) + gate[2], gate[1]],
++        [start.x, start.y, start.z], [moved.x, moved.y, moved.z]) < 12) {
++      const index = state.gate++; state.score += 100; events.push({type: 'gate', index});
++    }
++  }
++  if (contact || landingComplete) {
++    const controlled = landingComplete && Math.hypot(state.x, state.z + 54) < .5;
++    events.push(finish(state, controlled ? 'landed' : 'terrain-contact'));
++  }
++  return events;
++}
+--- /dev/null
++++ b/flight-core.test.mjs
+@@ -0,0 +1,123 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {FixedStepClock,FIXED_SECONDS,MAX_FRAME_GAP_SECONDS,startLanding,restartFlight,stepFlight,groundContact,segmentDistance} from './flight-core.mjs';
++
++const flat=()=>0;
++const state=overrides=>({phase:6,day:1,x:0,z:-54,y:30,heading:Math.PI,speed:17,bank:0,time:0,flight:0,
++  throttle:.65,gate:0,score:0,landings:0,distance:0,paused:false,peak:0,ready:true,...overrides});
++const controls={turn:.2,climb:.1,throttleDelta:.05};
++const advance=(s,dt=FIXED_SECONDS,input=controls,terrainHeight=flat,gates=[])=>stepFlight(s,input,dt,{terrainHeight,gates});
++const close=(actual,expected,tolerance=1e-8)=>assert.ok(Math.abs(actual-expected)<tolerance,`${actual} != ${expected}`);
++
++function renderSchedule(fps,seconds){
++  const s=state(),clock=new FixedStepClock();let steps=0;
++  clock.advance(0,true,()=>assert.fail('first sample must establish a clock'));
++  for(let i=1;i<=fps*seconds;i++)steps+=clock.advance(i*1000/fps,true,dt=>advance(s,dt)).steps;
++  return {s,steps};
++}
++
++test('equal wall time at 2, 10, 15, 30, 60 and 144 FPS produces identical flight and throttle',()=>{
++  const expected=renderSchedule(60,12);
++  assert.equal(expected.steps,1440);
++  for(const fps of [2,10,15,30,144]){
++    const observed=renderSchedule(fps,12);assert.equal(observed.steps,expected.steps);
++    for(const key of ['x','z','y','heading','speed','bank','time','flight','throttle','distance'])close(observed.s[key],expected.s[key]);
++  }
++});
++
++test('variable frame durations preserve all ordinary frame time without a growing backlog',()=>{
++  const s=state(),clock=new FixedStepClock();clock.advance(0,true,()=>{});let now=0,ticks=0;
++  for(const ms of [100,4,50,12,300,17,100,417]){now+=ms;ticks+=clock.advance(now,true,dt=>advance(s,dt)).steps;}
++  assert.equal(ticks,120);close(s.flight,1);assert.ok(clock.accumulator<FIXED_SECONDS);
++});
++
++test('pause drops accumulated fractions and a five-minute resume frame never catches up',()=>{
++  const clock=new FixedStepClock(),s=state();clock.advance(0,true,()=>{});
++  clock.advance(4,true,dt=>advance(s,dt));clock.advance(5,false,dt=>advance(s,dt));
++  clock.advance(300005,false,dt=>advance(s,dt));
++  assert.equal(clock.advance(300105,true,dt=>advance(s,dt)).steps,0);close(s.flight,0);
++  clock.advance(300105+1000/120,true,dt=>advance(s,dt));close(s.flight,FIXED_SECONDS);
++});
++
++test('unexpected long frame is reported as an interruption without moving the pilot',()=>{
++  const clock=new FixedStepClock(),s=state();clock.advance(0,true,()=>{});const before=structuredClone(s);
++  const result=clock.advance((MAX_FRAME_GAP_SECONDS+1)*1000,true,dt=>advance(s,dt));
++  assert.equal(result.interrupted,true);assert.equal(result.steps,0);assert.deepEqual(s,before);
++  assert.equal(clock.advance(2000,true,dt=>advance(s,dt)).steps,0);
++});
++
++test('negative/non-finite clock samples cannot move simulation backward or contaminate state',()=>{
++  const clock=new FixedStepClock();clock.advance(100,true,()=>{});
++  assert.equal(clock.advance(90,true,()=>assert.fail()).interrupted,true);
++  assert.equal(clock.advance(NaN,true,()=>assert.fail()).interrupted,true);
++});
++
++test('paused and not-ready states remain unchanged even if called directly',()=>{
++  for(const override of [{paused:true},{ready:false}]){
++    const s=state(override),before=structuredClone(s);assert.deepEqual(advance(s),[]);assert.deepEqual(s,before);
++  }
++});
++
++test('free flight maintains world altitude over rising terrain instead of following the slope',()=>{
++  const terrain=x=>x*.5,s=state({x:0,z:0,y:50,heading:Math.PI/2,flight:6,time:0});
++  const initialWorldY=terrain(s.x)+s.y;
++  advance(s,FIXED_SECONDS,{turn:0,climb:0,throttleDelta:0},terrain);
++  const expectedWorldY=initialWorldY+.25*Math.sin(FIXED_SECONDS*.35)*FIXED_SECONDS;
++  close(terrain(s.x)+s.y,expectedWorldY);assert.ok(s.y<50);
++});
++
++test('crossing a valley at the climb ceiling does not snap world altitude downward',()=>{
++  const terrain=x=>-x*10,s=state({x:0,z:0,y:230,heading:Math.PI/2,flight:6,time:0});
++  advance(s,FIXED_SECONDS,{turn:0,climb:1,throttleDelta:0},terrain);
++  close(terrain(s.x)+s.y,230);assert.ok(s.y>230);
++  const before=terrain(s.x)+s.y;advance(s,FIXED_SECONDS,{turn:0,climb:-1,throttleDelta:0},terrain);
++  assert.ok(terrain(s.x)+s.y<before);
++});
++
++test('ground impact ends a flight without tunnelling through terrain or awarding a landing',()=>{
++  const terrain=x=>Math.max(0,x)*100,s=state({x:0,z:0,y:.5,heading:Math.PI/2,flight:6});
++  const events=advance(s,FIXED_SECONDS,{turn:0,climb:0,throttleDelta:0},terrain);
++  assert.equal(events.at(-1).type,'terrain-contact');assert.equal(s.phase,8);assert.equal(s.y,0);
++  assert.ok(s.x<.01);assert.equal(s.landings,0);assert.equal(s.score,0);assert.equal(s.speed,0);
++});
++
++test('swept heightfield sampling catches a ridge between clear endpoints',()=>{
++  const ridge=x=>Math.max(0,2-8*Math.abs(x-.5));
++  const hit=groundContact({x:0,y:1,z:0},{x:1,y:1,z:0},ridge);
++  assert.ok(hit);close(hit.x,.375,1e-6);assert.equal(hit.z,0);
++});
++
++test('gate collision uses the gate world altitude and the travelled segment',()=>{
++  const terrain=x=>x>0?40:0;
++  const wrongAltitude=state({x:-.01,z:0,y:20,heading:0,flight:6});
++  advance(wrongAltitude,FIXED_SECONDS,{turn:0,climb:0,throttleDelta:0},terrain,[[.01,0,20]]);
++  assert.equal(wrongAltitude.gate,0);assert.equal(wrongAltitude.score,0);
++  const correct=state({x:-.01,z:0,y:60,heading:0,flight:6});
++  const events=advance(correct,FIXED_SECONDS,{turn:0,climb:0,throttleDelta:0},terrain,[[.01,0,20]]);
++  assert.equal(correct.gate,1);assert.equal(correct.score,100);assert.equal(events[0].type,'gate');
++  close(segmentDistance([0,5,0],[-20,5,0],[20,5,0]),0);
++});
++
++test('landing preconditions reject loading, pause, too-early flight and repeated requests',()=>{
++  for(const override of [{ready:false,flight:5},{paused:true,flight:5},{flight:2},{phase:8,flight:5}]){
++    const s=state(override),before=structuredClone(s);assert.equal(startLanding(s),false);assert.deepEqual(s,before);
++  }
++  const s=state({flight:5});assert.equal(startLanding(s),true);assert.equal(s.phase,7);
++  const before=structuredClone(s);assert.equal(startLanding(s),false);assert.deepEqual(s,before);
++});
++
++test('assisted landing finishes exactly once, stays finite at a vertical approach and counts flight time',()=>{
++  const s=state({x:0,z:-54,heading:1.2,flight:6});assert.equal(startLanding(s),true);
++  let landEvents=0;for(let i=0;i<1800;i++)landEvents+=advance(s).filter(event=>event.type==='landed').length;
++  assert.equal(landEvents,1);assert.equal(s.phase,8);assert.equal(s.landings,1);assert.equal(s.score,150);
++  assert.equal(s.y,0);assert.equal(s.speed,0);close(s.heading,1.2);assert.ok(s.flight>=19&&s.flight<19.02);
++  const stopped={x:s.x,y:s.y,z:s.z,flight:s.flight,distance:s.distance};advance(s);
++  assert.deepEqual({x:s.x,y:s.y,z:s.z,flight:s.flight,distance:s.distance},stopped);
++});
++
++test('restart resets transient flight state, preserves accumulated results and cannot interrupt flight',()=>{
++  const s=state({phase:8,score:150,landings:1,flight:25,bank:.2,finishReason:'landed',landing:{elapsed:8}});
++  assert.equal(restartFlight(s),true);assert.equal(s.phase,6);assert.equal(s.flight,0);assert.equal(s.landing,null);
++  assert.equal(s.finishReason,null);assert.equal(s.throttle,.65);assert.equal(s.score,150);assert.equal(s.landings,1);
++  const before=structuredClone(s);assert.equal(restartFlight(s),false);assert.deepEqual(s,before);
++});

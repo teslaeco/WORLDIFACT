@@ -1,0 +1,78 @@
+{
+  "created_utc": "2026-12-02T19:02:56.117283+00:00",
+  "status": "logic_tested_browser_not_run",
+  "tests_passed": 26,
+  "checks": [
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "input.test.mjs",
+        "flight-core.test.mjs"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "flight.mjs"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "flight-core.mjs"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--check",
+        "input.mjs"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "flight-test-prep.patch"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "sources": {
+    "flight.mjs": {
+      "sha256": "1040ce407a0e35c7e5018dd30277ab3f06043b7d74c5b310accde7e3ca655415",
+      "original_integration_unchanged": true
+    },
+    "input.mjs": {
+      "sha256": "d5686f8e020cad5f5edeeeb37f929df506468e334e013a6060bdd19de9612ba3",
+      "original_integration_unchanged": true
+    },
+    "input.test.mjs": {
+      "sha256": "eae00e74d1fb19b628986ae976bea66caa620db2da7928d5e831217664d72ab1",
+      "original_integration_unchanged": true
+    }
+  },
+  "candidates": {
+    "flight.mjs": "0a5439a8f735d690ec619e9df190bc964268b1644f4a94a0f7f49337a9685c03",
+    "input.mjs": "6ac5fd1ac8b6801fcf566d5fe900e16d227b2393207467d47fafa15df317c082",
+    "input.test.mjs": "3459e511ab0a1e8c6da77fb6e2dfe5a2694b751532c92b2e50345b92e1f748e4",
+    "flight-core.mjs": "2a33f56c8250c8f90444d926bad55a077061b0c15c66ead4a7bae9d2d73da819",
+    "flight-core.test.mjs": "84e5a3ae388d05bfa7d7b0baeb89b581293cd92f70b7fb850a24821b061a041a"
+  },
+  "patch_sha256": "1544deaf34cbb535711dbd7b1326d4de296dc6144247bc4cc0b699159125fb5c",
+  "publication_performed": false,
+  "browser_tested": false,
+  "physical_controller_tested": false,
+  "gpu_used": false,
+  "unreal_tested": false,
+  "collision_scope": "point against analytic height field, <=0.25m sampling; no capsule, wing, building or exact rendered-triangle collision"
+}

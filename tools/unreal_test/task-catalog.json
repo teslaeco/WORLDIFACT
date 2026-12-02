@@ -297,5 +297,39 @@
     "detail_renders": 3,
     "public_files": 174,
     "deployment_id": "8ec2614bd3e34e4daa2bc4d02e900c9c"
+  },
+  "test_preparation": {
+    "status": "prepared_with_offline_tests_engine_pending",
+    "post_import_audit": {
+      "source": "tools/unreal_test/post_import/audit_import.py",
+      "status": "prepared_not_engine_tested",
+      "offline_contract_tests": 32
+    },
+    "host_preflight": {
+      "source": "tools/unreal_test/runtime_preflight/host_preflight.py",
+      "local_executor_status": "blocked",
+      "local_policy_tests": 12,
+      "runpod_probed": false,
+      "budget_enforced": false
+    },
+    "glb_audit": {
+      "source": "tools/unreal_test/glb_preflight/audit_glb_assets.py",
+      "report": "tools/unreal_test/glb_preflight/audit-final-21tests.json",
+      "assets": 12,
+      "structural_errors": 0,
+      "warnings": 6,
+      "offline_tests": 21,
+      "unreal_import_tested": false
+    },
+    "flight_candidate": {
+      "source": "tools/unreal_test/flight_candidate/flight.mjs",
+      "status": "unpublished_logic_candidate",
+      "node_tests": 26,
+      "browser_tested": false,
+      "physical_controller_tested": false
+    },
+    "integrated_python_tests": 122,
+    "publication_changed": false,
+    "gpu_started": false
   }
 }

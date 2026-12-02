@@ -1,0 +1,166 @@
+TAP version 13
+# Subtest: equal wall time at 2, 10, 15, 30, 60 and 144 FPS produces identical flight and throttle
+ok 1 - equal wall time at 2, 10, 15, 30, 60 and 144 FPS produces identical flight and throttle
+  ---
+  duration_ms: 10.992103
+  type: 'test'
+  ...
+# Subtest: variable frame durations preserve all ordinary frame time without a growing backlog
+ok 2 - variable frame durations preserve all ordinary frame time without a growing backlog
+  ---
+  duration_ms: 0.304799
+  type: 'test'
+  ...
+# Subtest: pause drops accumulated fractions and a five-minute resume frame never catches up
+ok 3 - pause drops accumulated fractions and a five-minute resume frame never catches up
+  ---
+  duration_ms: 0.212711
+  type: 'test'
+  ...
+# Subtest: unexpected long frame is reported as an interruption without moving the pilot
+ok 4 - unexpected long frame is reported as an interruption without moving the pilot
+  ---
+  duration_ms: 0.904084
+  type: 'test'
+  ...
+# Subtest: negative/non-finite clock samples cannot move simulation backward or contaminate state
+ok 5 - negative/non-finite clock samples cannot move simulation backward or contaminate state
+  ---
+  duration_ms: 0.206792
+  type: 'test'
+  ...
+# Subtest: paused and not-ready states remain unchanged even if called directly
+ok 6 - paused and not-ready states remain unchanged even if called directly
+  ---
+  duration_ms: 0.35783
+  type: 'test'
+  ...
+# Subtest: free flight maintains world altitude over rising terrain instead of following the slope
+ok 7 - free flight maintains world altitude over rising terrain instead of following the slope
+  ---
+  duration_ms: 0.336558
+  type: 'test'
+  ...
+# Subtest: crossing a valley at the climb ceiling does not snap world altitude downward
+ok 8 - crossing a valley at the climb ceiling does not snap world altitude downward
+  ---
+  duration_ms: 0.452683
+  type: 'test'
+  ...
+# Subtest: ground impact ends a flight without tunnelling through terrain or awarding a landing
+ok 9 - ground impact ends a flight without tunnelling through terrain or awarding a landing
+  ---
+  duration_ms: 0.454796
+  type: 'test'
+  ...
+# Subtest: swept heightfield sampling catches a ridge between clear endpoints
+ok 10 - swept heightfield sampling catches a ridge between clear endpoints
+  ---
+  duration_ms: 0.452002
+  type: 'test'
+  ...
+# Subtest: gate collision uses the gate world altitude and the travelled segment
+ok 11 - gate collision uses the gate world altitude and the travelled segment
+  ---
+  duration_ms: 0.421556
+  type: 'test'
+  ...
+# Subtest: landing preconditions reject loading, pause, too-early flight and repeated requests
+ok 12 - landing preconditions reject loading, pause, too-early flight and repeated requests
+  ---
+  duration_ms: 0.513575
+  type: 'test'
+  ...
+# Subtest: assisted landing finishes exactly once, stays finite at a vertical approach and counts flight time
+ok 13 - assisted landing finishes exactly once, stays finite at a vertical approach and counts flight time
+  ---
+  duration_ms: 3.285117
+  type: 'test'
+  ...
+# Subtest: restart resets transient flight state, preserves accumulated results and cannot interrupt flight
+ok 14 - restart resets transient flight state, preserves accumulated results and cannot interrupt flight
+  ---
+  duration_ms: 0.207974
+  type: 'test'
+  ...
+# Subtest: radial dead zone rejects drift and rescales smoothly without diagonal overspeed
+ok 15 - radial dead zone rejects drift and rescales smoothly without diagonal overspeed
+  ---
+  duration_ms: 2.536616
+  type: 'test'
+  ...
+# Subtest: standard axes, both sticks, triggers and dpad map to bounded controls
+ok 16 - standard axes, both sticks, triggers and dpad map to bounded controls
+  ---
+  duration_ms: 0.525783
+  type: 'test'
+  ...
+# Subtest: held buttons on connection cannot restart, land, pause or change camera
+ok 17 - held buttons on connection cannot restart, land, pause or change camera
+  ---
+  duration_ms: 0.619284
+  type: 'test'
+  ...
+# Subtest: pause is sampled independently of flight simulation; reconnect and focus reset edges
+ok 18 - pause is sampled independently of flight simulation; reconnect and focus reset edges
+  ---
+  duration_ms: 0.249927
+  type: 'test'
+  ...
+# Subtest: unknown mappings never assume standard button positions
+ok 19 - unknown mappings never assume standard button positions
+  ---
+  duration_ms: 0.280814
+  type: 'test'
+  ...
+# Subtest: controller switch does not inherit held actions and disconnected entries are ignored
+ok 20 - controller switch does not inherit held actions and disconnected entries are ignored
+  ---
+  duration_ms: 0.159
+  type: 'test'
+  ...
+# Subtest: throttle is time based, finite, bounded and limits stalled frame spikes
+ok 21 - throttle is time based, finite, bounded and limits stalled frame spikes
+  ---
+  duration_ms: 0.4247
+  type: 'test'
+  ...
+# Subtest: keyboard and controller merge without exceeding physical input bounds
+ok 22 - keyboard and controller merge without exceeding physical input bounds
+  ---
+  duration_ms: 0.195314
+  type: 'test'
+  ...
+# Subtest: a different device reusing an index cannot fire a held action
+ok 23 - a different device reusing an index cannot fire a held action
+  ---
+  duration_ms: 0.221624
+  type: 'test'
+  ...
+# Subtest: disconnection clears axes, triggers and action history
+ok 24 - disconnection clears axes, triggers and action history
+  ---
+  duration_ms: 1.499503
+  type: 'test'
+  ...
+# Subtest: releasing one keyboard alias or touch finger does not cancel another held source
+ok 25 - releasing one keyboard alias or touch finger does not cancel another held source
+  ---
+  duration_ms: 0.210457
+  type: 'test'
+  ...
+# Subtest: partial or non-finite optional pad controls cannot poison flight state
+ok 26 - partial or non-finite optional pad controls cannot poison flight state
+  ---
+  duration_ms: 0.176867
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 26
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 130.413153

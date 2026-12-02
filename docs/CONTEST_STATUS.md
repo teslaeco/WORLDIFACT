@@ -1,3 +1,9 @@
+# Offline Unreal test preparations — 2026-12-02
+
+While engine login is handled manually, added read-only host/GLB checks and a prepared UE 5.8.4 post-import audit. The integrated Python suite passes 122 tests; the isolated, unpublished flight candidate passes 26 Node tests. The actual 12-model GLB audit has zero measured structural errors and six warnings, including collapsed sampled UVs in four models. The preparation executor is blocked for native Unreal work: no engine/GPU and insufficient task-policy RAM. It is not a RunPod measurement.
+
+No gallery, source model, published flight preview, browser or GPU was changed/used during this preparation stage. The new flight source remains under tools/unreal_test/flight_candidate. Actual editor execution, physical gamepad and WebGL acceptance remain pending. See [preparation evidence](../tools/unreal_test/docs/TEST_PREPARATION.md). Full npm verification is still interrupted; provider CI status is not inferred from local tests.
+
 # Unreal asset review pipeline — 2026-12-02
 
 The owner authorized a USD 10 RunPod test ceiling, source preservation on Oracle, detailed music/human/coastal/textile work, publication and review in both repositories. The full requested queue remains in `tools/unreal_test/task-catalog.json`; it is not declared complete.
