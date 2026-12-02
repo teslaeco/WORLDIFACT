@@ -8,161 +8,500 @@
       "mesh_objects": 405,
       "glb": "models/performance-sampler/performance-sampler.glb",
       "blend": "models/performance-sampler/performance-sampler.blend",
+      "coordinate_frame": "z_up_front_negative_y",
       "glb_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
       "glb_bytes": 18773508,
+      "blend_sha256": "042aed80110873bff9b47e77403c7a89525ca581239cfdf0e8f6a393c3706751",
+      "blend_bytes": 16414188,
       "views": [
         {
           "label": "Front",
-          "path": "renders/performance-sampler/front.jpg"
+          "path": "renders/performance-sampler/front.jpg",
+          "source_png_sha256": "3bd2ff15984ce9af7de051a7e02bcb52e4f47ee473121250602cb46116c1cfd9",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
         },
         {
           "label": "Back",
-          "path": "renders/performance-sampler/back.jpg"
+          "path": "renders/performance-sampler/back.jpg",
+          "source_png_sha256": "48a18c599346e9b6755fc48404e0fb848cdc4fc9d9eb67643f074607ccf0f46a",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
         },
         {
           "label": "Left",
-          "path": "renders/performance-sampler/left.jpg"
+          "path": "renders/performance-sampler/left.jpg",
+          "source_png_sha256": "a6dc2148e84690ab3623eea91d351b2980979dede6f22336ad5f966f9a43e263",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
         },
         {
           "label": "Right",
-          "path": "renders/performance-sampler/right.jpg"
+          "path": "renders/performance-sampler/right.jpg",
+          "source_png_sha256": "dbc252da45409f4bfc9d2cdaa11428b8d205a924ad13e8ba4376da89bccfee5a",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
         },
         {
           "label": "Top",
-          "path": "renders/performance-sampler/top.jpg"
+          "path": "renders/performance-sampler/top.jpg",
+          "source_png_sha256": "6f6a7e9f1999f823084ed074c319e99d513bf59d30cac15e800683ad0299e5fc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
         },
         {
           "label": "Bottom",
-          "path": "renders/performance-sampler/bottom.jpg"
+          "path": "renders/performance-sampler/bottom.jpg",
+          "source_png_sha256": "9e0eb22c41f157faddd3a902ba36a18ce27b9e3508596ff8e17de156cfc4ccd5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
         },
         {
           "label": "Front Left",
-          "path": "renders/performance-sampler/diagonal-front-left.jpg"
+          "path": "renders/performance-sampler/diagonal-front-left.jpg",
+          "source_png_sha256": "72032721835a1e1e676ab020f4fff8c331ade5659af3da7519a7f7b9c4b0bd1b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Front Right",
-          "path": "renders/performance-sampler/diagonal-front-right.jpg"
+          "path": "renders/performance-sampler/diagonal-front-right.jpg",
+          "source_png_sha256": "2912a5021881234562f59d84d8a219c1152ed9e046e7af77f25739123ea2bb44",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Back Left",
-          "path": "renders/performance-sampler/diagonal-back-left.jpg"
+          "path": "renders/performance-sampler/diagonal-back-left.jpg",
+          "source_png_sha256": "2fda0cb198806fd2d50f4df99eb237e06b8c709d98bfa730c54653f0730b9498",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Back Right",
-          "path": "renders/performance-sampler/diagonal-back-right.jpg"
+          "path": "renders/performance-sampler/diagonal-back-right.jpg",
+          "source_png_sha256": "aff3fc3bb9aa352034552dbb3ac6d92775ec7fd2dd0c735206bfe0a28fe4e255",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
         }
       ],
-      "material_status": "PBR surface values with procedural microdetail in Blender. GLB keeps metal/rough/base color; procedural bump is not baked and therefore not equivalent to the Blender master. No claim of photographic textures or 8K texture completion.",
+      "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
       "unreal_verified": false
     },
     {
       "id": "condenser-microphone",
       "name": "Condenser microphone",
       "description": "A modeled grille, metal body, shock mount, suspension and connector assembly.",
-      "triangles": 117952,
-      "mesh_objects": 162,
+      "triangles": 118960,
+      "mesh_objects": 246,
       "glb": "models/condenser-microphone/condenser-microphone.glb",
       "blend": "models/condenser-microphone/condenser-microphone.blend",
-      "glb_sha256": "f8ccc7977f2fb20c7fe504c4f674d7157e5f63851bc8f11a542c3bced8b1d0dd",
-      "glb_bytes": 2489328,
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+      "glb_bytes": 2588420,
+      "blend_sha256": "dea4fd9293c78feaba92ea834365efa731a0bee80f0f8b5340aab17edced2e4b",
+      "blend_bytes": 14599400,
       "views": [
         {
           "label": "Front",
-          "path": "renders/condenser-microphone/front.jpg"
+          "path": "renders/condenser-microphone/front.jpg",
+          "source_png_sha256": "6aa8fa1087cc8bf39f91f50dd144c09c55a68b0bce4e0ecaf4bf8f7b3a31ad35",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
         },
         {
           "label": "Back",
-          "path": "renders/condenser-microphone/back.jpg"
+          "path": "renders/condenser-microphone/back.jpg",
+          "source_png_sha256": "9cc3761945361f5108370e1c5f0f9030e48350a00201e86a0cfbee34048d5fb0",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
         },
         {
           "label": "Left",
-          "path": "renders/condenser-microphone/left.jpg"
+          "path": "renders/condenser-microphone/left.jpg",
+          "source_png_sha256": "d30dc7bb1bdc759173985cbc363a846ae1c669841def4c9803ee0cf9df0c9677",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
         },
         {
           "label": "Right",
-          "path": "renders/condenser-microphone/right.jpg"
+          "path": "renders/condenser-microphone/right.jpg",
+          "source_png_sha256": "31807a192d17e95609dabf7610caddc6cc4a736bc2d08f03a1ed4cc01d90df7c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
         },
         {
           "label": "Top",
-          "path": "renders/condenser-microphone/top.jpg"
+          "path": "renders/condenser-microphone/top.jpg",
+          "source_png_sha256": "4f4d5a0921099210c27eb5aca37a2794f1328ae8c21a5f8b94368db434d905ef",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
         },
         {
           "label": "Bottom",
-          "path": "renders/condenser-microphone/bottom.jpg"
+          "path": "renders/condenser-microphone/bottom.jpg",
+          "source_png_sha256": "24f157faf1f6acb105c404f26e06c998367fd00ef63332db14fda46aaeb384b4",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
         },
         {
           "label": "Front Left",
-          "path": "renders/condenser-microphone/diagonal-front-left.jpg"
+          "path": "renders/condenser-microphone/diagonal-front-left.jpg",
+          "source_png_sha256": "7069f77057f828f44dd379f319fd23bf547f2f9658f7ed606737ab95ffe6662c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Front Right",
-          "path": "renders/condenser-microphone/diagonal-front-right.jpg"
+          "path": "renders/condenser-microphone/diagonal-front-right.jpg",
+          "source_png_sha256": "822a78924ed45dcc875cc9977452b8e20815ef5b379861caefa0b39fc1df3ce7",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Back Left",
-          "path": "renders/condenser-microphone/diagonal-back-left.jpg"
+          "path": "renders/condenser-microphone/diagonal-back-left.jpg",
+          "source_png_sha256": "ff31007d81cae2c0345ba02b3fc4c27f97b66cd1559d6fed85057f35548fc4b1",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Back Right",
-          "path": "renders/condenser-microphone/diagonal-back-right.jpg"
+          "path": "renders/condenser-microphone/diagonal-back-right.jpg",
+          "source_png_sha256": "e1fee44f7ca54bbac3711f2da167d3db04a0649e9e77224ab58a3498c6f0b1ea",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
         }
       ],
-      "material_status": "PBR surface values with procedural microdetail in Blender. GLB keeps metal/rough/base color; procedural bump is not baked and therefore not equivalent to the Blender master. No claim of photographic textures or 8K texture completion.",
+      "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
       "unreal_verified": false
     },
     {
       "id": "studio-monitor",
       "name": "Studio monitor",
       "description": "A detailed loudspeaker enclosure with separate drivers, fasteners, rear panel and connectors.",
-      "triangles": 46584,
-      "mesh_objects": 60,
+      "triangles": 57686,
+      "mesh_objects": 64,
       "glb": "models/studio-monitor/studio-monitor.glb",
       "blend": "models/studio-monitor/studio-monitor.blend",
-      "glb_sha256": "bbc149f482078aa50c9e31e66efaeb325aed3388d269ea962f3f71fbfa86bf3a",
-      "glb_bytes": 1459096,
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+      "glb_bytes": 15623144,
+      "blend_sha256": "268d9ee0977a1c3e01139ce95add38f58a14a8da97f15b8468edf036fa52f91f",
+      "blend_bytes": 14165188,
       "views": [
         {
           "label": "Front",
-          "path": "renders/studio-monitor/front.jpg"
+          "path": "renders/studio-monitor/front.jpg",
+          "source_png_sha256": "45435bb07c378e37656643e3515003d07a2e747fb577e466da3ecc150935a58b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
         },
         {
           "label": "Back",
-          "path": "renders/studio-monitor/back.jpg"
+          "path": "renders/studio-monitor/back.jpg",
+          "source_png_sha256": "5f524058ce20a05db1a88d390c0eee43ec186ceb405ba2857f607fc08a2961c5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
         },
         {
           "label": "Left",
-          "path": "renders/studio-monitor/left.jpg"
+          "path": "renders/studio-monitor/left.jpg",
+          "source_png_sha256": "47f7b7cb9d4369623eaa348f9157194632cbe4d61bce86df6997982962f09670",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
         },
         {
           "label": "Right",
-          "path": "renders/studio-monitor/right.jpg"
+          "path": "renders/studio-monitor/right.jpg",
+          "source_png_sha256": "20f860534ac491e5c3934351386de3714ea2978ce499815d093b2050aa9efdcc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
         },
         {
           "label": "Top",
-          "path": "renders/studio-monitor/top.jpg"
+          "path": "renders/studio-monitor/top.jpg",
+          "source_png_sha256": "bb7e49f3cce7ef0d3338fc9f3d22ca804a32a187f11f1982d5773577377f4cdc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
         },
         {
           "label": "Bottom",
-          "path": "renders/studio-monitor/bottom.jpg"
+          "path": "renders/studio-monitor/bottom.jpg",
+          "source_png_sha256": "2b3d73ecc40610fb84ad7007f2c30c3c12bc5e3cf7087a681a2cb4d26e89b89e",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
         },
         {
           "label": "Front Left",
-          "path": "renders/studio-monitor/diagonal-front-left.jpg"
+          "path": "renders/studio-monitor/diagonal-front-left.jpg",
+          "source_png_sha256": "b691195e323b527b25a09ef54ce38d6878899d6beeb116fb6895a2b41018e2a9",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Front Right",
-          "path": "renders/studio-monitor/diagonal-front-right.jpg"
+          "path": "renders/studio-monitor/diagonal-front-right.jpg",
+          "source_png_sha256": "f1699679eaa6f2b855104d37274964d178185e926dd76906308b72f6c3859718",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Back Left",
-          "path": "renders/studio-monitor/diagonal-back-left.jpg"
+          "path": "renders/studio-monitor/diagonal-back-left.jpg",
+          "source_png_sha256": "511b831d53273bc2d3c11834ac458c38a170c59b27e701a9adc09cacbd708a8e",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
         },
         {
           "label": "Back Right",
-          "path": "renders/studio-monitor/diagonal-back-right.jpg"
+          "path": "renders/studio-monitor/diagonal-back-right.jpg",
+          "source_png_sha256": "cadd3503c5f4c258ac565970fdba3cccc4c7362c0aa4b3beb5d6f510b45a1f20",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
         }
       ],
-      "material_status": "PBR surface values with procedural microdetail in Blender. GLB keeps metal/rough/base color; procedural bump is not baked and therefore not equivalent to the Blender master. No claim of photographic textures or 8K texture completion.",
+      "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
       "unreal_verified": false
     }
   ],

@@ -1,0 +1,36 @@
+{
+  "blender_version": "4.3.2",
+  "gltf_round_trip": [
+    {
+      "id": "performance-sampler",
+      "import_success": true,
+      "mesh_count": 405,
+      "dimensions_m": [
+        0.3449999988079071,
+        0.2614999860525131,
+        0.09590000007301569
+      ]
+    },
+    {
+      "id": "condenser-microphone",
+      "import_success": true,
+      "mesh_count": 246,
+      "dimensions_m": [
+        0.13950000330805779,
+        0.10700000077486038,
+        0.20550000667572021
+      ]
+    },
+    {
+      "id": "studio-monitor",
+      "import_success": true,
+      "mesh_count": 64,
+      "dimensions_m": [
+        0.25200000405311584,
+        0.32999998331069946,
+        0.39000000339001417
+      ]
+    }
+  ],
+  "unreal_import": "not_tested"
+}

@@ -1,13 +1,19 @@
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+let THREE, GLTFLoader, OrbitControls;
+try {
+  THREE = await import('three');
+  ({GLTFLoader} = await import('three/addons/loaders/GLTFLoader.js'));
+  ({OrbitControls} = await import('three/addons/controls/OrbitControls.js'));
+} catch (error) {
+  console.warn('3D dependencies unavailable; retaining rendered views and downloads.', error);
+}
 
 const $ = id => document.getElementById(id);
 const canvas = $('viewer');
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, 1, .01, 1000);
+const scene = THREE ? new THREE.Scene() : null;
+const camera = THREE ? new THREE.PerspectiveCamera(38, 1, .01, 1000) : null;
 let renderer, controls;
 try {
+  if(!THREE || !GLTFLoader || !OrbitControls) throw Error('3D dependencies unavailable');
   renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -21,12 +27,12 @@ try {
   $('orbit').disabled = true;
   $('orbit').textContent = '3D unavailable';
 }
-scene.add(new THREE.HemisphereLight(0xf6f5e9, 0x526557, 3));
-for (const [position, intensity] of [[[3,4,5],4],[[-3,1,-2],2],[[0,-4,2],1]]) {
+if(scene) scene.add(new THREE.HemisphereLight(0xf6f5e9, 0x526557, 3));
+if(scene) for (const [position, intensity] of [[[3,4,5],4],[[-3,1,-2],2],[[0,-4,2],1]]) {
   const light = new THREE.DirectionalLight(0xffffff, intensity); light.position.set(...position); scene.add(light);
 }
 let model, selection = 0, assets = [], disposed = false;
-const loader = new GLTFLoader();
+const loader = GLTFLoader ? new GLTFLoader() : null;
 const safePath = path => {
   if (typeof path !== 'string' || path.includes('..') || !/^[a-zA-Z0-9_./-]+$/.test(path) || path.startsWith('/')) throw Error('Invalid asset path');
   return new URL(path, import.meta.url).href;
@@ -94,7 +100,7 @@ async function select(index) {
     camera.position.copy(center).add(new THREE.Vector3(1,.75,1.25).normalize().multiplyScalar(radius*3.5));
     camera.near=radius/100;camera.far=radius*100;camera.updateProjectionMatrix();controls.minDistance=radius*.2;controls.maxDistance=radius*12;controls.update();
     $('status').textContent='';
-  } catch(error) {$('status').textContent='The 3D file could not load. The rendered views and downloads remain available.';console.error(error);}
+  } catch(error) {if(ticket!==selection || disposed)return;$('status').textContent='The 3D file could not load. The rendered views and downloads remain available.';console.error(error);}
 }
 renderer?.setAnimationLoop(()=>{if(!document.hidden && $('still').hidden){controls.update();renderer.render(scene,camera);}});
 try {

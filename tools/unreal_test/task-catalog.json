@@ -10,8 +10,17 @@
       "id": "music_sampler",
       "task": "Create detailed pad sampler with pads, controls, ports and screws",
       "operation": "new",
-      "status": "pending",
-      "evidence": null
+      "status": "reviewed_candidate",
+      "evidence": {
+        "catalog": "public/test-unreal-worldifact/catalog.json",
+        "asset_id": "performance-sampler",
+        "glb_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+        "triangles": 162264,
+        "render_count": 10,
+        "blender_import": "passed",
+        "visual_review": "candidate inspected; final photorealistic acceptance pending",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "music_synth",
@@ -24,15 +33,45 @@
       "id": "music_microphone",
       "task": "Create studio microphone, grille, mount and connector",
       "operation": "new",
-      "status": "pending",
-      "evidence": null
+      "status": "reviewed_candidate",
+      "evidence": {
+        "catalog": "public/test-unreal-worldifact/catalog.json",
+        "asset_id": "condenser-microphone",
+        "glb_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+        "triangles": 118960,
+        "render_count": 10,
+        "blender_import": "passed",
+        "visual_review": "candidate inspected; final photorealistic acceptance pending",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "music_monitor",
+      "task": "Create detailed studio monitor with actual speaker apertures, cone, port, cabinet and connectors",
+      "operation": "new",
+      "status": "reviewed_candidate",
+      "evidence": {
+        "catalog": "public/test-unreal-worldifact/catalog.json",
+        "asset_id": "studio-monitor",
+        "glb_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+        "triangles": 57686,
+        "render_count": 10,
+        "blender_import": "passed",
+        "visual_review": "candidate inspected; final photorealistic acceptance pending",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "music_shop",
       "task": "Compose a music shop using inspected assets",
       "operation": "new",
-      "status": "pending",
-      "evidence": null
+      "status": "generated_candidate",
+      "evidence": {
+        "scene": "scenes/music-shop/music-shop-scene.glb",
+        "master": "scenes/music-shop/music-shop.blend",
+        "scope": "Three instruments composed in an authored Blender shop study; publication and final quality acceptance tracked separately.",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "human_male",
@@ -73,8 +112,16 @@
       "id": "coast",
       "task": "Reconstruct sea, lighthouse, buildings, stairs and hill from supplied video",
       "operation": "new",
-      "status": "pending",
-      "evidence": null
+      "status": "generated_partial",
+      "evidence": {
+        "asset_ids": [
+          "lighthouse",
+          "viewing-binoculars"
+        ],
+        "render_count": 20,
+        "scope": "Two modeled reference-led objects; full coastline, terrain, water and gameplay remain pending.",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "car",
@@ -101,15 +148,31 @@
       "id": "textile_factory",
       "task": "Create looms, feed rollers, yarn paths and factory",
       "operation": "new",
-      "status": "pending",
-      "evidence": null
+      "status": "generated_partial",
+      "evidence": {
+        "asset_ids": [
+          "textile-loom"
+        ],
+        "triangles": 2067672,
+        "mesh_objects": 769,
+        "render_count": 10,
+        "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+        "scope": "Detailed loom and woven sample; factory-wide production simulation remains pending.",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "textiles",
       "task": "Create clothes, rug, upholstery and curtains with weave",
       "operation": "new",
-      "status": "pending",
-      "evidence": null
+      "status": "generated_partial",
+      "evidence": {
+        "asset_ids": [
+          "textile-loom"
+        ],
+        "scope": "Warp/weft geometry study produced. Tailored clothing, rugs, upholstery, curtains and cloth simulation remain pending.",
+        "unreal_import": "not_tested"
+      }
     },
     {
       "id": "pv_wheel",
@@ -136,5 +199,12 @@
     "Gamepad walking, swimming, driving and flight tested",
     "Oracle backup verified before releasing temporary compute",
     "Honest public status: planned, generated, reviewed, imported, tested"
-  ]
+  ],
+  "updated_at": "2026-12-02",
+  "engine": {
+    "status": "blocked",
+    "installed": false,
+    "unreal_import": "not_tested",
+    "reason": "Official Windows launcher through Wine reported BV05; a working Unreal installation and GPU viewport have not been verified."
+  }
 }

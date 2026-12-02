@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install PNG decoder
+        run: python3 -m pip install --isolated -r tools/unreal_test/requirements.txt
       - name: Validate source and negative evidence fixtures
         run: |
           python3 -m py_compile tools/unreal_test/*.py

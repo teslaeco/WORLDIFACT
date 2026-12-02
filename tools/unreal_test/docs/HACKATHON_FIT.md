@@ -4,6 +4,8 @@ Checked through authenticated Devpost tools on 2 December 2026. No registration,
 
 ## Recommended: Open Agentic Web Challenge
 
+Rules summary: entrants must meet the age and residence requirements. Existing projects need substantial work during the submission window. Third-party code, models and assets require appropriate usage rights.
+
 - Official event: https://cognizant-agenticweb.devpost.com
 - Live phase: submissions_open.
 - Deadline from get_key_dates: 11 January 2027, 16:00 UTC / 17:00 Europe/Amsterdam.
@@ -11,13 +13,9 @@ Checked through authenticated Devpost tools on 2 December 2026. No registration,
 - Official specification: https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md
 - Official starting repository: https://github.com/cognizant-ai-labs/agentic-web
 
-Relevant exact rule excerpts:
 
-> Individuals who are at least the age of majority where they reside as of the time of entry (“Eligible Individuals”);
 
-> New &amp; Existing: Projects must be either newly created by the Entrant or, if the Entrant’s Project existed prior to the Hackathon Submission Period, must have been significantly updated after the start of the Hackathon Submission Period. Entrants should explain how their Project was significantly updated during the Submission Period.
 
-> Third Party Integrations: If a Project integrates any third-party SDK, APIs and/or data, Entrant must be authorized to use them in accordance with any terms and conditions or licensing requirements of the tool.
 
 The official eligibility response lists excluded regions as Brazil, Crimea, Cuba, Iran, North Korea, Quebec, Russia. Residence/other eligibility and agreement have not been confirmed for a submission. The overview expressly calls for open-source work. Code and asset licenses must be checked before opening any currently private component.
 
@@ -47,11 +45,8 @@ AI assistance is expressly permitted in the November 24 office-hour announcement
 - Suitable scope: a spatial WORLDIFACT music shop or textile workshop, using the existing Unity work and detailed assets. Unity is recommended; the rules also permit other engines that build for PICO. Do not promise that the current Unreal project already runs there.
 - Official resources: https://picospaceprogram.com/setup/unity.md and https://developer.picoxr.com/document/?platform=unity
 
-Relevant exact rule excerpts:
 
-> New &amp; Existing: Projects must be either newly created by the Entrant during the Submission Period or, if the Entrant’s Project existed before the Submission Period, (a) ported to the PICO Platform from a mobile or another XR platform, or (b) if it is already a PICO app, significantly updated, with the port or update built after the start of the Hackathon Submission Period. Entrants should explain what was ported or added during the Submission Period.
 
-> AI-assisted development workflows, such as the PICO CLI with an AI coding agent, are highly encouraged and are required for the Best Use of Agentic Workflow and Best Use of Frontier Models categories.
 
 Eligibility caveat: the structured tool summary says all countries except standard exclusions, but the full formal rules explicitly limit eligible representatives to named countries including EU/EEA, UK, US, Canada excluding Quebec and others. Treat the full rules as controlling. Both Poland and the Netherlands are within the listed EU category; legal residence, age and other exclusions still require confirmation before entry.
 

@@ -14,7 +14,7 @@ from evidence import VIEWS, sha256, verify
 def png(index):
     def chunk(kind, value):
         return struct.pack(">I", len(value)) + kind + value + struct.pack(">I", zlib.crc32(kind + value))
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 1, 1, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes([0, index, 0, 0]))) + chunk(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", 2, 1, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(bytes([0, index, 0, 0, (index + 1) % 256, 1, 0]))) + chunk(b"IEND", b"")
 
 
 class EvidenceTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class EvidenceTests(unittest.TestCase):
         body = struct.pack("<II", len(doc), 0x4E4F534A) + doc + struct.pack("<II", len(binary), 0x004E4942) + binary
         glb = artifact("fixture.glb", b"glTF" + struct.pack("<II", 2, len(body) + 12) + body)
         blend = artifact("fixture.blend", b"BLENDER-v400fixture")
-        self.data = {"schema": "worldifact-asset-evidence-v1", "status": "generated",
+        self.data = {"schema": "worldifact-asset-evidence-v1", "status": "generated", "coordinate_frame": "z_up_front_negative_y",
                      "artifacts": {"glb": glb, "blend": blend},
                      "geometry": {"vertices": 3, "triangles": 1, "mesh_objects": 1,
                                   "source_sha256": glb["sha256"], "measurement_tool": "Blender", "decimated": False},
@@ -44,7 +44,7 @@ class EvidenceTests(unittest.TestCase):
             self.data["captures"].append(dict(artifact(name + ".png", png(i)), view=name,
                                              camera_direction=list(direction), source_sha256=glb["sha256"]))
         for i, name in enumerate(("base_color", "normal", "roughness", "metallic"), 20):
-            self.data["pbr"][name] = dict(artifact(name + ".png", png(i)), dimensions=[1, 1], source_sha256=glb["sha256"])
+            self.data["pbr"][name] = dict(artifact(name + ".png", png(i)), dimensions=[2, 1], source_sha256=glb["sha256"])
 
     def test_unreviewed_evidence_never_claims_unreal_or_publication(self):
         result = verify(self.data, self.root)
@@ -100,6 +100,54 @@ class EvidenceTests(unittest.TestCase):
         self.assertTrue(verify(self.data, self.root)["publication_ready"])
         self.data["visual_review"]["source_sha256"] = "0" * 64
         self.assertFalse(verify(self.data, self.root)["publication_ready"])
+
+    def test_truncated_png_header_is_not_image_evidence(self):
+        entry = self.data["captures"][0]
+        path = self.root / entry["path"]
+        path.write_bytes(path.read_bytes()[:24])
+        entry.update(bytes=path.stat().st_size, sha256=sha256(path))
+        self.assertFalse(verify(self.data, self.root)["evidence_valid"])
+
+    def test_copied_pixels_under_distinct_names_are_rejected(self):
+        first, second = self.data["captures"][:2]
+        target = self.root / second["path"]
+        target.write_bytes((self.root / first["path"]).read_bytes())
+        second.update(bytes=target.stat().st_size, sha256=sha256(target))
+        self.assertIn("capture pixels reused for multiple views", verify(self.data, self.root)["errors"])
+
+    def mutate_glb(self, mutate):
+        path = self.root / "fixture.glb"
+        raw = path.read_bytes()
+        size = struct.unpack_from("<I", raw, 12)[0]
+        doc = json.loads(raw[20:20 + size])
+        mutate(doc)
+        content = json.dumps(doc).encode()
+        content += b" " * (-len(content) % 4)
+        body = struct.pack("<II", len(content), 0x4E4F534A) + content + raw[20 + size:]
+        path.write_bytes(b"glTF" + struct.pack("<II", 2, len(body) + 12) + body)
+        self.data["artifacts"]["glb"].update(bytes=path.stat().st_size, sha256=sha256(path))
+        return path
+
+    def test_forged_accessor_count_cannot_inflate_real_geometry(self):
+        from evidence import glb_triangles
+        path = self.mutate_glb(lambda doc: doc["accessors"][0].update(count=3_000_000))
+        with self.assertRaisesRegex(ValueError, "exceeds its buffer view"):
+            glb_triangles(path)
+
+    def test_negative_node_index_is_invalid(self):
+        from evidence import glb_triangles
+        path = self.mutate_glb(lambda doc: doc["scenes"][0].update(nodes=[-1]))
+        with self.assertRaisesRegex(ValueError, "node index"):
+            glb_triangles(path)
+
+    def test_explicit_positive_x_frame_and_normalized_directions(self):
+        import math
+        self.data["coordinate_frame"] = "z_up_front_positive_x"
+        for entry in self.data["captures"]:
+            x, y, z = entry["camera_direction"]
+            length = math.sqrt(x*x+y*y+z*z)
+            entry["camera_direction"] = [-y/length, x/length, z/length]
+        self.assertTrue(verify(self.data, self.root)["evidence_valid"])
 
 
 if __name__ == "__main__":

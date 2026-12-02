@@ -84,7 +84,7 @@ for name, direction in VIEWS.items():
     captures.append({"view": name, "camera_direction": direction, "path": destination.name,
                      "bytes": destination.stat().st_size, "sha256": sha256(destination),
                      "source_sha256": digest, "dimensions": [resolution, resolution]})
-report = {"schema": "worldifact-capture-receipt-v1", "blender_version": bpy.app.version_string,
+report = {"schema": "worldifact-capture-receipt-v1", "blender_version": bpy.app.version_string, "coordinate_frame": "z_up_front_negative_y",
           "geometry": {"measurement_tool": "Blender", "source_sha256": digest, "vertices": vertices,
                        "triangles": triangles, "mesh_objects": len(objects), "decimated": False,
                        "bounds_min": list(low), "bounds_max": list(high)},
