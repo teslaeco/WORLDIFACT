@@ -1,32 +1,111 @@
-"""Build a strict public allowlist from the finalized gallery staging directory."""
+"""Build an isolated public allowlist, including explicitly linked multipart originals."""
+import hashlib
 import json
 import mimetypes
-from pathlib import Path
+import re
+from pathlib import Path, PurePosixPath
 
-base = Path(__file__).parent
-root = base / "site"
-catalog = json.loads((root / "catalog.json").read_text())
-linked = {relative for asset in catalog["assets"] for relative in [asset["glb"],asset["blend"],*[v["path"] for v in asset["views"]]]}
-allow = {}
-for path in sorted(root.rglob("*")):
-    if not path.is_file() or any(part.startswith(".") for part in path.relative_to(root).parts):
-        continue
-    relative = path.relative_to(root).as_posix()
-    if relative.startswith(("models/", "renders/")) and relative not in linked:
-        continue
-    mime = {".mjs": "application/javascript", ".js": "application/javascript",
-            ".glb": "model/gltf-binary", ".blend": "application/octet-stream"}.get(path.suffix)
-    mime = mime or mimetypes.guess_type(path)[0] or "text/plain"
-    allow[path.relative_to(root).as_posix()] = {"type": mime}
+MAX_PART_BYTES = 64 * 1024 * 1024
+MAX_PARTS = 1024  # Bounded manifest work; no whole-file buffering or geometry reduction.
 
-catalog = json.loads((root / "catalog.json").read_text())
-for asset in catalog["assets"]:
-    for relative in [asset["glb"], asset["blend"], *[v["path"] for v in asset["views"]]]:
-        if relative not in allow:
-            raise RuntimeError(f"Missing gallery artifact: {relative}")
-    if len(asset["views"]) != 10 or asset["unreal_verified"] is not False:
-        raise RuntimeError("Invalid evidence claim")
 
-template = (base / "worker.template.mjs").read_text()
-(base / "worker.mjs").write_text(template.replace("/*ALLOWLIST*/", json.dumps(allow, sort_keys=True)))
-print(json.dumps({"allowlisted": len(allow), "assets": len(catalog["assets"])}))
+def relative_path(value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_./-]+", value):
+        raise ValueError("Invalid artifact path")
+    path = PurePosixPath(value)
+    if path.is_absolute() or str(path) != value or any(p in ("", ".", "..") or p.startswith(".") for p in path.parts):
+        raise ValueError("Unsafe artifact path")
+    return value
+
+
+def digest(path):
+    result = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            result.update(chunk)
+    return result.hexdigest()
+
+
+def build(base):
+    root = (base / "site").resolve()
+    catalog = json.loads((root / "catalog.json").read_text())
+    linked, originals = set(), {}
+    for asset in catalog["assets"]:
+        for kind in ("glb", "blend"):
+            path = relative_path(asset[kind]); linked.add(path)
+            originals[path] = (asset.get(kind + "_bytes"), asset.get(kind + "_sha256"))
+        for view in asset["views"]:
+            linked.add(relative_path(view["path"]))
+        if len(asset["views"]) != 10 or asset["unreal_verified"] is not False:
+            raise ValueError("Invalid evidence claim")
+    if scene := catalog.get("scene"):
+        for kind in ("image", "glb", "blend"):
+            linked.add(relative_path(scene[kind]))
+    for extra in catalog.get("supplementary_files", []):
+        path = relative_path(extra["path"])
+        if path in linked or not path.startswith(("scenes/", "models/")):
+            raise ValueError("Invalid supplementary artifact")
+        if type(extra["size"]) is not int or extra["size"] <= 0 or not re.fullmatch(r"[a-f0-9]{64}", extra["sha256"]):
+            raise ValueError("Invalid supplementary receipt")
+        source = root / path
+        if not source.resolve().is_relative_to(root) or not source.is_file() or source.stat().st_size != extra["size"] or digest(source) != extra["sha256"]:
+            raise ValueError("Supplementary artifact does not match receipt")
+        linked.add(path)
+        originals[path] = (extra["size"], extra["sha256"])
+    mapping_path = base / "multipart-files.json"
+    multipart = json.loads(mapping_path.read_text()) if mapping_path.exists() else {}
+    allow = {}
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if not path.is_file() or any(p.startswith(".") for p in Path(relative).parts):
+            continue
+        relative_path(relative)
+        if not path.resolve().is_relative_to(root):
+            raise ValueError("Staging symlink escapes root")
+        if relative.startswith("private-parts/"):
+            continue
+        if relative.startswith(("models/", "renders/", "scenes/")) and relative not in linked:
+            continue
+        mime = {".mjs": "application/javascript", ".js": "application/javascript",
+                ".glb": "model/gltf-binary", ".blend": "application/octet-stream"}.get(path.suffix)
+        allow[relative] = {"type": mime or mimetypes.guess_type(path)[0] or "text/plain"}
+    for path, meta in multipart.items():
+        relative_path(path)
+        if path not in originals or Path(path).suffix not in (".glb", ".blend"):
+            raise ValueError("Multipart artifact must be a catalog-linked original")
+        if set(meta) != {"parts", "size", "sha256"} or not re.fullmatch(r"[a-f0-9]{64}", meta["sha256"]):
+            raise ValueError("Invalid multipart receipt")
+        parts = meta["parts"]
+        if not isinstance(parts, list) or not 1 <= len(parts) <= MAX_PARTS:
+            raise ValueError("Invalid multipart count")
+        keys = set()
+        for part in parts:
+            if set(part) != {"key", "size"}:
+                raise ValueError("Invalid part fields")
+            key = relative_path(part["key"])
+            if not key.startswith("private-parts/") or key in keys:
+                raise ValueError("Private part key is invalid or reused")
+            keys.add(key)
+            if type(part["size"]) is not int or not 0 < part["size"] <= MAX_PART_BYTES:
+                raise ValueError("Part size exceeds streaming transport bounds")
+        total = sum(part["size"] for part in parts)
+        if type(meta["size"]) is not int or total != meta["size"]:
+            raise ValueError("Multipart length mismatch")
+        if originals[path] != (meta["size"], meta["sha256"]):
+            raise ValueError("Multipart bytes/hash do not match catalog evidence")
+        source = root / path
+        if not source.resolve().is_relative_to(root):
+            raise ValueError("Multipart source escapes staging root")
+        if source.exists() and (source.stat().st_size != meta["size"] or digest(source) != meta["sha256"]):
+            raise ValueError("Staged original differs from multipart receipt")
+        allow[path] = {"type": "model/gltf-binary" if path.endswith(".glb") else "application/octet-stream", **meta}
+    for path in linked:
+        if path not in allow:
+            raise ValueError("Missing gallery artifact: " + path)
+    template = (base / "worker.template.mjs").read_text()
+    (base / "worker.mjs").write_text(template.replace("/*ALLOWLIST*/", json.dumps(allow, sort_keys=True)))
+    return {"allowlisted": len(allow), "assets": len(catalog["assets"]), "multipart_originals": len(multipart)}
+
+
+if __name__ == "__main__":
+    print(json.dumps(build(Path(__file__).parent)))

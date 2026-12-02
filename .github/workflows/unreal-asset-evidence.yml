@@ -25,3 +25,5 @@ jobs:
           node --check public/test-unreal-worldifact/gallery.mjs
           node tools/unreal_test/publication/test_worker.mjs
           node tests/unreal_test/webmcp.test.mjs
+          node --test tests/unreal_test/pilot_input.test.mjs
+          node --check public/test-unreal-worldifact/pilot-flight/flight.mjs

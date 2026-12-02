@@ -1,17 +1,18 @@
 # Validation recorded on December 2, 2026
 
-The new evidence and gallery utilities passed 20 offline regression tests. These fixtures reject forged accessor counts, negative GLB node indices, truncated PNGs, duplicated decoded captures, wrong camera frames, stale source hashes, path escapes, missing views and unreviewed readiness claims. Actual preparation also passed for six generated models and 60 PNGs. This establishes file/receipt consistency, not final photorealistic acceptance.
+The new evidence and gallery utilities passed 26 offline regression tests. These fixtures reject forged accessor counts, negative GLB node indices, truncated PNGs, duplicated decoded captures, wrong camera frames, stale source hashes, path escapes, missing views and unreviewed readiness claims. Actual preparation also passed for six generated models and 60 PNGs. This establishes file/receipt consistency, not final photorealistic acceptance.
 
 | Check | Observed result |
 | --- | --- |
-| `python3 -m unittest discover -s tests/unreal_test -v` | 20 tests passed |
+| `python3 -m unittest discover -s tests/unreal_test -v` | 26 tests passed |
 | Python compilation and gallery JavaScript syntax | Passed |
+| Isolated pilot input | Eight Node tests passed; code review fixed CSP styling; offline pose placement measured. Physical controller and live WebGL remain unverified |
 | Repository lint | Passed with existing warnings |
 | `npm run build` | Passed |
 | `npm run test:http` | Passed local HTTP checks |
 | `npm run deploy:check` | Passed dry-run after build; no deployment from this command |
 | Full `npm run verify` | Stalled after approximately 1,700 existing tests without a final summary; interrupted with exit 130. Not a complete passing run |
-| GitLab pipeline 3144233764 | Runner never started; `ci_quota_exceeded` |
+| GitLab latest checked pipeline 3144455246 | Runner never started; `ci_quota_exceeded` |
 | GitHub workflow/status query | No runs or status checks returned at the time checked |
 | Live gallery browser check | Root verified six model buttons, ten rendered views per asset, download links and switching between views after the missing `SkeletonUtils.js` dependency was supplied. Final desktop viewport and document scroll widths both measured 1,348px, confirming the scene image no longer overflows |
 | Optional WebMCP | Module and argument/registration stub tests passed; the live browser reported no native WebMCP tools. Runtime integration unverified |
@@ -26,3 +27,5 @@ A visual browser inspection found the three music-device bottom views too dark d
 Code is staged in [GitHub PR 526](https://github.com/teslaeco/WORLDIFACT/pull/526) and [GitLab MR 232](https://gitlab.com/xodobrox/worldifact/-/merge_requests/232). Neither main branch was merged by this change. Generated asset publication and engine testing have separate receipts.
 
 The publication agent verified all 88 served files against staged byte counts and R2 digests, with no mismatches. The receipt identifies the exact deployed snapshot. Later local loading-cancellation refinements await the next publication; do not infer deployed byte equality from a source commit. Six standalone model GLBs contain 2,632,178 triangles; 60 model views and a separate music-shop scene are linked. The exact read-only Worker and sanitized receipt are under `../publication/`. The underlying generator's 48 MiB route limit remains unchanged; see `FULL_MASTER_STORAGE.md`.
+
+Multipart transport tests additionally verify exact assembled bytes, size-only HEAD requests, private part isolation, backpressure, cancellation, and missing/short/oversized part failures. Six build tests bind multipart metadata to catalog hashes and reject unlinked paths, reused keys, unsafe sizes, altered originals and symlink escapes. These checks cover the candidate streaming template; the deployed Worker remains identified by its separate receipt.

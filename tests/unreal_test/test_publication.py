@@ -1,0 +1,81 @@
+import copy
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+SPEC = importlib.util.spec_from_file_location('publication_builder', Path(__file__).parents[2] / 'tools/unreal_test/publication/build_worker.py')
+builder = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(builder)
+
+
+class PublicationTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.base = Path(self.directory.name)
+        self.root = self.base / 'site'; self.root.mkdir()
+        self.glb = 'models/test/test.glb'
+        self.blend = 'models/test/test.blend'
+        self.content = b'123456789'
+        self.sha = hashlib.sha256(self.content).hexdigest()
+        self.asset = {'glb': self.glb, 'glb_bytes': 9, 'glb_sha256': self.sha,
+                      'blend': self.blend, 'blend_bytes': 9, 'blend_sha256': self.sha,
+                      'views': [{'path': f'renders/test/{i}.jpg'} for i in range(10)], 'unreal_verified': False}
+        self.catalog = {'assets': [self.asset]}
+        self.mapping = {self.glb: {'parts': [{'key': 'private-parts/test/0.bin', 'size': 5}, {'key': 'private-parts/test/1.bin', 'size': 4}], 'size': 9, 'sha256': self.sha}}
+        for path in [self.glb, self.blend, *[v['path'] for v in self.asset['views']], 'index.html', 'private-parts/test/0.bin']:
+            target = self.root / path; target.parent.mkdir(parents=True, exist_ok=True); target.write_bytes(self.content)
+        (self.base / 'worker.template.mjs').write_text('const allowlist = /*ALLOWLIST*/;')
+
+    def run_build(self):
+        (self.root / 'catalog.json').write_text(json.dumps(self.catalog))
+        (self.base / 'multipart-files.json').write_text(json.dumps(self.mapping))
+        return builder.build(self.base)
+
+    def test_virtual_original_matches_catalog_and_hides_parts(self):
+        (self.root / self.glb).unlink()
+        result = self.run_build()
+        self.assertEqual(result['multipart_originals'], 1)
+        source = (self.base / 'worker.mjs').read_text()
+        allow = json.loads(source.removeprefix('const allowlist = ').removesuffix(';'))
+        self.assertNotIn('private-parts/test/0.bin', allow)
+        self.assertEqual(allow[self.glb]['size'], 9)
+
+    def test_multipart_paths_hashes_sizes_and_reused_keys_are_rejected(self):
+        original = copy.deepcopy(self.mapping)
+        mutations = [lambda m: m.update(size=8), lambda m: m.update(sha256='a' * 64),
+                     lambda m: m['parts'][0].update(key='../secret'),
+                     lambda m: m['parts'][0].update(key='models/private.bin'),
+                     lambda m: m['parts'][1].update(key=m['parts'][0]['key']),
+                     lambda m: m['parts'][0].update(size=builder.MAX_PART_BYTES + 1)]
+        for mutate in mutations:
+            with self.subTest(mutation=mutate):
+                self.mapping = copy.deepcopy(original); mutate(self.mapping[self.glb])
+                with self.assertRaises(ValueError): self.run_build()
+
+    def test_unlinked_multipart_original_is_rejected(self):
+        self.mapping['models/private/secret.glb'] = self.mapping.pop(self.glb)
+        with self.assertRaisesRegex(ValueError, 'catalog-linked'): self.run_build()
+
+    def test_full_staged_file_must_match_streaming_receipt(self):
+        (self.root / self.glb).write_bytes(b'xxxxxxxxx')
+        with self.assertRaisesRegex(ValueError, 'Staged original'): self.run_build()
+
+    def test_supplementary_original_is_explicit_and_verified(self):
+        relative = 'scenes/pilot-flight/seated.glb'; target = self.root / relative
+        target.parent.mkdir(parents=True); target.write_bytes(self.content)
+        self.catalog['supplementary_files'] = [{'path': relative, 'size': 9, 'sha256': self.sha}]
+        self.run_build()
+        target.write_bytes(b'wrong')
+        with self.assertRaisesRegex(ValueError, 'Supplementary artifact'): self.run_build()
+
+    def test_staging_symlink_escape_is_rejected(self):
+        outside = self.base / 'private'; outside.write_bytes(b'private')
+        (self.root / 'leak.txt').symlink_to(outside)
+        with self.assertRaisesRegex(ValueError, 'symlink'): self.run_build()
+
+
+if __name__ == '__main__': unittest.main()

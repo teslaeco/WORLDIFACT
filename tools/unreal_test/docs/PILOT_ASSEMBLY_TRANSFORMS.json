@@ -1,0 +1,41 @@
+{
+  "purpose": "Offline Blender assembly proof of the same transforms used by isolated flight JS; not a WebGL or gameplay test",
+  "pilot_glb_sha256": "84656e92c4a12d4f5ea38bfb55e64d551918d77bd02c4f67cacc45603ca68581",
+  "original_paramotor_sha256": "0d074b39f257902480657c2f14b1a62b750b7d6ab57aab1b643afa154e94e857",
+  "js_transform_pilot": {
+    "rotationY": 3.141592653589793,
+    "translation": [
+      0,
+      -0.13288766288757325,
+      -0.20819525849819182
+    ]
+  },
+  "js_transform_paramotor": {
+    "rotationY": 3.141592653589793,
+    "translation": [
+      0,
+      0.12,
+      0.31
+    ]
+  },
+  "pelvis_anchor_world_verified": [
+    -6.174272759729149e-10,
+    0.8065037131309509,
+    -0.21525779366493225
+  ],
+  "paramotor_harness_bounds_world_verified": {
+    "min": [
+      -0.23640324175357819,
+      0.5924999713897705,
+      -0.39000004529953003
+    ],
+    "max": [
+      0.23640315234661102,
+      1.3450000286102295,
+      0.030000003054738045
+    ]
+  },
+  "exact_transform_checks_passed": true,
+  "visual_collision_approval": false,
+  "original_game_modified": false
+}

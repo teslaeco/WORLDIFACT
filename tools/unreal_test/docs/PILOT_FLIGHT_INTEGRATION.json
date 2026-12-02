@@ -1,0 +1,80 @@
+{
+  "status": "reviewed-ready-for-isolated-publication",
+  "route": "/test-unreal-worldifact/pilot-flight.html",
+  "files": [
+    {
+      "path": "pilot-flight.html",
+      "public": true,
+      "bytes": 4459,
+      "sha256": "b77ca5da925b6ea4514f7a636aeeba88bddb6e5bafa1dc70970827861579e64d"
+    },
+    {
+      "path": "flight.mjs",
+      "public": true,
+      "bytes": 24088,
+      "sha256": "a0de2dd0dc5869833a7d9bcbef7133bfa2ca79e41692cc3164744547e6a85ff6"
+    },
+    {
+      "path": "input.mjs",
+      "public": true,
+      "bytes": 2856,
+      "sha256": "d5686f8e020cad5f5edeeeb37f929df506468e334e013a6060bdd19de9612ba3"
+    },
+    {
+      "path": "boot.mjs",
+      "public": true,
+      "bytes": 548,
+      "sha256": "d5b991ae543f725acb9bf996237b5240f709ce9b1a8fc744ca55ea3b02611574"
+    },
+    {
+      "path": "flight.css",
+      "public": true,
+      "bytes": 4654,
+      "sha256": "08985948c31f9c812d02fb3141f5131a69cf1480dc29d7c622cd87512a52b0d6"
+    },
+    {
+      "path": "input.test.mjs",
+      "public": false,
+      "bytes": 3391,
+      "sha256": "eae00e74d1fb19b628986ae976bea66caa620db2da7928d5e831217664d72ab1"
+    },
+    {
+      "path": "pilot-flight.patch",
+      "public": false,
+      "bytes": 31027,
+      "sha256": "8d979280a4fb65ebfde687cbbd441401de3a9636e50f73625b55681a29527e78"
+    },
+    {
+      "path": "assembly-transform-proof.json",
+      "public": false,
+      "bytes": 1090,
+      "sha256": "54d4ae789bd606b83aa19122271e039d58ab51ffaf426bbe056beb7b356c0269"
+    }
+  ],
+  "validation": {
+    "nodeSyntax": "passed",
+    "inputMathTests": 8,
+    "independentCodeReview": "passed, CSP inline-style blocker resolved",
+    "geometricAnchorMeasured": true,
+    "offlineTransformVerified": true,
+    "visualCollisionApproved": false,
+    "actualWebGL": false,
+    "physicalGamepad": false,
+    "unreal": false
+  },
+  "sourceAssetsBase": "/review/ogrod-o-swicie/assets/",
+  "pilotAsset": "/test-unreal-worldifact/models/pilot-candidate/pilot-seated.glb",
+  "pilotSHA256": "84656e92c4a12d4f5ea38bfb55e64d551918d77bd02c4f67cacc45603ca68581",
+  "sourcePelvis": [
+    0,
+    0.9393914938,
+    0.00706252456
+  ],
+  "proposedScenePelvis": [
+    0,
+    0.80650383234,
+    -0.21525777876
+  ],
+  "rotationYRadians": 3.141592653589793,
+  "sourceUnchanged": true
+}
