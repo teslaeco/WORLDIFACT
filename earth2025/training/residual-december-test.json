@@ -1,0 +1,57 @@
+{
+  "selected_config_sha256": "abea063f84c52f1585eb4ffa477155c3ccb2070b87d56f26951ad6cc5c00e922",
+  "sites": [
+    "flinders",
+    "naukluft",
+    "oman"
+  ],
+  "scope": "new December 2025 sites only; same-source DSM coarsening; no use in model selection",
+  "bilinear": {
+    "n": 48,
+    "rmse_m": 12.4319758196812,
+    "mae_m": 9.161685476700464
+  },
+  "residual": {
+    "n": 48,
+    "rmse_m": 11.879760309722247,
+    "mae_m": 8.749974890536878
+  },
+  "by_scene": {
+    "flinders": {
+      "bilinear": {
+        "n": 16,
+        "rmse_m": 8.881073515144355,
+        "mae_m": 6.508570075035095
+      },
+      "residual": {
+        "n": 16,
+        "rmse_m": 8.421889185941554,
+        "mae_m": 5.888902500923873
+      }
+    },
+    "naukluft": {
+      "bilinear": {
+        "n": 16,
+        "rmse_m": 17.99573457348166,
+        "mae_m": 14.653760999441147
+      },
+      "residual": {
+        "n": 16,
+        "rmse_m": 17.235155638256092,
+        "mae_m": 14.144464146914562
+      }
+    },
+    "oman": {
+      "bilinear": {
+        "n": 16,
+        "rmse_m": 7.8065446083918975,
+        "mae_m": 6.322725355625153
+      },
+      "residual": {
+        "n": 16,
+        "rmse_m": 7.443608514300432,
+        "mae_m": 6.216558023772205
+      }
+    }
+  }
+}

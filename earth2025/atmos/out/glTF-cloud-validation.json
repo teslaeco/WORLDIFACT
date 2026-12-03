@@ -1,0 +1,12 @@
+{
+  "tool": "Khronos glTF Validator",
+  "file": "goes-stereo-cloud-tops.glb",
+  "issues": {
+    "numErrors": 0,
+    "numWarnings": 0,
+    "numInfos": 0,
+    "numHints": 0,
+    "messages": [],
+    "truncated": false
+  }
+}
