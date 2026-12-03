@@ -1,0 +1,8 @@
+{
+  "success": true,
+  "checks": [
+    "Loaded the original high-detail 91.4 MB harbour mechanic from the pause menu",
+    "Walked to the character and received the solar train directions"
+  ],
+  "browser": "161.0.1"
+}

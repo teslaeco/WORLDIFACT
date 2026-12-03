@@ -117,6 +117,7 @@ function select(index) {
   }
   if(asset.unreal_verified && asset.engine_review?.report) {
     const link=document.createElement('a');link.href=safePath(asset.engine_review.report);link.textContent='Engine import receipt ↗';$('downloads').append(link);
+    if(asset.engine_review.image){const image=document.createElement('a');image.href=safePath(asset.engine_review.image);image.textContent='View the Unreal render ↗';$('downloads').append(image);}
   }
   $('asset-evidence').textContent=asset.material_status || 'Material fidelity and final texture baking remain under review.';
   document.querySelectorAll('#asset-tabs button').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
@@ -150,7 +151,9 @@ function showSceneStudies(catalog) {
     copy.append(eyebrow,heading,description,downloads);
     if(study.credits){const credit=document.createElement('p');credit.className='small';credit.textContent=study.credits;copy.append(credit);}
     const hero=document.createElement('img');hero.id=index?'scene-hero-'+index:'scene-hero';hero.src=imagePath({path:study.image,source_png_sha256:study.source_png_sha256});hero.alt=study.image_alt||study.name+' — Blender scene render';hero.loading='lazy';
-    section.append(copy,hero);
+    if(study.play){const go=document.createElement('a');go.href=safePath(study.play);go.textContent=study.play_label||'Play the synthesizer ↗';downloads.append(go);}
+    if(study.motion){const film=document.createElement('video');film.setAttribute('controls','');film.setAttribute('playsinline','');film.preload='none';film.poster=hero.src;film.src=safePath(study.motion);film.setAttribute('aria-label',study.name);section.append(copy,film);}
+    else section.append(copy,hero);
   });
 }
 renderer?.setAnimationLoop(()=>{if(!document.hidden && $('still').hidden){controls.update();renderer.render(scene,camera);}});

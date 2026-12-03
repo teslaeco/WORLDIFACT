@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "path": "assets.json",
+      "bytes": 5730,
+      "sha256": "a9605ff25e3cfabd9972321521e6e61269dff7e68065c0625409f39a6b870b33"
+    },
+    {
+      "path": "renders/beeswax-light/back.jpg",
+      "bytes": 37758,
+      "sha256": "2d0dab1c87ebb6b8d9b4c6869bb410657a4da848fbc6358925560f1dc218e900"
+    },
+    {
+      "path": "renders/beeswax-light/bottom.jpg",
+      "bytes": 31672,
+      "sha256": "b775f2f5f86140576b705fb1d43639532d5f30ed374a19672e542e053dda9a40"
+    },
+    {
+      "path": "renders/beeswax-light/diagonal-back-left.jpg",
+      "bytes": 55026,
+      "sha256": "c4a0ec75592d5a9ac0c7ba1ed62f8829a76fd64914af20bec0443df73db9cfeb"
+    },
+    {
+      "path": "renders/beeswax-light/diagonal-back-right.jpg",
+      "bytes": 39862,
+      "sha256": "a43aa4e8eafe961d5d35098ffb4b3edc6ea5038e4385a8e730fa820c1bd6101f"
+    },
+    {
+      "path": "renders/beeswax-light/diagonal-front-left.jpg",
+      "bytes": 43322,
+      "sha256": "cdf7c844acb341a3327da4924a9fe560c21d84d091338a2fcc74a797db4678f5"
+    },
+    {
+      "path": "renders/beeswax-light/diagonal-front-right.jpg",
+      "bytes": 47603,
+      "sha256": "fee2c23d57ef2da7c130ab99563af634e2c9bace24f5a4a3a92bd397eefa3ed1"
+    },
+    {
+      "path": "renders/beeswax-light/front.jpg",
+      "bytes": 33022,
+      "sha256": "94bdb7b32e5fb6e4be36f0e56c445620e4325314811b3da53c4c25ddfccd6d04"
+    },
+    {
+      "path": "renders/beeswax-light/left.jpg",
+      "bytes": 36637,
+      "sha256": "9e90c17155d243b6864b63c88707d1caa0c5bd902a8cd4a1ce49efbd3e9d2ca9"
+    },
+    {
+      "path": "renders/beeswax-light/right.jpg",
+      "bytes": 28961,
+      "sha256": "d7bca4e25c1a6f56bf81eb811b0be153c6dceb9f989ec529268c773f39086c19"
+    },
+    {
+      "path": "renders/beeswax-light/top.jpg",
+      "bytes": 53400,
+      "sha256": "72d4a79f0449f677bc8663872e84c85985bb8dcfc5701db0173a7782e956b802"
+    },
+    {
+      "path": "weaving-hall/candle-controls.js",
+      "bytes": 1099,
+      "sha256": "f98e825bda7baaeeb33d3fdcc00399cbfe7c76c55cbf1bc4ae9ac5027112c4a7"
+    },
+    {
+      "path": "weaving-hall/candle-live.js",
+      "bytes": 6371,
+      "sha256": "c33518bd352791ba9b75d71c17654bdb58cd4d7dc7a835afb651c9a513034b27"
+    },
+    {
+      "path": "weaving-hall/candle.css",
+      "bytes": 1338,
+      "sha256": "b57bbd2777bd178ac8207e488e72f5bd075f341bf3c1800bd8d14d3a64c19d29"
+    },
+    {
+      "path": "weaving-hall/lamplight.html",
+      "bytes": 1186,
+      "sha256": "7e4b52aec9c4169341837719a381473587e6b7ecdcf32e27ac772dec64e841ae"
+    },
+    {
+      "path": "weaving-hall/lit.jpg",
+      "bytes": 86711,
+      "sha256": "9902c16013b0f1c7b51bb2750e033f11943d8c16e13f682d0d60ce5d1ca42533"
+    },
+    {
+      "path": "weaving-hall/unlit.jpg",
+      "bytes": 57910,
+      "sha256": "24439efdb7de1d57f5107487a9541b1422a6a1e70875ccfe0feb617ca8e4689e"
+    }
+  ]
+}

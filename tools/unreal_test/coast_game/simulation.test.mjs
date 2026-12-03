@@ -18,3 +18,10 @@ test('Energy pulses travel through the arena and both players can lose shield',(
  assert.equal(s.wins,1);assert.equal(s.drone.active,false);interact(s);advance(s,12);assert.equal(s.shield,0);assert.equal(s.drone.active,false);
 });
 test('Walking collision protects the lighthouse and pavilion footprints',()=>{const s=createWorld();s.x=-13;s.z=6;s.yaw=0;advance(s,3,{forward:1});assert.ok(s.z>=4.77);s.x=11;s.z=-18;advance(s,3,{forward:1});assert.ok(s.z>=-20.36);});
+
+test('the optional full-resolution harbour mechanic responds only after loading',()=>{
+ const state=createWorld();state.x=state.mechanic.x;state.z=state.mechanic.z;
+ assert.notEqual(nearby(state),'mechanic');
+ state.mechanic.loaded=true;assert.equal(nearby(state),'mechanic');
+ interact(state);assert.match(state.notice,/solar train/);
+});

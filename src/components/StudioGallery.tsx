@@ -1,4 +1,3 @@
-import { packageForUnreal } from '../lib/unrealExport'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import OracleModelPreview from './OracleModelPreview'
@@ -304,6 +303,7 @@ export default function StudioGallery({ compact = false, requestedModelId = '' }
         : await readStudioModel(selectedItem.model.id)
       if (!valid()) return
       if (format === 'unreal') {
+        const { packageForUnreal } = await import('../lib/unrealExport')
         const kit = await packageForUnreal(blob, { signal: active.controller.signal, onProgress: progress })
         if (valid()) downloadBlob(kit.blob, kit.name)
         return

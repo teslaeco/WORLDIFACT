@@ -1,0 +1,14 @@
+{
+  "files": [
+    {
+      "path": "weaving-hall/weaving-cycle.mp4",
+      "sha256": "cf32403df00367fde0fde52b51cf0d583667cb62a051e9630aedf54fd1a19423",
+      "bytes": 580895
+    },
+    {
+      "path": "weaving-hall/workshop.jpg",
+      "sha256": "06520be139b02d63a02cd81ce5bd1ae547fed3de447ea6358a7beac6b7eba624",
+      "bytes": 230357
+    }
+  ]
+}

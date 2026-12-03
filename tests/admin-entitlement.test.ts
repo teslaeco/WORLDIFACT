@@ -1,14 +1,17 @@
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
-import { detailedHealthFixture, detailedGLBFixture } from './detailed-studio-fixture.ts'
+import { detailedHealthFixture, DETAILED_FIXTURE_NOW, useDetailedFixtureClock, detailedGLBFixture } from './detailed-studio-fixture.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { AccountEntitlements, entitlementApi, entitlementCall, entitlementStatus, reserveUserGeneration, type EntitlementEnv, type EntitlementStorage } from '../server/entitlements.ts'
 import { ADMIN_JOB_PREFIX, adminAllocation, type AdminAllocation } from '../server/adminEntitlement.ts'
 import { MODEL_ECONOMICS } from '../server/generationEconomics.ts'
 import { quoteGeneration } from '../src/lib/generationQuote.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
+
 const USER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
-const NOW = Date.now(), HASH = 'a'.repeat(64)
+const NOW = DETAILED_FIXTURE_NOW, HASH = 'a'.repeat(64)
 function fixture(overrides: Partial<AdminAllocation> = {}) {
   let now = NOW, fail = ''
   const allocation: AdminAllocation = { version: 1, accountId: USER, approvalId: 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', startsAt: NOW - 1000, expiresAt: NOW + 86400000, maxProviderCents: 350, maxJobs: 2, models: ['astra', 'sol', 'luna'], ...overrides }

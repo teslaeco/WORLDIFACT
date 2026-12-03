@@ -4,7 +4,9 @@ import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { AccountEntitlements, entitlementCall, entitlementStatus, type EntitlementStorage } from '../server/entitlements.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { type StudioInput, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
-import { detailedGLBFixture, detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedGLBFixture, detailedHealthFixture, useDetailedFixtureClock } from './detailed-studio-fixture.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
 
 const ORIGIN = 'https://worldifact.test'
 const ORACLE = 'https://worker.trycloudflare.com'

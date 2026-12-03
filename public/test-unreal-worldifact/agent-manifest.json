@@ -7,11 +7,27 @@
   "transport": "optional browser-native WebMCP; no HTTP MCP endpoint",
   "support": "Feature-detected document.modelContext with legacy navigator fallback; browser support is reported on the page.",
   "tools": [
-    {"name":"worldifact_gallery_catalog","effect":"read-only public catalog and current selection"},
-    {"name":"worldifact_gallery_inspect_asset","effect":"read-only counts, hashes, material limitations and view list"},
-    {"name":"worldifact_gallery_select_view","effect":"reversible local UI selection only; no GLB download or persistent write"}
+    {
+      "name": "worldifact_gallery_catalog",
+      "effect": "read-only public catalog and current selection"
+    },
+    {
+      "name": "worldifact_gallery_inspect_asset",
+      "effect": "read-only counts, hashes, material limitations and view list"
+    },
+    {
+      "name": "worldifact_gallery_select_view",
+      "effect": "reversible local UI selection only; no GLB download or persistent write"
+    }
   ],
-  "prohibited_actions": ["provider calls", "paid compute", "model edits", "automatic GLB downloads", "credential access", "external-origin requests"],
-  "engine_status": "Unreal import unverified",
+  "prohibited_actions": [
+    "provider calls",
+    "paid compute",
+    "model edits",
+    "automatic GLB downloads",
+    "credential access",
+    "external-origin requests"
+  ],
+  "engine_status": "The condenser microphone has a verified native Unreal Engine 5.8.4 import and Vulkan render. Other model studies state their own validation status in the catalog.",
   "manifest_note": "This project-specific JSON discovery document is not a standardized MCP server manifest."
 }

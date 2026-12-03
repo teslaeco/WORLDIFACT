@@ -1,0 +1,89 @@
+{
+  "files": [
+    {
+      "path": "assets.json",
+      "sha256": "6eb70f532384c25c25f491d0751f586a5f1777e3a5a6c6a53849203274f3daac",
+      "bytes": 5630
+    },
+    {
+      "path": "listening-room/index.html",
+      "sha256": "a480ec1e34b6f1b47f02d9246d745501388ff27dab3d8245435527deed9c2c9b",
+      "bytes": 2441
+    },
+    {
+      "path": "listening-room/instrument.jpg",
+      "sha256": "ee3a172443bd86bae1b6d1b798b8928c60bd5a6ee2cc11e74e1c8de45480b5b3",
+      "bytes": 167335
+    },
+    {
+      "path": "listening-room/instrument.js",
+      "sha256": "a9e014738587e5145982fc78502aba528a9a08231c0c9cab3ebee6d45b87c0ff",
+      "bytes": 7474
+    },
+    {
+      "path": "listening-room/key-map.js",
+      "sha256": "46b10317690afe98afc4c4cd825f8722f1a0083042c0a16192d90b1cd62aa29a",
+      "bytes": 3029
+    },
+    {
+      "path": "listening-room/showroom.jpg",
+      "sha256": "6dd4359f50f11b0a23486459b307a774a0d48a6b5829e0afd5e7879fa0b57d68",
+      "bytes": 205031
+    },
+    {
+      "path": "listening-room/station.css",
+      "sha256": "596f21251197aab873f1bf26b0580dc7feb1559b5e55d7c30fe6a7845d875cf2",
+      "bytes": 2891
+    },
+    {
+      "path": "renders/splot-37/back.jpg",
+      "sha256": "054ddaf46409a1621bf0d30048f90c1b7550498b1f7dfb50680ebb96e0064247",
+      "bytes": 19897
+    },
+    {
+      "path": "renders/splot-37/bottom.jpg",
+      "sha256": "21779c979aafb68c5dcceb5a3775ea8f1583c6e1c67360d44a3fc7b4542fac36",
+      "bytes": 44363
+    },
+    {
+      "path": "renders/splot-37/diagonal-back-left.jpg",
+      "sha256": "a5529bf3bd992ff5be05f7b6a240fe68fe983fe0b754e1b6022de3b480c06221",
+      "bytes": 57227
+    },
+    {
+      "path": "renders/splot-37/diagonal-back-right.jpg",
+      "sha256": "5e39d1828eaaf605edc1095c5bdc8c7f3c8752eb10b3bbe776c96be5e254b2c3",
+      "bytes": 55609
+    },
+    {
+      "path": "renders/splot-37/diagonal-front-left.jpg",
+      "sha256": "b5dcab90749706b440b7d6f134dfe9553a24f5989957914a3e97f175eb1ddd65",
+      "bytes": 62070
+    },
+    {
+      "path": "renders/splot-37/diagonal-front-right.jpg",
+      "sha256": "f2c73255737086fbc2bcc3cad001f7037a139664d3b2627fae04df6e34ec2993",
+      "bytes": 58321
+    },
+    {
+      "path": "renders/splot-37/front.jpg",
+      "sha256": "d987032d41612add69cde805a1eeb1c118a17837df645d10c6e4f769f3384992",
+      "bytes": 28484
+    },
+    {
+      "path": "renders/splot-37/left.jpg",
+      "sha256": "b727932123b24b1ebb7e32a634a71a64ae72e38a8851df37fa49741a924c2255",
+      "bytes": 19097
+    },
+    {
+      "path": "renders/splot-37/right.jpg",
+      "sha256": "a3e9a8bb38522f3a7f0bd315bf71970438a637c3dd5708a469c6496f440fe6b4",
+      "bytes": 29627
+    },
+    {
+      "path": "renders/splot-37/top.jpg",
+      "sha256": "ffe522cbb313f820a9e2ecc44e4dc5a72e593faddcc76bf40da9ec697aede94b",
+      "bytes": 76540
+    }
+  ]
+}

@@ -8,7 +8,9 @@ import { ASTRA_PROJECT_BUDGET_KEY, ASTRA_PROJECT_BUDGET_NAMESPACE } from '../ser
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { prepareStudioInput, type StudioInput, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
-import { detailedGLBFixture, detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedGLBFixture, detailedHealthFixture, useDetailedFixtureClock } from './detailed-studio-fixture.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
 
 const operationPath = (request: Request) => new URL(request.url).pathname.replace(/^\/generation-v3(?=\/)/, '')
 

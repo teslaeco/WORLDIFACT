@@ -9,7 +9,7 @@ import { getVerifiedAccount, type AccountEnv } from '../server/accounts.ts'
 import type { AstraSupportIdentity } from '../server/astraSupportOnce.ts'
 import { STUDIO_PRICING } from '../src/lib/studioPricing.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
-import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedHealthFixture, useDetailedFixtureClock } from './detailed-studio-fixture.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 
 const operationPath = (request: Request) => new URL(request.url).pathname.replace(/^\/generation-v3(?=\/)/, '')
@@ -850,7 +850,8 @@ test('lost account admission acknowledgement recovers only the same job without 
   assert.equal((await f.reserve()).allowed, false)
 })
 
-test('the actual Studio API submits concurrent replays only once under the new grant', async () => {
+test('the actual Studio API submits concurrent replays only once under the new grant', async t => {
+  useDetailedFixtureClock(t)
   const now = Date.now(), f = fixture({ config: config({ issuedAt: new Date(now - 60_000).toISOString(), expiresAt: new Date(now + 60 * 60_000).toISOString() }) })
   f.setNow(now)
   const env: StudioEnv = { ...f.env, OWNER_ACCESS_TOKEN: 'synthetic-owner-test-'.repeat(5),

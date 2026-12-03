@@ -1,13 +1,18 @@
 {
   "base": "https://worldifact.com/test-unreal-worldifact/",
   "verified_from": "Oracle owner archive",
-  "sha256": "9480c0c61557fcb7b15aa3be5689723ccbe19e82564eaa971e6c87c391bbfc3c",
-  "verified_files": 107,
-  "verified_bytes": 76874666,
+  "sha256": "85751759cf29a7b1c5879f526a05e4b78c3fbd816dc31791f6b11fe7b99574c2",
+  "verified_files": 190,
+  "verified_bytes": 273829156,
   "canonical_downloads_verified": [
     "models/estuary-gt/estuary-gt.glb",
     "models/solar-coast-train/solar-coast-train.glb"
   ],
   "private_garment_masters_http": 404,
-  "raw_inputs_in_receipt": false
+  "raw_inputs_in_receipt": false,
+  "prior_batch": {
+    "verified_files": 164,
+    "verified_bytes": 272147675,
+    "sha256": "cf9eb0d403c8278d4482b346d782516e88b3bc3c260d8a3263f84e0191e3f722"
+  }
 }

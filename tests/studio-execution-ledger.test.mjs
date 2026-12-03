@@ -9,5 +9,5 @@ test('per-model cost ledger enforces concurrent caps, immutable selection and se
     env: { PATH: process.env.PATH, PYTHONDONTWRITEBYTECODE: '1' },
   })
   assert.equal(result.status, 0, result.stderr || result.error?.message)
-  assert.match(result.stderr, /Ran 7 tests/)
+  assert.match(result.stderr, /Ran 8 tests/)
 })

@@ -1,4 +1,3 @@
-import { packageForUnreal } from '../lib/unrealExport'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Group } from 'three'
@@ -161,6 +160,7 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
         const output = exportProceduralGlb(scene)
         const model = new Blob([output as ArrayBuffer], { type: 'model/gltf-binary' })
         if (unreal) {
+          const { packageForUnreal } = await import('../lib/unrealExport')
           const kit = await packageForUnreal(model)
           download(kit.blob, kit.name)
         } else download(model, 'WORLDIFACT-GAME-procedural.glb')

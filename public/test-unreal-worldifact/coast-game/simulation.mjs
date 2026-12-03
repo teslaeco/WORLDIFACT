@@ -27,7 +27,7 @@ export function trainAt(t) {
 }
 export function createWorld() {
  return {x:10,z:16,y:0,yaw:-.72,pitch:.21,mode:'walk',diving:false,depth:0,time:-10,
-   car:{x:8,z:ROAD,yaw:Math.PI/2,speed:0},drone:{x:-5,z:8,y:9,energy:3,active:false,cooldown:0,anchorX:-5,anchorZ:8},
+   mechanic:{x:1.65,z:7.4,loaded:false},car:{x:8,z:ROAD,yaw:Math.PI/2,speed:0},drone:{x:-5,z:8,y:9,energy:3,active:false,cooldown:0,anchorX:-5,anchorZ:8},
    shots:[],cooldown:0,shield:3,wins:0,hits:0,notice:'',noticeTime:0};
 }
 function tell(s,text){s.notice=text;s.noticeTime=3;}
@@ -37,6 +37,7 @@ export function nearby(s) {
  const dc=dist(s,s.car),dt=dist(s,t);
  if(t.stopped && dt<=6 && dt<dc) return 'train';
  if(dc<=5.6) return 'car';
+ if(s.mechanic.loaded && s.mode==='walk' && dist(s,s.mechanic)<2.6) return 'mechanic';
  if(dist(s,s.drone)<12 && s.mode==='walk') return 'drone';
  return '';
 }
@@ -49,6 +50,7 @@ export function interact(s,ready={car:true,train:true}) {
  }
  case 'car': if(ready.car){s.mode='drive';s.car.speed=0;s.yaw=s.car.yaw;s.pitch=0;}else tell(s,'Car model is loading');break;
  case 'train':if(ready.train){s.mode='train';s.yaw=-Math.PI/2;s.pitch=0;}else tell(s,'Train model is loading');break;
+ case 'mechanic':tell(s,'Mechanic: The solar train stops at both ends of the line.');break;
  case 'drone':s.drone.active=!s.drone.active;s.drone.energy=3;s.shield=3;s.shots=[];s.drone.cooldown=2;tell(s,s.drone.active?'Resonance trial started':'Trial paused');break;
  default: tell(s,'Move closer to a vehicle or the drone');
  }

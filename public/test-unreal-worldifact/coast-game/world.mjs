@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {CoastControls} from './controls.mjs';
-import {createWorld,step,dive,pulse,interact,nearby,trainAt,roadY,railY,sand,cap,SEA} from './simulation.mjs';
+import {createWorld,step,dive,pulse,interact,nearby,trainAt,roadY,railY,floor,sand,cap,SEA} from './simulation.mjs';
 import {addDrone,buildRoutes,waterSurface} from './scenery.mjs';
 const $=id=>document.getElementById(id);
 const local=name=>new URL('./'+name,import.meta.url).href;
@@ -51,23 +51,52 @@ export async function launch(progress){
  const sun=new T.DirectionalLight(0xffe2b1,2.4);sun.position.set(-33,61,14);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-34,right:34,bottom:-32,top:32,near:3,far:150});sun.shadow.normalBias=.035;scene.add(sun);
  bindMaterials(coast,textures);scene.add(coast);buildRoutes(scene,textures);const waterTime=waterSurface(scene,textures.sky),drone=addDrone(scene);
  progress('Loading Estuary GT and the solar train…');
- const loadVehicle=async id=>(await loader.loadAsync(new URL('../models/'+id+'/'+id+'.glb',import.meta.url).href)).scene;
- const [car,train]=await Promise.all([loadVehicle('estuary-gt'),loadVehicle('solar-coast-train')]);for(const vehicle of [car,train]){scene.add(vehicle);vehicle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
+ const loadModel=async id=>(await loader.loadAsync(new URL('../models/'+id+'/'+id+'.glb',import.meta.url).href)).scene;
+ const [car,train]=await Promise.all([loadModel('estuary-gt'),loadModel('solar-coast-train')]);for(const vehicle of [car,train]){scene.add(vehicle);vehicle.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});}
  const wheels=[];car.traverse(item=>{if(/^Wheel_(FL|FR|RL|RR)$/.test(item.name))wheels.push(item);});
  const state=createWorld(),target=new T.Vector3(),smoothed=new T.Vector3(),eye=new T.Vector3();const ready={car:true,train:true};let paused=false,cold=true,lastMode=null;
  const actions={use:()=>interact(state,ready),dive:()=>dive(state),pulse:()=>pulse(state),pause:()=>setPause(!paused),cancel:()=>setPause(true)};
  const controls=new CoastControls(actions);
  function setPause(on){paused=on;controls.enabled=!on;$('paused').hidden=!on;$('hud').hidden=on;controls.reset();cold=true;}
  $('resume').addEventListener('click',()=>setPause(false));
+ const crew=state.mechanic;
+ let mechanicHead=null,headBase=null,mechanicModel=null;
+ $('mechanic').addEventListener('click',async()=>{
+  if(crew.loaded)return;
+  const button=$('mechanic'),message=$('crew-status');
+  button.disabled=true;message.textContent='Loading the full-resolution character…';
+  try {
+   const person=await loadModel('harbour-mechanic');
+   const bounds=new T.Box3().setFromObject(person);
+   const scale=1.76/(bounds.max.y-bounds.min.y),centre=bounds.getCenter(new T.Vector3());
+   person.scale.multiplyScalar(scale);
+   person.position.set(-centre.x*scale,-bounds.min.y*scale,-centre.z*scale);
+   mechanicModel=new T.Group();mechanicModel.add(person);mechanicModel.rotation.y=.72;
+   mechanicModel.position.set(crew.x,floor(crew.x,crew.z),crew.z);
+   person.traverse(item=>{if(item.isMesh){item.castShadow=true;item.receiveShadow=true;}});
+   mechanicHead=person.getObjectByName('head');if(mechanicHead)headBase=mechanicHead.quaternion.clone();
+   scene.add(mechanicModel);crew.loaded=true;button.hidden=true;
+   message.textContent='The harbour mechanic is beside the viewing deck.';
+  } catch(error) {
+   message.textContent='Character download failed. Tap again to retry.';button.disabled=false;
+  }
+ });
+ const gaze=new T.Quaternion(),turnRotation=new T.Quaternion(),yawAxis=new T.Vector3(0,1,0);
  const shotGeometry=new T.SphereGeometry(.14,12,8),ally=new T.MeshBasicMaterial({color:0x7efff4}),enemy=new T.MeshBasicMaterial({color:0xff7949}),shotMeshes=new Map();
  const skyColor=new T.Color(0x245d62);let below=false;
  const resize=()=>{const w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();};new ResizeObserver(resize).observe(renderer.domElement);resize();
  const labels={walk:'On foot',swim:'Swimming',drive:'Estuary GT',train:'Solar Coast train'};
- const interaction={exit:'Step out',train:'Board train',car:'Enter car',drone:'Drone trial'};let lastHud='',hudAt=0,previous=performance.now();
+ const interaction={mechanic:'Talk to mechanic',exit:'Step out',train:'Board train',car:'Enter car',drone:'Drone trial'};let lastHud='',hudAt=0,previous=performance.now();
  function draw(now){
-  const dt=Math.max(0,Math.min((now-previous)/1000,.05));previous=now;const i=controls.sample();if(paused)return;
+  const dt=Math.max(0,Math.min((now-previous)/1000,1));previous=now;const i=controls.sample();if(paused)return;
   state.yaw+=controls.pointer.x;state.pitch=cap(state.pitch+controls.pointer.y,-1.3,1.15);controls.pointer={x:0,y:0};
-  step(state,i,dt);waterTime.value=state.time;
+  // Keep train schedules and input travel independent of rendering speed. Each
+  // physical substep remains small enough to resolve the steps, rails and pulses.
+  for(let remaining=dt;remaining>0;){
+   const seconds=Math.min(remaining,1/30);
+   step(state,i,seconds);remaining-=seconds;
+  }
+  waterTime.value=state.time;
   if(state.mode!==lastMode){cold=true;lastMode=state.mode;}
   const trainState=trainAt(state.time);train.position.set(trainState.x,railY(trainState.x)+.17,trainState.z);train.rotation.y=-trainState.yaw;
   car.position.set(state.car.x,roadY(state.car.x)+.018,state.car.z);car.rotation.y=-state.car.yaw;
@@ -79,6 +108,12 @@ export async function launch(progress){
    eye.set(state.x+Math.sin(state.yaw)*6,state.y+2.65,state.z-Math.cos(state.yaw)*6);cam.position.copy(eye);cam.lookAt(state.x,state.y-.8,state.z);
   }else{cam.position.set(state.x,state.y,state.z);cam.rotation.order='YXZ';cam.rotation.set(state.pitch,-state.yaw,0);}
   cold=false;const underwater=state.mode==='swim' && state.y<SEA-.07;if(underwater!==below){below=underwater;scene.background=below?skyColor:textures.sky;fog.color.set(below?0x245d62:0xb4c5c9);fog.density=below?.135:.0055;}
+  if(mechanicHead){
+   const close=Math.hypot(state.x-crew.x,state.z-crew.z)<5;
+   const turn=close?cap(Math.atan2(state.x-crew.x,state.z-crew.z)-mechanicModel.rotation.y,-.48,.48):0;
+   gaze.copy(headBase).premultiply(turnRotation.setFromAxisAngle(yawAxis,turn));
+   mechanicHead.quaternion.slerp(gaze,1-Math.exp(-dt*3.5));
+  }
   drone.group.position.set(state.drone.x,state.drone.y,state.drone.z);drone.group.rotation.y=state.time*.42;for(const r of drone.rotors)r.rotation.y+=dt*(state.drone.active?38:20);
   for(const [shot,mesh] of shotMeshes)if(!state.shots.includes(shot)){scene.remove(mesh);shotMeshes.delete(shot);}
   for(const shot of state.shots){if(!shotMeshes.has(shot)){const mesh=new T.Mesh(shotGeometry,shot.enemy?enemy:ally);scene.add(mesh);shotMeshes.set(shot,mesh);}shotMeshes.get(shot).position.set(shot.x,shot.y,shot.z);}

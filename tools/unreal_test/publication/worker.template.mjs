@@ -6,7 +6,7 @@ const headers={
  'Referrer-Policy':'no-referrer',
  'X-Frame-Options':'SAMEORIGIN',
  'Permissions-Policy':'camera=(), microphone=(), geolocation=()',
- 'Content-Security-Policy':"default-src 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'none'",
+ 'Content-Security-Policy':"default-src 'none'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self'; media-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'none'",
 };
 // Parts are immutable, privately stored objects selected by the build-time allowlist.
 function multipartBody(bucket, parts) {
@@ -48,8 +48,8 @@ export default {async fetch(request,env){
  if(url.pathname===base.slice(0,-1))return new Response(null,{status:308,headers:{...headers,Location:base}});
  if(!url.pathname.startsWith(base))return new Response('Not found',{status:404,headers});
  const relative=url.pathname.slice(base.length);
- if(['unreal-export','canopy-flight'].includes(relative))return new Response(null,{status:308,headers:{...headers,Location:base+relative+'/'}});
- const path=['unreal-export/','canopy-flight/'].includes(relative) ? relative+'index.html' : relative || 'index.html';
+ if(['unreal-export','canopy-flight','tide-arena','listening-room'].includes(relative))return new Response(null,{status:308,headers:{...headers,Location:base+relative+'/'}});
+ const path=['unreal-export/','canopy-flight/','tide-arena/','listening-room/'].includes(relative) ? relative+'index.html' : relative || 'index.html';
  if(!Object.prototype.hasOwnProperty.call(allowlist,path))return new Response('Not found',{status:404,headers});
  const meta=allowlist[path], bucket=env.REVIEW_ASSETS;
  let body=null,size,etag;

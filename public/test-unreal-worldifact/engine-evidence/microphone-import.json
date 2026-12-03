@@ -9,5 +9,11 @@
   "import_receipt_sha256": "af0dde94797d90f2a4762ba7e58ac7673e1bdfd8bbdedb773f47b746a30298f2",
   "acceptance_sha256": "40b8ad42cb9adbe9055c8ab170ec524049401c72732ef327b722dd74912b1681",
   "platform": "Linux",
-  "render_verified": false
+  "render_verified": true,
+  "render_sha256": "96057338d489f73835d4dfcfccecf657c3b9ebb479e3a4b91727d1cbdb503753",
+  "render_dimensions": [
+    1024,
+    1024
+  ],
+  "renderer": "Linux Vulkan on NVIDIA A40"
 }

@@ -9,6 +9,7 @@ import threading
 import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from unittest.mock import patch
 
 SOURCE = os.environ.get('MODEL_EXECUTION_SOURCE')
 if SOURCE:
@@ -32,6 +33,11 @@ m = importlib.util.module_from_spec(spec); sys.modules[spec.name] = m; spec.load
 
 class ExecutionTests(unittest.TestCase):
     def setUp(self):
+        # Exercise these historical price fixtures inside their quoted validity window.
+        clock = patch.object(m, 'time', wraps=m.time)
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
+        self.clock.time.return_value = m.legacy.VALID_UNTIL - 1
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
@@ -49,6 +55,16 @@ class ExecutionTests(unittest.TestCase):
         return token, p
     def response(self, rid='resp_test'):
         return {'id': rid, 'model': m.MODELS[self.terms['model']][0], 'status': 'completed', 'service_tier': 'fast' if self.terms['mode']=='fast' else 'default', 'usage': {'input_tokens':18000, 'output_tokens':4000,'total_tokens':22000}}
+    def test_price_expiry_blocks_new_reservations_before_token_counting(self):
+        self.bind()
+        self.assertTrue(self.protect()[0])
+        for now in (m.legacy.VALID_UNTIL, m.legacy.VALID_UNTIL + 1):
+            with self.subTest(now=now):
+                self.clock.time.return_value = now
+                with self.assertRaisesRegex(m.SpendError, 'PRICING_EXPIRED'):
+                    m.protect(self.folder, self.payload(), {}, counter=lambda *args: self.fail('counter called'),
+                              ledger_root=self.ledger)
+
     def test_immutable_model_mode_and_old_ledger(self):
         self.bind(); m.bind(self.folder,self.terms,self.ledger)
         for change in ({'model':'luna'}, {'mode':'fast'}):

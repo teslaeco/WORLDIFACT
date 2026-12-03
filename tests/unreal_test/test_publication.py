@@ -45,6 +45,24 @@ class PublicationTests(unittest.TestCase):
         self.assertEqual(allow[self.glb]['parts'][0]['sha256'], hashlib.sha256(b'12345').hexdigest())
         self.assertEqual(allow[self.glb]['parts'][1]['etag'], hashlib.md5(b'6789', usedforsecurity=False).hexdigest())
 
+    def test_native_import_claim_requires_hash_bound_engine_receipt(self):
+        self.asset['unreal_verified'] = True
+        relative = 'engine-evidence/verified.json'
+        self.asset['engine_review'] = {'report': relative, 'report_sha256': '0' * 64}
+        with self.assertRaisesRegex(ValueError, 'receipt does not match'):
+            self.run_build()
+        path = self.root / relative
+        path.parent.mkdir()
+        receipt = {'source_sha256': '0' * 64, 'engine_version': '5.8.4', 'imported_assets': 3}
+        path.write_text(json.dumps(receipt))
+        self.asset['engine_review']['report_sha256'] = builder.digest(path)
+        with self.assertRaisesRegex(ValueError, 'does not substantiate'):
+            self.run_build()
+        receipt['source_sha256'] = self.sha
+        path.write_text(json.dumps(receipt))
+        self.asset['engine_review']['report_sha256'] = builder.digest(path)
+        self.run_build()
+
     def test_render_only_entry_keeps_both_source_files_private(self):
         self.asset['release_mode'] = 'renders'
         self.mapping = {}

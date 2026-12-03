@@ -1,0 +1,11 @@
+{
+  "anatomy": "Official MakeHuman / MPFB system human, morphs and clothing",
+  "original_makehuman_pack": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "pack_sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+  "license": "CC0-1.0 for MakeHuman graphical resources",
+  "generator": "Blender 4.3.2, MPFB 2.0.18, dedicated WORLDIFACT strand generator",
+  "mpfb_revision": "d9648f3257a0b9712281d466245f30d656250154",
+  "official_model_license": "https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md",
+  "original_work": "Grooms consist of fitted opaque roots and explicit tapering skinned meshes. Albedo grading and approximate pore and roughness maps use each actual body atlas UV; those maps are authored estimates, not measured scans. No reference photographs or personal likeness were used.",
+  "face_rig": "53-joint body and finger rigs. No facial blendshape or simulated strands."
+}

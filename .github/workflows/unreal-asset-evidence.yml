@@ -22,8 +22,9 @@ jobs:
           python3 -m unittest discover -s tests/unreal_test -v
       - name: Validate owner-only desktop
         run: |
+          python3 -m unittest discover -s tools/unreal_runtime
           node --test tools/unreal_test/desktop/worker.test.mjs
-          node --test tools/unreal_test/coast_game/simulation.test.mjs public/test-unreal-worldifact/canopy-flight/runtime/*.test.mjs
+          node --test tools/unreal_test/coast_game/simulation.test.mjs public/test-unreal-worldifact/canopy-flight/runtime/*.test.mjs public/test-unreal-worldifact/tide-arena/duel.test.mjs
       - uses: actions/setup-node@v4
         with:
           node-version: 24

@@ -67,7 +67,7 @@ def build(base):
     for scene in scenes:
         if scene.get("unreal_verified") is not False:
             raise ValueError("Invalid scene evidence claim")
-        for kind in ("image", "glb", "blend"):
+        for kind in ("image", "glb", "blend", "motion", "play"):
             if scene.get(kind):
                 linked.add(relative_path(scene[kind]))
         for view in scene.get("views", []):
