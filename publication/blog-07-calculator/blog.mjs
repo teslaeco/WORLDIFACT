@@ -7,7 +7,7 @@ import bibliography from './publikacja.bib';
 const root = '/blog/co-dzieli-kalkulator/';
 const pages = new Map([
   [root, [article, null]],
-  [root + 'kalkulator.html', [calculator, '9YO3L2s/OCfSXqSdFEOGlygPXBkTeBE0wlqH0ji4KAc=']],
+  [root + 'kalkulator.html', [calculator, 'JMTbC74QKWDzo8q7891oLHQuQScvEIgM0SWh7a1v0NE=']],
   [root + 'rzeki.html', [rivers, 'nQtFDl0h5dhHfXDUCmtN28nL7fHYRHCoeB9fYcT6pkE=']],
 ]);
 

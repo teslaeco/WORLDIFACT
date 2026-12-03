@@ -131,6 +131,11 @@ function quotient(total, divisor) {
 
 const el = id => document.getElementById(id)
 const number = n => n.toLocaleString('pl-PL', { useGrouping: 'always' })
+function amount(n, one, few, many) {
+  const last = n % 10n, pair = n % 100n
+  const noun = n === 1n ? one : (last >= 2n && last <= 4n && (pair < 12n || pair > 14n) ? few : many)
+  return number(n)+' '+noun
+}
 const settings = {
   capacity: ['Liczba osób lub sztuk', 'Miejsc w grupie', '81632', '32'],
   balance: ['Liczba osób lub sztuk', 'Liczba grup', '81632', '32'],
@@ -147,7 +152,7 @@ function render() {
   switch (mode) {
     case 'capacity': {
       const x = capacity(n, d)
-      return [N+' '+u+' ÷ '+D+' miejsc/grupę', number(x.full)+' pełnych grup',
+      return [N+' '+u+' ÷ '+D+' miejsc/grupę', amount(x.full,'pełna grupa','pełne grupy','pełnych grup'),
         ['Do przydzielenia: '+number(x.remaining)+' '+u, 'Grupy potrzebne dla wszystkich: '+number(x.needed), 'Wolne miejsca po przydzieleniu wszystkich: '+number(x.vacant)],
         'Sprawdzenie: '+number(x.full)+' × '+D+' + '+number(x.remaining)+' = '+N+' '+u]
     }
@@ -162,21 +167,21 @@ function render() {
       const s = count(el('sub').value), t = count(el('team').value)
       const h = hierarchy(n, d, s, t)
       return [N+' '+u+' → '+D+' grup → po '+number(s)+' podgrup → po '+number(t)+' '+u+' w ekipie',
-        number(h.teams)+' pełnych ekip', [
-          'Etap 1. W grupie: '+number(h.first.each)+' '+u+'. Rezerwa łącznie: '+number(h.reserves[0])+' '+u,
-          'Etap 2. W podgrupie: '+number(h.second.each)+' '+u+'. Dodatkowa rezerwa: '+number(h.reserves[1])+' '+u,
+        amount(h.teams,'pełna ekipa','pełne ekipy','pełnych ekip'), [
+          'Etap 1. W grupie: '+number(h.first.each)+' '+u+' Rezerwa łącznie: '+number(h.reserves[0])+' '+u,
+          'Etap 2. W podgrupie: '+number(h.second.each)+' '+u+' Dodatkowa rezerwa: '+number(h.reserves[1])+' '+u,
           'Etap 3. Ekip w podgrupie: '+number(h.last.full)+'. Dodatkowa rezerwa: '+number(h.reserves[2])+' '+u,
           'Suma w rezerwie: '+number(h.remaining)+' '+u],
-          'Bilans: '+number(h.assigned)+' przydzielonych + '+number(h.remaining)+' w rezerwie = '+N+' '+u+'. Rezerwę odkładamy na każdym etapie.']
+          'Bilans: '+number(h.assigned)+' przydzielonych + '+number(h.remaining)+' w rezerwie = '+N+' '+u+' Rezerwę odkładamy na każdym etapie.']
     }
     case 'liquid': return [N+' l ÷ '+D+' naczyń', quotient(n, d)+' l na naczynie', [], 'Wszystkie naczynia otrzymują tę samą objętość. Wynik jest dokładny. Ułamek zwykły oznacza rozwinięcie dziesiętne okresowe.']
     case 'cuts': {
       const each = el('scope').value === 'each'
-      return [N+' przedmiotów, cięcia '+(each?'na przedmiot: ':'w całej partii: ')+D,
+      return [amount(n,'przedmiot','przedmioty','przedmiotów')+', cięcia '+(each?'na przedmiot: ':'w całej partii: ')+D,
         number(pieces(n, d, el('scope').value))+' szt. po cięciu', [each?N+' × ('+D+' + 1) = '+number(pieces(n,d)):N+' + '+D+' = '+number(pieces(n,d,'total'))],
         'Każde skuteczne cięcie rozdziela jeden istniejący kawałek na dwa. Przy idealnym cięciu łączna masa się zachowuje.']
     }
-    case 'multiply': return [N+' zestawów × '+D+' '+u+'/zestaw', number(multiply(n, d))+' '+u, [], 'Policzono wszystkie elementy w jednakowo licznych zestawach.']
+    case 'multiply': return [amount(n,'zestaw','zestawy','zestawów')+' × '+D+' '+u+'/zestaw', number(multiply(n, d))+' '+u, [], 'Policzono wszystkie elementy w jednakowo licznych zestawach.']
   }
 }
 function update() {
