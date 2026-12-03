@@ -360,8 +360,11 @@ def run_worker(public, installed, ancestor, workspace, blender):
                 return fixture.open(original_open, opener, request, *args, **kwargs)
             with patch.object(urllib.request.OpenerDirector, 'open', intercepted_open), \
                  patch.object(socket.socket, 'connect', guarded_connect), \
+                 patch.object(spend, 'time', wraps=spend.time) as pricing_clock, \
                  patch.object(spend, 'protect', wraps=spend.protect) as protect, \
                  patch.object(spend, 'settle_completed', wraps=spend.settle_completed) as settle:
+                # Only the archived price schedule uses a fixture date. Native rendering and deadlines use real time.
+                pricing_clock.time.return_value = spend.VALID_UNTIL - 86400
                 try:
                     outcome = runtime.run(folder,
                         PROMPT,
