@@ -1,0 +1,21 @@
+{
+  "site": "Wis\u0142a \u2013 Grudzi\u0105dz",
+  "reach_id": 240223234,
+  "IMGW_gauge_id": "153180100",
+  "dates": [
+    "2025-01-01",
+    "2025-10-31"
+  ],
+  "daily_pairs": 304,
+  "mean_IMGw_m3s": 496.64144736842104,
+  "mean_model_m3s": 196.72606907894738,
+  "bias_model_minus_gauge_m3s": -299.91537828947367,
+  "mae_m3s": 299.91537828947367,
+  "RMSE_m3s": 314.3805776695424,
+  "pearson_r": 0.633457995833801,
+  "Nash_Sutcliffe_efficiency": -6.1749346442913025,
+  "IMGW_archive_sha256": "f2715eeb1622388cab4f8cb3107d792003d9a0db935840311bdc886479986250",
+  "IMGW_source": "https://danepubliczne.imgw.pl/data/dane_pomiarowo_obserwacyjne/dane_hydrologiczne/dobowe/2025/codz_2025.zip",
+  "geoglows_source": "https://geoglows.ecmwf.int/api/v2/retrospectivehourly/240223234?start_date=20250101&end_date=20260101&format=csv",
+  "note": "IMGW-PIB daily station-reported discharge (data format COPRZP) paired on the calendar day with the model 00\u201324 UTC mean. Subdaily gauge aggregation times and station-to-reach boundaries may differ. This hydrological-year release ends in October. No station value is filled or invented."
+}

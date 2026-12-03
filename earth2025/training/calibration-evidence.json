@@ -1,0 +1,174 @@
+{
+  "scope": "Native elevation-output-row calibration on terrain detail from a coarsened Copernicus DSM. Geographic and monthly splits. Physical absolute field accuracy requires independent ground surveys.",
+  "runs": {
+    "16": {
+      "total_parameters_in_loaded_modules": 16068809292,
+      "backbone_excluding_rgb_encoder": 16060317708,
+      "trained_parameter_elements": 4097,
+      "numerically_changed_elements": 4097,
+      "steps": 120,
+      "round_trip_exact": true,
+      "source": {
+        "model": 16,
+        "base_index_sha256": "fee325ec2c3892ae0e28360aaad12c9982effca2a1d0784f9c189eb0aa35c341",
+        "data": [
+          "5b30980f2148b13e115dee9523d88b351dd3d09e217a0019f95cf6cbfe58785d",
+          "3488d151e0219b5410ab7eef9bb1d543a90b35589393097258321e167f0ec3ba",
+          "6a119a3b573cc7835e182128be28cd6354e9afe9f4fb85bd31198419ed5fadbe",
+          "21f4ca8925359efa656ae793f29fe6f73c69488fc6b3afa6e342a0024d126cbc",
+          "62f7d2e183822b3e88d2409c952cdcc7ca1b2a354bce09251db4cc207ac01aa1",
+          "f78687cb10cb8e5d4b187a9926fcde7a7eb866639cbe21f4207adf6bf3236084",
+          "ff260ee0be00cc8f562f113ed3ca84242956c7ccaad41e049381a5ee95db7f4d"
+        ],
+        "feature_code_sha256": "42eeb2957a7ad365ae2eca2576d31a413ff5d82a5e674de9c1d280a32356163c",
+        "r10_overlaid_sha256": "6698969ecaf3d61e6adaa42992de4f3c59a522ce3a759acf6bf41b57d79a5734"
+      },
+      "checkpoint_sha256": "5463e48f2092cc9a7e4779fe9b1e0bc5fecc315974381040a7f852c921002fbf",
+      "native_before": {
+        "train": {
+          "n": 48,
+          "rmse_m": 30.9129695892334,
+          "mae_m": 25.745025634765625
+        },
+        "validation": {
+          "n": 32,
+          "rmse_m": 22.443696975708008,
+          "mae_m": 16.61957359313965
+        },
+        "test": {
+          "n": 32,
+          "rmse_m": 36.72708511352539,
+          "mae_m": 28.827260971069336
+        }
+      },
+      "coarse_baseline": {
+        "train": {
+          "n": 48,
+          "rmse_m": 30.398460388183594,
+          "mae_m": 25.32900047302246
+        },
+        "validation": {
+          "n": 32,
+          "rmse_m": 22.975624084472656,
+          "mae_m": 16.40041732788086
+        },
+        "test": {
+          "n": 32,
+          "rmse_m": 30.074323654174805,
+          "mae_m": 21.411727905273438
+        }
+      },
+      "after": {
+        "train": {
+          "n": 48,
+          "rmse_m": 28.67714500427246,
+          "mae_m": 22.876678466796875
+        },
+        "validation": {
+          "n": 32,
+          "rmse_m": 31.52773094177246,
+          "mae_m": 26.510583877563477
+        },
+        "test": {
+          "n": 32,
+          "rmse_m": 43.273681640625,
+          "mae_m": 36.33185577392578
+        }
+      },
+      "metric_report_sha256": "02ba0b3fc781c4fe1366ec2a5c63b289ba84c6aad62145a232c1b121402736b7"
+    },
+    "32": {
+      "total_parameters_in_loaded_modules": 32067596876,
+      "backbone_excluding_rgb_encoder": 32054906892,
+      "trained_parameter_elements": 6145,
+      "numerically_changed_elements": 6145,
+      "steps": 120,
+      "round_trip_exact": true,
+      "source": {
+        "model": 32,
+        "base_index_sha256": "1c40179b16cdaa072b445a922d888a11c50139bffeb3ab63113ada156746e690",
+        "data": [
+          "5b30980f2148b13e115dee9523d88b351dd3d09e217a0019f95cf6cbfe58785d",
+          "3488d151e0219b5410ab7eef9bb1d543a90b35589393097258321e167f0ec3ba",
+          "6a119a3b573cc7835e182128be28cd6354e9afe9f4fb85bd31198419ed5fadbe",
+          "21f4ca8925359efa656ae793f29fe6f73c69488fc6b3afa6e342a0024d126cbc",
+          "62f7d2e183822b3e88d2409c952cdcc7ca1b2a354bce09251db4cc207ac01aa1",
+          "f78687cb10cb8e5d4b187a9926fcde7a7eb866639cbe21f4207adf6bf3236084",
+          "ff260ee0be00cc8f562f113ed3ca84242956c7ccaad41e049381a5ee95db7f4d"
+        ],
+        "feature_code_sha256": "42eeb2957a7ad365ae2eca2576d31a413ff5d82a5e674de9c1d280a32356163c",
+        "r10_overlaid_sha256": "6698969ecaf3d61e6adaa42992de4f3c59a522ce3a759acf6bf41b57d79a5734"
+      },
+      "checkpoint_sha256": "888a12d8275993a525490f2931c2fa7ea255846c1918f9afe4de88cc548b8fa5",
+      "native_before": {
+        "train": {
+          "n": 48,
+          "rmse_m": 30.765466690063477,
+          "mae_m": 25.82615089416504
+        },
+        "validation": {
+          "n": 32,
+          "rmse_m": 22.36780548095703,
+          "mae_m": 16.031288146972656
+        },
+        "test": {
+          "n": 32,
+          "rmse_m": 34.65306854248047,
+          "mae_m": 26.139610290527344
+        }
+      },
+      "coarse_baseline": {
+        "train": {
+          "n": 48,
+          "rmse_m": 30.398460388183594,
+          "mae_m": 25.32900047302246
+        },
+        "validation": {
+          "n": 32,
+          "rmse_m": 22.975624084472656,
+          "mae_m": 16.40041732788086
+        },
+        "test": {
+          "n": 32,
+          "rmse_m": 30.074323654174805,
+          "mae_m": 21.411727905273438
+        }
+      },
+      "after": {
+        "train": {
+          "n": 48,
+          "rmse_m": 28.79680633544922,
+          "mae_m": 22.897979736328125
+        },
+        "validation": {
+          "n": 32,
+          "rmse_m": 29.943256378173828,
+          "mae_m": 25.38787078857422
+        },
+        "test": {
+          "n": 32,
+          "rmse_m": 42.43384552001953,
+          "mae_m": 35.508358001708984
+        }
+      },
+      "metric_report_sha256": "21b6bf6c8d5745d2d9c5c26dc1a382cf2d9fdf68852f3c9a2d4deea1d8da5626"
+    }
+  },
+  "fixed_bilinear_baseline": {
+    "train": {
+      "n": 48,
+      "rmse_m": 20.529563221546475,
+      "mae_m": 15.147950440645218
+    },
+    "validation": {
+      "n": 32,
+      "rmse_m": 19.44650186310976,
+      "mae_m": 14.35454460978508
+    },
+    "test": {
+      "n": 32,
+      "rmse_m": 15.894914098654409,
+      "mae_m": 11.833680331707
+    }
+  }
+}

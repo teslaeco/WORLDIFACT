@@ -8,6 +8,9 @@ import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { prepareStudioInput, type StudioInput, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
 import { detailedGLBFixture, detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const origin = 'https://worldifact.test'
 const owner = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'

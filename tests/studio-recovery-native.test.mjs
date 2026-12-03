@@ -7,6 +7,9 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import { detailedHealthFixture, detailedGLBFixture } from './detailed-studio-fixture.ts'
+import { DETAILED_POLICY_TEST_TIME, installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const ALICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const BOB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -27,7 +30,8 @@ for (const durableAdmission of [false, true]) test(`native ${durableAdmission ? 
         return super.fetch(request);
       }
     }
-    export default { async fetch(request, env, context) {
+    Date.now = () => ${DETAILED_POLICY_TEST_TIME};
+      export default { async fetch(request, env, context) {
       const account = request.headers.get('X-Fixture-Account');
       const ledger = env.ACCOUNT_ENTITLEMENTS.get(env.ACCOUNT_ENTITLEMENTS.idFromName('account:v1:' + account));
       const path = new URL(request.url).pathname;

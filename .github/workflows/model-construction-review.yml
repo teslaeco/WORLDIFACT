@@ -89,9 +89,22 @@ jobs:
           python tools/model_construction/assemble_test_runtime.py --ancestor .context-ancestor --source .model-completion-source/oracle_connector --destination .construction-existing
       - name: Install official checksum-verified native Blender for inert fixtures
         run: |
-          curl --fail --location --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.0-linux-x64.tar.xz --output /tmp/blender-4.3.0-linux-x64.tar.xz
-          curl --fail --location --retry 2 https://download.blender.org/release/Blender4.3/blender-4.3.0.sha256 --output /tmp/blender-4.3.0.sha256
-          (cd /tmp && sha256sum --check --ignore-missing blender-4.3.0.sha256 && tar -xf blender-4.3.0-linux-x64.tar.xz)
+          cd "$RUNNER_TEMP"
+          archive=blender-4.3.0-linux-x64.tar.xz
+          # Pinned from Blender's blender-4.3.0.sha256 release manifest.
+          expected=6264ff4cf50baf6be6091a28d3c29cf25dc38d8daa3082874ce94d520d3e6ab6
+          for base in \
+            https://download.blender.org/release/Blender4.3 \
+            https://mirrors.ocf.berkeley.edu/blender/release/Blender4.3 \
+            https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.3; do
+            if curl --fail --location --retry 2 --connect-timeout 10 --max-time 180 "$base/$archive" --output "$archive.part" &&
+               echo "$expected  $archive.part" | sha256sum --check; then
+              tar -xJf "$archive.part" -C /tmp
+              exit 0
+            fi
+          done
+          echo "::error::No mirror supplied the pinned Blender 4.3.0 archive"
+          exit 1
       - name: Install pinned PNG inspection dependency for inert native fixtures
         run: python -m pip install Pillow==11.3.0
       - name: Actual geometry, renders, edits, export and original ledger

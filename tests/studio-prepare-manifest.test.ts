@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { inputDigest, prepareStudioInput, STUDIO_SUBMISSION_GRACE_MS, validateStudioInput, validateStudioPrepareManifest, type StudioInput, type StudioReceipt } from '../src/lib/studioProtocol.ts'
 import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const origin = 'https://worldifact.test'
 // Container-only reference fixture; no image/model generation or network call.

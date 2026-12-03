@@ -6,6 +6,9 @@ import { studioApi, type StudioEnv, type StudioExecutionContext } from '../serve
 import { prepareStudioInput, type StudioInput, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
 import { STUDIO_PRICING, STUDIO_PRICING_REVISION, type StudioBudgetTier, type StudioPricing } from '../src/lib/studioPricing.ts'
 import { detailedGLBFixture, detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const origin = 'https://worldifact.test'
 const alice = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', bob = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'

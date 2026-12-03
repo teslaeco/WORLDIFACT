@@ -1,0 +1,20 @@
+{
+  "n": 92616,
+  "candidates": 92616,
+  "all_pixels": 271051,
+  "median_height_m": 6000.0,
+  "median_error_m": -562.71923828125,
+  "median_absolute_difference_m": 781.09326171875,
+  "rmse_m": 1810.2540283203125,
+  "p90_absolute_difference_m": 3321.53173828125,
+  "latitude_bounds_deg": [
+    31.0,
+    35.5
+  ],
+  "longitude_bounds_deg": [
+    -114.0,
+    -108.0
+  ],
+  "height_step_m": 500,
+  "note": "Pixel comparisons are spatially correlated. Comparison uses the separate ABI East infrared ACHA algorithm (DQF=0) on the same satellite. This is not in-situ truth."
+}

@@ -11,6 +11,9 @@ import { STUDIO_PRICING } from '../src/lib/studioPricing.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { detailedHealthFixture } from './detailed-studio-fixture.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const operationPath = (request: Request) => new URL(request.url).pathname.replace(/^\/generation-v3(?=\/)/, '')
 

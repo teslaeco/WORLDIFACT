@@ -7,6 +7,10 @@ import { AccountEntitlements, entitlementApi, entitlementCall, entitlementStatus
 import { ADMIN_JOB_PREFIX, adminAllocation, type AdminAllocation } from '../server/adminEntitlement.ts'
 import { MODEL_ECONOMICS } from '../server/generationEconomics.ts'
 import { quoteGeneration } from '../src/lib/generationQuote.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
+
 const USER = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', OTHER = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const NOW = Date.now(), HASH = 'a'.repeat(64)
 function fixture(overrides: Partial<AdminAllocation> = {}) {

@@ -10,6 +10,9 @@ import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { AccountEntitlements, entitlementCall, entitlementStatus, pendingUserStudioProvider, type EntitlementStorage } from '../server/entitlements.ts'
 import { type StudioInput, type StudioJob } from '../src/lib/studioProtocol.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+const fixtureClock = installDetailedPolicyClock()
 
 const origin = 'https://worldifact.test'
 const alice = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', bob = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -97,7 +100,12 @@ function fixture() {
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }), env, fetcher)
   }
-  const prepare = async () => await (await call('/api/studio/prepare', 'POST', input)).json() as { id: string; ticket: string }
+  const prepare = async () => {
+    const response = await call('/api/studio/prepare', 'POST', input)
+    const receipt = await response.json() as { id: string; ticket: string; error?: string }
+    assert.equal(response.status, 200, receipt.error)
+    return receipt
+  }
   const subscribe = async () => {
     await entitlementCall(env, alice, '/grant', { id: 'in_subscription', credits: 4500, subscriptionId: 'sub_test' })
     await entitlementCall(env, alice, '/subscription', { id: 'sub_test', until: Date.now() + 86400000, active: true, revision: 1, plan: 'pro', grantId: 'in_subscription' })
@@ -212,10 +220,11 @@ test('browser-injected late completion and invalid artifacts cannot finalize a f
 })
 
 test('whole-job timeout retains full points and a late validated completion uses the same receipt', async t => {
-  const start = Date.now(); t.mock.timers.enable({ apis: ['Date'], now: start })
+  const start = Date.now()
+  t.after(() => fixtureClock.setTime(start))
   const f = fixture(); await f.subscribe(); const receipt = await f.prepare(); f.lose()
   await f.call('/api/studio/jobs', 'POST', input, receipt.ticket)
-  t.mock.timers.setTime(start + 36 * 60_000)
+  fixtureClock.setTime(start + 36 * 60_000)
   const timed = (await (await f.call(`/api/studio/jobs/${receipt.id}`, 'GET', undefined, receipt.ticket)).json() as any).job
   assert.equal(timed.state, 'failed'); assert.deepEqual(timed.pointSettlement, held())
   f.missing(false); f.state('succeeded')

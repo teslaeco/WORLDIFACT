@@ -5,6 +5,9 @@ import { AccountEntitlements, entitlementCall, entitlementStatus, type Entitleme
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { type StudioInput, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
 import { detailedGLBFixture, detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const ORIGIN = 'https://worldifact.test'
 const ORACLE = 'https://worker.trycloudflare.com'

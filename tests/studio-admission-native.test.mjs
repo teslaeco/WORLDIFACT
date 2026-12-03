@@ -4,6 +4,9 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
 import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { DETAILED_POLICY_TEST_TIME, installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const ACCOUNT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const ORIGIN = 'https://studio-native.example.test'
@@ -21,6 +24,7 @@ test('native Studio admission sends each separately prepared detailed job once t
           return super.fetch(request);
         }
       }
+      Date.now = () => ${DETAILED_POLICY_TEST_TIME};
       export default { async fetch(request, env, context) {
         const ledger = env.ACCOUNT_ENTITLEMENTS.get(env.ACCOUNT_ENTITLEMENTS.idFromName('account:v1:${ACCOUNT}'));
         const path = new URL(request.url).pathname;

@@ -7,6 +7,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 
@@ -32,6 +33,10 @@ m = importlib.util.module_from_spec(spec); sys.modules[spec.name] = m; spec.load
 
 class ExecutionTests(unittest.TestCase):
     def setUp(self):
+        clock = patch.object(m, 'time', wraps=m.time)
+        self.clock = clock.start()
+        self.addCleanup(clock.stop)
+        self.clock.time.return_value = m.legacy.VALID_UNTIL - 86_400
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.base = Path(self.temp.name)
@@ -49,6 +54,13 @@ class ExecutionTests(unittest.TestCase):
         return token, p
     def response(self, rid='resp_test'):
         return {'id': rid, 'model': m.MODELS[self.terms['model']][0], 'status': 'completed', 'service_tier': 'fast' if self.terms['mode']=='fast' else 'default', 'usage': {'input_tokens':18000, 'output_tokens':4000,'total_tokens':22000}}
+    def test_approved_pricing_expires_before_counting_or_reserving(self):
+        self.bind()
+        self.clock.time.return_value = m.legacy.VALID_UNTIL
+        with self.assertRaises(m.SpendError) as caught:
+            m.protect(self.folder, self.payload(), {}, counter=lambda *args: self.fail('expired pricing reached the counter'), ledger_root=self.ledger)
+        self.assertEqual(caught.exception.reason, 'PRICING_EXPIRED')
+
     def test_immutable_model_mode_and_old_ledger(self):
         self.bind(); m.bind(self.folder,self.terms,self.ledger)
         for change in ({'model':'luna'}, {'mode':'fast'}):

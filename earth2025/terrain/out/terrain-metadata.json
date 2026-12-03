@@ -1,0 +1,293 @@
+{
+  "id": "worldifact-earth-2025-terrain-v1",
+  "access": "offline",
+  "models": {
+    "Aletsch-2025.glb": {
+      "triangles": 203522,
+      "height_m_per_glTF_unit": 1,
+      "x": "east",
+      "y": "up",
+      "z": "south",
+      "reference_origin_E_N_EGM2008_m": [
+        427800,
+        5148200,
+        2250
+      ],
+      "horizontal_CRS": "EPSG:32632",
+      "vertical_CRS": "EPSG:3855",
+      "optical_date": "2025-09-20T10:37:57.950Z",
+      "mesh_source": "Copernicus-DSM.tif",
+      "texture_source": "Sentinel2B-RGB.tif"
+    },
+    "Ziemia-VIIRS-20250920-8K.glb": {
+      "triangles": 261120,
+      "texture_source": "NOAA-20 VIIRS true-colour daily multi-swath imagery, corrected reflectance through NASA GIBS",
+      "texture_size": [
+        8192,
+        4096
+      ],
+      "date_UTC": "2025-09-20",
+      "surface": "WGS84 ellipsoid with land relief and sea-level skin; no added geoid undulation",
+      "native_m_per_gltf_unit": 6378137,
+      "gaps": "retained dark imagery, no interpolation or synthesis"
+    },
+    "Ziemia-batymetria-2025.glb": {
+      "triangles": 261120,
+      "texture": "visualization of GEBCO 2025 signed elevation; numeric thematic palette",
+      "surface": "WGS84 ellipsoid with 1:1 signed relief, nominal MSL; no added geoid undulation",
+      "native_m_per_gltf_unit": 6378137
+    }
+  },
+  "global_directions": {
+    "north": "+Y",
+    "lon0_equator": "+X",
+    "lon90E_equator": "-Z"
+  },
+  "field_bounds_WGS84": [
+    8.006582118896619,
+    46.4470687763059,
+    8.112036542680588,
+    46.519912795012715
+  ],
+  "sources": {
+    "Copernicus_GLO30_DSM": {
+      "url": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N46_00_E008_00_DEM/Copernicus_DSM_COG_10_N46_00_E008_00_DEM.tif",
+      "reference": "EGM2008 orthometric, original 1 arcsec DSM, multi-year; interpolated to 25 m; not a 2025 survey",
+      "doi": "https://doi.org/10.5270/ESA-c5d3d65"
+    },
+    "S2B_L2A": {
+      "stac": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_32TMS_20250920_0_L2A",
+      "time_UTC": "2025-09-20T10:37:57.950Z",
+      "native_bands": [
+        "visual/TCI 10m",
+        "SCL 20m",
+        "B03 10m",
+        "B11 20m"
+      ],
+      "processing": "crop; NDSI and openEO SCL as separately documented"
+    },
+    "S1C_RTC": {
+      "stac": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/sentinel-1-rtc/items/S1C_IW_GRDH_1SDV_20250920T171429_20250920T171454_004211_0085B5_rtc",
+      "midtime_UTC": "2025-09-20T17:14:42.218871Z",
+      "type": "RTC VV/VH gamma0 linear; local mean of source 10m pixels to 20m",
+      "orbit": "ascending"
+    },
+    "GEBCO_2025": {
+      "doi": "https://doi.org/10.5285/37c52e96-24ea-67ce-e063-7086abc05f29",
+      "numeric_global": "https://oceania.generic-mapping-tools.org/server/earth/earth_gebco/earth_gebco_10m_p.grd",
+      "native_TID": "https://dap.ceda.ac.uk/bodc/gebco/global/gebco_2025/type_identifier_grid/geotiff/gebco_2025_tid_geotiff.zip",
+      "native_Atlantic_relief": "https://dap.ceda.ac.uk/bodc/gebco/global/gebco_2025/ice_surface_elevation/geotiff/gebco_2025_n90.0_s0.0_w-90.0_e0.0.tif",
+      "tid_description": "https://www.gebco.net/gebco-tid-grid",
+      "effective_filter": "GMT global GEBCO 10 arcmin output, 52.4 km full-width Gaussian, heights in m nominal MSL"
+    },
+    "NASA_GIBS": {
+      "service": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?",
+      "parameters": {
+        "SERVICE": "WMS",
+        "VERSION": "1.1.1",
+        "REQUEST": "GetMap",
+        "LAYERS": "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
+        "STYLES": "",
+        "SRS": "EPSG:4326",
+        "WIDTH": 4096,
+        "HEIGHT": 4096,
+        "FORMAT": "image/png",
+        "TIME": "2025-09-20"
+      },
+      "hemisphere_bounds": [
+        [
+          -180,
+          -90,
+          0,
+          90
+        ],
+        [
+          0,
+          -90,
+          180,
+          90
+        ]
+      ],
+      "period": "2025-09-20, individual swath times vary",
+      "radiometry": "NASA GIBS corrected reflectance display product, original observations mosaicked and JPEG encoded; no generated pixels"
+    }
+  },
+  "rasters": {
+    "Aletsch-NDSI.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 400,
+      "height": 400,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        20.0,
+        20.0
+      ]
+    },
+    "Atlantic-TID-native.tif": {
+      "crs": "EPSG:4326",
+      "bounds": [
+        -74.0,
+        38.0,
+        -69.0,
+        42.0
+      ],
+      "width": 1200,
+      "height": 960,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        0.004166666666666667,
+        0.004166666666666667
+      ]
+    },
+    "Atlantic-depth-native.tif": {
+      "crs": "EPSG:4326",
+      "bounds": [
+        -74.0,
+        38.0,
+        -69.0,
+        42.0
+      ],
+      "width": 1200,
+      "height": 960,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        0.004166666666666667,
+        0.004166666666666667
+      ]
+    },
+    "Copernicus-DSM.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 320,
+      "height": 320,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        25.0,
+        25.0
+      ]
+    },
+    "GEBCO-2025-coverage.tif": {
+      "crs": "EPSG:4326",
+      "bounds": [
+        -180.0,
+        -90.0,
+        180.0,
+        90.0
+      ],
+      "width": 2160,
+      "height": 1080,
+      "bands": 3,
+      "units_in_crs_per_cell": [
+        0.16666666666666666,
+        0.16666666666666666
+      ]
+    },
+    "GEBCO-2025-global.tif": {
+      "crs": "EPSG:4326",
+      "bounds": [
+        -180.0,
+        -90.0,
+        180.0,
+        90.0
+      ],
+      "width": 2160,
+      "height": 1080,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        0.16666666666666666,
+        0.16666666666666666
+      ]
+    },
+    "Sentinel1C-VH.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 400,
+      "height": 400,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        20.0,
+        20.0
+      ]
+    },
+    "Sentinel1C-VV.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 400,
+      "height": 400,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        20.0,
+        20.0
+      ]
+    },
+    "Sentinel2B-RGB.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 800,
+      "height": 800,
+      "bands": 3,
+      "units_in_crs_per_cell": [
+        10.0,
+        10.0
+      ]
+    },
+    "Sentinel2B-SCL.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 400,
+      "height": 400,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        20.0,
+        20.0
+      ]
+    },
+    "SnowIce-openEO.tif": {
+      "crs": "EPSG:32632",
+      "bounds": [
+        423800.0,
+        5144200.0,
+        431800.0,
+        5152200.0
+      ],
+      "width": 400,
+      "height": 400,
+      "bands": 1,
+      "units_in_crs_per_cell": [
+        20.0,
+        20.0
+      ]
+    }
+  }
+}

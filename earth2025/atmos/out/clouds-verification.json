@@ -1,0 +1,11 @@
+{
+  "UTC_hours": 8760,
+  "percent_samples": 68117760,
+  "missing": 0,
+  "sha256_verified_months": 12,
+  "compared_all_archive_bytes_to_source_segments": true,
+  "reference_spatial_points_per_comparison": 2592,
+  "reference_times": 3,
+  "reference_layer_comparisons": 9,
+  "maximum_abs_difference_percentage_points": 0.5005874633789062
+}
