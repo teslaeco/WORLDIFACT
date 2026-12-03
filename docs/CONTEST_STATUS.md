@@ -1,3 +1,27 @@
+# Offline Unreal test preparations — 2026-12-02
+
+## Private Epic desktop · 3 December 2026
+
+The [Unreal test gallery](https://worldifact.com/test-unreal-worldifact/) links to the [WORLDIFACT owner desktop](https://worldifact.com/portal/games/unreal-studio/). After restoration from Oracle to a replacement RunPod, the production gateway verified the signed readiness handshake, the control panel and two independent live RFB WebSocket handshakes. The private viewer requires WORLDIFACT owner authentication. A native UE 5.8.4 Linux import of the exact gallery microphone produced 253 assets. The acceptance map contained 247 new actors. The [project ZIP](https://worldifact.com/test-unreal-worldifact/scenes/native-coast/worldifact-native-coast.zip) contains the coastal project and Worldifact geometry. Operational sources, regression tests and the restoration procedure are in `tools/unreal_test/desktop/`.
+
+While engine login is handled manually, added read-only host/GLB checks and a prepared UE 5.8.4 post-import audit. The integrated Python suite passes 122 tests; the isolated, unpublished flight candidate passes 26 Node tests. The actual 12-model GLB audit has zero measured structural errors and six warnings, including collapsed sampled UVs in four models. The preparation executor is blocked for native Unreal work: no engine/GPU and insufficient task-policy RAM. It is not a RunPod measurement.
+
+No gallery, source model, published flight preview, browser or GPU was changed/used during this preparation stage. The new flight source remains under tools/unreal_test/flight_candidate. Actual editor execution, physical gamepad and WebGL acceptance remain pending. See [preparation evidence](../tools/unreal_test/docs/TEST_PREPARATION.md). Full npm verification is still interrupted; provider CI status is not inferred from local tests.
+
+# Unreal asset review pipeline — 2026-12-02
+
+The owner authorized a USD 10 RunPod test ceiling, source preservation on Oracle, detailed music/human/coastal/textile work, publication and review in both repositories. The full requested queue remains in `tools/unreal_test/task-catalog.json`; it is not declared complete.
+
+The isolated [public test gallery](https://worldifact.com/test-unreal-worldifact/) serves 12 standalone original GLBs with 10,054,774 triangles, editable masters and 120 source-bound model views. Three separate textile close-ups expose the repaired curtain eyelets, surface-projected chair stitches and explicit rug weave. Two scene studies show the music shop and coastal material master. The latter preserves native 8K sand/HDRI sources; its images disclose a 4K texture-cache limit and two failed full 8K render attempts. Final photorealistic acceptance and site likeness remain pending. No private source photo/video is committed.
+
+The [pilot preview](https://worldifact.com/test-unreal-worldifact/pilot-flight.html) preserves the authored seated skeleton in a separate route with standard gamepad logic and actual offline seat-fit images. The original garden route is unchanged. Physical-controller and interactive WebGL tests are unverified. Optional native WebMCP catalog/inspection/view-selection code exists, but the tested browser reported the API unavailable; no native execution is claimed.
+
+Implemented and reviewed: GLB buffer/accessor/index and finite-position checks; fully decoded, distinct, camera/source-bound images; PBR and visual-evidence gates; an explicit-load gallery; a guarded UE 5.8.4 importer with fixed isolated Content destinations and no overwrite; original MCC/PV repair scripts; textile/coastal source and receipts. The recovered MCC loses only 3,304 zero-area faces, preserving all surviving surfaces. PV retains original geometry/UVs and gains a separate metric channel for authored 4K photovoltaic maps.
+
+Validation is explicit:57 offline Python tests, eight pilot-input tests, WebMCP stub checks, and Worker isolation/multipart checks pass. Real offline importer preflight passed all 12 staged GLBs. Neither tests nor preflight constitute Unreal execution. The publication agent verified 174 allowlisted files with zero byte/digest mismatches. A 152.9 MB rug is served from private streamed parts pinned by size/ETag, with prepublication whole-file SHA readback; no full-file buffering or geometry reduction was introduced. The existing production generator's 48 MiB gate remains unchanged.
+
+Repository lint/build/HTTP checks/deploy dry-run passed earlier. Full npm verify stalled and was interrupted without a passing summary. GitLab CI remains blocked by ci_quota_exceeded; GitHub returned no status checks. Neither main branch is merged. Official UE 5.8.4 remains the stable target, with 5.9 Preview 2 isolated for future MCP/Canvas/Web tests; no engine is installed or successfully imported. See the [execution brief](../tools/unreal_test/CODEX_EXECUTION.md), [validation](../tools/unreal_test/docs/VALIDATION_STATUS.md), [publication receipt](../tools/unreal_test/publication/deployment-receipt.json) and [hackathon fit](../tools/unreal_test/docs/HACKATHON_FIT.md).
+
 # FLEX scale-to-zero restored — 2026-10-23
 
 [Repair run 39944386735](https://github.com/teslaeco/WORLDIFACT/actions/runs/39944386735) confirmed the original WORLDIFACT-3D-FLEX endpoint had min=1 with zero queued/in-progress jobs. One control-v2 PATCH set min=0, preserving max=1 and idleTimeout=5 and all checked non-worker settings. No generation was submitted and the endpoint/model files were preserved. The previous v1 patch had never confirmed a change.

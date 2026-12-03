@@ -1,3 +1,12 @@
+import type { SuiteContext, TestContext } from 'node:test'
+
+// Tests exercising the October fixture through a real handler must observe its historical price window.
+export const DETAILED_FIXTURE_NOW = Date.UTC(2026, 9, 20, 12)
+export function useDetailedFixtureClock(context: TestContext | SuiteContext, now = DETAILED_FIXTURE_NOW) {
+  if (!('mock' in context)) return // Nested suites have no clock and their tests receive this hook individually.
+  context.mock.timers.enable({ apis: ['Date'], now })
+}
+
 export const detailedHealthFixture = {
   ready: true, codexReady: true, provider: 'openai', model: 'gpt-6-astra', connectorVersion: 33,
   photoInput: true, promptMaxLength: 5000, astraBudgetRevision: 'astra-usd175-v1', astraBudgetMaxUsd: 1.75,

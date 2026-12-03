@@ -1,6 +1,6 @@
 import { MODEL_CATALOG } from '../src/lib/modelCatalog.ts'
 import { prepareStudioInput } from '../src/lib/studioProtocol.ts'
-import { detailedAssemblyGLBFixture, detailedHealthFixture, detailedGLBFixture } from './detailed-studio-fixture.ts'
+import { detailedAssemblyGLBFixture, detailedHealthFixture, useDetailedFixtureClock, detailedGLBFixture } from './detailed-studio-fixture.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { handle, type Env } from '../server/worker.ts'
@@ -10,6 +10,8 @@ import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { AccountEntitlements, entitlementCall, entitlementStatus, pendingUserStudioProvider, type EntitlementStorage } from '../server/entitlements.ts'
 import { type StudioInput, type StudioJob } from '../src/lib/studioProtocol.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
 
 const origin = 'https://worldifact.test'
 const alice = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', bob = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -212,7 +214,7 @@ test('browser-injected late completion and invalid artifacts cannot finalize a f
 })
 
 test('whole-job timeout retains full points and a late validated completion uses the same receipt', async t => {
-  const start = Date.now(); t.mock.timers.enable({ apis: ['Date'], now: start })
+  const start = Date.now()
   const f = fixture(); await f.subscribe(); const receipt = await f.prepare(); f.lose()
   await f.call('/api/studio/jobs', 'POST', input, receipt.ticket)
   t.mock.timers.setTime(start + 36 * 60_000)

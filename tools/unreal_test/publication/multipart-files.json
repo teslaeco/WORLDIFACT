@@ -1,0 +1,20 @@
+{
+  "models/tartan-rug/tartan-rug.glb": {
+    "parts": [
+      {
+        "key": "private-parts/tartan-rug/0.bin",
+        "size": 60000000
+      },
+      {
+        "key": "private-parts/tartan-rug/1.bin",
+        "size": 60000000
+      },
+      {
+        "key": "private-parts/tartan-rug/2.bin",
+        "size": 32936776
+      }
+    ],
+    "size": 152936776,
+    "sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f"
+  }
+}

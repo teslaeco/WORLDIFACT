@@ -1,0 +1,23 @@
+[
+  {
+    "id": "Coast",
+    "source_sha256": "c9f0790bf8876b10fb41d10322d22b888886ea4e9ce2356c30d05a8d257f06df",
+    "packed_sha256": "4e449e9efb6a07db95aa9bca756b461068d96458930e628a6b5cf0d6a8780732",
+    "triangles": 645054,
+    "sections": 24
+  },
+  {
+    "id": "Coupe",
+    "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+    "packed_sha256": "f3e3b82085653d4afb2c085fea8a4fedc260619865c896e1a62c75915c97f396",
+    "triangles": 108908,
+    "sections": 43
+  },
+  {
+    "id": "Shuttle",
+    "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+    "packed_sha256": "264a72f23cf6a3ffe9b6746e8da620aab359fbc5ab6b7f6df39e2a207ab2b86f",
+    "triangles": 179880,
+    "sections": 37
+  }
+]

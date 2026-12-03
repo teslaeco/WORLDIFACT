@@ -1,0 +1,1 @@
+{"FileVersion":3,"Category":"Worldifact","Description":"Unreal Interchange test project for the WORLDIFACT generator.","Plugins":[{"Name":"PythonScriptPlugin","Enabled":true},{"Name":"EditorScriptingUtilities","Enabled":true},{"Name":"Interchange","Enabled":true}]}

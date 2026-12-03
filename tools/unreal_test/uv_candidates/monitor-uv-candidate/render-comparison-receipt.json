@@ -1,0 +1,39 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "diagnostic": "Isolated wood enclosure, left bass-reflex bevel; matched baked geometry and normals in both frames",
+  "geometry_note": "The master has a documented custom-normal quantization difference; it is identical in both comparison images, so the pair isolates UV changes.",
+  "camera_location": [
+    -0.05453876405954361,
+    -0.22015440464019775,
+    0.07029491662979126
+  ],
+  "camera_rotation": [
+    1.2234883308410645,
+    -1.1952987932772885e-08,
+    0.1872538924217224
+  ],
+  "ortho_scale": 0.03099999949336052,
+  "center": [
+    -0.07253876328468323,
+    -0.12515440583229065,
+    0.03529491648077965
+  ],
+  "resolution": [
+    1024,
+    1024
+  ],
+  "samples": 64,
+  "seed": 37,
+  "device": "CPU",
+  "threads": 2,
+  "texture_resolution_unchanged": true,
+  "unreal_verified": false,
+  "before": {
+    "file": "detail-before.png",
+    "sha256": "604b7d7721d0ccba2b5d4db4cb18efb0f055d3e1c63430846c916937673d51cc"
+  },
+  "after": {
+    "file": "detail-after.png",
+    "sha256": "d82629748f51067568114eaf591a0f4d7d3c11f80707558086c2f32c9a39556a"
+  }
+}

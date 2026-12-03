@@ -1,0 +1,141 @@
+{
+  "url": "https://worldifact.com/test-unreal-worldifact/tide-arena/?qa=1",
+  "initial": {
+    "bones": [
+      53,
+      53
+    ],
+    "clock": 0.3,
+    "fighters": [
+      {
+        "charge": 63.29999999999994,
+        "facing": 1,
+        "hits": 0,
+        "pose": "ready",
+        "pulses": 0,
+        "shield": 100,
+        "x": -2.8,
+        "y": 0.03
+      },
+      {
+        "charge": 63.29999999999994,
+        "facing": -1,
+        "hits": 0,
+        "pose": "step",
+        "pulses": 0,
+        "shield": 100,
+        "x": 1.870005957485748,
+        "y": 0.03
+      }
+    ],
+    "paused": false,
+    "shots": 0,
+    "triangles": 3567912,
+    "winner": null
+  },
+  "lift": {
+    "bones": [
+      53,
+      53
+    ],
+    "clock": 0.7500000000000007,
+    "fighters": [
+      {
+        "charge": 68.25000000000001,
+        "facing": 1,
+        "hits": 0,
+        "pose": "hover",
+        "pulses": 0,
+        "shield": 100,
+        "x": -2.8,
+        "y": 0.684506400210743
+      },
+      {
+        "charge": 68.25000000000001,
+        "facing": -1,
+        "hits": 0,
+        "pose": "hover",
+        "pulses": 0,
+        "shield": 100,
+        "x": -0.24050167827580163,
+        "y": 0.03660709374071857
+      }
+    ],
+    "paused": false,
+    "shots": 0,
+    "triangles": 3567912,
+    "winner": null
+  },
+  "move": {
+    "bones": [
+      53,
+      53
+    ],
+    "clock": 0.9000000000000011,
+    "fighters": [
+      {
+        "charge": 69.90000000000005,
+        "facing": 1,
+        "hits": 0,
+        "pose": "hover",
+        "pulses": 0,
+        "shield": 100,
+        "x": -2.471952218059944,
+        "y": 0.9611037274285446
+      },
+      {
+        "charge": 69.90000000000005,
+        "facing": -1,
+        "hits": 0,
+        "pose": "hover",
+        "pulses": 0,
+        "shield": 100,
+        "x": -0.9595301258621364,
+        "y": 0.29612082807858553
+      }
+    ],
+    "paused": false,
+    "shots": 0,
+    "triangles": 3567912,
+    "winner": null
+  },
+  "pulse": {
+    "bones": [
+      53,
+      53
+    ],
+    "clock": 1.2000000000000006,
+    "fighters": [
+      {
+        "charge": 51.2,
+        "facing": 1,
+        "hits": 0,
+        "pose": "pulse",
+        "pulses": 1,
+        "shield": 100,
+        "x": -2.1687274934421636,
+        "y": 1.0917666942807176
+      },
+      {
+        "charge": 64.81666666666675,
+        "facing": -1,
+        "hits": 0,
+        "pose": "hover",
+        "pulses": 0,
+        "shield": 99,
+        "x": -1.4887274934421637,
+        "y": 1.127710887061865
+      }
+    ],
+    "paused": false,
+    "shots": 0,
+    "triangles": 3568776,
+    "winner": null
+  },
+  "pause_clock_before": 1.3666666666666667,
+  "pause_clock_after": 1.3666666666666667,
+  "resume_clock": 1.5166666666666662,
+  "browser": "161.0.1",
+  "renderer": "llvmpipe, or similar",
+  "passed": true
+}

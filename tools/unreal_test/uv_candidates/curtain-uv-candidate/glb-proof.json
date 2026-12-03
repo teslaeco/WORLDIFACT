@@ -1,0 +1,1514 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "passed": true,
+  "errors": [],
+  "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+  "candidate_sha256": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+  "source_vertices": 519504,
+  "candidate_vertices": 526176,
+  "attribute_seam_split_growth": 6672,
+  "triangles": 999884,
+  "collapsed_uv_before": 12264,
+  "collapsed_uv_after": 0,
+  "changed_uv_triangles": 12264,
+  "ordered_expanded_position_normal_material_identical": true,
+  "transforms_identical": true,
+  "embedded_texture_bytes_dimensions_identical": true,
+  "source_images": {
+    "bbcebdfb5e57eb85bcaab2276133a67afd3d98216bf6dc5776469294f8588a64": [
+      1024,
+      1024
+    ],
+    "28a1bb471d0ae7c26f8b7c20f89450c55aa0bb84a5d21aea775f277626861b71": [
+      1024,
+      1024
+    ]
+  },
+  "tangent_note": "Neither source nor candidate contains TANGENT. Target importer must generate the tangent basis from repaired UV; no engine test is claimed.",
+  "primitives": [
+    {
+      "mesh": "Continuous pleated curtain with open eyelet holes",
+      "primitive": 0,
+      "triangles": 691880,
+      "material": "Ivory linen with 1024px fiber maps",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "50601864679c0143b9557cd50de8e6027ecc75f4b569e83a01ef05b0317a1410",
+          "candidate": "50601864679c0143b9557cd50de8e6027ecc75f4b569e83a01ef05b0317a1410",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "fef873ef454561c0b4290b56481117c49da21886a19850468d21b489faa2b3e2",
+          "candidate": "fef873ef454561c0b4290b56481117c49da21886a19850468d21b489faa2b3e2",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 4200,
+        "collapsed_after": 0,
+        "changed_triangles": 4200,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Bottom doubled hem",
+      "primitive": 0,
+      "triangles": 36096,
+      "material": "Ivory linen with 1024px fiber maps",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "0fdc1128cbe96a07f62c46a4cfabc700b4c12e4522700d429517c1100b12ba26",
+          "candidate": "0fdc1128cbe96a07f62c46a4cfabc700b4c12e4522700d429517c1100b12ba26",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "34577c474675cd5b1b87e141776d58ade707548e113415776f875398baeb620b",
+          "candidate": "34577c474675cd5b1b87e141776d58ade707548e113415776f875398baeb620b",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 1536,
+        "collapsed_after": 0,
+        "changed_triangles": 1536,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Header backing tape",
+      "primitive": 0,
+      "triangles": 67392,
+      "material": "Ivory linen with 1024px fiber maps",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "77409b51e7bcf094b5c5bd7eb55411920e5d7896570364e1267cc627a2350d6d",
+          "candidate": "77409b51e7bcf094b5c5bd7eb55411920e5d7896570364e1267cc627a2350d6d",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "061bb68cc8c1b4c79a4b8cef49b6086ae013f2bd4d8601effb1a303c0c871315",
+          "candidate": "061bb68cc8c1b4c79a4b8cef49b6086ae013f2bd4d8601effb1a303c0c871315",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 2592,
+        "collapsed_after": 0,
+        "changed_triangles": 2592,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Left folded selvedge",
+      "primitive": 0,
+      "triangles": 25008,
+      "material": "Ivory linen with 1024px fiber maps",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "7c0483c2e06a20b9405ce5d1ca88a0c8030a7cff39e5d4a3f30ee4d93d7ff067",
+          "candidate": "7c0483c2e06a20b9405ce5d1ca88a0c8030a7cff39e5d4a3f30ee4d93d7ff067",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "b38d8a304c6f5e681deb6f00b84e2cf9b4fa39239bd77c0712df0bd224f4d285",
+          "candidate": "b38d8a304c6f5e681deb6f00b84e2cf9b4fa39239bd77c0712df0bd224f4d285",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 1968,
+        "collapsed_after": 0,
+        "changed_triangles": 1968,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Right folded selvedge",
+      "primitive": 0,
+      "triangles": 25008,
+      "material": "Ivory linen with 1024px fiber maps",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "75b9cbe1dd6dc6fe17b2e8b3aca2952a0fd5cd3cf0a3c87397cc1f977734eef6",
+          "candidate": "75b9cbe1dd6dc6fe17b2e8b3aca2952a0fd5cd3cf0a3c87397cc1f977734eef6",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "7f86b8e5949105c3c6ad18752a07ba032205f6a1de19e5d95378d0ae34027917",
+          "candidate": "7f86b8e5949105c3c6ad18752a07ba032205f6a1de19e5d95378d0ae34027917",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 1968,
+        "collapsed_after": 0,
+        "changed_triangles": 1968,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Individual stitched hem and header threads",
+      "primitive": 0,
+      "triangles": 42768,
+      "material": "Warm linen sewing thread",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "05b0787b5075bc5c7522bbb44209a41855b37a1612834d3b833b9c9d1136ec8b",
+          "candidate": "05b0787b5075bc5c7522bbb44209a41855b37a1612834d3b833b9c9d1136ec8b",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "11fcc5f5681745bd8195e03604cb11278584ec037c85bfd7b746be5f43c74ad1",
+          "candidate": "11fcc5f5681745bd8195e03604cb11278584ec037c85bfd7b746be5f43c74ad1",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 1 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f7df0f8ca5bea4d668a3b679875e9911b9c0de24550d9a26ce6607f8398620b7",
+          "candidate": "f7df0f8ca5bea4d668a3b679875e9911b9c0de24550d9a26ce6607f8398620b7",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "e580d14dc78b1cf06e21cd6fe97e7c46141ff7d3c718ca51c4048c53b331c054",
+          "candidate": "e580d14dc78b1cf06e21cd6fe97e7c46141ff7d3c718ca51c4048c53b331c054",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 1",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d0941a33e5b155d7e13599d49675e27b695a99862e1bbd419fc5f1ec219eb108",
+          "candidate": "d0941a33e5b155d7e13599d49675e27b695a99862e1bbd419fc5f1ec219eb108",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "944d75150557313d36f56e876b0e9d6879e7170989fe57eaf519bee672dc3377",
+          "candidate": "944d75150557313d36f56e876b0e9d6879e7170989fe57eaf519bee672dc3377",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 2 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "aa51dc887eca3cd04c83cc9537571b548fde0a2202336bb73b985ba0ecaa8f24",
+          "candidate": "aa51dc887eca3cd04c83cc9537571b548fde0a2202336bb73b985ba0ecaa8f24",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "5c2b8e7c41c7d8d6e6236aa2f154803580b2e4bc4f28872e064f41208910e90b",
+          "candidate": "5c2b8e7c41c7d8d6e6236aa2f154803580b2e4bc4f28872e064f41208910e90b",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 2",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "4f8815d5dc290de5cf502e941b481c9e8b2ad8a4bcc4f7c88bd4fa8d1f96f882",
+          "candidate": "4f8815d5dc290de5cf502e941b481c9e8b2ad8a4bcc4f7c88bd4fa8d1f96f882",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "35f9a9282dcd7045331930afa6d2da665e6a4ea636044513b5e96c5959b9a4b6",
+          "candidate": "35f9a9282dcd7045331930afa6d2da665e6a4ea636044513b5e96c5959b9a4b6",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 3 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "49c81f706806c1b2df7f92d03045c0938a0ec85b7302aee95b15783e93067449",
+          "candidate": "49c81f706806c1b2df7f92d03045c0938a0ec85b7302aee95b15783e93067449",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "8eac9159f3dcaeb06a96033c6f7effef63feee4166725d1356aa85404aad2271",
+          "candidate": "8eac9159f3dcaeb06a96033c6f7effef63feee4166725d1356aa85404aad2271",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 3",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f6afeed6a9971aa9a2374c47bd94e5064eabc635a38c6931541f8ac17509415c",
+          "candidate": "f6afeed6a9971aa9a2374c47bd94e5064eabc635a38c6931541f8ac17509415c",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "0affe5992989aa919eec122cfb4b12bb6e27b5a2284dbeda83c2bfdb8b49b093",
+          "candidate": "0affe5992989aa919eec122cfb4b12bb6e27b5a2284dbeda83c2bfdb8b49b093",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 4 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "c451fb1d3c7c4e3eb91e9625506a2a61d0d38a41329a7e7edf56a7d1cba6ccd9",
+          "candidate": "c451fb1d3c7c4e3eb91e9625506a2a61d0d38a41329a7e7edf56a7d1cba6ccd9",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "4a29a79f21d01c33e67bd6988dafce6433b72af506f2d183bbc1d2eb12e72ba6",
+          "candidate": "4a29a79f21d01c33e67bd6988dafce6433b72af506f2d183bbc1d2eb12e72ba6",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 4",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "77bc6e7fb5356ccbd2418ad37305e11879b662ebeeac3b7cbe9142422ca1648d",
+          "candidate": "77bc6e7fb5356ccbd2418ad37305e11879b662ebeeac3b7cbe9142422ca1648d",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "bdc03569a3f62fa23733a109a80598486e25953399d734b9f4094fe3d3f711c2",
+          "candidate": "bdc03569a3f62fa23733a109a80598486e25953399d734b9f4094fe3d3f711c2",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 5 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "adae98cca6dcc1ea4164dc28e27ba3e3f578f9e0df5ebccefa8f9a45b1a3c049",
+          "candidate": "adae98cca6dcc1ea4164dc28e27ba3e3f578f9e0df5ebccefa8f9a45b1a3c049",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "f1ffa6d32410747137dd350d38a985cdfa904cfa6708cd6037980a5a71494019",
+          "candidate": "f1ffa6d32410747137dd350d38a985cdfa904cfa6708cd6037980a5a71494019",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 5",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "6782e0421f324c33e9b83e169d7187a96f7ec2e98dbc1001ff2b9bad632fed6d",
+          "candidate": "6782e0421f324c33e9b83e169d7187a96f7ec2e98dbc1001ff2b9bad632fed6d",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "c52428f21a9223e17a30a2756297f7e2a46ba00318ccca5db509cfb8b604b6d6",
+          "candidate": "c52428f21a9223e17a30a2756297f7e2a46ba00318ccca5db509cfb8b604b6d6",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 6 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d6ffce81b4c11ce6476965081d2aa4dd135c085d0c2e48c0e2d56188806ccf45",
+          "candidate": "d6ffce81b4c11ce6476965081d2aa4dd135c085d0c2e48c0e2d56188806ccf45",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "680e05542d63d9603090a7d15f2a9e723cd45380f35dd8e94794d6eb9734cb82",
+          "candidate": "680e05542d63d9603090a7d15f2a9e723cd45380f35dd8e94794d6eb9734cb82",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 6",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d2ad4c6f6e62622a50cf71f10f04ff75be82af600ae4ec9ef72661648390f1a7",
+          "candidate": "d2ad4c6f6e62622a50cf71f10f04ff75be82af600ae4ec9ef72661648390f1a7",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "8146ad9b7f33e4fa041c2d050901947fc06fa912e4a8cea10420d081a93131cd",
+          "candidate": "8146ad9b7f33e4fa041c2d050901947fc06fa912e4a8cea10420d081a93131cd",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 7 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "6eb67aa106f58ec51542dd66284269eadd90b1758a9115063a62f330cdaa173f",
+          "candidate": "6eb67aa106f58ec51542dd66284269eadd90b1758a9115063a62f330cdaa173f",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2a72235184faf28f71191033cdcfe83d04587f36d28a905ef2d66ede52ad994e",
+          "candidate": "2a72235184faf28f71191033cdcfe83d04587f36d28a905ef2d66ede52ad994e",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 7",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "bddb5ad18041130162c5117a306fbde710fd220be87c701080d34704c717a6bb",
+          "candidate": "bddb5ad18041130162c5117a306fbde710fd220be87c701080d34704c717a6bb",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "a667c3d8576968610a03ad0fd747c50819dc997efcf8831078404b8a5dac7466",
+          "candidate": "a667c3d8576968610a03ad0fd747c50819dc997efcf8831078404b8a5dac7466",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 8 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "63f3429669330feb76b48e94a80ffd29c7be7c0676046111535cac885ac479c1",
+          "candidate": "63f3429669330feb76b48e94a80ffd29c7be7c0676046111535cac885ac479c1",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "fa6a63543d467ddcff1ff92b57c2ddc5b1433baedd6a45f9e5e6e4acb47b3f15",
+          "candidate": "fa6a63543d467ddcff1ff92b57c2ddc5b1433baedd6a45f9e5e6e4acb47b3f15",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 8",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "60aba4d2d33998d0a6fbf9f8ab0919446d440e99b55e665d56541072b83e0b4d",
+          "candidate": "60aba4d2d33998d0a6fbf9f8ab0919446d440e99b55e665d56541072b83e0b4d",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "78b23af8c95f7489ab1bda17914a9b52542de6abe56712ca24072a4d1d89637e",
+          "candidate": "78b23af8c95f7489ab1bda17914a9b52542de6abe56712ca24072a4d1d89637e",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 9 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "a8fabe50678f8e1637d83da1cedd06fe269cb4a11085f277114bcf1734b14345",
+          "candidate": "a8fabe50678f8e1637d83da1cedd06fe269cb4a11085f277114bcf1734b14345",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "192d189d89a3917d687832a5c7cc84482e4004a1ea048e25d53a12d9c431b94c",
+          "candidate": "192d189d89a3917d687832a5c7cc84482e4004a1ea048e25d53a12d9c431b94c",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 9",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "55f6357e22eef2f6695674e7f75072dcd6a403ddf754e9d249dd660381c3a0f0",
+          "candidate": "55f6357e22eef2f6695674e7f75072dcd6a403ddf754e9d249dd660381c3a0f0",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "59c607303301b68ca09a48990ccd17e688ef284003d9c1378b06c7bebec38a0e",
+          "candidate": "59c607303301b68ca09a48990ccd17e688ef284003d9c1378b06c7bebec38a0e",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Brass eyelet 10 continuous inner barrel",
+      "primitive": 0,
+      "triangles": 4096,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "6ff8c85bb43e03371ca5ae8093cb2521b297821424cf731d1ccfc82b032c07c7",
+          "candidate": "6ff8c85bb43e03371ca5ae8093cb2521b297821424cf731d1ccfc82b032c07c7",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "18240cdf397d21f36447a11bb61740242ab86855e29c10c81bdff2a72d6e8e02",
+          "candidate": "18240cdf397d21f36447a11bb61740242ab86855e29c10c81bdff2a72d6e8e02",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": null
+    },
+    {
+      "mesh": "Eyelet hanger 10",
+      "primitive": 0,
+      "triangles": 620,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "88517664dbe1e8d2e3bd9cc5b25693537ea4bda15d9c97d38331feec6403f199",
+          "candidate": "88517664dbe1e8d2e3bd9cc5b25693537ea4bda15d9c97d38331feec6403f199",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "b2039f81d1d877bb08e53eb7befc8665a3ad34ff122b4b7cffe319f0683a82cc",
+          "candidate": "b2039f81d1d877bb08e53eb7befc8665a3ad34ff122b4b7cffe319f0683a82cc",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.001",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.002",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.003",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.004",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.005",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.006",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.007",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.008",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.009",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.010",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.011",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.012",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.013",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.014",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.015",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.016",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.017",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.018",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.019",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.020",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.021",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.022",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.023",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.024",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.025",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.026",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.027",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.028",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "candidate": "f28b9aa8f37b6472cc42bb4f5819ba1e72396391290a3cb8e6b58348142e1761",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Torus.029",
+      "primitive": 0,
+      "triangles": 1920,
+      "material": "Brushed antique brass",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "candidate": "d1fe26f6413e02c26798060af149b50cb89ca8ee17812363ee936eb6d9408aff",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "candidate": "2b4facee11b5b4ceb1172127e76bef500d85ca5b00071672445f402aac2e6b48",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Cylinder",
+      "primitive": 0,
+      "triangles": 1020,
+      "material": "Walnut frame",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "b6a35ea99f88a80af11d1874f031fab27f5aa701c475111e2aa4533518e9a39f",
+          "candidate": "b6a35ea99f88a80af11d1874f031fab27f5aa701c475111e2aa4533518e9a39f",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "edf76f792f9a424f755c8c14f2c601c4437ee61aad184d8cefbc2bd7310cb4dd",
+          "candidate": "edf76f792f9a424f755c8c14f2c601c4437ee61aad184d8cefbc2bd7310cb4dd",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Sphere",
+      "primitive": 0,
+      "triangles": 2976,
+      "material": "Walnut frame",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "7b600a24ef4e590cc9414b348aca2a5462a6fa407c0e6082983bf7081849f779",
+          "candidate": "7b600a24ef4e590cc9414b348aca2a5462a6fa407c0e6082983bf7081849f779",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "45ece4c81fa1e9991f6e67191167b7d84adad9870df81c7b65ea8443503615c9",
+          "candidate": "45ece4c81fa1e9991f6e67191167b7d84adad9870df81c7b65ea8443503615c9",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    },
+    {
+      "mesh": "Sphere.001",
+      "primitive": 0,
+      "triangles": 2976,
+      "material": "Walnut frame",
+      "expanded_attributes": {
+        "POSITION": {
+          "identical": true,
+          "source": "c713c190e987e52f777e6c34b4cd518bab0fb762d0eb8d637604b1109a3992d4",
+          "candidate": "c713c190e987e52f777e6c34b4cd518bab0fb762d0eb8d637604b1109a3992d4",
+          "max_abs_difference": 0.0
+        },
+        "NORMAL": {
+          "identical": true,
+          "source": "1410bdc9a63ddbed5786efdecfa05827f087de628d681cbfa251e2ab4270fe93",
+          "candidate": "1410bdc9a63ddbed5786efdecfa05827f087de628d681cbfa251e2ab4270fe93",
+          "max_abs_difference": 0.0
+        }
+      },
+      "uv": {
+        "collapsed_before": 0,
+        "collapsed_after": 0,
+        "changed_triangles": 0,
+        "healthy_face_uv_identical": true
+      }
+    }
+  ]
+}

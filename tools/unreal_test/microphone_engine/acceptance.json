@@ -1,0 +1,994 @@
+{
+  "engine": "5.8.4-58902052+++UE5+Release-5.8",
+  "map": "/Game/WORLDIFACT/Checks/Microphone",
+  "new_actors": [
+    {
+      "label": "Scene",
+      "class": "Actor"
+    },
+    {
+      "label": "Microphone_capsule_body",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Tapered_lower_shell",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_outer_isolation_ring",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_outer_isolation_ring_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_003",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_004",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_005",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_006",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_cage_upright_007",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Mount_hinge_bracket",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Microphone_body_upper_seam",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Microphone_body_lower_seam",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Grille_end_frame",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Grille_end_frame_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_003",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_004",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_005",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_006",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_007",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_008",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_009",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_010",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_011",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_012",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_013",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_014",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_015",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_016",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_017",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_018",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_019",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_020",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_021",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_022",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_023",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_024",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_025",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_026",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_027",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_028",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_029",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_030",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_031",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_032",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_033",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_034",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_035",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_036",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_037",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_038",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_039",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_040",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_041",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_042",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_043",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_044",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_045",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_046",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_047",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_048",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_049",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_050",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_051",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_052",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_053",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_054",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_055",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_056",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_057",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_058",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_059",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_060",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_061",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_062",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_063",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_064",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_065",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_066",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_067",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_068",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_069",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_070",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_071",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_072",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_073",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_074",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_075",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_076",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_077",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_078",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_079",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_080",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_081",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_082",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_axial_filament_083",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "XLR_connector_housing",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Pattern_switch_slider",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_003",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_004",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_005",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_006",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_007",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_008",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_009",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_010",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_011",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_012",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_013",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_014",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_015",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_016",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_017",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_018",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_019",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_020",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_021",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_022",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_023",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_024",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_025",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_026",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_027",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_028",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_029",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_030",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_031",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_032",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_033",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_034",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_035",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_036",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_037",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_038",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_039",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_transverse_weave_040",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Internal_gold_diaphragm",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "XLR_pin",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "XLR_pin_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "XLR_pin_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Grille_structural_rib",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Grille_structural_rib_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_003",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_004",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_005",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_006",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_007",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_008",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_009",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_010",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_011",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_012",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_013",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_014",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_015",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_016",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_017",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_018",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_019",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_020",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_021",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_022",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_023",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_024",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_025",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_026",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_027",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_028",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_029",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_030",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_031",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_032",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_033",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_034",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_035",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_036",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_037",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Woven_grille_circumferential_filament_038",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_inner_collar",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Shock_mount_inner_collar_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_003",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_004",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_005",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_006",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_007",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_008",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_009",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_010",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_011",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_012",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_013",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_014",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_015",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_016",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_017",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_018",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_019",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_020",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_021",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_022",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_023",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_024",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_025",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_026",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_027",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_028",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_029",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_030",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_031",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_032",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_033",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_034",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_035",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_036",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_037",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_038",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_039",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Crown_longitudinal_weave_040",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Capsule_internal_support",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Capsule_internal_support_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_001",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_002",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_003",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_004",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_005",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_006",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Suspension_elastic_cord_007",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Mount_tension_screw",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Pattern_switch_recess",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Mic_front_emblem",
+      "class": "StaticMeshActor"
+    },
+    {
+      "label": "Mic_model_legend",
+      "class": "StaticMeshActor"
+    }
+  ]
+}

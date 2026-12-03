@@ -4,7 +4,9 @@ import { AccountEntitlements, entitlementCall, entitlementStatus, markStudioDisp
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { STUDIO_SUBMISSION_GRACE_MS, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
-import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedHealthFixture, useDetailedFixtureClock } from './detailed-studio-fixture.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
 
 const operationPath = (request: Request) => new URL(request.url).pathname.replace(/^\/generation-v3(?=\/)/, '')
 

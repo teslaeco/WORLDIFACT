@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
-import { detailedHealthFixture, detailedGLBFixture } from './detailed-studio-fixture.ts'
+import { detailedHealthFixture, DETAILED_FIXTURE_NOW, useDetailedFixtureClock, detailedGLBFixture } from './detailed-studio-fixture.ts'
 
 const ALICE = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const BOB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
@@ -15,6 +15,7 @@ const ORIGIN = 'https://recovery.example.test'
 // Real Worker + SQLite Durable Objects across complete workerd restarts.
 // Oracle/provider/storage responses are inert fixtures, not live VM evidence.
 for (const durableAdmission of [false, true]) test(`native ${durableAdmission ? 'durable staged' : 'legacy'} admission, library and original exports survive Worker restarts without redispatch`, { timeout: 60_000 }, async t => {
+  useDetailedFixtureClock(t)
   const directory = await mkdtemp(join(tmpdir(), 'worldifact-recovery-'))
   const bundle = await build({ stdin: { resolveDir: fileURLToPath(new URL('..', import.meta.url)), sourcefile: 'native-recovery.ts', contents: `
     import { studioApi } from './server/studio.ts';
@@ -50,7 +51,7 @@ for (const durableAdmission of [false, true]) test(`native ${durableAdmission ? 
   const jobs = new Map(), posts = new Map(), inputs = new Map(), staged = new Map()
   let missingNext = false, rateLimitReads = false
   const options = convertV4MiniflareOptions({ modules: true, compatibilityDate: '2026-09-14', cf: false,
-    script: bundle.outputFiles[0].text, resourcePersistencePath: directory, isolatedResourcePersistencePath: directory,
+    script: `Date.now = () => ${DETAILED_FIXTURE_NOW};\n` + bundle.outputFiles[0].text, resourcePersistencePath: directory, isolatedResourcePersistencePath: directory,
     bindings: { OWNER_ACCESS_TOKEN: 'inert-recovery-owner-'.repeat(3), ORACLE_API_TOKEN: 'inert-recovery-oracle', ORACLE_ENDPOINT: 'https://recovery.trycloudflare.com',
       PUBLIC_PILOT: 'true', ENABLE_STUDIO_JOBS: 'true', ENABLE_ASTRA_PLANS: 'true', ENFORCE_ACCOUNT_ENTITLEMENTS: 'true', GENERATION_REQUEST_LIMIT: 'unlimited' },
     durableObjects: { ACCOUNT_ENTITLEMENTS: { className: 'NativeAccount', useSQLite: true }, GENERATION_BUDGET: { className: 'GenerationBudget', useSQLite: true } },

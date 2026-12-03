@@ -1,0 +1,19 @@
+{
+  "script_sha256": "604c5e6f8a8323ed36dd08d9beb7eda0d19532e1c8dafc8fd63d697fe9b6ec97",
+  "models": [
+    {
+      "asset": "lighthouse",
+      "candidate_sha256": "52dad93172e0d6a55fb519d50c83656fbbf2b2de8f88255512ef0e6d54ce50bc",
+      "fresh_reproduction_matches": true,
+      "raw_expanded_non_uv_corner_bytes_exact": true,
+      "healthy_uv_corner_bytes_exact": true
+    },
+    {
+      "asset": "viewing-binoculars",
+      "candidate_sha256": "0a9f8019628058471df3e078b8f607e2b4e27251016d127a95d51ae0166e1cdc",
+      "fresh_reproduction_matches": true,
+      "raw_expanded_non_uv_corner_bytes_exact": true,
+      "healthy_uv_corner_bytes_exact": true
+    }
+  ]
+}

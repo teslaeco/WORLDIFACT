@@ -1,0 +1,28 @@
+[
+  {
+    "id": "coastal-sound-engineer",
+    "sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+    "triangles": 866356,
+    "skinned_groom_triangles": 576696,
+    "strands": 5500,
+    "joints": 53,
+    "groom_joint": "head",
+    "max_skin_weight_error": 1.7881393432617188e-07,
+    "embedded_images": 11,
+    "evidence_views": 10,
+    "detail_renders": 1
+  },
+  {
+    "id": "harbour-mechanic",
+    "sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+    "triangles": 726858,
+    "skinned_groom_triangles": 438096,
+    "strands": 6400,
+    "joints": 53,
+    "groom_joint": "head",
+    "max_skin_weight_error": 1.7881393432617188e-07,
+    "embedded_images": 12,
+    "evidence_views": 10,
+    "detail_renders": 1
+  }
+]

@@ -1,0 +1,88 @@
+name: WORLDIFACT Unreal Engine • owner console
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Pod operation
+        type: choice
+        required: true
+        options: [status, start, stop]
+      minutes:
+        description: Maximum RunPod session, in minutes (includes restoration)
+        type: choice
+        required: true
+        default: '180'
+        options: ['30', '60', '120', '180']
+      project:
+        description: Archived Unreal project
+        type: choice
+        required: true
+        options: [coast, microphone]
+permissions:
+  contents: read
+
+jobs:
+  control:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.actor == github.repository_owner && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: Production
+    timeout-minutes: 10
+    concurrency:
+      group: worldifact-private-unreal-rivlq09il68ufe
+      cancel-in-progress: false
+    outputs:
+      deadline: ${{ steps.control.outputs.deadline }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check budget, host binding, and recovery logic
+        run: python3 -m unittest discover -s tools/unreal_runtime -p 'test_*.py'
+      - name: Operate the owner's fixed A40
+        id: control
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ORACLE_MAINTENANCE_HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
+          ORACLE_MAINTENANCE_KNOWN_HOSTS: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
+          ORACLE_MAINTENANCE_SSH_KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
+          OPERATION: ${{ inputs.operation }}
+          MINUTES: ${{ inputs.minutes }}
+          PROJECT: ${{ inputs.project }}
+        run: python3 tools/unreal_runtime/control.py "$OPERATION" --minutes "$MINUTES" --project "$PROJECT"
+      - name: Close this run's interrupted startup
+        if: (failure() || cancelled()) && inputs.operation == 'start'
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ORACLE_MAINTENANCE_HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
+          ORACLE_MAINTENANCE_KNOWN_HOSTS: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
+          ORACLE_MAINTENANCE_SSH_KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
+        run: python3 tools/unreal_runtime/control.py guard
+
+  deadline:
+    needs: control
+    if: needs.control.outputs.deadline != ''
+    runs-on: ubuntu-24.04
+    environment: Production
+    timeout-minutes: 192
+    steps:
+      - name: Independent shutdown timer
+        env:
+          DEADLINE: ${{ needs.control.outputs.deadline }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          seconds = int(os.environ['DEADLINE']) - int(time.time())
+          if seconds > 10830:
+              raise SystemExit('Invalid deadline')
+          time.sleep(max(0, seconds))
+          PY
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Confirm shutdown of this lease only
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ORACLE_MAINTENANCE_HOST: ${{ secrets.ORACLE_MAINTENANCE_HOST }}
+          ORACLE_MAINTENANCE_KNOWN_HOSTS: ${{ secrets.ORACLE_MAINTENANCE_KNOWN_HOSTS }}
+          ORACLE_MAINTENANCE_SSH_KEY: ${{ secrets.ORACLE_MAINTENANCE_SSH_KEY }}
+        run: python3 tools/unreal_runtime/control.py guard

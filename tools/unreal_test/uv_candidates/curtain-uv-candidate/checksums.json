@@ -1,0 +1,70 @@
+{
+  "README.md": {
+    "sha256": "3f21e18a5891ad2a9c543b0a981b2e24910b49a2f718e5c09995cddeed66890d",
+    "bytes": 3804
+  },
+  "candidate-manifest.json": {
+    "sha256": "49f0967d2a58da3fa173b86d4a4121cf680fec3ceea82632781a2782944b5ba3",
+    "bytes": 1699
+  },
+  "linen-curtain-uv-candidate.glb": {
+    "sha256": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+    "bytes": 29625556
+  },
+  "linen-curtain-uv-candidate.blend": {
+    "sha256": "078481e4d7264fba8944dda59963967791b75d433a62dfffe9a4013b8bfd55bb",
+    "bytes": 12083741
+  },
+  "build_uv_candidate.py": {
+    "sha256": "e792db6444271c17ad9f6caee2ccc7230ea75d36dd73b85120fb84b337b73c1f",
+    "bytes": 9062
+  },
+  "verify_glb_uv_only.py": {
+    "sha256": "92322c732eb5e3affd7ea7559414ae47ea8c16fac6a94c449b3b170117924225",
+    "bytes": 6757
+  },
+  "render_comparison.py": {
+    "sha256": "ea5f805d5dcde58cd62c0a85a6c9c6ed967df125deaf448c5dce3ee1ecbfbd1a",
+    "bytes": 2608
+  },
+  "inspect_source.py": {
+    "sha256": "338e98548e0064efd09c4c6829fad2a6c593cc36d83360300f4b6dd86ba47882",
+    "bytes": 2509
+  },
+  "source-diagnosis.json": {
+    "sha256": "9f2ec3b87d1271b48d727f3114e06a07263835ca3fe984b244ea70f7d9225024",
+    "bytes": 5892
+  },
+  "blender-proof.json": {
+    "sha256": "00d71d401976262c91f13f484f1f8ab06b5513ebf3d2eb007ed09b36d9269a67",
+    "bytes": 187154
+  },
+  "glb-proof.json": {
+    "sha256": "28a19d1cb68d13fd649a2b43ab29bf515bd97c324f5d99391dcd2a6d4aeeef46",
+    "bytes": 51982
+  },
+  "independent-audit.json": {
+    "sha256": "441f05d5447b912372cc8626a850214950f136e968f4088fa57317f87a5784b8",
+    "bytes": 25988
+  },
+  "independent-proof.json": {
+    "sha256": "fee1eeb866a9ecce1f2cf54c381d7c589e451dc9edc99835a97fb2c1ef177973",
+    "bytes": 643
+  },
+  "render-comparison.json": {
+    "sha256": "0697c4fd073662e6d73e4d20bfce739f205f46237234915ae80d62cc0e04ef2f",
+    "bytes": 1278
+  },
+  "render-review.json": {
+    "sha256": "da0272d4661e4dcb2a38b39f822b9306c6c646bb7c1ca4eb5efda957fb894efe",
+    "bytes": 1432
+  },
+  "detail_before.png": {
+    "sha256": "064cd38cc7d4e06c53d90c566ba20c00308308bac40ffdd0453819d6b684638c",
+    "bytes": 1277459
+  },
+  "detail_after.png": {
+    "sha256": "0c34831565272c6c37c01c16183013cd63d78e7c35225181ee1a64a7b66806b1",
+    "bytes": 1277458
+  }
+}

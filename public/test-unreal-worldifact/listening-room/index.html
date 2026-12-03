@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14251f"><title>Splot 37 — stanowisko odsłuchu WORLDIFACT</title><link rel="stylesheet" href="station.css">
+<script src="key-map.js" defer></script><script src="instrument.js" defer></script></head>
+<body><main><header><a href="../index.html" id="back">← Galeria WORLDIFACT</a><div class="brand">WORLDIFACT / AUDIO</div></header>
+<section class="intro"><div><p class="category">Syntezator polifoniczny</p><h1>Splot <span>37</span></h1></div><p>Dotknij klawisza na instrumencie. Przytrzymaj kilka klawiszy, żeby zagrać akord.</p></section>
+<div class="arm"><button type="button" id="enable">Włącz dźwięk</button></div>
+<section class="instrument" aria-label="Instrument"><div class="rack-scroll" id="scroll"><div class="photo" id="photo"><img src="instrument.jpg" alt="Syntezator z drewnianymi bokami i trzema oktawami klawiszy" width="1400" height="660" draggable="false"><div id="keys" aria-label="Klawisze syntezatora"></div></div></div>
+<div class="mobile-nav" aria-label="Przewiń klawiaturę"><button type="button" id="left">← Niżej</button><button type="button" id="right">Wyżej →</button></div></section>
+<section class="control" aria-label="Parametry dźwięku"><div><label for="patch">Barwa</label><select id="patch"><option value="tide">01 — Tide / miękki pad</option><option value="brass">02 — Mosiądz / jasny lead</option><option value="reed">03 — Stroik / puls</option></select></div>
+<div><label for="cutoff">Filtr <output id="cutoff-out">2,1 kHz</output></label><input id="cutoff" type="range" min="200" max="9000" step="10" value="2100"></div>
+<div><label for="release">Wybrzmienie <output id="release-out">0,65 s</output></label><input id="release" type="range" min="0.05" max="2.50" step="0.05" value="0.65"></div>
+<div><label for="volume">Głośność <output id="volume-out">55%</output></label><input id="volume" type="range" min="0" max="90" step="1" value="55"></div>
+</section><footer><p id="status" aria-live="polite">Instrument gotowy do gry.</p><button id="stop" type="button">Wycisz nuty</button></footer>
+<details><summary>Gra na klawiaturze komputera</summary><p>Białe klawisze kolejnej oktawy to A S D F G H J K, czarne to W E T Y U. Z i X zmieniają oktawę. Spacja wygasza dźwięk.</p></details>
+</main></body></html>

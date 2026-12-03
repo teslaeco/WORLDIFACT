@@ -1,0 +1,36 @@
+{
+  "cells": 42,
+  "full_depth_ribs": 43,
+  "rib_crossports": 123,
+  "suspension_attachment_points": 96,
+  "primary_line_groups": 24,
+  "individual_lockstitches": 4214,
+  "anchors": [
+    {
+      "side": -1,
+      "riser_base_blender_m": [
+        -0.2150000035762787,
+        0.07500000298023224,
+        1.2000000476837158
+      ],
+      "brake_hand_blender_m": [
+        -0.319599986076355,
+        0.43700000643730164,
+        1.3203999996185303
+      ]
+    },
+    {
+      "side": 1,
+      "riser_base_blender_m": [
+        0.2150000035762787,
+        0.07500000298023224,
+        1.2000000476837158
+      ],
+      "brake_hand_blender_m": [
+        0.319599986076355,
+        0.43700000643730164,
+        1.3203999996185303
+      ]
+    }
+  ]
+}

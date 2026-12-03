@@ -1,0 +1,335 @@
+{
+  "schema": "worldifact-unreal-test-plan-v1",
+  "runpod_budget_usd": 10,
+  "storage": "Oracle archive; temporary RunPod compute on demand",
+  "engine_preference": "Official Unreal 5.8.4 stable baseline, native Linux preferred; 5.9 Preview 2 only in a separate copy for MCP/Canvas/Web tests; Wine fallback if the native route is blocked.",
+  "master_triangle_ceiling": null,
+  "reference_images_are_not_render_evidence": true,
+  "assets": [
+    {
+      "id": "music_sampler",
+      "task": "Create detailed pad sampler with pads, controls, ports and screws",
+      "operation": "new",
+      "status": "reviewed_candidate",
+      "evidence": {
+        "catalog": "public/test-unreal-worldifact/catalog.json",
+        "asset_id": "performance-sampler",
+        "glb_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+        "triangles": 162264,
+        "render_count": 10,
+        "blender_import": "passed",
+        "visual_review": "candidate inspected; final photorealistic acceptance pending",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "music_synth",
+      "task": "Create synthesizer with keys, controls, chassis and sockets",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "music_microphone",
+      "task": "Create studio microphone, grille, mount and connector",
+      "operation": "new",
+      "status": "reviewed_candidate",
+      "evidence": {
+        "catalog": "public/test-unreal-worldifact/catalog.json",
+        "asset_id": "condenser-microphone",
+        "glb_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+        "triangles": 118960,
+        "render_count": 10,
+        "blender_import": "passed",
+        "visual_review": "candidate inspected; final photorealistic acceptance pending",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "music_monitor",
+      "task": "Create detailed studio monitor with actual speaker apertures, cone, port, cabinet and connectors",
+      "operation": "new",
+      "status": "reviewed_candidate",
+      "evidence": {
+        "catalog": "public/test-unreal-worldifact/catalog.json",
+        "asset_id": "studio-monitor",
+        "glb_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+        "triangles": 57686,
+        "render_count": 10,
+        "blender_import": "passed",
+        "visual_review": "candidate inspected; final photorealistic acceptance pending",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "music_shop",
+      "task": "Compose a music shop using inspected assets",
+      "operation": "new",
+      "status": "generated_candidate",
+      "evidence": {
+        "scene": "scenes/music-shop/music-shop-scene.glb",
+        "master": "scenes/music-shop/music-shop.blend",
+        "scope": "Three instruments composed in an authored Blender shop study; publication and final quality acceptance tracked separately.",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "human_male",
+      "task": "Create anatomically natural clothed male with skin and hair",
+      "operation": "new",
+      "status": "generated_partial",
+      "evidence": {
+        "asset_id": "pilot-candidate",
+        "glb_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+        "triangles": 302294,
+        "render_count": 10,
+        "blender_import": "passed",
+        "scope": "CC0 anatomical male and seated-pose candidate; reference likeness, skin microdetail, strand groom and final rig integration remain pending. Original published pilot unchanged.",
+        "provenance": "tools/unreal_test/docs/PILOT_PROVENANCE.json",
+        "publication": "published_candidate",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "human_female",
+      "task": "Create anatomically natural clothed female with skin and hair",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "pilot",
+      "task": "Recover and refine existing pilot against supplied reference",
+      "operation": "repair",
+      "status": "generated_partial",
+      "evidence": {
+        "asset_id": "pilot-candidate",
+        "glb_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+        "triangles": 302294,
+        "render_count": 10,
+        "blender_import": "passed",
+        "scope": "CC0 anatomical male and seated-pose candidate; reference likeness, skin microdetail, strand groom and final rig integration remain pending. Original published pilot unchanged.",
+        "provenance": "tools/unreal_test/docs/PILOT_PROVENANCE.json",
+        "publication": "published_candidate",
+        "unreal_import": "not_tested",
+        "flight_preview": {
+          "route": "/test-unreal-worldifact/pilot-flight.html",
+          "status": "published_preview",
+          "offline_seat_fit": "reviewed",
+          "input_logic_tests": 8,
+          "actual_webgl": false,
+          "physical_gamepad": false,
+          "animation": "authored static seated pose; walking and brake-toggle grips not implemented",
+          "receipt": "tools/unreal_test/docs/PILOT_FLIGHT_INTEGRATION.json"
+        }
+      }
+    },
+    {
+      "id": "paramotor",
+      "task": "Recover engine, cage, harness, propeller and hardware",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "paraglider",
+      "task": "Refine fabric cells, seams, risers and separate suspension lines",
+      "operation": "repair",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "coast",
+      "task": "Reconstruct sea, lighthouse, buildings, stairs and hill from supplied video",
+      "operation": "new",
+      "status": "generated_partial",
+      "evidence": {
+        "asset_ids": [
+          "lighthouse",
+          "viewing-binoculars"
+        ],
+        "render_count": 20,
+        "scope": "Two modeled reference-led objects; full coastline, terrain, water and gameplay remain pending.",
+        "unreal_import": "not_tested",
+        "material_study": {
+          "master": "scenes/coastal-8k/coastal-world-8k-material-study.blend",
+          "source_resolution": 8192,
+          "inspection_texture_cache": 4096,
+          "terrain_triangles": 320000,
+          "full_native_render": "exited137 twice; not verified",
+          "scope": "Separate native8K sand/HDRI master and two inspection images. Site likeness, surf, vegetation and gameplay remain pending."
+        }
+      }
+    },
+    {
+      "id": "car",
+      "task": "Create detailed vehicle and driving controls",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "train",
+      "task": "Create solar train and rail scene from reference",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "combat",
+      "task": "Implement original high-speed aerial combat and effects",
+      "operation": "new",
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": "textile_factory",
+      "task": "Create looms, feed rollers, yarn paths and factory",
+      "operation": "new",
+      "status": "generated_partial",
+      "evidence": {
+        "asset_ids": [
+          "textile-loom"
+        ],
+        "triangles": 2067672,
+        "mesh_objects": 769,
+        "render_count": 10,
+        "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+        "scope": "Detailed loom and woven sample; factory-wide production simulation remains pending.",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "textiles",
+      "task": "Create clothes, rug, upholstery and curtains with weave",
+      "operation": "new",
+      "status": "generated_partial",
+      "evidence": {
+        "asset_ids": [
+          "textile-loom",
+          "linen-curtain",
+          "tartan-rug",
+          "upholstered-chair"
+        ],
+        "render_count": 40,
+        "scope": "Original loom plus three authored products, with continuous eyelet barrels, surface-projected stitches and explicit woven geometry. Tailored clothing production, a factory-wide process and cloth simulation remain pending.",
+        "geometry_receipt": "tools/unreal_test/docs/TEXTILE_GEOMETRY.json",
+        "stitch_repair_receipt": "tools/unreal_test/docs/CHAIR_STITCH_REPAIR.json",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "pv_wheel",
+      "task": "Recover original photovoltaic wheel; preserve geometry and improve details",
+      "operation": "repair",
+      "status": "repaired_candidate",
+      "evidence": {
+        "asset_id": "pv-wheel",
+        "triangles": 29168,
+        "mesh_objects": 171,
+        "render_count": 10,
+        "source_sha256": "1e72dac6716db9781972cd48e3278c0628ecbfbfef8a0706ed70b144f860dd4a",
+        "glb_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+        "scope": "Original geometry and original UV preserved. Separate metric UV fixes2304 collapsed source UV faces for authored4K PV maps; unrelated metal maps remain512px.",
+        "receipt": "tools/unreal_test/docs/PV_REPAIR.json",
+        "unreal_import": "not_tested"
+      }
+    },
+    {
+      "id": "mcc",
+      "task": "Recover original MCC cabinet; preserve controls and improve assemblies",
+      "operation": "repair",
+      "status": "repaired_candidate",
+      "evidence": {
+        "asset_id": "mcc",
+        "source_sha256": "f2bf8202e20096cb1b23ac4e76bd34c8e5848df19015d7f21a41e5c57a29e79a",
+        "glb_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+        "triangles": 409246,
+        "removed_zero_area_faces": 3304,
+        "render_count": 10,
+        "scope": "Original source preserved. Only zero-area faces removed; surviving geometry, UVs, materials and split normals preserved. Actual Oracle-byte validator passed.",
+        "publication": "published_candidate",
+        "unreal_import": "not_tested"
+      }
+    }
+  ],
+  "acceptance": [
+    "Original high-detail source preserved",
+    "Baked PBR maps aligned to geometry",
+    "Six cardinal views plus four diagonal views rendered from the same model",
+    "Independent GLB reimport and hash verification",
+    "Visual inspection of each model and all views",
+    "Real Unreal import, viewport capture and engine version log",
+    "Gamepad walking, swimming, driving and flight tested",
+    "Oracle backup verified before releasing temporary compute",
+    "Honest public status: planned, generated, reviewed, imported, tested"
+  ],
+  "updated_at": "2026-12-02",
+  "engine": {
+    "status": "blocked",
+    "installed": false,
+    "unreal_import": "not_tested",
+    "reason": "Official Windows launcher through Wine reported BV05; RunPod also reported OOM, but causation is unverified. Unreal Engine installation/import and GPU viewport remain unverified. The Wine launcher archive was preserved on Oracle and compute stopped.",
+    "stable_target": "5.8.4",
+    "isolated_preview_target": "5.9 Preview 2",
+    "importer": {
+      "status": "prepared_not_engine_tested",
+      "source": "tools/unreal_test/importer/import_assets.py",
+      "offline_policy_tests": 27,
+      "actual_preflight_assets": 12,
+      "actual_editor_execution": false,
+      "gallery_preflight": "tools/unreal_test/importer/evidence/gallery-preflight.json"
+    }
+  },
+  "publication": {
+    "url": "https://worldifact.com/test-unreal-worldifact/",
+    "standalone_models": 12,
+    "model_views": 120,
+    "triangles": 10054774,
+    "status": "published_asset_studies",
+    "unreal_verified": false,
+    "photorealistic_acceptance": "pending",
+    "receipt": "tools/unreal_test/publication/deployment-receipt.json",
+    "scene_studies": [
+      "music-shop",
+      "coastal-8k"
+    ],
+    "detail_renders": 3,
+    "public_files": 174,
+    "deployment_id": "8ec2614bd3e34e4daa2bc4d02e900c9c"
+  },
+  "test_preparation": {
+    "status": "prepared_with_offline_tests_engine_pending",
+    "post_import_audit": {
+      "source": "tools/unreal_test/post_import/audit_import.py",
+      "status": "prepared_not_engine_tested",
+      "offline_contract_tests": 32
+    },
+    "host_preflight": {
+      "source": "tools/unreal_test/runtime_preflight/host_preflight.py",
+      "local_executor_status": "blocked",
+      "local_policy_tests": 12,
+      "runpod_probed": false,
+      "budget_enforced": false
+    },
+    "glb_audit": {
+      "source": "tools/unreal_test/glb_preflight/audit_glb_assets.py",
+      "report": "tools/unreal_test/glb_preflight/audit-final-21tests.json",
+      "assets": 12,
+      "structural_errors": 0,
+      "warnings": 6,
+      "offline_tests": 21,
+      "unreal_import_tested": false
+    },
+    "flight_candidate": {
+      "source": "tools/unreal_test/flight_candidate/flight.mjs",
+      "status": "unpublished_logic_candidate",
+      "node_tests": 26,
+      "browser_tested": false,
+      "physical_controller_tested": false
+    },
+    "integrated_python_tests": 122,
+    "publication_changed": false,
+    "gpu_started": false
+  }
+}

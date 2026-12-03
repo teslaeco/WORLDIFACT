@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { AccountEntitlements, entitlementCall, type EntitlementStorage } from '../server/entitlements.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
-import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedHealthFixture, useDetailedFixtureClock } from './detailed-studio-fixture.ts'
 import type { StudioInput } from '../src/lib/studioProtocol.ts'
 import { STUDIO_PRICING, STUDIO_PRICING_REVISION, type StudioBudgetTier } from '../src/lib/studioPricing.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
 
 const origin = 'https://admission.example.test'
 const alice = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'

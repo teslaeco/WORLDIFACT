@@ -1,0 +1,41 @@
+{
+  "change": "New procedural PV basecolor, ORM and tangent normal maps, not an upscale of original texture",
+  "resolution": [
+    4096,
+    4096
+  ],
+  "analytic_uv_bake": true,
+  "tile_m": 0.064,
+  "cell_pitch_m": 0.008,
+  "busbar_width_m": 0.00012,
+  "finger_width_m": 0.00003,
+  "finger_pitch_m": 0.0005,
+  "inferred_design_not_engineering_validated": true,
+  "maps": [
+    {
+      "file": "textures/PV_cells_4K_64mm_BaseColor.png",
+      "sha256": "75b6182207625c8491cc16e6d7de5ee27864865805b834a4746849c4d261cb85"
+    },
+    {
+      "file": "textures/PV_cells_4K_64mm_ORM.png",
+      "sha256": "74de1b0e2c7ec2f1e2ba711435d814555eb057861c6f674ba54d7717ad8ce73e"
+    },
+    {
+      "file": "textures/PV_cells_4K_64mm_Normal.png",
+      "sha256": "55b04837f3c716442117e12521d1ff07a5ef9b39fb3723ecc16f1fc66438d8b1"
+    }
+  ],
+  "material_scale_variants": 1,
+  "changed_faces": 5760,
+  "changed_meshes": 130,
+  "vertex_position_sha256": "a8e9cb04fc2ef6f9832760fad9a2aa92823b317e247d63311fd5410a4a4a8915",
+  "original_uv_sha256": "031dc980c1d9a3bea4c3180569d881ff3538fd574d3047e933ae2e6b5fdb07ad",
+  "geometry_and_original_uv_unchanged": true,
+  "added_metric_uv_channel": "PV_Physical_64mm",
+  "source_max_uv_axis_cosine": 0.011896312236785889,
+  "degenerate_source_uv_faces": 2304,
+  "retained_metal_textures_resolution": [
+    512,
+    512
+  ]
+}

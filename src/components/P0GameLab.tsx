@@ -151,12 +151,20 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
     generateDemo()
   }
 
-  async function exportGameGlb() {
+  async function exportGameGlb(unreal = false) {
     try {
       const scene = new Group(); scene.name = blueprint.title
       scene.userData = { target: 'GAME', provenance: result?.provenance ?? 'MOCK', manufacturing: 'NOT_VALIDATED' }
       for (const object of blueprint.objects) scene.add(createWorldObject(object))
-      try { const output = exportProceduralGlb(scene); download(new Blob([output as ArrayBuffer], { type: 'model/gltf-binary' }), 'WORLDIFACT-GAME-procedural.glb') }
+      try {
+        const output = exportProceduralGlb(scene)
+        const model = new Blob([output as ArrayBuffer], { type: 'model/gltf-binary' })
+        if (unreal) {
+          const { packageForUnreal } = await import('../lib/unrealExport')
+          const kit = await packageForUnreal(model)
+          download(kit.blob, kit.name)
+        } else download(model, 'WORLDIFACT-GAME-procedural.glb')
+      }
       finally { disposeObject(scene) }
     } catch { setError('GAME GLB export failed; the generated scene is still available.') }
   }
@@ -175,7 +183,8 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
       <div className="studio-scene">
         <StartingWorld blueprint={blueprint} activePortalId="ai-game-lab" onPortalOpen={id => navigate(routeForPortal(id))} />
         <div className="scene-toolbar">
-          <button onClick={exportGameGlb}>Export scene asset · procedural GLB (not a full game)</button>
+          <button onClick={() => void exportGameGlb()}>Export scene asset · procedural GLB (not a full game)</button>
+          <button type="button" disabled={busy} onClick={() => void exportGameGlb(true)}>Export scene to Unreal</button>
           {onApplyBlueprint && <button type="button" disabled={!result || !result.blueprint.objects.length || busy} onClick={() => { if (result) onApplyBlueprint(result.blueprint) }}>Add generated objects to My World →</button>}
           <button onClick={() => download(new Blob([JSON.stringify(blueprint, null, 2)], { type: 'application/json' }), 'WORLDIFACT-WorldBlueprint.json')}>Download WorldBlueprint</button>
           {spec && <button onClick={() => download(new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' }), 'WORLDIFACT-AssetSpec.json')}>Download AssetSpec</button>}

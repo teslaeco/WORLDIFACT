@@ -1,0 +1,95 @@
+{
+  "status": "candidate_pending_visual_and_engine_review",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4860,
+      "sha256": "3c85c40b3108e82b405b4bc5d0b0af8d4ae965ac0d86a072e0d93373ae52a0ea"
+    },
+    {
+      "path": "studio-monitor-uv-candidate.glb",
+      "bytes": 15882360,
+      "sha256": "99a1c819d2bd7bade785edbf93b4f260b6b5112d3be441feecc721bdd68de690"
+    },
+    {
+      "path": "studio-monitor-uv-candidate.blend",
+      "bytes": 12685443,
+      "sha256": "5f221f7c78dadc4c28ee2a2e793eedf927656bb2a4c4263be5acc7374d246c5f"
+    },
+    {
+      "path": "build_candidate.py",
+      "bytes": 11068,
+      "sha256": "534e521096904c0f8c1489b53e7b4c8d0dbd6eed1ddabd16ec15e959ae35b61b"
+    },
+    {
+      "path": "verify_candidate.py",
+      "bytes": 4610,
+      "sha256": "48c8f22c9fe2b2de59127083e794ef39d8c16773bbeecbed95328465b1d645d1"
+    },
+    {
+      "path": "independent_qa.py",
+      "bytes": 10703,
+      "sha256": "4ca3a75f1f1c139234d6e1bea16734ccf7ee024c4f05a2182de0607a285c26aa"
+    },
+    {
+      "path": "render_comparison.py",
+      "bytes": 3972,
+      "sha256": "3d20664b80d7ac2066ded60d383890039d07967d1a558de09f06fd0164795138"
+    },
+    {
+      "path": "check_render_visibility.py",
+      "bytes": 2008,
+      "sha256": "52d851c8145d0019279eb5671752e3453a3412471a1d9e84f8793c5bbafde61b"
+    },
+    {
+      "path": "repair-receipt.json",
+      "bytes": 2316,
+      "sha256": "f1a7608e0440c0b558a010dce1cc4cdb7a7728237ba692998f186326ee7cefee"
+    },
+    {
+      "path": "glb-proof.json",
+      "bytes": 2295,
+      "sha256": "51fd379ee9d2175ff9411b246c418ca45acca61aa052397caa5c730b0b2d0d9e"
+    },
+    {
+      "path": "independent-qa.json",
+      "bytes": 2935,
+      "sha256": "c99bdf04b954c6702f4a56bf7ad2107be104cfe0d18a1165298fcf57b1ae93cf"
+    },
+    {
+      "path": "uv-repair-plan.json",
+      "bytes": 34221,
+      "sha256": "8bdef917f9f45c954508ffd6d66f5bb3944f888fd2e9b60fc0d8a33a827a9b02"
+    },
+    {
+      "path": "render-comparison-receipt.json",
+      "bytes": 1125,
+      "sha256": "b7a85df579819557ee941cc9bc56ef96afe938d88aeaa2f53f98f1c468884eb1"
+    },
+    {
+      "path": "render-difference.json",
+      "bytes": 346,
+      "sha256": "39d897559cc873685f6dcdadd4e66eaf7fe0fbbf2aa63fec29e5cd849ccc7bee"
+    },
+    {
+      "path": "render-visibility.json",
+      "bytes": 12613,
+      "sha256": "d4e5ab15d2e36dc2d7071266726f7866c1cb57cb580ebe480d9eada6922245bb"
+    },
+    {
+      "path": "detail-before.png",
+      "bytes": 976696,
+      "sha256": "604b7d7721d0ccba2b5d4db4cb18efb0f055d3e1c63430846c916937673d51cc"
+    },
+    {
+      "path": "detail-after.png",
+      "bytes": 976696,
+      "sha256": "d82629748f51067568114eaf591a0f4d7d3c11f80707558086c2f32c9a39556a"
+    },
+    {
+      "path": "render-comparison.log",
+      "bytes": 11978,
+      "sha256": "31ab692bd0cf48037a9a163b5dc3b227edfd252cfeb4cdd6b2b18222508fab06"
+    }
+  ]
+}

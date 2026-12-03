@@ -1,0 +1,102 @@
+{
+  "status": "isolated anatomical pilot candidate; likeness and photoreal acceptance pending",
+  "asset_license": "CC0-1.0",
+  "script_license": "GPL-3.0-or-later; follows official MPFB scripting examples",
+  "official_repository": "https://github.com/makehumancommunity/mpfb2",
+  "source_commit": "d9648f3257a0b9712281d466245f30d656250154",
+  "official_asset_page": "https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "asset_pack_url": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+  "asset_pack_sha256": "b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107",
+  "generator": "MPFB 2.0.18 in Blender 4.3.2",
+  "glb_triangles": 302294,
+  "glb_meshes": 24,
+  "glb_nodes": 78,
+  "skeleton_joints": 53,
+  "embedded_images": 10,
+  "glb_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+  "selected_assets": [
+    "middleage_caucasian_male",
+    "high-poly eyes",
+    "eyebrow001",
+    "eyelashes01",
+    "tongue01",
+    "teeth_base",
+    "short01",
+    "male_casualsuit04 recoloured brown/cream/olive",
+    "shoes01",
+    "original fitted harness and buckles"
+  ],
+  "skin_map_resolution": [
+    2048,
+    2048
+  ],
+  "skin_map_channels": [
+    "base_color"
+  ],
+  "unreal_tested": false,
+  "reference_identity_reconstruction": false,
+  "original_published_pilot_modified": false,
+  "limitations": [
+    "Generic middle-aged male, not identity match to personal pilot photo",
+    "Skin uses official 2K basecolor; no scanned pore/displacement/roughness set",
+    "Hair is mesh/card-style asset, not strand groom",
+    "Existing game animation, harness, canopy and gamepad integration remain untested",
+    "Appearance is an anatomical candidate, not photographic quality acceptance",
+    "Middle-aged macro is applied but face may look younger; age appearance pending review",
+    "Seated pose is only a static pose study with open hands, not validated brake-toggle grips or flight integration"
+  ],
+  "age_macro": 0.72,
+  "material_resolution_evidence": [
+    {
+      "name": "eyebrow001",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "name": "eyelashes01",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "name": "brown_eye",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "male_casualsuit04_normal",
+      "width": 4096,
+      "height": 4096
+    },
+    {
+      "name": "shoes01_normal",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "shoes01_diffuse",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "short01_diffuse",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "name": "teeth",
+      "width": 2048,
+      "height": 2048
+    },
+    {
+      "name": "tongue01_diffuse",
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "name": "middleage_lightskinned_male_diffuse",
+      "width": 2048,
+      "height": 2048
+    }
+  ],
+  "eye_material_note": "Original high-poly eye alpha layer preserved; opaque override was rejected during portrait review."
+}

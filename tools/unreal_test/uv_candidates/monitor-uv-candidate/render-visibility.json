@@ -1,0 +1,611 @@
+{
+  "visible_affected_triangles": 27,
+  "visible_in_frame_affected_triangles": 13,
+  "rows": [
+    {
+      "triangle": 1478,
+      "closest_hit_triangle": 1478,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.4450730085372925,
+        0.6307401657104492,
+        0.09121139347553253
+      ]
+    },
+    {
+      "triangle": 1482,
+      "closest_hit_triangle": 1482,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.4442794620990753,
+        0.6296377778053284,
+        0.09124770760536194
+      ]
+    },
+    {
+      "triangle": 1486,
+      "closest_hit_triangle": 1486,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.43862995505332947,
+        0.6305713057518005,
+        0.09118292480707169
+      ]
+    },
+    {
+      "triangle": 1489,
+      "closest_hit_triangle": 1489,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.4405454695224762,
+        0.6322818994522095,
+        0.09115176647901535
+      ]
+    },
+    {
+      "triangle": 1490,
+      "closest_hit_triangle": 1490,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.44111406803131104,
+        0.6298784017562866,
+        0.09120684862136841
+      ]
+    },
+    {
+      "triangle": 1491,
+      "closest_hit_triangle": 1491,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.44162023067474365,
+        0.6303302645683289,
+        0.09119861572980881
+      ]
+    },
+    {
+      "triangle": 1497,
+      "closest_hit_triangle": 1497,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.44108912348747253,
+        0.6271842122077942,
+        0.09127618372440338
+      ]
+    },
+    {
+      "triangle": 1505,
+      "closest_hit_triangle": 1505,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.4450730085372925,
+        0.14176048338413239,
+        0.09669843316078186
+      ]
+    },
+    {
+      "triangle": 1510,
+      "closest_hit_triangle": 1510,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.44108936190605164,
+        0.14583027362823486,
+        0.09667764604091644
+      ]
+    },
+    {
+      "triangle": 1518,
+      "closest_hit_triangle": 1518,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.4405454695224762,
+        0.13934427499771118,
+        0.09668321907520294
+      ]
+    },
+    {
+      "triangle": 1521,
+      "closest_hit_triangle": 1521,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.438629686832428,
+        0.1413019448518753,
+        0.09667322039604187
+      ]
+    },
+    {
+      "triangle": 1522,
+      "closest_hit_triangle": 1522,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.44162020087242126,
+        0.1418115645647049,
+        0.09668047726154327
+      ]
+    },
+    {
+      "triangle": 1523,
+      "closest_hit_triangle": 1523,
+      "visible": true,
+      "in_frame": true,
+      "ndc": [
+        0.44111403822898865,
+        0.14232873916625977,
+        0.09667783975601196
+      ]
+    },
+    {
+      "triangle": 1529,
+      "closest_hit_triangle": 1529,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.036591529846191,
+        0.3346298038959503,
+        0.06585253030061722
+      ]
+    },
+    {
+      "triangle": 1534,
+      "closest_hit_triangle": 1534,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.04057502746582,
+        0.33055999875068665,
+        0.06587331742048264
+      ]
+    },
+    {
+      "triangle": 1538,
+      "closest_hit_triangle": 1538,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.039270401000977,
+        0.33170023560523987,
+        0.06588765233755112
+      ]
+    },
+    {
+      "triangle": 1542,
+      "closest_hit_triangle": 1542,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.040335178375244,
+        0.3356380760669708,
+        0.0657472163438797
+      ]
+    },
+    {
+      "triangle": 1545,
+      "closest_hit_triangle": 1545,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.042251110076904,
+        0.3336803615093231,
+        0.06575721502304077
+      ]
+    },
+    {
+      "triangle": 1546,
+      "closest_hit_triangle": 1546,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.03961181640625,
+        0.33380192518234253,
+        0.06580400466918945
+      ]
+    },
+    {
+      "triangle": 1547,
+      "closest_hit_triangle": 1547,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.040118217468262,
+        0.33328476548194885,
+        0.06580664217472076
+      ]
+    },
+    {
+      "triangle": 1553,
+      "closest_hit_triangle": 1553,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.04057502746582,
+        -0.1507939249277115,
+        0.0712747797369957
+      ]
+    },
+    {
+      "triangle": 1558,
+      "closest_hit_triangle": 1558,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.036591529846191,
+        -0.1543503701686859,
+        0.07133957743644714
+      ]
+    },
+    {
+      "triangle": 1562,
+      "closest_hit_triangle": 1562,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.037595748901367,
+        -0.15286944806575775,
+        0.07133566588163376
+      ]
+    },
+    {
+      "triangle": 1566,
+      "closest_hit_triangle": 1566,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.042250633239746,
+        -0.15558849275112152,
+        0.07124750316143036
+      ]
+    },
+    {
+      "triangle": 1569,
+      "closest_hit_triangle": 1569,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.040335178375244,
+        -0.15729954838752747,
+        0.07127866894006729
+      ]
+    },
+    {
+      "triangle": 1570,
+      "closest_hit_triangle": 1570,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.040118217468262,
+        -0.15426480770111084,
+        0.07127763330936432
+      ]
+    },
+    {
+      "triangle": 1571,
+      "closest_hit_triangle": 1571,
+      "visible": true,
+      "in_frame": false,
+      "ndc": [
+        5.03961181640625,
+        -0.15471629798412323,
+        0.07128585875034332
+      ]
+    },
+    {
+      "triangle": 1577,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5573682188987732,
+        0.8324670791625977,
+        0.10848727077245712
+      ]
+    },
+    {
+      "triangle": 1582,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.553385317325592,
+        0.8289114236831665,
+        0.10855204612016678
+      ]
+    },
+    {
+      "triangle": 1586,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5546895861625671,
+        0.8294909596443176,
+        0.10851841419935226
+      ]
+    },
+    {
+      "triangle": 1590,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.55362468957901,
+        0.8354162573814392,
+        0.10854817181825638
+      ]
+    },
+    {
+      "triangle": 1593,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5517091751098633,
+        0.8337060809135437,
+        0.10857933014631271
+      ]
+    },
+    {
+      "triangle": 1594,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5543479323387146,
+        0.8328335881233215,
+        0.10854098200798035
+      ]
+    },
+    {
+      "triangle": 1595,
+      "closest_hit_triangle": 473,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.553841769695282,
+        0.8323817253112793,
+        0.10854921489953995
+      ]
+    },
+    {
+      "triangle": 1598,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.148888111114502,
+        0.5363566279411316,
+        0.08312840014696121
+      ]
+    },
+    {
+      "triangle": 1602,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.149681091308594,
+        0.5347597599029541,
+        0.0831223726272583
+      ]
+    },
+    {
+      "triangle": 1606,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.155330657958984,
+        0.5368151664733887,
+        0.0831536203622818
+      ]
+    },
+    {
+      "triangle": 1609,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.153415203094482,
+        0.5387724041938782,
+        0.08314362168312073
+      ]
+    },
+    {
+      "triangle": 1610,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.152846813201904,
+        0.5357885360717773,
+        0.0831490010023117
+      ]
+    },
+    {
+      "triangle": 1611,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.152340412139893,
+        0.5363057255744934,
+        0.0831463634967804
+      ]
+    },
+    {
+      "triangle": 1617,
+      "closest_hit_triangle": 476,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.152871131896973,
+        0.5322872400283813,
+        0.08314917981624603
+      ]
+    },
+    {
+      "triangle": 1625,
+      "closest_hit_triangle": 6106,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5533850193023682,
+        0.34755629301071167,
+        0.11395353078842163
+      ]
+    },
+    {
+      "triangle": 1630,
+      "closest_hit_triangle": 6102,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5573684573173523,
+        0.3434869050979614,
+        0.11397431045770645
+      ]
+    },
+    {
+      "triangle": 1634,
+      "closest_hit_triangle": 6104,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5563644766807556,
+        0.3447052538394928,
+        0.11394792795181274
+      ]
+    },
+    {
+      "triangle": 1638,
+      "closest_hit_triangle": 6106,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5517094135284424,
+        0.34443581104278564,
+        0.1140696257352829
+      ]
+    },
+    {
+      "triangle": 1641,
+      "closest_hit_triangle": 6104,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.55362468957901,
+        0.34247860312461853,
+        0.11407962441444397
+      ]
+    },
+    {
+      "triangle": 1642,
+      "closest_hit_triangle": 6104,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5538420081138611,
+        0.3448316156864166,
+        0.1140202134847641
+      ]
+    },
+    {
+      "triangle": 1643,
+      "closest_hit_triangle": 6104,
+      "visible": false,
+      "in_frame": true,
+      "ndc": [
+        0.5543481707572937,
+        0.3443148732185364,
+        0.11402285099029541
+      ]
+    },
+    {
+      "triangle": 1649,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.148888111114502,
+        0.04737691953778267,
+        0.08861543238162994
+      ]
+    },
+    {
+      "triangle": 1654,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.1528706550598145,
+        0.05093204975128174,
+        0.08855065703392029
+      ]
+    },
+    {
+      "triangle": 1658,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.151356220245361,
+        0.049974050372838974,
+        0.08855188637971878
+      ]
+    },
+    {
+      "triangle": 1662,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.153415203094482,
+        0.0458347424864769,
+        0.08867507427930832
+      ]
+    },
+    {
+      "triangle": 1665,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.155330657958984,
+        0.047544918954372406,
+        0.08864391595125198
+      ]
+    },
+    {
+      "triangle": 1666,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.152340412139893,
+        0.04778655245900154,
+        0.08862823247909546
+      ]
+    },
+    {
+      "triangle": 1667,
+      "closest_hit_triangle": 484,
+      "visible": false,
+      "in_frame": false,
+      "ndc": [
+        5.152846813201904,
+        0.048238422721624374,
+        0.08861999958753586
+      ]
+    }
+  ]
+}

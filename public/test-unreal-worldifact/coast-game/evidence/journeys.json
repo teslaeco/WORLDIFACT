@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "browser": "161.0.1",
+  "checks": [
+    "Boarded the real solar train with touch control",
+    "Train left the platform on its rails",
+    "Doors stay closed while the train travels",
+    "Started the original drone trial and fired using touch",
+    "Walked from the coast into water deep enough to swim",
+    "Dived below the sea surface",
+    "Surfaced with the touch control"
+  ]
+}

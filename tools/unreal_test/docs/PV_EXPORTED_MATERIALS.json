@@ -1,0 +1,43 @@
+{
+  "PV_primitives": 130,
+  "all_retain_two_UV_channels": true,
+  "material": {
+    "doubleSided": true,
+    "extensions": {
+      "KHR_materials_clearcoat": {
+        "clearcoatFactor": 0.2199999988079071,
+        "clearcoatRoughnessFactor": 0.1599999964237213
+      }
+    },
+    "name": "PV_Laminate_4K_0.064x0.064m",
+    "normalTexture": {
+      "index": 2,
+      "scale": 0.44999998807907104,
+      "texCoord": 1
+    },
+    "pbrMetallicRoughness": {
+      "baseColorTexture": {
+        "index": 3,
+        "texCoord": 1
+      },
+      "metallicRoughnessTexture": {
+        "index": 4,
+        "texCoord": 1
+      }
+    }
+  },
+  "PV_image_resolutions": {
+    "BaseColor": [
+      4096,
+      4096
+    ],
+    "ORM": [
+      4096,
+      4096
+    ],
+    "Normal": [
+      4096,
+      4096
+    ]
+  }
+}

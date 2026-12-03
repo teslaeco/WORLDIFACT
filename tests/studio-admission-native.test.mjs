@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare'
-import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedHealthFixture, DETAILED_FIXTURE_NOW } from './detailed-studio-fixture.ts'
 
 const ACCOUNT = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const ORIGIN = 'https://studio-native.example.test'
@@ -37,7 +37,7 @@ test('native Studio admission sends each separately prepared detailed job once t
   }, bundle: true, write: false, format: 'esm', platform: 'neutral' })
   const posts = []
   const mf = new Miniflare(convertV4MiniflareOptions({ modules: true, compatibilityDate: '2026-09-14', cf: false,
-    script: bundle.outputFiles[0].text,
+    script: `Date.now = () => ${DETAILED_FIXTURE_NOW};\n` + bundle.outputFiles[0].text,
     bindings: { OWNER_ACCESS_TOKEN: 'inert-native-owner-'.repeat(3), ORACLE_API_TOKEN: 'inert-native-oracle', ORACLE_ENDPOINT: 'https://native-oracle.trycloudflare.com',
       PUBLIC_PILOT: 'true', ENABLE_STUDIO_JOBS: 'true', ENABLE_ASTRA_PLANS: 'true', ENFORCE_ACCOUNT_ENTITLEMENTS: 'true', GENERATION_REQUEST_LIMIT: 'unlimited' },
     durableObjects: { ACCOUNT_ENTITLEMENTS: { className: 'NativeAccount', useSQLite: true }, GENERATION_BUDGET: { className: 'GenerationBudget', useSQLite: true } },

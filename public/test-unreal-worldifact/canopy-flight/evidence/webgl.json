@@ -1,0 +1,16 @@
+{
+  "url": "https://worldifact.com/test-unreal-worldifact/canopy-flight/",
+  "browser": "161.0.1",
+  "renderer": "llvmpipe, or similar",
+  "models": 5,
+  "version": "20261203-ripstop-canopy.2",
+  "pilot_skeleton": true,
+  "sky": true,
+  "brake_morphs": true,
+  "draw_calls": 280,
+  "triangles": 2712482,
+  "camera_button": true,
+  "pause_button": true,
+  "physical_gamepad": false,
+  "unreal": false
+}

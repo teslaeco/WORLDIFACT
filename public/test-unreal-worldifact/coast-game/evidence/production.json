@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "checks": [
+    "3D coastline loaded",
+    "on-screen interaction enters exported GT",
+    "vehicle exit",
+    "pause and resume",
+    "standard gamepad A acquires the car",
+    "gamepad RT accelerates"
+  ],
+  "resources": [
+    "/test-unreal-worldifact/coast-game/style.css",
+    "/test-unreal-worldifact/coast-game/boot.mjs",
+    "/test-unreal-worldifact/scenes/coastal-8k/coastal-world-8k-master-preview.png",
+    "/test-unreal-worldifact/coast-game/world.mjs",
+    "/test-unreal-worldifact/coast-game/simulation.mjs",
+    "/test-unreal-worldifact/coast-game/controls.mjs",
+    "/test-unreal-worldifact/coast-game/scenery.mjs",
+    "/test-unreal-worldifact/coast-game/coastal-site.glb.gz",
+    "/test-unreal-worldifact/coast-game/sky.jpg",
+    "/test-unreal-worldifact/coast-game/red-paint.jpg",
+    "/test-unreal-worldifact/coast-game/lighthouse-render.jpg",
+    "/test-unreal-worldifact/coast-game/sand-normal.jpg",
+    "/test-unreal-worldifact/coast-game/steel.jpg",
+    "/test-unreal-worldifact/coast-game/limestone.jpg",
+    "/test-unreal-worldifact/coast-game/timber.jpg",
+    "/test-unreal-worldifact/coast-game/sand-rough.jpg",
+    "/test-unreal-worldifact/coast-game/sand.jpg",
+    "/test-unreal-worldifact/coast-game/asphalt.jpg",
+    "/test-unreal-worldifact/models/estuary-gt/estuary-gt.glb",
+    "/test-unreal-worldifact/models/solar-coast-train/solar-coast-train.glb"
+  ],
+  "errors": [],
+  "browser": "161.0.1"
+}

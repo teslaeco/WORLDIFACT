@@ -1,0 +1,28 @@
+{
+  "master_texture_resolution": 8192,
+  "inspection_render_texture_cache_limit": 4096,
+  "geometry_decimated": false,
+  "reason": "Full 8K render process exited137 twice during texture allocation; retain native8K master and render inspection with a4K texture cache.",
+  "engine": "Blender Cycles CPU",
+  "samples": 96,
+  "denoise": false,
+  "status": "complete",
+  "images": [
+    "renders/coastal-world-8k-master-preview.png",
+    "renders/coastal-viewpoint-8k-master-preview.png"
+  ],
+  "render_receipts": [
+    {
+      "file": "renders/coastal-world-8k-master-preview.png",
+      "sha256": "82fd63e8762aff90334116534819f1908127902da2457cf452b29088ea7cc642",
+      "bytes": 3741331,
+      "source_master_sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1"
+    },
+    {
+      "file": "renders/coastal-viewpoint-8k-master-preview.png",
+      "sha256": "0cb6c2c9d0b5874fdc0af7a6559398d8de27c3078e48a3359a2693dcfe8b6957",
+      "bytes": 2769775,
+      "source_master_sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1"
+    }
+  ]
+}

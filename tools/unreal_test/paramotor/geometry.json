@@ -1,0 +1,11 @@
+{
+  "id": "coastal-paramotor",
+  "name": "Nap\u0119d nad zalewem",
+  "description": "Nap\u0119d z podw\u00f3jnym czerwonym koszem, laminowanym \u015bmig\u0142em i \u017cebrowanym cylindrem.",
+  "triangles": 117128,
+  "mesh_objects": 9,
+  "materials": 16,
+  "glb_bytes": 13904420,
+  "glb_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+  "prior_source_sha256": "0d074b39f257902480657c2f14b1a62b750b7d6ab57aab1b643afa154e94e857"
+}

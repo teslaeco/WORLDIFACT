@@ -1,0 +1,49 @@
+{
+  "schema": "worldifact-uv-repair-candidate-v1",
+  "asset_id": "linen-curtain",
+  "status": "candidate_pending_visual_and_engine_review",
+  "publication_authorized": false,
+  "candidate": {
+    "glb": "linen-curtain-uv-candidate.glb",
+    "glb_sha256": "67d8fcda8fc9f569ccccfd2756b6b255b76646a14ed90a0d3616a8c99ac58ab3",
+    "blend": "linen-curtain-uv-candidate.blend",
+    "blend_sha256": "078481e4d7264fba8944dda59963967791b75d433a62dfffe9a4013b8bfd55bb"
+  },
+  "baseline": {
+    "glb_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+    "blend_sha256": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d"
+  },
+  "change": "UV corner attribute strips on Solidify-generated cloth rims only",
+  "triangles": 999884,
+  "collapsed_uv_before": 12264,
+  "collapsed_uv_after": 0,
+  "attribute_vertex_growth": 6672,
+  "preservation": {
+    "source_mesh_geometry_and_indices": true,
+    "ordered_expanded_position_normal_material": true,
+    "healthy_surface_uv": true,
+    "transforms": true,
+    "texture_bytes_and_resolution": true
+  },
+  "tangent_channel": "absent in baseline and candidate; importer generation still to be checked",
+  "proofs": [
+    "blender-proof.json",
+    "glb-proof.json",
+    "independent-audit.json",
+    "independent-proof.json"
+  ],
+  "comparison_renders": [
+    "detail_before.png",
+    "detail_after.png"
+  ],
+  "open_checks": [
+    "visual acceptance",
+    "target-engine import and tangent basis verification"
+  ],
+  "runpod_jobs_used": 0,
+  "browser_used": false,
+  "comparison_receipt": "render-comparison.json",
+  "render_review": "render-review.json",
+  "comparison_completed": true,
+  "formal_visual_acceptance": false
+}

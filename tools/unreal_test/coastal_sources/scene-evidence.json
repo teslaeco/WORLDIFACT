@@ -1,0 +1,25 @@
+{
+  "source_scene": "coastal-world.blend",
+  "source_sha256": "b59b656c3e81ad95cfaf757b8395d9b775ed684cb461ba8fa34f0d7d1e0afe9c",
+  "terrain_triangles": 320000,
+  "native_material_resolution": [
+    8192,
+    8192
+  ],
+  "physical_tile_m": 30,
+  "artistic_displacement_range_m": 0.09,
+  "render_map_encoding": "native vendor 8K JPEG; unmodified EXR/PNG masters retained separately",
+  "unreal_import_tested": false,
+  "photogrammetric_site_reconstruction": false,
+  "quality_status": "material and lighting candidate; full scene realism pending",
+  "explicit_uv_map": "CoastalMetricUV",
+  "master_sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1",
+  "master_bytes": 75282213,
+  "denoising_enabled": false,
+  "visual_review": {
+    "hero": "Reviewed: native-8K material master preview has coherent sand scale and photographic sky lighting. Lighthouse, deck, grass, pavilion and ocean remain technical scene studies. Straight foam strips, uniform grass placement and simplified surf are still visible.",
+    "final_photorealism_approved": false,
+    "original_reference_likeness_approved": false,
+    "texture_cache_for_inspection": 4096
+  }
+}

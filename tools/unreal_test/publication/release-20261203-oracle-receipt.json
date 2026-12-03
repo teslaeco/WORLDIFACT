@@ -1,0 +1,21 @@
+{
+  "base": "https://worldifact.com/test-unreal-worldifact/",
+  "verified_from": "Oracle owner archive",
+  "sha256": "8052d705d2f94cc037bc9872f1dc81c865300c3da7d763dc887604e9b5ff362d",
+  "verified_files": 213,
+  "verified_bytes": 294779853,
+  "canonical_downloads_verified": [
+    "models/estuary-gt/estuary-gt.glb",
+    "models/solar-coast-train/solar-coast-train.glb",
+    "models/coastal-paramotor/coastal-paramotor.glb",
+    "scenes/native-coast/worldifact-native-coast.zip"
+  ],
+  "private_garment_masters_http": 404,
+  "raw_inputs_in_receipt": false,
+  "prior_batch": {
+    "verified_files": 190,
+    "verified_bytes": 273829156,
+    "sha256": "85751759cf29a7b1c5879f526a05e4b78c3fbd816dc31791f6b11fe7b99574c2"
+  },
+  "private_paramotor_master_http": 404
+}

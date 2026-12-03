@@ -1,0 +1,224 @@
+{
+  "allowed": [
+    {
+      "file": "README.md",
+      "sha256": "de07567466acb5bd914540d3e6d8753389210f2e5ffc44d1614ec4289a126270",
+      "bytes": 2907
+    },
+    {
+      "file": "assets.json",
+      "sha256": "00fb8641086dabc334e3be046770b31483e0b04c1769b8d13fdb3a65d9f6ff0d",
+      "bytes": 6001
+    },
+    {
+      "file": "evidence/construction.json",
+      "sha256": "33484fa941009f8efbbc0084177547333fd813d6e5d6b599546f04e573ca2cc5",
+      "bytes": 747
+    },
+    {
+      "file": "evidence/flight-tests.tap",
+      "sha256": "255d3036196d5856c234006aa571b1709f23ef8f078e4d9765caf90062319ffa",
+      "bytes": 2572
+    },
+    {
+      "file": "evidence/flight-webgl.png",
+      "sha256": "fa37525867e5c5736cd4d168612df6c98119485226870cb9f64e01fcc30e0069",
+      "bytes": 566705
+    },
+    {
+      "file": "evidence/geometry.json",
+      "sha256": "c020b369f3a2fab32b0c2f8291739d53389dbe1db4a161c4eafeca16794d1bf7",
+      "bytes": 1688
+    },
+    {
+      "file": "evidence/views.json",
+      "sha256": "7220436fef9a614a13aaceeacd1c32dcbe0f35ec86b7730aaa10f0a9d6543e35",
+      "bytes": 3233
+    },
+    {
+      "file": "evidence/webgl.json",
+      "sha256": "38b61a51003b90526e2f449485472b66c3d85cac2643e13ff54de36898085151",
+      "bytes": 401
+    },
+    {
+      "file": "index.html",
+      "sha256": "c6d09e6ac84871766e416b90ac7c53f10b199b2847a5e45dbae8f312e795f772",
+      "bytes": 4867
+    },
+    {
+      "file": "models/ram-air-canopy/ram-air-canopy.blend",
+      "sha256": "22e95dc740722993407354efd7f6b469a4729f3e4123d2f73586a86a926d9bc7",
+      "bytes": 3603148
+    },
+    {
+      "file": "models/ram-air-canopy/ram-air-canopy.glb",
+      "sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+      "bytes": 10223088
+    },
+    {
+      "file": "models/ram-air-canopy/textures/nylon-normal.png",
+      "sha256": "4deb01065be959ba94901320f446d715a4a2b8ac852b6d2ac0ddb77cc1e85ff0",
+      "bytes": 279865
+    },
+    {
+      "file": "models/ram-air-canopy/textures/nylon-roughness.png",
+      "sha256": "3421c0673dc880fe435557db96a3f46201b487b611a93c489591eaacb7ed4b5f",
+      "bytes": 67252
+    },
+    {
+      "file": "renders/ram-air-canopy/back-left.png",
+      "sha256": "39f61ce12a647fbc240eaa897b3f19e9426ef86015807973a9c024df6cdcfc12",
+      "bytes": 1074973
+    },
+    {
+      "file": "renders/ram-air-canopy/back-right.png",
+      "sha256": "2491572e937bba7fd83039de70f972a47aff619dc10122ffe6a432d530e0077d",
+      "bytes": 1074510
+    },
+    {
+      "file": "renders/ram-air-canopy/back.png",
+      "sha256": "abd029f5bfe3d24f36945893ddd522983225c840b318c130c681d93f3399e836",
+      "bytes": 998725
+    },
+    {
+      "file": "renders/ram-air-canopy/bottom.png",
+      "sha256": "4dd8ad2ba80c5685e5666c6807993f4010b1a90fd4514ace1c71b6af0b35922e",
+      "bytes": 1129922
+    },
+    {
+      "file": "renders/ram-air-canopy/detail-ram-air-inlets.png",
+      "sha256": "87114f6c189a9eb3962a370f8b864fada7fe817ca0829127654f746eb12450f0",
+      "bytes": 1448926
+    },
+    {
+      "file": "renders/ram-air-canopy/detail-riser-and-brake.png",
+      "sha256": "fbed572c28b11319c8b61963ad67e23ac188efc6cd0a168450f952bc0ef3c14e",
+      "bytes": 1162901
+    },
+    {
+      "file": "renders/ram-air-canopy/front-left.png",
+      "sha256": "d9f158efe4322f1dbb89c1ee54a7d16853667ab36285e564f1405fca7f594311",
+      "bytes": 1125304
+    },
+    {
+      "file": "renders/ram-air-canopy/front-right.png",
+      "sha256": "87e80b338f104d71015bb67a7f952584195897b15dbb40d850b76f121de874a0",
+      "bytes": 1108158
+    },
+    {
+      "file": "renders/ram-air-canopy/front.png",
+      "sha256": "188442b488fb62d58c4a9f2ceb030882bc395a50ef5c3cc571470e962242c44b",
+      "bytes": 1017674
+    },
+    {
+      "file": "renders/ram-air-canopy/left.png",
+      "sha256": "f2d14293e37514b2df42c52f67cf3c608028e79a42caff2a2195b46eb4ddc1fd",
+      "bytes": 1017054
+    },
+    {
+      "file": "renders/ram-air-canopy/right.png",
+      "sha256": "bb14af365f377a632aa88e1feba0ff655c68a9b494f26e2e5b56e2a03fa59fa5",
+      "bytes": 1004142
+    },
+    {
+      "file": "renders/ram-air-canopy/top.png",
+      "sha256": "c9a5af5968d87b47bb62746716fd4b20fbd9ae7df8e45cceecf4dc255e32b0dd",
+      "bytes": 1088756
+    },
+    {
+      "file": "runtime/boot.mjs",
+      "sha256": "b3835e5b8d6e4aca9f3e07a32024b608a6d28174a8e1102fea92f418bb72c534",
+      "bytes": 639
+    },
+    {
+      "file": "runtime/canopy.mjs",
+      "sha256": "9ac409fe386ddd3585dd684da8abd962565373c5cfded9cbdca300dd42ea07ae",
+      "bytes": 2026
+    },
+    {
+      "file": "runtime/flight-core.mjs",
+      "sha256": "2a33f56c8250c8f90444d926bad55a077061b0c15c66ead4a7bae9d2d73da819",
+      "bytes": 7102
+    },
+    {
+      "file": "runtime/flight-core.test.mjs",
+      "sha256": "84e5a3ae388d05bfa7d7b0baeb89b581293cd92f70b7fb850a24821b061a041a",
+      "bytes": 7453
+    },
+    {
+      "file": "runtime/flight.css",
+      "sha256": "56a86a8cd9f621188f5a9aba840a3309cf4ceaf60fbdc74b35ad0e1d0307647c",
+      "bytes": 5056
+    },
+    {
+      "file": "runtime/flight.mjs",
+      "sha256": "5739dc2977f96bdc0238d432a3ac7d953fd0ced4d3df945c58b8beb1f72a72cc",
+      "bytes": 24311
+    },
+    {
+      "file": "runtime/input.mjs",
+      "sha256": "6ac5fd1ac8b6801fcf566d5fe900e16d227b2393207467d47fafa15df317c082",
+      "bytes": 3444
+    },
+    {
+      "file": "runtime/input.test.mjs",
+      "sha256": "3459e511ab0a1e8c6da77fb6e2dfe5a2694b751532c92b2e50345b92e1f748e4",
+      "bytes": 4892
+    },
+    {
+      "file": "sky/dawn-sky-2048.jpg",
+      "sha256": "633fa457936e1686e4abd8355575b9a083088cbe8479883c7aa6d584e62eebe6",
+      "bytes": 73703
+    },
+    {
+      "file": "sky/dawn-sky-4096.jpg",
+      "sha256": "b6f550f3a421b4d6c5dd722f74bb03bfae5c138bac0510df43699bc1589ac427",
+      "bytes": 244004
+    },
+    {
+      "file": "sky/kloppenheim-01-dawn-4k.hdr",
+      "sha256": "e667700214b1141dd0890c6e45decf9c84964b3c6596b717a48c56e3d893bde3",
+      "bytes": 12968721
+    },
+    {
+      "file": "sky/provenance.json",
+      "sha256": "8b5c91dbc6a02c688bd4de49833ff018df6e974326951a40baeb32327c5d11d5",
+      "bytes": 708
+    },
+    {
+      "file": "source/catalog.py",
+      "sha256": "02dc6843b31d8dd857260d6f725cfaa8b6bd0545a7cf46dfd6addbe3ce06d62c",
+      "bytes": 1643
+    },
+    {
+      "file": "source/make_canopy.py",
+      "sha256": "5ec50b0c2e956bee3f386dd6a47a7b420d375bb04f9af182bae0e7a32042da48",
+      "bytes": 11352
+    },
+    {
+      "file": "source/prepare_sky.py",
+      "sha256": "7f33e98ad4653a597891e0206fff991ac9a081c3724bc7f8e607831046c06160",
+      "bytes": 1492
+    },
+    {
+      "file": "source/render_views.py",
+      "sha256": "65299d34c174d5f51b332a889273b5dcfac673b8970db10ee3fd35f6904b189e",
+      "bytes": 3672
+    },
+    {
+      "file": "source/test_browser.py",
+      "sha256": "881250442f373d866f4658ad4c0584cd6656c88f4beb162367944418e546c81d",
+      "bytes": 2501
+    },
+    {
+      "file": "source/verify_glb.py",
+      "sha256": "0287a42a2d768b7d3c9e8e30f53526d98f79d627f7a00b0c22543b02bb60c156",
+      "bytes": 1942
+    },
+    {
+      "file": "source/weave.py",
+      "sha256": "fb227104d2df00b624eb962290e4dcb33edc168aa735d90699419cc2707ae9a6",
+      "bytes": 1102
+    }
+  ]
+}

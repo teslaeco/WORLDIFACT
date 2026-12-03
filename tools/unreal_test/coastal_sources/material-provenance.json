@@ -1,0 +1,87 @@
+{
+  "source": "https://polyhaven.com/a/aerial_beach_01",
+  "api": "https://api.polyhaven.com/files/aerial_beach_01",
+  "creator": "Rob Tuytel / Poly Haven",
+  "license": "CC0",
+  "license_url": "https://polyhaven.com/license",
+  "resolution_claim": [
+    8192,
+    8192
+  ],
+  "physical_tile_m": 30,
+  "files": [
+    {
+      "role": "Diffuse",
+      "filename": "aerial_beach_01_diff_8k.exr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/8k/aerial_beach_01/aerial_beach_01_diff_8k.exr",
+      "bytes": 28192648,
+      "md5": "95ac63285e4807dafdc7119d4f698cd7",
+      "sha256": "095a50cfc138c1f8911b958460329a354dfe2bcfa2ab8d1a180be5bce2fc45ea"
+    },
+    {
+      "role": "nor_gl",
+      "filename": "aerial_beach_01_nor_gl_8k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/8k/aerial_beach_01/aerial_beach_01_nor_gl_8k.png",
+      "bytes": 57334291,
+      "md5": "a988d22599b1a6ca9147229be5eb3dda",
+      "sha256": "bd4076557c09a91ba5a84c096e504c50de74d29e8b24b3777c355eb34d9b8c8f"
+    },
+    {
+      "role": "Rough",
+      "filename": "aerial_beach_01_rough_8k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/8k/aerial_beach_01/aerial_beach_01_rough_8k.png",
+      "bytes": 21832902,
+      "md5": "00023b8bc05896871b4844675c467789",
+      "sha256": "a948d5bd2acf2b8c7c5a1fd35d77a2427028511b0ed800c36566a31f3500c46b"
+    },
+    {
+      "role": "Displacement",
+      "filename": "aerial_beach_01_disp_8k.exr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/exr/8k/aerial_beach_01/aerial_beach_01_disp_8k.exr",
+      "bytes": 19479791,
+      "md5": "9cbd8cb3d8c65d21a6444b7cdd44f137",
+      "sha256": "42af977bbd5e1d3f97cf889593c239907d6314efdf52f6958861c70aecac5dfa"
+    }
+  ],
+  "render_variants": [
+    {
+      "role": "Diffuse",
+      "filename": "aerial_beach_01_diff_8k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/aerial_beach_01/aerial_beach_01_diff_8k.jpg",
+      "bytes": 4827362,
+      "md5": "8dad4a7451a80855ccfec4d2cf5d964a",
+      "sha256": "492b89604cd79f733557b590f561ddc9ea51739705d96d9768c4ca1614b44b60",
+      "encoding": "original vendor 8K JPEG, no resize",
+      "verified_dimensions": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "role": "nor_gl",
+      "filename": "aerial_beach_01_nor_gl_8k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/aerial_beach_01/aerial_beach_01_nor_gl_8k.jpg",
+      "bytes": 6612668,
+      "md5": "04f10b3479ead5d8be85c2c8c544b2eb",
+      "sha256": "0a59f38f2dd43985619d3574b9ec67845cce5e86baa9a4767333ab7f539e635f",
+      "encoding": "original vendor 8K JPEG, no resize",
+      "verified_dimensions": [
+        8192,
+        8192
+      ]
+    },
+    {
+      "role": "Rough",
+      "filename": "aerial_beach_01_rough_8k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/8k/aerial_beach_01/aerial_beach_01_rough_8k.jpg",
+      "bytes": 4601301,
+      "md5": "a6e57fa4f6ef5039152b9d0141cd5f6c",
+      "sha256": "d0c488cf571f146161d60dd2fb090038ea1f166cd35883580eea892f4668da6c",
+      "encoding": "original vendor 8K JPEG, no resize",
+      "verified_dimensions": [
+        8192,
+        8192
+      ]
+    }
+  ]
+}

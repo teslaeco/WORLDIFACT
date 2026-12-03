@@ -1,0 +1,5405 @@
+{
+  "assets": [
+    {
+      "id": "performance-sampler",
+      "name": "Performance sampler",
+      "description": "Sixteen performance pads, encoders, display, connectors and hardware in an original desktop instrument design.",
+      "triangles": 162264,
+      "mesh_objects": 405,
+      "glb": "models/performance-sampler/performance-sampler.glb",
+      "blend": "models/performance-sampler/performance-sampler.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+      "glb_bytes": 18773508,
+      "blend_sha256": "042aed80110873bff9b47e77403c7a89525ca581239cfdf0e8f6a393c3706751",
+      "blend_bytes": 16414188,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/performance-sampler/front.jpg",
+          "source_png_sha256": "3bd2ff15984ce9af7de051a7e02bcb52e4f47ee473121250602cb46116c1cfd9",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/performance-sampler/back.jpg",
+          "source_png_sha256": "48a18c599346e9b6755fc48404e0fb848cdc4fc9d9eb67643f074607ccf0f46a",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/performance-sampler/left.jpg",
+          "source_png_sha256": "a6dc2148e84690ab3623eea91d351b2980979dede6f22336ad5f966f9a43e263",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/performance-sampler/right.jpg",
+          "source_png_sha256": "dbc252da45409f4bfc9d2cdaa11428b8d205a924ad13e8ba4376da89bccfee5a",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/performance-sampler/top.jpg",
+          "source_png_sha256": "6f6a7e9f1999f823084ed074c319e99d513bf59d30cac15e800683ad0299e5fc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/performance-sampler/bottom.jpg",
+          "source_png_sha256": "d1516c9ad8e8ae2a279af6d430f8aa12f9fda9fbf0d0b9114306a6579fbd3b00",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/performance-sampler/diagonal-front-left.jpg",
+          "source_png_sha256": "72032721835a1e1e676ab020f4fff8c331ade5659af3da7519a7f7b9c4b0bd1b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/performance-sampler/diagonal-front-right.jpg",
+          "source_png_sha256": "2912a5021881234562f59d84d8a219c1152ed9e046e7af77f25739123ea2bb44",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/performance-sampler/diagonal-back-left.jpg",
+          "source_png_sha256": "2fda0cb198806fd2d50f4df99eb237e06b8c709d98bfa730c54653f0730b9498",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/performance-sampler/diagonal-back-right.jpg",
+          "source_png_sha256": "aff3fc3bb9aa352034552dbb3ac6d92775ec7fd2dd0c735206bfe0a28fe4e255",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "8954c5ab8a051b029721987073c2c2d74b946fd7ca1e6dc7b93a3f5c7c48894a",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        }
+      ],
+      "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
+      "unreal_verified": false
+    },
+    {
+      "id": "condenser-microphone",
+      "name": "Condenser microphone",
+      "description": "A modeled grille, metal body, shock mount, suspension and connector assembly.",
+      "triangles": 118960,
+      "mesh_objects": 246,
+      "glb": "models/condenser-microphone/condenser-microphone.glb",
+      "blend": "models/condenser-microphone/condenser-microphone.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+      "glb_bytes": 2588420,
+      "blend_sha256": "dea4fd9293c78feaba92ea834365efa731a0bee80f0f8b5340aab17edced2e4b",
+      "blend_bytes": 14599400,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/condenser-microphone/front.jpg",
+          "source_png_sha256": "6aa8fa1087cc8bf39f91f50dd144c09c55a68b0bce4e0ecaf4bf8f7b3a31ad35",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/condenser-microphone/back.jpg",
+          "source_png_sha256": "9cc3761945361f5108370e1c5f0f9030e48350a00201e86a0cfbee34048d5fb0",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/condenser-microphone/left.jpg",
+          "source_png_sha256": "d30dc7bb1bdc759173985cbc363a846ae1c669841def4c9803ee0cf9df0c9677",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/condenser-microphone/right.jpg",
+          "source_png_sha256": "31807a192d17e95609dabf7610caddc6cc4a736bc2d08f03a1ed4cc01d90df7c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/condenser-microphone/top.jpg",
+          "source_png_sha256": "4f4d5a0921099210c27eb5aca37a2794f1328ae8c21a5f8b94368db434d905ef",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/condenser-microphone/bottom.jpg",
+          "source_png_sha256": "3f29b87dd673d2911b689fd7bcdc2c117df0c81743489e5f33ad6f2cf3c3212c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/condenser-microphone/diagonal-front-left.jpg",
+          "source_png_sha256": "7069f77057f828f44dd379f319fd23bf547f2f9658f7ed606737ab95ffe6662c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/condenser-microphone/diagonal-front-right.jpg",
+          "source_png_sha256": "822a78924ed45dcc875cc9977452b8e20815ef5b379861caefa0b39fc1df3ce7",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/condenser-microphone/diagonal-back-left.jpg",
+          "source_png_sha256": "ff31007d81cae2c0345ba02b3fc4c27f97b66cd1559d6fed85057f35548fc4b1",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/condenser-microphone/diagonal-back-right.jpg",
+          "source_png_sha256": "e1fee44f7ca54bbac3711f2da167d3db04a0649e9e77224ab58a3498c6f0b1ea",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "0505d9e3ac4fa067c9120bda86bf836f424ac8bfbd8426cdc151e8671b9c3ec0",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        }
+      ],
+      "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
+      "unreal_verified": true,
+      "engine_review": {
+        "engine_version": "5.8.4",
+        "report": "engine-evidence/microphone-import.json",
+        "report_sha256": "8e9a23ea94758968cf7b869ce8ea6f45d7544e23bb705f7537fb095a9665d0e5",
+        "image": "engine-evidence/unreal-microphone.png"
+      }
+    },
+    {
+      "id": "studio-monitor",
+      "name": "Studio monitor",
+      "description": "A detailed loudspeaker enclosure with separate drivers, fasteners, rear panel and connectors.",
+      "triangles": 57686,
+      "mesh_objects": 64,
+      "glb": "models/studio-monitor/studio-monitor.glb",
+      "blend": "models/studio-monitor/studio-monitor.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+      "glb_bytes": 15623144,
+      "blend_sha256": "268d9ee0977a1c3e01139ce95add38f58a14a8da97f15b8468edf036fa52f91f",
+      "blend_bytes": 14165188,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/studio-monitor/front.jpg",
+          "source_png_sha256": "45435bb07c378e37656643e3515003d07a2e747fb577e466da3ecc150935a58b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/studio-monitor/back.jpg",
+          "source_png_sha256": "5f524058ce20a05db1a88d390c0eee43ec186ceb405ba2857f607fc08a2961c5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/studio-monitor/left.jpg",
+          "source_png_sha256": "47f7b7cb9d4369623eaa348f9157194632cbe4d61bce86df6997982962f09670",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/studio-monitor/right.jpg",
+          "source_png_sha256": "20f860534ac491e5c3934351386de3714ea2978ce499815d093b2050aa9efdcc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/studio-monitor/top.jpg",
+          "source_png_sha256": "bb7e49f3cce7ef0d3338fc9f3d22ca804a32a187f11f1982d5773577377f4cdc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/studio-monitor/bottom.jpg",
+          "source_png_sha256": "8dbb95911c1083435a7cc6176ea932886c9ca23ea5ba294901034401feacb8c9",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/studio-monitor/diagonal-front-left.jpg",
+          "source_png_sha256": "b691195e323b527b25a09ef54ce38d6878899d6beeb116fb6895a2b41018e2a9",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/studio-monitor/diagonal-front-right.jpg",
+          "source_png_sha256": "f1699679eaa6f2b855104d37274964d178185e926dd76906308b72f6c3859718",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/studio-monitor/diagonal-back-left.jpg",
+          "source_png_sha256": "511b831d53273bc2d3c11834ac458c38a170c59b27e701a9adc09cacbd708a8e",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/studio-monitor/diagonal-back-right.jpg",
+          "source_png_sha256": "cadd3503c5f4c258ac565970fdba3cccc4c7362c0aa4b3beb5d6f510b45a1f20",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "988f32964aaf8bf7fcd55fcc5306280968bb69691ac65d31468afd0d2aca794d",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        }
+      ],
+      "material_status": "Original 2048px walnut basecolor, roughness and normal maps packed in Blender/GLB. Metal, silicone and diaphragm use PBR values, with extra procedural micro-bump visible in Blender only. These are authored surfaces, not photographic scans or 8K texture sets.",
+      "unreal_verified": false
+    },
+    {
+      "id": "lighthouse",
+      "name": "Coastal lighthouse",
+      "description": "A reference-led lighthouse study with masonry courses, galleries, railings and lantern glazing.",
+      "triangles": 76788,
+      "mesh_objects": 301,
+      "glb": "models/lighthouse/lighthouse.glb",
+      "blend": "models/lighthouse/lighthouse.blend",
+      "coordinate_frame": "z_up_front_positive_x",
+      "glb_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+      "glb_bytes": 19595384,
+      "blend_sha256": "46ceeedf9e17b6d08d015df07c0a958f387dcc6189846046c09e4e35303afcf6",
+      "blend_bytes": 28372708,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/lighthouse/front.jpg",
+          "source_png_sha256": "da9381ef1b23d39440273aa27df127813222ef780be4114bb62df5b0fe79b212",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/lighthouse/back.jpg",
+          "source_png_sha256": "558fd7d9aa3c970449fcfffb85ee975684452b1b008e170ae314c517e2fd76b1",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/lighthouse/left.jpg",
+          "source_png_sha256": "fbd7df6a4ec8ef56ce4bc28a2991040a814d5b80c737757f21f1cf1524570039",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/lighthouse/right.jpg",
+          "source_png_sha256": "ba1c887d453523269a0f5e31c1d0758be1e9e8a97182204928e29c3d60e04f8f",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/lighthouse/top.jpg",
+          "source_png_sha256": "02a310bb4d97d4c63159f02af8538d3f710aba2b41232ec131371e7f06b6bedc",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/lighthouse/bottom.jpg",
+          "source_png_sha256": "cdaa8e2e2e0a1f907343e5d65c87d9e08d97de52261851018bf15b15a706fdee",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/lighthouse/diagonal-front-left.jpg",
+          "source_png_sha256": "0ef4cc52a6aadca020c386527e4194ca2e3d8d4a5ab6c92a62c5f12179eedb86",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/lighthouse/diagonal-front-right.jpg",
+          "source_png_sha256": "d152fd8045815f58113737cb75b4e0a7e2c2526b4e749388affaf60858f8f7e2",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/lighthouse/diagonal-back-left.jpg",
+          "source_png_sha256": "4c17929340a0c5727129b8c0f179a4a140404525499d1f4845a7c067d5bab610",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/lighthouse/diagonal-back-right.jpg",
+          "source_png_sha256": "e695f2ef3c9c8091f5028061ef076a0155b95339ba676ed69d19e4e77b6d61db",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "62ed7435d3ad4dbf97f7c32f167d4b3e1a21edba6836f81dab816f9a422ff56c",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ]
+        }
+      ],
+      "material_status": "Embedded authored 2048px PBR base color, roughness and normal maps for eight materials; scalar metalness. Not 8K captured textures. Inferred geometry from incomplete coastal video references. Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "viewing-binoculars",
+      "name": "Viewing binoculars",
+      "description": "A modeled coastal viewing instrument with articulated supports, housings and optical details.",
+      "triangles": 148808,
+      "mesh_objects": 110,
+      "glb": "models/viewing-binoculars/viewing-binoculars.glb",
+      "blend": "models/viewing-binoculars/viewing-binoculars.blend",
+      "coordinate_frame": "z_up_front_positive_x",
+      "glb_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+      "glb_bytes": 15889036,
+      "blend_sha256": "62dc9d64d111640729af7cee373d9cf547726df926c6e1b138efe82d591c36cc",
+      "blend_bytes": 30915504,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/viewing-binoculars/front.jpg",
+          "source_png_sha256": "60a95dba1d0cb299a5c8bc6722e6828ab02d4afdf87a2d0cfeddb61bce63f46a",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/viewing-binoculars/back.jpg",
+          "source_png_sha256": "c059f8e8ae8a88e8e584b0984eae4c6b2cdcab2f7bcf444161dd902c3fb1ce72",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/viewing-binoculars/left.jpg",
+          "source_png_sha256": "2523677b581b10202dbbfa51b22d398e80ef5a3547fdc7a146e42fa6af60b1b4",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/viewing-binoculars/right.jpg",
+          "source_png_sha256": "09a371f844e699e7a3244ee5fc4a285d543956fa76a2f056c2d352af4ca578e2",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/viewing-binoculars/top.jpg",
+          "source_png_sha256": "cbae461da2ed30ce21bfe077ceaf25fea09e2ea4a0a08407f1dc62e328edcb3b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/viewing-binoculars/bottom.jpg",
+          "source_png_sha256": "c1fe8797d1240166698bf4f4a92fca21010613496b3975ed253a97d79e671eb3",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/viewing-binoculars/diagonal-front-left.jpg",
+          "source_png_sha256": "14eb87f3b4688bde35d7b538d0d665d5a962ef31f68234e95a0013c5ccc5e458",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/viewing-binoculars/diagonal-front-right.jpg",
+          "source_png_sha256": "dddb3959bb177c80a83d6497fd3d7cdd2098a40444c6bec5245c5f612fb5c187",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/viewing-binoculars/diagonal-back-left.jpg",
+          "source_png_sha256": "e394c32e0260f2eec9cfa4db461817ae3bbab8e37838f6470d48aa76a09fc542",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/viewing-binoculars/diagonal-back-right.jpg",
+          "source_png_sha256": "3d11cd95631772ed48e230f453275c33857a9c40b2640fd5b45682da998ae14d",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "83c7b17676c3c12dfe07c04d656dc4ed3e27a64dbcca214b99e52675fe6d4629",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ]
+        }
+      ],
+      "material_status": "Embedded authored 2048px PBR base color, roughness and normal maps for eight materials; scalar metalness. Not 8K captured textures. Inferred geometry from incomplete coastal video references. Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "textile-loom",
+      "name": "Textile loom",
+      "description": "An original loom study with modeled warp, weft, rollers and textile hardware.",
+      "triangles": 2067672,
+      "mesh_objects": 769,
+      "glb": "models/textile-loom/textile-loom.glb",
+      "blend": "models/textile-loom/textile-loom.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+      "glb_bytes": 61133364,
+      "blend_sha256": "bc47c315008d58d3dff56a247739101182754b191393e9ef169d60e4e4f92bcb",
+      "blend_bytes": 29621608,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/textile-loom/front.jpg",
+          "source_png_sha256": "f1f5db9c2f45b4a9de6013b5e07b3a152760298c07ed5c3dbe15d5cb6d7ae2d8",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/textile-loom/back.jpg",
+          "source_png_sha256": "c68690ef8d5f979be72511e0828f346abecc62e84d44f109928238fc21efeffb",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/textile-loom/left.jpg",
+          "source_png_sha256": "ae011ef571c53effe22b113feb1ade5429c300fb556c8af96f2099c4f9907986",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/textile-loom/right.jpg",
+          "source_png_sha256": "9708b0d56b0a768e0d69969120d388c3644cf9c085d3269a04497c6c0067699e",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/textile-loom/top.jpg",
+          "source_png_sha256": "0c6fb711cc2479313aaffea8bcc9ca844a5f7b6a1c9f637e6742c7e48cc65969",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/textile-loom/bottom.jpg",
+          "source_png_sha256": "f43e8a8bd8f7e9b36a1995fa64b78c48c380597631f0e71067baaf48ef11649e",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/textile-loom/diagonal-front-left.jpg",
+          "source_png_sha256": "365e90173cfc4206d5260ea8aa18cb77b85a6c0f4bd317b8fcf5592973aafdc2",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/textile-loom/diagonal-front-right.jpg",
+          "source_png_sha256": "9adfad61205b18c98628d0f6ff70998c428212f50e7ddfcb56448f2c46101109",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/textile-loom/diagonal-back-left.jpg",
+          "source_png_sha256": "dbbdde46cc3407768ec02c2c1e407d1b9d90c09f904f87d7923efa20cb48db3e",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/textile-loom/diagonal-back-right.jpg",
+          "source_png_sha256": "0c0f89980a1d34bd76ba8c3bb148eb04d668857b365df773b7caae4879932f30",
+          "source_dimensions": [
+            1000,
+            1000
+          ],
+          "source_sha256": "68ba4ed11dde49bc9d7b70723e5c247d0fb1aeffe58fb9a354c9d5dbb8233660",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Explicit interlaced yarn geometry; generated normal/roughness maps 1024 px; authored colors. Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false
+    },
+    {
+      "id": "pilot-candidate",
+      "name": "Pilot candidate",
+      "description": "A separate rigged human candidate. Reference likeness, final clothing and photorealistic acceptance remain pending; the existing flight game is unchanged.",
+      "triangles": 302294,
+      "mesh_objects": 24,
+      "glb": "models/pilot-candidate/pilot-candidate.glb",
+      "blend": "models/pilot-candidate/pilot-candidate.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+      "glb_bytes": 43212064,
+      "blend_sha256": "124ab300efbb87e5639e4231a7dda68ee8d9c1e617de8d35ad801d9f4b906999",
+      "blend_bytes": 63582332,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/pilot-candidate/front.jpg",
+          "source_png_sha256": "723fadc38a36a8cc2967bef1daf531d76035b864e1e0ecebf5413771e9bab6d7",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/pilot-candidate/back.jpg",
+          "source_png_sha256": "7752df21731aba6cb56c027f728137f6a3dc7d10f9f6b014cf67acdb7684b796",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/pilot-candidate/left.jpg",
+          "source_png_sha256": "69a571312113655edcf442be79ab77b5fe487a11849a69fd1c940ea837a7f826",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/pilot-candidate/right.jpg",
+          "source_png_sha256": "ac654d35d2906c619fe93f88ddfe1ecd4a68cf20bbb291061ab2665af623e430",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/pilot-candidate/top.jpg",
+          "source_png_sha256": "bebf8dd5947318580e726ee9597dffa1ba0b2bd25a6ed2aa7869b113edc76932",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/pilot-candidate/bottom.jpg",
+          "source_png_sha256": "24a13e56414182e61ef7caa13ed5c0e425c9a5e6096f7998a070699cf6a4a3b6",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/pilot-candidate/diagonal-front-left.jpg",
+          "source_png_sha256": "4e7aeeaf94d5df67fe157ebfc132dac087bb34f0af1d4f3b2acb01e2c96c9670",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            -0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/pilot-candidate/diagonal-front-right.jpg",
+          "source_png_sha256": "824916db973498de90b35ead0a2f2d4064c099ba949b69f0119844481bb25390",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.6246950626373291,
+            -0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/pilot-candidate/diagonal-back-left.jpg",
+          "source_png_sha256": "5f9d3426403d20cfb83507043b2f2f50744ca8f0e047461fdeeee12edc470ba6",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            -0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/pilot-candidate/diagonal-back-right.jpg",
+          "source_png_sha256": "cfc651b7972b89121c783c765fe9d091f95ac1fc91a30ed5c987d1d9c5f96e0c",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "2fe15fd3c5319815f3c6009743e9290287d2e049f82de834cadd39add75d4889",
+          "camera_direction": [
+            0.6246950626373291,
+            0.6246950626373291,
+            0.4685212969779968
+          ]
+        }
+      ],
+      "material_status": "Isolated anatomical pilot candidate. Likeness and photorealism are pending approval. Skin uses a 2K base-colour map without scanned pores or displacement; hair is mesh/card geometry, not a strand groom. Clothing retains an official 4K normal map with original brown, cream and olive PBR colours. Source model assets are CC0; MPFB add-on code is separately GPL-3.0-or-later. The published pilot and game are unchanged.",
+      "unreal_verified": false
+    },
+    {
+      "id": "tartan-rug",
+      "name": "Tartan rug",
+      "description": "Detailed woven rug geometry retained in the downloadable master.",
+      "triangles": 5429728,
+      "mesh_objects": 5,
+      "glb": "models/tartan-rug/tartan-rug.glb",
+      "blend": "models/tartan-rug/tartan-rug.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+      "glb_bytes": 152936776,
+      "blend_sha256": "50f5991d89129b4ea35ff65071c7f367a676d1cbe7d65e3e8777369a57cce883",
+      "blend_bytes": 88553247,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/tartan-rug/front.jpg",
+          "source_png_sha256": "95912116dd074c11590a0c82a1ce2c8f09977418f3136f0348fab2787914a37a",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/tartan-rug/back.jpg",
+          "source_png_sha256": "8ff9c3189261eaab3b2d932ddbb865e16dafcff8c336898d5f60732aafbf9362",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/tartan-rug/left.jpg",
+          "source_png_sha256": "98495fa7db4671fa151fb7b110e68aa62cc50d81630167b862c5a039c2e31be4",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/tartan-rug/right.jpg",
+          "source_png_sha256": "207fb1474b6f8712299a65a6dea6d513eb4c27278b6a8324d32e5948f4c4ccaf",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/tartan-rug/top.jpg",
+          "source_png_sha256": "ec931ec18775b3cc6cb9b01017474183e5c2c2f408ec7a619ff648d2c6a8533d",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/tartan-rug/bottom.jpg",
+          "source_png_sha256": "6af85072e8bff8942263b49ea2a7a672d7e569b5ce93ae3eec2ef03c79921c24",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/tartan-rug/diagonal-front-left.jpg",
+          "source_png_sha256": "b065fa1b15cc03e5875115a343ac934ce3f5c6c6ea145794d3dcebb9f15c85ee",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/tartan-rug/diagonal-front-right.jpg",
+          "source_png_sha256": "303c3398dca8e9f6710b9e3852600d5890c96712fce00a76118dc98bb09eca56",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/tartan-rug/diagonal-back-left.jpg",
+          "source_png_sha256": "c879edbdba596528d7ddbd78b6772dc7cf695bf37b7aa1ca4b924d97c37b6b2e",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/tartan-rug/diagonal-back-right.jpg",
+          "source_png_sha256": "eafaecb17211762fdfd738b755749da31b21df573740c24d36f005a250478cdb",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Authored textile geometry and existing generated 1024px normal/roughness maps; colors are material parameters. Actual Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false,
+      "details": [
+        {
+          "label": "Over-under twill geometry and individual twisted fringe strands",
+          "path": "renders/tartan-rug/detail.png",
+          "source_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+          "source_png_sha256": "004768f109e976fbf130b69ec9570d9968d196e8bf88bb460fb9d013e449400b",
+          "source_dimensions": [
+            900,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcc",
+      "name": "MCC cabinet",
+      "description": "Recovered cabinet geometry with inspected repair work; not an electrical engineering certification.",
+      "triangles": 409246,
+      "mesh_objects": 139,
+      "glb": "models/mcc/mcc.glb",
+      "blend": "models/mcc/mcc.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+      "glb_bytes": 43518912,
+      "blend_sha256": "1d1f5d750b8e3115cb7b34329eb620ea7d6609d0ff082e4f75d43c442be0d836",
+      "blend_bytes": 64183329,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/mcc/front.jpg",
+          "source_png_sha256": "5a83c669222ab45965c9f19d0b7d6ca500b3179286d4289f6712c0c946145be4",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/mcc/back.jpg",
+          "source_png_sha256": "e7f1ee9290be2afd6aef31c607e5269938d9dee2f06b700377b080d7f09f04a3",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/mcc/left.jpg",
+          "source_png_sha256": "2a2ad8aee5ac3e18e4e1d3274699c5fae4ba8bb2106ce2a03a437b16997513d2",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/mcc/right.jpg",
+          "source_png_sha256": "932c017469e99153213dd72dc8dbea9520733acb5b2ca8be598b285d58c8621f",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/mcc/top.jpg",
+          "source_png_sha256": "8cff8efc26f0d0fe39828517c5b59f7084e63f4939f27f09f99452d164fffefa",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/mcc/bottom.jpg",
+          "source_png_sha256": "cc200c04aa8e9eb7db971de4b5f0ed40acc9d04ea3b9174d9166e8d4125c1043",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/mcc/diagonal-front-left.jpg",
+          "source_png_sha256": "c663a26271c0fb46eb156427eebb3c876d393c19f95ac14268cf0565c3e50ab5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            -1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/mcc/diagonal-front-right.jpg",
+          "source_png_sha256": "739ffd54c180f3cb3265e4d64010a10cf99126495da2046fc3c0b8b0c00e72f5",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/mcc/diagonal-back-left.jpg",
+          "source_png_sha256": "6d1671348aa5fc37c0f855dc53d02e0d35c77b11aee4de1f0733934e3630a045",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            -1,
+            1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/mcc/diagonal-back-right.jpg",
+          "source_png_sha256": "d038f8472fa067bc81a31f25aefb7407f3cf7453332830ed95519896bf7220fb",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "81b529b05d61d909d8f8fa14281f5b43c3aca55ee9169db362885517ed1d2097",
+          "camera_direction": [
+            1,
+            1,
+            0.55
+          ]
+        }
+      ],
+      "material_status": "Recovered original PBR materials preserved; zero-area faces repaired only if present. No arbitrary simplification. Blender review; Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "pv-wheel",
+      "name": "Photovoltaic wheel",
+      "description": "Recovered wheel geometry with authored photovoltaic materials; not a validated power-generation claim.",
+      "triangles": 29168,
+      "mesh_objects": 171,
+      "glb": "models/pv-wheel/pv-wheel.glb",
+      "blend": "models/pv-wheel/pv-wheel.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+      "glb_bytes": 21819744,
+      "blend_sha256": "634380362307df751179953e4ef0b3d277fe390a670a4388ec8ee44888e3e1f8",
+      "blend_bytes": 24950525,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/pv-wheel/front.jpg",
+          "source_png_sha256": "cc85454913102b613fa1cb1a6cd3c82d89d23fe34286f539fbbbb15df5c6a394",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/pv-wheel/back.jpg",
+          "source_png_sha256": "7c87a9b81ab97825e1d4353c321cea3019e20de2f19e0efef158202bb3c137b3",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/pv-wheel/left.jpg",
+          "source_png_sha256": "d6a9319161381e5eb9d1c37856fdc3a22de9571c4e96d446877106617345e1a7",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/pv-wheel/right.jpg",
+          "source_png_sha256": "f0d0fe4b87c11c4eaf6c447e3947a5741f032ee025553bdc93e8dc62599a79a6",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/pv-wheel/top.jpg",
+          "source_png_sha256": "1abacf88e94bd7a48fc7268e945abcf5b402f2c6bdcfb03c29684e2370e8300f",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/pv-wheel/bottom.jpg",
+          "source_png_sha256": "c170a4a13a941052c2ac170075a3f5fcc20ca3e7a634a4a75472bf585c788731",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/pv-wheel/diagonal-front-left.jpg",
+          "source_png_sha256": "3235aa6d64b2abb3633ba0b3c49d08a42f7ef071172d3614c8a156abbc466520",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            -1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/pv-wheel/diagonal-front-right.jpg",
+          "source_png_sha256": "e1562269f510f9f14a3eb091436924d2b14fd1064adc6e231819e520190b8d11",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            1,
+            -1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/pv-wheel/diagonal-back-left.jpg",
+          "source_png_sha256": "f1a97a8c8026af1d568710ca4a0cd0cfea04bc95513b8b853edff34ff563fe14",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            -1,
+            1,
+            0.55
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/pv-wheel/diagonal-back-right.jpg",
+          "source_png_sha256": "6099ae69ebb7ecc792bb6d739178560153b94aa5c1777842f1adebdc94e6a50b",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "source_sha256": "3e6434063de7284736ad3708bf5c0cfbb7fb76f5d0da6ca92c286a77e50f2ad9",
+          "camera_direction": [
+            1,
+            1,
+            0.55
+          ]
+        }
+      ],
+      "material_status": "New authored 4096px PV laminate basecolor/ORM/normal; original mesh and UV preserved, original metal maps remain512px. No arbitrary simplification. Blender review; Unreal not tested.",
+      "unreal_verified": false
+    },
+    {
+      "id": "linen-curtain",
+      "name": "Linen curtain",
+      "description": "A textile product study with modeled folds and fabric detail.",
+      "triangles": 999884,
+      "mesh_objects": 59,
+      "glb": "models/linen-curtain/linen-curtain.glb",
+      "blend": "models/linen-curtain/linen-curtain.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+      "glb_bytes": 29412052,
+      "blend_sha256": "40ae5fda0fd74d07e88eaf6721f328f9fed8d4b9614c7eb7c7c53fb08374578d",
+      "blend_bytes": 12064919,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/linen-curtain/front.jpg",
+          "source_png_sha256": "b660cfe85ce19a55884485b8fefb96a3f57f492b05fcc6dce4d243c0755aef7c",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/linen-curtain/back.jpg",
+          "source_png_sha256": "e51e2eab456cb1455035621acf9c18d2ae914ec01578426a6f14e1e513b3b27c",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/linen-curtain/left.jpg",
+          "source_png_sha256": "aea20cfdb7fa581869137cc4420674f26e18be8df7c91e16f898a3058f12c9db",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/linen-curtain/right.jpg",
+          "source_png_sha256": "34dc3d3fc956a199ceb92ae344c0962b6871ef1e74d08a10b7c3334dc2398fb2",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/linen-curtain/top.jpg",
+          "source_png_sha256": "c22f9d5d4e4127ae219fc5436e30e5b65ac3d1311c229d63bc074d0ac250775e",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/linen-curtain/bottom.jpg",
+          "source_png_sha256": "8bb5d47b4229cdf26cb80477533380e3f8e9c53e5c72dde83dc98c445538063b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/linen-curtain/diagonal-front-left.jpg",
+          "source_png_sha256": "d3e0b54e35bf54f1cb87bb5c4c25496598fb63184c77cd98e88f965d0bf994e1",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/linen-curtain/diagonal-front-right.jpg",
+          "source_png_sha256": "9d40b161bb3d3881757b9b1badc6e29488174f52a2f069bcfc0c2a9b47de939f",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/linen-curtain/diagonal-back-left.jpg",
+          "source_png_sha256": "da1a11c69a5dd6e008918b9710c223eb8ad268d81b9456ca5f01951672d052ee",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/linen-curtain/diagonal-back-right.jpg",
+          "source_png_sha256": "009d82dbad941f00358c6d4d2d929d9718ab56da837e044b0e9d33ce5da52144",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Authored textile geometry and existing generated 1024px normal/roughness maps; colors are material parameters. Actual Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false,
+      "details": [
+        {
+          "label": "Open eyelet, header backing and separate geometric stitches",
+          "path": "renders/linen-curtain/detail.png",
+          "source_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+          "source_png_sha256": "323f44112ee9b3e2e4899ff0903ae14340415efdc5240f9606b5bad3713f80cf",
+          "source_dimensions": [
+            900,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upholstered-chair",
+      "name": "Upholstered chair",
+      "description": "A furniture and fabric study with upholstery and structural detail.",
+      "triangles": 252276,
+      "mesh_objects": 35,
+      "glb": "models/upholstered-chair/upholstered-chair.glb",
+      "blend": "models/upholstered-chair/upholstered-chair.blend",
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+      "glb_bytes": 8345024,
+      "blend_sha256": "cd86f153c1ae45e6f9ce2c3658949ded343969ac101153d8bfdbebb60ae54886",
+      "blend_bytes": 6962334,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/upholstered-chair/front.jpg",
+          "source_png_sha256": "9f852838d651e13b6aa38d3bcba58f5b9ededd349539cb9c9fe9d1a1ed173d21",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/upholstered-chair/back.jpg",
+          "source_png_sha256": "e4d017e94213103df1aac738139dafdf9a2d1b327124045e3770f1bbcdad9766",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/upholstered-chair/left.jpg",
+          "source_png_sha256": "134e91b88af059546f87516f890f0adee810c736bedf4977f6e91e3720c67f4e",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/upholstered-chair/right.jpg",
+          "source_png_sha256": "e51f5abcaac99153143352d6dc3826fb77be2126a5c35fb628b09862d0bbd08b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/upholstered-chair/top.jpg",
+          "source_png_sha256": "50ff51ad2bfa2a56294de1d1ec0a2131d91fd3f82b51847fe4ae5c37cd286e83",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/upholstered-chair/bottom.jpg",
+          "source_png_sha256": "9833150dcb0af0d6ae2a13bb315ad0c7610c3405c776f274724a7a8d7c50351b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/upholstered-chair/diagonal-front-left.jpg",
+          "source_png_sha256": "9f2bce1da0f872beef5bcc22f314e1ac7124e811323c3357e076d831d4ecb418",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            -1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/upholstered-chair/diagonal-front-right.jpg",
+          "source_png_sha256": "969d216219e55413967ef7ddb7ac2afefde6d6d2821074a20334ade06d2eefe5",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            1,
+            -1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/upholstered-chair/diagonal-back-left.jpg",
+          "source_png_sha256": "2e95a39ece58ddcb793492b04206bb335aa54c13baaaceb1a25ab6682906bf54",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            -1,
+            1,
+            0.75
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/upholstered-chair/diagonal-back-right.jpg",
+          "source_png_sha256": "48d6774b278bf8b2d1f32948743b9465678bd2e99082370ea2f524a66312c07b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "camera_direction": [
+            1,
+            1,
+            0.75
+          ]
+        }
+      ],
+      "material_status": "Authored textile geometry and existing generated 1024px normal/roughness maps; colors are material parameters. Actual Blender Cycles renders; Unreal import/test pending.",
+      "unreal_verified": false,
+      "details": [
+        {
+          "label": "Seat panel surface, separate piping and individual sewn stitches",
+          "path": "renders/upholstered-chair/detail.png",
+          "source_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+          "source_png_sha256": "9c0cb1595ff7ca326c9907527ba0ecce8c8b3da3a1a63321612b7b9964fcf967",
+          "source_dimensions": [
+            900,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tartan-waistcoat",
+      "name": "Tailored tartan waistcoat",
+      "description": "Six shaped panels, a satin lining, bound armholes, three welt pockets, five sewn four-hole buttons and an adjustable brass-backed waist cinch.",
+      "triangles": 288344,
+      "mesh_objects": 87,
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+      "glb_bytes": 29401428,
+      "blend_sha256": "1f960572e7c0d5da11259388806488a8a2d5e113d0a011d93652ae3d9f4b50bd",
+      "blend_bytes": 19156587,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/tartan-waistcoat/front.jpg",
+          "source_png_sha256": "5e631611facdfd35ce1eba9cc8d133216b9d8c52f491f0cb0d4ed74680a113d6",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/tartan-waistcoat/back.jpg",
+          "source_png_sha256": "89692d013476a6436d977782281610b654af9db6c01e0397ff55a540660095b8",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/tartan-waistcoat/left.jpg",
+          "source_png_sha256": "2294e2ea62589688fd168a9c5d3cce04611ae3f2de1413d53e48bc1c18c5d3a7",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/tartan-waistcoat/right.jpg",
+          "source_png_sha256": "5e4bfc5acd6bf2fa62466b953dc10007f9f3a8e35265592111edf7b4b84a6134",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/tartan-waistcoat/top.jpg",
+          "source_png_sha256": "5cefbf9de4dc4247c08be4cc2993f7f9c606ef3129f1379fd12d302f27dfab87",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/tartan-waistcoat/bottom.jpg",
+          "source_png_sha256": "d62733fe0f2daebb3924a96f15ab7b71c22e47682a5492f35a9d22b28cea8299",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/tartan-waistcoat/diagonal-front-left.jpg",
+          "source_png_sha256": "3ccea46401049e163cf6da0c1ef500b98f11cdaba778a3293c4654456fd89c5e",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            -1,
+            -1,
+            0.65
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/tartan-waistcoat/diagonal-front-right.jpg",
+          "source_png_sha256": "9b707d565fdbfbd0cefd4cb0d03387a7fca2c55ca1514f264e13aa171748171e",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            1,
+            -1,
+            0.65
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/tartan-waistcoat/diagonal-back-left.jpg",
+          "source_png_sha256": "3aa220534ba38cdec16205eb35f2e2bb3ee9e4b87a187ee897a415fc3f0d4763",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            -1,
+            1,
+            0.65
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/tartan-waistcoat/diagonal-back-right.jpg",
+          "source_png_sha256": "931243121a259c71d37905e179280493be04398942fe9c3f674c9d23a7a268b0",
+          "source_dimensions": [
+            650,
+            690
+          ],
+          "source_sha256": "b46e5fe5fa7b54a78c9aa844e8b0fdfe14072638c6486a95e805097fd37b4ce2",
+          "camera_direction": [
+            1,
+            1,
+            0.65
+          ]
+        }
+      ],
+      "material_status": "Original 4096 px tartan base colour, normal and roughness maps, laid out to the garment panels. Blender Cycles renders; Unreal runtime verification pending. Published artwork includes ten rendered views. The editable model is kept in the owner's private archive.",
+      "unreal_verified": false,
+      "release_mode": "renders"
+    },
+    {
+      "id": "estuary-gt",
+      "name": "Estuary GT",
+      "description": "An original two-seat coastal touring coupe with four independent wheel origins, split spokes, disc brakes, twin optics, a two-seat cabin and flared arches.",
+      "triangles": 108908,
+      "mesh_objects": 10,
+      "glb": "models/estuary-gt/estuary-gt.glb",
+      "blend": "models/estuary-gt/estuary-gt.blend",
+      "glb_bytes": 3913124,
+      "glb_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+      "coordinate_frame": "z_up_front_positive_y",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/estuary-gt/front.jpg",
+          "image_sha256": "f79b7626ad68910c3efd16ed241998c11b715353d308766522f92fbc6efdbbe0",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              -1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              10.805363655090332
+            ],
+            [
+              1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/estuary-gt/back.jpg",
+          "image_sha256": "5feb49521569be3ee9ccc3c2493bd0e58f4a03e3fd8abe5480c3b6fc0a809703",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -10.763915061950684
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/estuary-gt/left.jpg",
+          "image_sha256": "e5d0df6ae62b721cfcf579f1e607abc32dad37279c4353eecf8bfe5e4b964c1d",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -10.784639358520508
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.02072429656982422
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/estuary-gt/right.jpg",
+          "image_sha256": "ca540946daf2072fdf19b83e0228518e0df9c1359276725347c41ba3d6fafa3d",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              10.784639358520508
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.02072429656982422
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.6863827705383301
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/estuary-gt/top.jpg",
+          "image_sha256": "50b7afc375f6fc2451858121a649d58899fa2ef68ab52404edc9101f0b353b11",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              0.0,
+              0.0
+            ],
+            [
+              -1.5099580252808664e-07,
+              -1.0,
+              0.0,
+              0.02072429656982422
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              11.47102165222168
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/estuary-gt/bottom.jpg",
+          "image_sha256": "a3e4f0ba411faf1110052ad467410e0c9471d43c4462da4cf5fa03ddfa1f0823",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              8.74227694680485e-08,
+              -8.742279078433057e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              1.0,
+              -8.74227694680485e-08,
+              0.02072429656982422
+            ],
+            [
+              8.742277657347586e-08,
+              -8.742277657347586e-08,
+              -1.0,
+              -10.098257064819336
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/estuary-gt/diagonal-front-left.jpg",
+          "image_sha256": "d3f392bf9b04a1fce59b73e82cb9193e7c3618a64522c123608eb0f31a2159a0",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -6.2265143394470215
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              6.247238636016846
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/estuary-gt/diagonal-front-right.jpg",
+          "image_sha256": "20758d1be0100743afd55311d6570388c699e0d38fd691410c231b3394838b47",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              6.2265143394470215
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              6.247238636016846
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/estuary-gt/diagonal-back-left.jpg",
+          "image_sha256": "f8eba60c52a7ca9ffa60b9e5bf40fb38bde58e0bcd95607d0b67beb0fb9f976b",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -6.2265143394470215
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -6.205790042877197
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/estuary-gt/diagonal-back-right.jpg",
+          "image_sha256": "43fb3fef772209a8ebdc4a392c05b34d3ff7a3dd5d6f94df86671cb26a768622",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              6.2265143394470215
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -6.205790042877197
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              6.912897109985352
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.02072429656982422,
+            0.6863827705383301
+          ]
+        }
+      ],
+      "blend_bytes": 1948598,
+      "blend_sha256": "4d4fd3cf41cd328a286d9f423df890e1485960af7b3f53ecb403e09cc99dff70",
+      "dimensions_m": [
+        2.2209999561309814,
+        4.589208126068115,
+        1.3769545555114746
+      ],
+      "details": [
+        {
+          "label": "Studio three-quarter view",
+          "path": "renders/estuary-gt/hero.jpg",
+          "image_sha256": "304485fdf19e3dff65e7aad3029dda410c74ce0c99a80bc3a57e485c4c58af4e",
+          "source_sha256": "3854fb635035b3db85fbbc61b402da9d3d225cb2dfa474191c099c6523bd1249"
+        }
+      ],
+      "material_status": "Fitted metric UVs, seven original periodic roughness maps and material-specific metallic, clearcoat and emission properties. Other finishes use scalar PBR. Blender Cycles review renders.",
+      "unreal_verified": false
+    },
+    {
+      "id": "solar-coast-train",
+      "name": "Solstrand coastal railcar",
+      "description": "An original double-ended coastal railcar with 228 roof cells, collector strips, cab glazing, passenger doors, sprung bogies, disc brakes and couplers. Photovoltaic equipment is a visual design study.",
+      "triangles": 179880,
+      "mesh_objects": 13,
+      "glb": "models/solar-coast-train/solar-coast-train.glb",
+      "blend": "models/solar-coast-train/solar-coast-train.blend",
+      "glb_bytes": 6522496,
+      "glb_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+      "coordinate_frame": "z_up_front_positive_y",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/solar-coast-train/front.jpg",
+          "image_sha256": "2c7da8219a8f65512d21608ef1678cca3b6ece88a17610de034c9b51ec64b81a",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              -1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              42.11199951171875
+            ],
+            [
+              1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/solar-coast-train/back.jpg",
+          "image_sha256": "0d0e10cee71cdc8968a49d3561dbf72f72951fe282956922111728ab749b16b1",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -42.11199951171875
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/solar-coast-train/left.jpg",
+          "image_sha256": "a675c7092795dcb408813caadd8352ed20343dede7612297d96de43a33c2c6f8",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -42.11199951171875
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/solar-coast-train/right.jpg",
+          "image_sha256": "a1facaa30018996fee4c96f6af819226341736e1957c131d89ad91143060dff2",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              42.11199951171875
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              1.8102645874023438
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/solar-coast-train/top.jpg",
+          "image_sha256": "4239519713dfd4910f48f73f7cbd7b7cf479d44c23acbb278ad0561fc9d58d29",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              0.0,
+              0.0
+            ],
+            [
+              -1.5099580252808664e-07,
+              -1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              43.922264099121094
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/solar-coast-train/bottom.jpg",
+          "image_sha256": "d10fce6bdcd818c5e5c674e5da6debbdbf2d4e0294d46ffdf408de50465e3897",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              8.74227694680485e-08,
+              -8.742279078433057e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              1.0,
+              -8.74227694680485e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              -8.742277657347586e-08,
+              -1.0,
+              -40.301734924316406
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/solar-coast-train/diagonal-front-left.jpg",
+          "image_sha256": "5fb841b704ab85082b2300808db3227c642e24a02a0c1df894f37ff382f439fb",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -24.313373565673828
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              24.313373565673828
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/solar-coast-train/diagonal-front-right.jpg",
+          "image_sha256": "85b923b929d81cfbdd1884d3124449498ed577f346647bb0cfff92143baeac21",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              24.313373565673828
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              24.313373565673828
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/solar-coast-train/diagonal-back-left.jpg",
+          "image_sha256": "1c7f87e981afaed47dd363dc731680bcf04303200fe998bad6b26bbad9c2ab71",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -24.313373565673828
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -24.313373565673828
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/solar-coast-train/diagonal-back-right.jpg",
+          "image_sha256": "95745290a6247145a94c3f1add767ce5ca51052c949ae6ec44acc835549c3582",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67",
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              24.313373565673828
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -24.313373565673828
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              26.123638153076172
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.8102645874023438
+          ]
+        }
+      ],
+      "blend_bytes": 3004677,
+      "blend_sha256": "977402ea99a4c2dfe0447cd9fcda4218c1dd0a02500b2d83920c9d4c544d357e",
+      "dimensions_m": [
+        2.8789803981781006,
+        17.920000076293945,
+        3.6765289306640625
+      ],
+      "details": [
+        {
+          "label": "Studio three-quarter view",
+          "path": "renders/solar-coast-train/hero.jpg",
+          "image_sha256": "00e8feca69bcb16dbcef4f6123ec1c1fcfb5bb58f6bc6916b8c211111d5d1653",
+          "source_sha256": "f503813836d7621953742927770d9f89e11b34a22ce26570ff408e231dfc8e67"
+        }
+      ],
+      "material_status": "Fitted metric UVs, seven original periodic roughness maps and material-specific metallic, clearcoat and emission properties. Other finishes use scalar PBR. Blender Cycles review renders.",
+      "unreal_verified": false
+    },
+    {
+      "id": "ram-air-canopy",
+      "name": "Skrzydło paralotni · 42 komory",
+      "description": "Czasza ripstop z 43 żebrami, 123 otworami w żebrach, kaskadami linek i pętlami dopasowanymi do dłoni siedzącego pilota.",
+      "triangles": 191666,
+      "mesh_objects": 8,
+      "glb": "canopy-flight/models/ram-air-canopy/ram-air-canopy.glb",
+      "blend": "canopy-flight/models/ram-air-canopy/ram-air-canopy.blend",
+      "coordinate_frame": "z_up_front_positive_y",
+      "glb_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+      "glb_bytes": 10223088,
+      "blend_sha256": "22e95dc740722993407354efd7f6b469a4729f3e4123d2f73586a86a926d9bc7",
+      "blend_bytes": 3603148,
+      "views": [
+        {
+          "label": "Front",
+          "path": "canopy-flight/renders/ram-air-canopy/front.png",
+          "source_png_sha256": "188442b488fb62d58c4a9f2ceb030882bc395a50ef5c3cc571470e962242c44b",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "canopy-flight/renders/ram-air-canopy/back.png",
+          "source_png_sha256": "abd029f5bfe3d24f36945893ddd522983225c840b318c130c681d93f3399e836",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "canopy-flight/renders/ram-air-canopy/left.png",
+          "source_png_sha256": "f2d14293e37514b2df42c52f67cf3c608028e79a42caff2a2195b46eb4ddc1fd",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "canopy-flight/renders/ram-air-canopy/right.png",
+          "source_png_sha256": "bb14af365f377a632aa88e1feba0ff655c68a9b494f26e2e5b56e2a03fa59fa5",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "canopy-flight/renders/ram-air-canopy/top.png",
+          "source_png_sha256": "c9a5af5968d87b47bb62746716fd4b20fbd9ae7df8e45cceecf4dc255e32b0dd",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "canopy-flight/renders/ram-air-canopy/bottom.png",
+          "source_png_sha256": "4dd8ad2ba80c5685e5666c6807993f4010b1a90fd4514ace1c71b6af0b35922e",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ]
+        },
+        {
+          "label": "Front left",
+          "path": "canopy-flight/renders/ram-air-canopy/front-left.png",
+          "source_png_sha256": "d9f158efe4322f1dbb89c1ee54a7d16853667ab36285e564f1405fca7f594311",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -0.6509445905685425,
+            0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Front right",
+          "path": "canopy-flight/renders/ram-air-canopy/front-right.png",
+          "source_png_sha256": "87e80b338f104d71015bb67a7f952584195897b15dbb40d850b76f121de874a0",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.6509445905685425,
+            0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Back left",
+          "path": "canopy-flight/renders/ram-air-canopy/back-left.png",
+          "source_png_sha256": "39f61ce12a647fbc240eaa897b3f19e9426ef86015807973a9c024df6cdcfc12",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            -0.6509445905685425,
+            -0.6509445905685425,
+            0.39056676626205444
+          ]
+        },
+        {
+          "label": "Back right",
+          "path": "canopy-flight/renders/ram-air-canopy/back-right.png",
+          "source_png_sha256": "2491572e937bba7fd83039de70f972a47aff619dc10122ffe6a432d530e0077d",
+          "source_dimensions": [
+            1152,
+            864
+          ],
+          "source_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+          "camera_direction": [
+            0.6509445905685425,
+            -0.6509445905685425,
+            0.39056676626205444
+          ]
+        }
+      ],
+      "material_status": "15 materiałów, w tym nylon z fizyczną skalą mapowania, mapą normalnych i chropowatości.",
+      "unreal_verified": false
+    },
+    {
+      "id": "coastal-sound-engineer",
+      "name": "Realizatorka dźwięku",
+      "description": "Individually fitted coastal character built from CC0 anatomical morphs, skinned clothing, footwear and hair geometry. Original WORLDIFACT character casting and resting pose.",
+      "triangles": 866356,
+      "mesh_objects": 10,
+      "joints": 53,
+      "embedded_images": 11,
+      "glb": "models/coastal-sound-engineer/coastal-sound-engineer.glb",
+      "glb_bytes": 73706312,
+      "glb_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+      "blend_bytes": 59689776,
+      "blend_sha256": "d47281b53bf9958f3323fb5a92d2104a10ee92690f7394cef54370a14e5181c7",
+      "coordinate_frame": "z_up_front_negative_y",
+      "material_status": "CC0 MakeHuman anatomical assets and garments, fitted opaque hair roots, tapered geometric fibres, original approximate skin roughness and pore normals; portrait lighting in Blender.",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/coastal-sound-engineer/front.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -4.0
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              0.30383455753326416
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "d2379f33944c42c61f6c89e113f2885420f57cbcbedbea159ea09db1ee3382a8",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Back",
+          "path": "renders/coastal-sound-engineer/back.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              -1.5099580252808664e-07,
+              1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              4.0
+            ],
+            [
+              -1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              0.30383455753326416
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "d5a2f230d5a7318f46c9ecc23e169bcf10ffbd0828b3fcd1b91b86a535591d7e",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Left",
+          "path": "renders/coastal-sound-engineer/left.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -4.0
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.30383455753326416
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "062882b6639200eea849df9b3a2c37ebf418b86f722d7b86a01858862d44633a",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Right",
+          "path": "renders/coastal-sound-engineer/right.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              4.0
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.30383455753326416
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "e80c9d46056e4b2da138e188e647b87cab4a4cddd09b999908c728b8ab83e332",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Top",
+          "path": "renders/coastal-sound-engineer/top.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            0,
+            1
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              4.303834438323975
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "1dc71f2e950a847890ae51ea2def69ec1e6ae4f96c1f3c8134fb312ed06d6bba",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/coastal-sound-engineer/bottom.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              8.74227694680485e-08,
+              -8.742279078433057e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              1.0,
+              -8.74227694680485e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              -8.742277657347586e-08,
+              -1.0,
+              -3.6961655616760254
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "c19f21e592745e219b32df3857e04e600a599887ddd836d39e0e11e04d3c2967",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/coastal-sound-engineer/diagonal-front-left.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.309401035308838
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              2.6132354736328125
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "9b9a35c0ba7e5216efd9746c453e6453bfb6a01b5c479031d4a3905ef1b10145",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/coastal-sound-engineer/diagonal-front-right.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.309401035308838
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              2.6132354736328125
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "e4d59578d93829075e1d9e8b185732ba5aeb378503a54fc4fb9261d053deaaa7",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/coastal-sound-engineer/diagonal-back-left.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.309401035308838
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              2.6132354736328125
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "e280825a26f668e8ccb26b59a68d5626cd002bebc77dfcbfa51545c856f6f0fb",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/coastal-sound-engineer/diagonal-back-right.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.309401035308838
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              2.6132354736328125
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.30383455753326416
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "02bf84578970f0ece7c91a85b466cf97fa518b5be24beffb0dad21e18ffe6cfc",
+          "image_format": "JPEG"
+        }
+      ],
+      "details": [
+        {
+          "label": "Face And Hair",
+          "path": "renders/coastal-sound-engineer/Face-and-hair.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0.28,
+            -1,
+            0.11
+          ],
+          "camera_matrix": [
+            [
+              0.9629639983177185,
+              -0.02840190753340721,
+              0.2681299149990082,
+              1.0725195407867432
+            ],
+            [
+              0.26962995529174805,
+              0.10143546015024185,
+              -0.9576066732406616,
+              -3.8304269313812256
+            ],
+            [
+              -2.4863009429054728e-08,
+              0.9944366216659546,
+              0.10533670336008072,
+              1.8590161800384521
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.4376691579818726
+          ],
+          "source_sha256": "d74236722739d60e8ac4e1bac6b07cf1a8d702b00f776adbb8c7ec9f1059dda6",
+          "image_sha256": "65ade8ccd6f2286d3f1503b2bf2e76075d59a9f636aea0b56180b2a391451306",
+          "image_format": "JPEG"
+        }
+      ],
+      "asset_license": "CC0 MakeHuman system resources, see included sources.json.",
+      "dimensions_m": [
+        1.9021157026290894,
+        1.9999998807907104,
+        2.6076691150665283
+      ],
+      "release_mode": "glb",
+      "unreal_verified": false
+    },
+    {
+      "id": "harbour-mechanic",
+      "name": "Mechanik portowy",
+      "description": "Individually fitted coastal character built from CC0 anatomical morphs, skinned clothing, footwear and hair geometry. Original WORLDIFACT character casting and resting pose.",
+      "triangles": 726858,
+      "mesh_objects": 10,
+      "joints": 53,
+      "embedded_images": 12,
+      "glb": "models/harbour-mechanic/harbour-mechanic.glb",
+      "glb_bytes": 91429260,
+      "glb_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+      "blend_bytes": 68246111,
+      "blend_sha256": "e822fec6bcace68e93417e32f706a50f8c652d7b14b7d60f717b95ef1694df77",
+      "coordinate_frame": "z_up_front_negative_y",
+      "material_status": "CC0 MakeHuman anatomical assets and garments, fitted opaque hair roots, tapered geometric fibres, original approximate skin roughness and pore normals; portrait lighting in Blender.",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/harbour-mechanic/front.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -4.0
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              0.3801121711730957
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "e43e3b71b1092b658977986861f98e5ef15f36b381f5f35650debea5c70cd8be",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Back",
+          "path": "renders/harbour-mechanic/back.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            1,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              -1.5099580252808664e-07,
+              1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              4.0
+            ],
+            [
+              -1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              0.3801121711730957
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "38f5d90fbfa7060ac71845f6c483ca99951513de2684b243a36fdcfdf2d86796",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Left",
+          "path": "renders/harbour-mechanic/left.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -4.0
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.3801121711730957
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "99b2f65d2cc33d0e35379f0cefadf0bd582fe0ed0db6d19455432da0e906ee26",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Right",
+          "path": "renders/harbour-mechanic/right.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            1,
+            0,
+            0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              4.0
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.3801121711730957
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "378aa1ef7f5867dd09112a9d79776ed3de03ab64615bb48bea62bc9f25a8ffde",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Top",
+          "path": "renders/harbour-mechanic/top.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            0,
+            1
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              4.380112171173096
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "b9af17d0067a80bb459c26d06efc87c41bfef51d39ee58dd7ac859a227c3f955",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/harbour-mechanic/bottom.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              8.74227694680485e-08,
+              -8.742279078433057e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              1.0,
+              -8.74227694680485e-08,
+              0.0
+            ],
+            [
+              8.742277657347586e-08,
+              -8.742277657347586e-08,
+              -1.0,
+              -3.6198878288269043
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "ea106a3e78283e41168c521f968e352dc8b995adf9f38df86f5d8c81d1900066",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/harbour-mechanic/diagonal-front-left.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            -1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.309401035308838
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              2.6895132064819336
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "f9276cbcab9403d85b2e2a1cbd6ffd469c4dd1ed10afd80b43d13916d18b4efa",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/harbour-mechanic/diagonal-front-right.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            1,
+            -1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.309401035308838
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              2.6895132064819336
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "0dda2f38bbd584a5ce724df71c058cdbd8f9422cfaaa13d08e8b648aac421703",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/harbour-mechanic/diagonal-back-left.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            -1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.309401035308838
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              2.6895132064819336
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "44525c19347235afc916f64c36a7a2b6521f9094b44c8e27ffc347872b0dd484",
+          "image_format": "JPEG"
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/harbour-mechanic/diagonal-back-right.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            1,
+            1,
+            1
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.309401035308838
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              2.6895132064819336
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            0.3801121711730957
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "6ab37e256b5fbd3d8ddaadf8df89f4994820b41c90f23f5d7063bcb11d9c0103",
+          "image_format": "JPEG"
+        }
+      ],
+      "details": [
+        {
+          "label": "Face And Hair",
+          "path": "renders/harbour-mechanic/Face-and-hair.jpg",
+          "source_dimensions": [
+            720,
+            720
+          ],
+          "camera_direction": [
+            0.28,
+            -1,
+            0.11
+          ],
+          "camera_matrix": [
+            [
+              0.9629639983177185,
+              -0.02840190753340721,
+              0.2681299149990082,
+              1.0725195407867432
+            ],
+            [
+              0.26962995529174805,
+              0.10143546015024185,
+              -0.9576066732406616,
+              -3.8304269313812256
+            ],
+            [
+              -2.4863009429054728e-08,
+              0.9944366216659546,
+              0.10533670336008072,
+              2.0115714073181152
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ],
+          "target_m": [
+            0.0,
+            0.0,
+            1.5902243852615356
+          ],
+          "source_sha256": "78aac5d57d6363ce3eda141cd82df7d76de1d58fa1e82966b34f79379649108a",
+          "image_sha256": "38101a76213bae95acc27b2949fe9407ffed12eca107a7f5f207d5b861495298",
+          "image_format": "JPEG"
+        }
+      ],
+      "asset_license": "CC0 MakeHuman system resources, see included sources.json.",
+      "dimensions_m": [
+        1.9021157026290894,
+        1.9999998807907104,
+        2.7602243423461914
+      ],
+      "release_mode": "glb",
+      "unreal_verified": false
+    },
+    {
+      "id": "splot-37",
+      "name": "Splot 37 synthesizer",
+      "description": "Original three-octave instrument with 37 separately modeled keys, return springs, contacts and matrix traces, rotary encoders, ADSR sliders, patch display, wheels, DIN and audio sockets.",
+      "triangles": 93568,
+      "mesh_objects": 544,
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+      "glb_bytes": 3721724,
+      "blend_sha256": "f9172f2be60cdabcf8d7dcf11107f79179b121359373912346667d503f8589c2",
+      "blend_bytes": 1085096,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/splot-37/front.jpg",
+          "source_png_sha256": "28075aedc7f683a3f823afead1503b27e6d7a79dd620bb0ae74d9b60e72ea5b6",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/splot-37/back.jpg",
+          "source_png_sha256": "61722fe9ec73e0e59d6288b5a6e98127ae73e90fb549f753c2ebd9dfdee9e6c3",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/splot-37/left.jpg",
+          "source_png_sha256": "596a819cfcb207931ac0e8bd8141191d8bf37ea8fad5fe465461ae84184d4945",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/splot-37/right.jpg",
+          "source_png_sha256": "1122bb78cb37125265e1c365002e082a88905598e10975e5d748f4e6053e579a",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/splot-37/top.jpg",
+          "source_png_sha256": "9e5b6870b2890fbb1aec3eea0922ad614dbc0ccdba1fccd8e5fd9d23c23370b5",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/splot-37/bottom.jpg",
+          "source_png_sha256": "848ca12e5439c11bb2bcbc11ba94a9128ebd09006205a79740501885c9fd5b5a",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/splot-37/diagonal-front-left.jpg",
+          "source_png_sha256": "f9865e742cc486960e0ddbb9ea8e5612002ef003a996d89004b6ada77684fdc6",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            -1,
+            -1,
+            0.72
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/splot-37/diagonal-front-right.jpg",
+          "source_png_sha256": "00e5499ddc3a32b7c78dfc05ea3292404c97d67a50ee2342cd8d1fb5b3617b1e",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            1,
+            -1,
+            0.72
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/splot-37/diagonal-back-left.jpg",
+          "source_png_sha256": "0fc8715d66d50fcf8403d0a099d1f0bfc8a3a1f6f71f39c8294d08b6957b06e2",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            -1,
+            1,
+            0.72
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/splot-37/diagonal-back-right.jpg",
+          "source_png_sha256": "7a56c8bfb917f05d23a41d66faedaad66cd1fb719ccffb6815cec33ffb0ef6c9",
+          "source_dimensions": [
+            850,
+            590
+          ],
+          "source_sha256": "a3367b816655d5067801a4aca9ce1139bd55cf79455be32b871ff1640b9b5451",
+          "camera_direction": [
+            1,
+            1,
+            0.72
+          ]
+        }
+      ],
+      "material_status": "Original blue-coated metal, oiled sapele grain, ivory key mouldings, brass contacts, OLED and control prints.",
+      "unreal_verified": false,
+      "release_mode": "renders"
+    },
+    {
+      "id": "beeswax-light",
+      "name": "Beeswax candle",
+      "description": "A turned brass drip saucer, scalloped wax rim, individual melt trails, concave liquid wax, braided wick and an animated flame. The workshop demonstration switches local lighting on and off.",
+      "triangles": 48144,
+      "mesh_objects": 12,
+      "coordinate_frame": "z_up_front_negative_y",
+      "glb_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+      "glb_bytes": 852624,
+      "blend_sha256": "0393148b2a770f92db38e1c7ad0a238991170492ec5b29679dd54ef1ff57330a",
+      "blend_bytes": 520119,
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/beeswax-light/front.jpg",
+          "source_png_sha256": "d489cccc8a43fb04bd1d9b7e74884c6985d6565bfc466b834ead54051c96ad34",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            0,
+            -1,
+            0
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/beeswax-light/back.jpg",
+          "source_png_sha256": "30fceb35bee81d07c79cb199138cd1adf08fb8924e095b3aa536c5235682640f",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            0,
+            1,
+            0
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/beeswax-light/left.jpg",
+          "source_png_sha256": "2147d940dd19fba0d4984b3558a26efb11af592a479c43db091b667976e9e45b",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/beeswax-light/right.jpg",
+          "source_png_sha256": "f40fbd025a737eb8d9d403adebeb1c4f38e46c10b5db8a94ad0a9fa711e17da7",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            1,
+            0,
+            0
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/beeswax-light/top.jpg",
+          "source_png_sha256": "b7438728a47e7a2f96d90ee2291421ecd435163bf6a3ff730ad52b62e93db6d1",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/beeswax-light/bottom.jpg",
+          "source_png_sha256": "462594dc7f00a01d08dca626333341768728a158bb45bb388a5459cbca190929",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            0,
+            0,
+            -1
+          ]
+        },
+        {
+          "label": "Front Left",
+          "path": "renders/beeswax-light/diagonal-front-left.jpg",
+          "source_png_sha256": "9f6f7041c0d90204cf8bc7f2cc1306ee456f8719f87635225e8d9e4e0036d75c",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            -1,
+            -1,
+            0.65
+          ]
+        },
+        {
+          "label": "Front Right",
+          "path": "renders/beeswax-light/diagonal-front-right.jpg",
+          "source_png_sha256": "65caac3ef07ba084c31386e5fe7b4c580921e968b63ca21b204dc7f088e11111",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            1,
+            -1,
+            0.65
+          ]
+        },
+        {
+          "label": "Back Left",
+          "path": "renders/beeswax-light/diagonal-back-left.jpg",
+          "source_png_sha256": "be6505e997e7bf1105f19901a423d90c94a40dd690a4ebeb6a39c3df7f2e421c",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            -1,
+            1,
+            0.65
+          ]
+        },
+        {
+          "label": "Back Right",
+          "path": "renders/beeswax-light/diagonal-back-right.jpg",
+          "source_png_sha256": "2e1f11456b42f55ffd8b5c19082a7f9386efddde51d2efcc87bb452186677c93",
+          "source_dimensions": [
+            600,
+            650
+          ],
+          "source_sha256": "58d5223d6ea6f5a44736eaa566c700cb7ce452da5942928aa7aab7ac582c97dc",
+          "camera_direction": [
+            1,
+            1,
+            0.65
+          ]
+        }
+      ],
+      "release_mode": "renders",
+      "material_status": "Authored beeswax, brass, charred cotton and emissive flame. A warm point light is present in the Blender master and web study.",
+      "unreal_verified": false
+    },
+    {
+      "id": "coastal-paramotor",
+      "name": "Napęd nad zalewem",
+      "description": "Reference-led red-ring paramotor with a two-blade laminated maple propeller, cylinder fins, fuel plumbing, braided net and original harness fitting surfaces.",
+      "triangles": 117128,
+      "mesh_objects": 9,
+      "materials": 16,
+      "glb_bytes": 13904420,
+      "glb_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+      "prior_source_sha256": "0d074b39f257902480657c2f14b1a62b750b7d6ab57aab1b643afa154e94e857",
+      "glb": "models/coastal-paramotor/coastal-paramotor.glb",
+      "coordinate_frame": "z_up_front_positive_y",
+      "dimensions_m": [
+        1.474768877029419,
+        0.9545000791549683,
+        1.5245174169540405
+      ],
+      "materials_note": "Sixteen materials and three packed 2048-pixel maps for laminated timber, fabric and cast metal.",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/coastal-paramotor/front.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "793c90267f5d34714c274229709af9861491beb5424832ea852652c8343784b2",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              -1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              3.777250051498413
+            ],
+            [
+              1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/coastal-paramotor/back.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "5beb3076ec7e8d6baee25fa246a4100c6b73934d870839cf979179b3da1e1f05",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -4.222750186920166
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/coastal-paramotor/left.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "a121f6573964ab9cdda6fd7d2b04cb9a35628186a3695a212b250af63a492b35",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -4.0
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/coastal-paramotor/right.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "5ff80d23a1f8b8548482a16eebacec9a98f80d573d64016cb554a15ab68633d6",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              4.0
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/coastal-paramotor/top.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "88c12ed2cae7618c9ac5865b132bca29df280095fe8805e9f4f6b664ab9fcb1c",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              4.865121841430664
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/coastal-paramotor/bottom.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "619229cf32cbb3d8af42c8d1ad412d8cfd68fc3aaafd3f8343490efdd1ceef41",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              8.742277657347586e-08,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              -8.742277657347586e-08,
+              -1.0,
+              -3.134877920150757
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/coastal-paramotor/diagonal-front-left.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "65a09716512f4ba6780ee372c82ce57e986ff17dd18b64b72ead98ea877b3aad",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -0.5773502588272095,
+            0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.086651086807251
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/coastal-paramotor/diagonal-front-right.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "e3efb0faa9109ab2d01ae6720c7af845ca9343fef36dc17c6b9a4bd0e3e9d928",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.5773502588272095,
+            0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.086651086807251
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/coastal-paramotor/diagonal-back-left.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "49bcf2a02d0cbc6632af59aef0685c66272431e455175bfc6bc7a1adf81f09e9",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -0.5773502588272095,
+            -0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.532150983810425
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/coastal-paramotor/diagonal-back-right.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "fddd70491410bb8826adee4d7589965150ec52a1acb49b0c625ed94b48e7577a",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.5773502588272095,
+            -0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.532150983810425
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "details": [
+        {
+          "label": "Cylinder And Propeller",
+          "path": "renders/coastal-paramotor/cylinder-and-propeller.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "a64393a252b446be4b11569c6cee1cb2358a23b9c04c89f8f893a00a0b832f1c",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.46723923087120056,
+            0.8652577996253967,
+            0.18170413374900818
+          ],
+          "camera_matrix": [
+            [
+              -0.8799054026603699,
+              -0.0863364189863205,
+              0.46723929047584534,
+              1.8689569234848022
+            ],
+            [
+              0.4751489460468292,
+              -0.15988227725028992,
+              0.8652578592300415,
+              3.461031198501587
+            ],
+            [
+              1.5774642037058584e-08,
+              0.9833532571792603,
+              0.18170392513275146,
+              1.6468164920806885
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Guard And Ignition",
+          "path": "renders/coastal-paramotor/guard-and-ignition.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "b33753edf2720ea32fa916eec00aeecb9bc9193ce8d1ac15413973cfcb90383a",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -0.7155742049217224,
+            0.6814992427825928,
+            0.15333732962608337
+          ],
+          "camera_matrix": [
+            [
+              -0.6896551251411438,
+              0.11103735864162445,
+              -0.7155742645263672,
+              -2.9822967052459717
+            ],
+            [
+              -0.7241379618644714,
+              -0.10574976354837418,
+              0.6814992427825928,
+              2.7139968872070312
+            ],
+            [
+              6.791540840822563e-08,
+              0.9881739020347595,
+              0.1533372402191162,
+              1.6533492803573608
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "release_mode": "glb",
+      "unreal_verified": false
+    }
+  ],
+  "receipt_note": "21 model studies · 210 inspection views · Engine evidence is linked per model.",
+  "scene": {
+    "name": "Music shop study",
+    "image": "scenes/music-shop/music-shop-hero.jpg",
+    "glb": "scenes/music-shop/music-shop-scene.glb",
+    "blend": "scenes/music-shop/music-shop.blend",
+    "triangles": 350274,
+    "glb_sha256": "1841b81e4f266c86dc15aa38e5ed8196e24e5d730ef25272ddf2f5357aca2e60",
+    "blend_sha256": "5a5057393a5f2af16e2634bd285cf21e787bad193e962ee64203bcd450435004",
+    "source_png_sha256": "a3e4d0d96f2d9874de1f124ba7cd8f794527086f7af2ecb7b46b8157b7bd97d9",
+    "source_dimensions": [
+      1600,
+      1100
+    ],
+    "unreal_verified": false,
+    "description": "Three original music devices arranged in an authored Blender shop study. Unreal import and gameplay remain pending."
+  },
+  "supplementary_files": [
+    {
+      "path": "models/pilot-candidate/pilot-seated.glb",
+      "size": 43212320,
+      "sha256": "84656e92c4a12d4f5ea38bfb55e64d551918d77bd02c4f67cacc45603ca68581"
+    },
+    {
+      "path": "scenes/native-coast/worldifact-native-coast.zip",
+      "size": 26265063,
+      "sha256": "21c2d4d6bbc7dc1e99f491f45f6033a746fae826f6b327ab3dd1193792c1259c"
+    }
+  ],
+  "scenes": [
+    {
+      "name": "Music shop study",
+      "image": "scenes/music-shop/music-shop-hero.jpg",
+      "glb": "scenes/music-shop/music-shop-scene.glb",
+      "blend": "scenes/music-shop/music-shop.blend",
+      "triangles": 350274,
+      "glb_sha256": "1841b81e4f266c86dc15aa38e5ed8196e24e5d730ef25272ddf2f5357aca2e60",
+      "blend_sha256": "5a5057393a5f2af16e2634bd285cf21e787bad193e962ee64203bcd450435004",
+      "source_png_sha256": "a3e4d0d96f2d9874de1f124ba7cd8f794527086f7af2ecb7b46b8157b7bd97d9",
+      "source_dimensions": [
+        1600,
+        1100
+      ],
+      "unreal_verified": false,
+      "description": "Three original music devices arranged in an authored Blender shop study. Unreal import and gameplay remain pending."
+    },
+    {
+      "id": "coastal-8k",
+      "name": "Coast · native 8K material master",
+      "description": "The separate Blender master uses native 8192px scanned sand maps and an 8192×4096 photographic sky. These 96-sample inspection renders use a 4K texture-cache limit; two full-8K render attempts exited with code 137. Terrain, surf, vegetation and site likeness remain technical studies. Unreal import is untested.",
+      "image": "scenes/coastal-8k/coastal-world-8k-master-preview.png",
+      "source_png_sha256": "82fd63e8762aff90334116534819f1908127902da2457cf452b29088ea7cc642",
+      "image_alt": "Blender coastal material study rendered using a 4K texture cache",
+      "blend": "scenes/coastal-8k/coastal-world-8k-material-study.blend",
+      "blend_bytes": 75282213,
+      "blend_sha256": "cff04dc3f76a8b338800075143b03f8b38bc72361d39be07c60086017be09dd1",
+      "views": [
+        {
+          "label": "Viewpoint scene render",
+          "path": "scenes/coastal-8k/coastal-viewpoint-8k-master-preview.png",
+          "source_png_sha256": "0cb6c2c9d0b5874fdc0af7a6559398d8de27c3078e48a3359a2693dcfe8b6957"
+        }
+      ],
+      "credits": "CC0 source assets: Aerial Beach 01 — Rob Tuytel / Poly Haven; Kloppenheim 03 (Pure Sky) — Greg Zaal and Jarod Guest / Poly Haven. Other scene materials are not all 8K.",
+      "unreal_verified": false
+    },
+    {
+      "name": "Weaving hall · warp to cloth",
+      "description": "A working loom advances the woven fabric under the reed. The cutting table and original tartan waistcoat share the workshop.",
+      "image": "scenes/weaving-hall/workshop.jpg",
+      "image_alt": "Loom, finished tartan waistcoat and cutting table in the mill",
+      "motion": "scenes/weaving-hall/weaving-cycle.mp4",
+      "unreal_verified": false,
+      "play": "weaving-hall/lamplight.html",
+      "play_label": "Switch the workshop candle ↗"
+    },
+    {
+      "name": "Splot 37 listening room",
+      "description": "The original 37-key synthesizer shares a listening room with the sampler, condenser microphone and studio monitor.",
+      "image": "listening-room/showroom.jpg",
+      "image_alt": "Original synthesizer, studio monitor and microphone in the listening room",
+      "play": "listening-room/index.html",
+      "unreal_verified": false
+    }
+  ]
+}

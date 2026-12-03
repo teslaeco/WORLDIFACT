@@ -1,0 +1,70 @@
+{
+  "glb_sha256": "7c3c9365cf620e9a3d5063903765945065aceae473ba0adb54e420b398da1fbc",
+  "byte_length": 10223088,
+  "triangle_count": 191666,
+  "mesh_count": 8,
+  "material_count": 15,
+  "embedded_images": 2,
+  "bounds_gltf_metres": [
+    [
+      -5.623093605041504,
+      1.1708000898361206,
+      -0.9159196615219116
+    ],
+    [
+      5.62578010559082,
+      7.473956108093262,
+      1.7509187459945679
+    ]
+  ],
+  "meshes": [
+    {
+      "mesh": "01 | Forty-two pressurised fabric cells",
+      "triangles": 72576,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 4
+    },
+    {
+      "mesh": "02 | Cross-vented full-depth ribs",
+      "triangles": 16426,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 1
+    },
+    {
+      "mesh": "03 | Intake hems, rib seams and attachment loops",
+      "triangles": 61136,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 1
+    },
+    {
+      "mesh": "04 | Double-needle lockstitch",
+      "triangles": 33712,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 1
+    },
+    {
+      "mesh": "05 | Load spreading reinforcement patches",
+      "triangles": 384,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 1
+    },
+    {
+      "mesh": "06 | Four colour-coded line cascades",
+      "triangles": 2400,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 4
+    },
+    {
+      "mesh": "07 | Woven riser straps and hand loops",
+      "triangles": 1408,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 1
+    },
+    {
+      "mesh": "08 | Harness carabiners, gates and maillons",
+      "triangles": 3624,
+      "degenerate_geometry": 0,
+      "tangent_primitives": 2
+    }
+  ]
+}

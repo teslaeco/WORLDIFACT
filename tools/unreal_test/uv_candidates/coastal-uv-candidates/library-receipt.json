@@ -1,0 +1,15 @@
+{
+  "results": [
+    {
+      "local_path": "/workspace/scratch/75de9c266c02/coastal-uv-candidates/WORLDIFACT-Coastal-UV-Candidates.zip",
+      "purpose": "create_library_file",
+      "status": "succeeded",
+      "file_id": "file_00000000443481f59c80b026e7443855",
+      "library_file_id": "libfile_fde3_f-eb643f7c6a048191b2f8d489568ca9d7_14ce06cbac748191973c48b008e98ed2",
+      "file_name": "WORLDIFACT-Coastal-UV-Candidates.zip",
+      "local_metadata_applied": true,
+      "path": "/Multi-Agent Research & Game Studio/WORLDIFACT-Coastal-UV-Candidates.zip",
+      "current_version_number": 0
+    }
+  ]
+}

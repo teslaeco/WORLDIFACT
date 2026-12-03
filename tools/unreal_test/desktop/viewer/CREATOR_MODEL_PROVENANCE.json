@@ -1,0 +1,86 @@
+{
+  "source_url": "https://worldifact.com/library/public-file/studio-codex-detail-8K.glb",
+  "source_showcase": "https://worldifact.com/atelier/creator-mouse.html",
+  "bytes": 26305264,
+  "sha256": "ae5548b2fa84bf3ebc08519d34ea06e4d274d6640fb3491f88b9e39902414cee",
+  "original_bytes_preserved": true,
+  "retrieval": "authenticated Cloudflare R2 read",
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.3.47",
+    "version": "2.0",
+    "extras": {
+      "worldifactSurfacePixels": 8192
+    }
+  },
+  "nodes": 337,
+  "meshes": 336,
+  "materials": 15,
+  "images": 2,
+  "extensions_required": [],
+  "extensions_used": [
+    "KHR_materials_clearcoat",
+    "KHR_materials_emissive_strength"
+  ],
+  "triangles": 323626,
+  "decoded_images": [
+    {
+      "index": 0,
+      "name": "polymer | 8192 px",
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "bytes": 9124964,
+      "sha256": "31ca8df5a55695c06d71b0ef1285209c026a828fa551336b79b5141a048bf96b",
+      "embedded": true
+    },
+    {
+      "index": 1,
+      "name": "metal | 8192 px",
+      "width": 8192,
+      "height": 8192,
+      "mode": "RGB",
+      "bytes": 9178908,
+      "sha256": "e2ff6d3bddb206a877608e5a7611ae578c1039e3398bb7fc28030f8a00759525",
+      "embedded": true
+    }
+  ],
+  "asset_license": "Existing WORLDIFACT user-owned library asset; no new third-party or CAD-certification license is asserted.",
+  "concept_credit": "Sebastian / Planet",
+  "caption": "Existing WORLDIFACT library asset. 1K / 4K / 8K are library quality labels, not CAD accuracy or product certification.",
+  "control_nodes": {
+    "button-1..6": [
+      "Thumb switch 1..6",
+      "Thumb legend 1..6"
+    ],
+    "encoder": [
+      "Thumb dial",
+      "Thumb dial bezel",
+      "Dial chamfer",
+      "Knurl.*"
+    ],
+    "joystick": [
+      "Low joystick",
+      "Low joystick bezel",
+      "Joystick notch.*"
+    ],
+    "scroll-wheel": [
+      "Scroll wheel.*",
+      "Wheel tread.*"
+    ],
+    "toggle-keyboard": [
+      "Canopy | smoked leaf *",
+      "Key window *",
+      "Physical RGB key *",
+      "Command key *",
+      "Etched icon *"
+    ],
+    "primary-click": [
+      "Left click"
+    ],
+    "secondary-click": [
+      "Right click"
+    ]
+  },
+  "scope": "Visual software controls only; no physical-hardware firmware, OS cursor or native context-menu claim.",
+  "verification": "Full original binary hash and decoded embedded images verified locally. Real browser/WebGL and installation still require target-host testing."
+}

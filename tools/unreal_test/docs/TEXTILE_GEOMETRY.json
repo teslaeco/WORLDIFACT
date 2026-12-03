@@ -1,0 +1,65 @@
+[
+  {
+    "id": "linen-curtain",
+    "glb_sha256": "31bd5257d3a62d5db0069c600684a533e3a38dda98c522efdec67301360ca844",
+    "glb_bytes": 29412052,
+    "gltf_meshes": 59,
+    "triangles": 999884,
+    "exported_positions": 519504,
+    "positions_finite": true,
+    "indices_in_bounds": true,
+    "textured_primitives_have_uvs": true,
+    "embedded_image_dimensions": [
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ]
+    ]
+  },
+  {
+    "id": "tartan-rug",
+    "glb_sha256": "4278ad9c20656023afac546999d0d0d37a546857b12dd53d779afbcda997ee6f",
+    "glb_bytes": 152936776,
+    "gltf_meshes": 5,
+    "triangles": 5429728,
+    "exported_positions": 2727936,
+    "positions_finite": true,
+    "indices_in_bounds": true,
+    "textured_primitives_have_uvs": true,
+    "embedded_image_dimensions": [
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ]
+    ]
+  },
+  {
+    "id": "upholstered-chair",
+    "glb_sha256": "6ff8bc1b8f149eed589b21b429ffe7b03fd5a62ccd88923657d43d4ca6e4ba86",
+    "glb_bytes": 8345024,
+    "gltf_meshes": 35,
+    "triangles": 252276,
+    "exported_positions": 137774,
+    "positions_finite": true,
+    "indices_in_bounds": true,
+    "textured_primitives_have_uvs": true,
+    "embedded_image_dimensions": [
+      [
+        1024,
+        1024
+      ],
+      [
+        1024,
+        1024
+      ]
+    ]
+  }
+]

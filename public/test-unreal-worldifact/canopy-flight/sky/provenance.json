@@ -1,0 +1,17 @@
+{
+  "asset": "Kloppenheim 01 (Pure Sky)",
+  "artist": "Greg Zaal (original), Jarod Guest (sky edits)",
+  "source": "https://polyhaven.com/a/kloppenheim_01_puresky",
+  "source_file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloppenheim_01_puresky_4k.hdr",
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "sha256": "e667700214b1141dd0890c6e45decf9c84964b3c6596b717a48c56e3d893bde3",
+  "download_md5": "6f090dd65ba66ab4fa1120151653cd8f",
+  "bytes": 12968721,
+  "web_variants": "4096x2048 and 2048x1024 AgX-tonemapped JPEG, generated from the verified HDR master",
+  "three_light_direction": [
+    0.8045190397863171,
+    0.06573903314283165,
+    0.5902774721626669
+  ]
+}

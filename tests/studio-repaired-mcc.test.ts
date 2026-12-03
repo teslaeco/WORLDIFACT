@@ -7,7 +7,9 @@ import { ASTRA_REPAIRED_MCC_KEY, ASTRA_REPAIRED_MCC_NAMESPACE } from '../server/
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { prepareStudioInput, type StudioInput, type StudioJob, type StudioReceipt } from '../src/lib/studioProtocol.ts'
-import { detailedGLBFixture, detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { detailedGLBFixture, detailedHealthFixture, useDetailedFixtureClock } from './detailed-studio-fixture.ts'
+
+test.beforeEach(t => useDetailedFixtureClock(t))
 
 const origin = 'https://worldifact.test'
 const owner = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
