@@ -5,13 +5,45 @@ import io
 import json
 import math
 import struct
-import numpy as np
-from PIL import Image
 
 from training_paths import ROOT
 SITE="andes"
 
+def terrain_indices(uv):
+    """Connect one measured position per DSM block, keeping both faces upward."""
+    cells = {}
+    for index, (u, v) in enumerate(uv):
+        if not (0 <= u <= 1 and 0 <= v <= 1):
+            raise ValueError("Sample outside the terrain footprint")
+        cell = (min(int(v * 4), 3), min(int(u * 4), 3))
+        if cell in cells:
+            raise ValueError("Two samples in one DSM block")
+        cells[cell] = index
+    if len(cells) != 16:
+        raise ValueError("Expected one sample per DSM block")
+
+    def area(triangle):
+        (au, av), (bu, bv), (cu, cv) = (uv[i] for i in triangle)
+        return (bv-av)*(cu-au) - (bu-au)*(cv-av)
+
+    indices = []
+    for row in range(3):
+        for col in range(3):
+            a, b = cells[row, col], cells[row, col+1]
+            c, d = cells[row+1, col], cells[row+1, col+1]
+            diagonals = [((a, c, b), (b, c, d)), ((a, d, b), (a, c, d))]
+            margin, faces = max(((min(map(area, pair)), pair) for pair in diagonals),
+                                key=lambda candidate: candidate[0])
+            if margin <= 1e-7:
+                raise ValueError("Terrain samples cannot form two nondegenerate upward faces")
+            for face in faces:
+                indices.extend(face)
+    return indices
+
+
 def write_glb(path, rows, height_field, image, meta):
+    import numpy as np
+
     w,s,e,n=meta["bbox"];lon0=(w+e)/2;lat0=(s+n)/2
     zero=sum(float(r["coarse_height_m"]) for r in rows)/len(rows)
     source={r["scene"] for r in rows}
@@ -23,12 +55,7 @@ def write_glb(path, rows, height_field, image, meta):
         pos.append([(lon-lon0)*111320*math.cos(math.radians(lat0)),h-zero,-(lat-lat0)*110574])
         uv.append([(lon-w)/(e-w),(n-lat)/(n-s)])
     xyz=np.array(pos,dtype="<f4");tx=np.array(uv,dtype="<f4")
-    triangles=[]
-    for y in range(3):
-        for x in range(3):
-            a=4*y+x;b=a+1;c=a+4;d=c+1
-            triangles.extend([a,c,b,b,c,d])
-    indices=np.array(triangles,dtype="<u2")
+    indices=np.array(terrain_indices(uv),dtype="<u2")
     blocks=[];views=[]
     def add(data,target=None):
         offset=sum(map(len,blocks))
@@ -58,6 +85,9 @@ def write_glb(path, rows, height_field, image, meta):
     assert parsed["accessors"][0]["count"]==16 and parsed["accessors"][2]["count"]==54
     return {"file":path.name,"sha256":hashlib.sha256(raw).hexdigest(),"height_field":height_field}
 def main():
+    import numpy as np
+    from PIL import Image
+
     folder=ROOT/"meshes";folder.mkdir(exist_ok=True)
     meta=json.loads((ROOT/"observations"/f"{SITE}.json").read_text())
     with np.load(ROOT/"observations"/f"{SITE}.npz") as src: image=Image.fromarray(src["rgb"].transpose(1,2,0))

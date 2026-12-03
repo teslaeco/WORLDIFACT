@@ -3,6 +3,7 @@ from pathlib import Path
 import bpy, math
 from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'out';DCC=OUT/'DCC'
+DCC.mkdir(parents=True, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=str(OUT/'Aletsch-2025.glb'))
 obj=next(ob for ob in bpy.context.scene.objects if ob.type=='MESH')
