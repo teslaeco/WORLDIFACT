@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Dated software inventory and test evidence for the WORLDIFACT creator workstation.">
+<title>Cloud 12 in 1 · Software inventory · WORLDIFACT</title>
+<style>
+:root{color-scheme:light;--ink:#152f34;--muted:#486067;--line:#c9d6d2;--teal:#00685b}
+*{box-sizing:border-box}body{margin:0;background:#f6f8f4;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:65rem;margin:auto;padding:3rem clamp(1rem,4vw,3rem) 4rem}nav{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:2.5rem}a{color:var(--teal);text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #ad6000;outline-offset:4px}
+h1,h2{line-height:1.12;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.04em;margin:0 0 .65rem}h2{font-size:1.5rem;margin:2.5rem 0 .65rem}
+p{max-width:78ch}header p{margin:.35rem 0;color:var(--muted)}article{padding:1rem 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(11rem,1fr) 2.4fr;gap:1.2rem}
+h3{margin:0;font-size:1.08rem}article p{margin:.22rem 0}time{font-variant-numeric:tabular-nums}small{color:var(--muted)}ul{padding-left:1.35rem}li{margin:.45rem 0}details{margin:1.15rem 0}summary{cursor:pointer;color:var(--teal)}
+@media(max-width:38rem){main{padding-top:1.5rem}article{grid-template-columns:1fr;gap:.25rem}nav{margin-bottom:1.5rem}}
+</style>
+</head>
+<body><main>
+<nav aria-label="WORLDIFACT"><a href="/">WORLDIFACT</a><a href="/portal/games/">Game portal</a><a href="/test-unreal-worldifact/">Unreal test gallery</a></nav>
+<header><h1>Cloud 12 in 1</h1><p>Software inventory • reviewed <time datetime="2026-12-03">3 December 2026</time></p></header>
+<p>Oracle holds the project files and editor archives. The recorded Unity and Unreal tests used temporary x86-64 GPU compute. An entry documents what ran on the stated date. Opening this inventory does not request a workstation.</p>
+<section aria-labelledby="editor"><h2 id="editor">Editors and production tests</h2>
+<article><div><h3>Godot 4.7.2 stable</h3><small>Oracle Linux · ARM64</small></div><div><p><time datetime="2026-11-11">11 Nov</time> · Installed the native ARM64 editor and imported a three-mesh Blender GLB headlessly.</p><p><time datetime="2026-11-25">25 Nov</time> · The Station project rendered 15 meshes in the desktop preview using Mesa llvmpipe on CPU.</p></div></article>
+<article><div><h3>Blender 4.3.2</h3><small>Oracle · ARM64 container</small></div><div><p><time datetime="2026-11-11">11 Nov</time> · Exported BLEND, GLB and FBX during the Godot handoff. The first installation date is unknown.</p><p><time datetime="2026-11-25">25 Nov</time> · Opened Station.blend and captured the editor preview.</p></div></article>
+<article><div><h3>Roblox Studio</h3><small>Oracle · owner pilot</small></div><div><p><time datetime="2026-11-11">11 Nov</time> · The runtime service was active on the Oracle ARM host. Studio used the experimental Wine/Hangover path. The archived host audit recorded two OCPUs, 12 GiB configured RAM and no NVIDIA device.</p><p>A service health check covers the connection path. Login, saving and interactive frame rate require a separate session test. <a href="/portal/games/roblox-creator/">Roblox creator portal</a></p></div></article>
+<article><div><h3>Unity 6000.3.29f1</h3><small>RunPod · Linux x86-64 · NVIDIA A40</small></div><div><p><time datetime="2026-12-01">1 Dec</time> · Play Mode produced 181 Vulkan frames. The Linux standalone build produced 180. The automated flight completed takeoff, climb and landing.</p><p>The project and build were archived on Oracle. The test did not verify interactive Hub registration. <a href="/review/ogrod-o-swicie/">Garden flight and Unity render</a></p></div></article>
+<article><div><h3>Epic Games Launcher</h3><small>Installer archive</small></div><div><p><time datetime="2026-12-02">2 Dec</time> · The Oracle archive contains an x86-64 Linux DEB and Windows MSI/EXE installers with checksum files. An installer alone does not establish a working editor or a valid login today. <a href="/portal/games/unreal-studio/">Owner desktop</a></p></div></article>
+<article><div><h3>Unreal Engine 5.8.4</h3><small>Oracle archive · RunPod Linux x86-64 · NVIDIA A40</small></div><div><p><time datetime="2026-12-03">3 Dec</time> · Verified a 39,819,212,076-byte Linux editor archive with SHA-256 and CRC checks.</p><p><time datetime="2026-12-03">3 Dec</time> · The native editor imported 253 microphone assets. A separate assembly created 247 actors. The coastal project ran walking, driving, swimming and diving through Vulkan. <a href="/test-unreal-worldifact/engine-evidence/microphone-import.json">Import receipt</a> · <a href="/test-unreal-worldifact/engine-evidence/coast-gameplay.json">Gameplay captures</a></p></div></article>
+</section>
+<section aria-labelledby="tools"><h2 id="tools">SDKs and command-line tools</h2>
+<article><div><h3>NVIDIA USD Exchange 3.0.1</h3><small>OpenUSD 26.08 · CPU</small></div><div><p><time datetime="2026-11-25">25 Nov</time> · The exchange test verified material bindings and processed 15 meshes with 2,820 triangles. This test covers CPU scene exchange. Interactive Omniverse RTX rendering is unverified.</p></div></article>
+<article><div><h3>Deployment and asset tools</h3><small>Oracle · executable entries</small></div><div><p><time datetime="2026-11-25">25 Nov</time> · The tools archive includes GitLab CLI 1.133.0, Stripe CLI 1.55.15, Supabase CLI 3.4.0, Hugging Face CLI and cloudflared. The 12 in 1 bin directory also exposes a glTF validator. Availability of a CLI does not establish account access.</p></div></article>
+</section>
+<details><summary>Evidence and unresolved names</summary><ul>
+<li><a href="https://gitlab.com/xodobrox/worldifact/-/blob/main/release/20261111/creator-workstation/evidence/godot-installation-20261111.json">Godot installation record</a>, <a href="https://gitlab.com/xodobrox/worldifact/-/blob/main/release/20261111/creator-workstation/evidence/interop-20261111.json">Blender → Godot exchange</a> and <a href="https://gitlab.com/xodobrox/worldifact/-/blob/main/release/20261111/creator-workstation/evidence/host-audit-20261111.json">Oracle host audit</a>. These records require project access.</li>
+<li><a href="https://gitlab.com/xodobrox/worldifact/-/merge_requests/230">Unity A40 verification</a> and <a href="https://github.com/teslaeco/WORLDIFACT/pull/526">Unreal delivery record</a>.</li>
+<li>Oracle records for 25 November include the Station desktop preview log, NVIDIA OpenUSD verification file and archived CLI packages. Dates of earlier installations are unknown unless stated above.</li>
+<li>The archive contains no identified program under the name “doto”. Godot is independently identified by its executable and runtime version.</li>
+</ul></details>
+</main></body></html>
