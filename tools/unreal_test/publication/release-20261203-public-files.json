@@ -8,8 +8,8 @@
     },
     {
       "path": "canopy-flight/README.md",
-      "bytes": 2728,
-      "sha256": "e4f8c5030a0b2b48da901e795733f49ec8f4c3f52558410bac36fe8aa3c3ab6a"
+      "bytes": 2907,
+      "sha256": "de07567466acb5bd914540d3e6d8753389210f2e5ffc44d1614ec4289a126270"
     },
     {
       "path": "canopy-flight/assets.json",
@@ -70,6 +70,11 @@
       "path": "canopy-flight/models/ram-air-canopy/textures/nylon-roughness.png",
       "bytes": 67252,
       "sha256": "3421c0673dc880fe435557db96a3f46201b487b611a93c489591eaacb7ed4b5f"
+    },
+    {
+      "path": "canopy-flight/public-files.json",
+      "bytes": 7182,
+      "sha256": "0e7e06566b43112adb8a29e14306567664b644957f9399e3d79b371ae9cbd4a5"
     },
     {
       "path": "canopy-flight/renders/ram-air-canopy/back-left.png",
@@ -158,8 +163,8 @@
     },
     {
       "path": "canopy-flight/runtime/flight.mjs",
-      "bytes": 23979,
-      "sha256": "8b6bb684a65b436c7520bd0b7da0272a3c06ec6844d4cf4e34c966586152bea6"
+      "bytes": 24311,
+      "sha256": "5739dc2977f96bdc0238d432a3ac7d953fd0ced4d3df945c58b8beb1f72a72cc"
     },
     {
       "path": "canopy-flight/runtime/input.mjs",
@@ -228,8 +233,8 @@
     },
     {
       "path": "catalog.json",
-      "bytes": 153223,
-      "sha256": "f539b519a8f34d709275f07e8d23513faab42480aa8e4b5753c687d014b44baf"
+      "bytes": 167458,
+      "sha256": "babe3a1b1c341f33f3828c376b172d5b09afee1672f0bd6d63ab42bda0ee758a"
     },
     {
       "path": "coast-game.html",
@@ -267,6 +272,16 @@
       "sha256": "f70ba32636106eec2eab79d93fb60285ee6c722eff7715461c5781f294461f50"
     },
     {
+      "path": "coast-game/evidence/dive.jpg",
+      "bytes": 22068,
+      "sha256": "53ef81346a99b225aced29d27fed5eebbac492b1ec41ca347e6ea516d5c2ba57"
+    },
+    {
+      "path": "coast-game/evidence/journeys.json",
+      "bytes": 408,
+      "sha256": "660cd5ae4225108a2713ee4f9fc0500a6878147bd4d5590f558bfd166632a72d"
+    },
+    {
       "path": "coast-game/evidence/mechanic.jpg",
       "bytes": 56325,
       "sha256": "fe004fad5681c4437896358fd55225d9fbc627547923118b10ff9163b514c3b9"
@@ -280,6 +295,16 @@
       "path": "coast-game/evidence/production.json",
       "bytes": 1454,
       "sha256": "bc88b98ffb659573acad7c6dda8a16b548fde19252825aa66578448e4b013a85"
+    },
+    {
+      "path": "coast-game/evidence/train.jpg",
+      "bytes": 67293,
+      "sha256": "6ac19b23d07b9795883684fea2be23fc7d5fab1bd87ff10affb0c8d8724a773b"
+    },
+    {
+      "path": "coast-game/evidence/trial.jpg",
+      "bytes": 51874,
+      "sha256": "a646b94b25e91b18d02193f807102bb254393912ecc74a2e46e9898930f4b343"
     },
     {
       "path": "coast-game/lighthouse-render.jpg",
@@ -347,6 +372,31 @@
       "sha256": "450c5af7fd22360d1a35a1c85d9602a29e4cc66fa6c05eb1e0df7f1149c6dd60"
     },
     {
+      "path": "engine-evidence/coast-diving.png",
+      "bytes": 848121,
+      "sha256": "de44b593db18f9a9f6e3ba2ff5fa74746e817572c83444b069dfd41f14cb367a"
+    },
+    {
+      "path": "engine-evidence/coast-driving.png",
+      "bytes": 923153,
+      "sha256": "c56b51ab7f4700e04333eddd9c2a1f15e99ed540a8b1dbee1b4891fc47606b63"
+    },
+    {
+      "path": "engine-evidence/coast-gameplay.json",
+      "bytes": 1172,
+      "sha256": "1b7555d7f6cd8b795efa76a1e4a8755cdb3808045f2873785e1b72163af324be"
+    },
+    {
+      "path": "engine-evidence/coast-on-foot.png",
+      "bytes": 851556,
+      "sha256": "df6be65b5a6b302e066e01ea648a7b0fe1574e3533d54d5f958b45b39f84f68f"
+    },
+    {
+      "path": "engine-evidence/coast-swimming.png",
+      "bytes": 768849,
+      "sha256": "a9ad0af725c81c4844e11f984f63420b1f990a7cb47c8d281cbccf128c8c5f7d"
+    },
+    {
       "path": "engine-evidence/microphone-import.json",
       "bytes": 725,
       "sha256": "8e9a23ea94758968cf7b869ce8ea6f45d7544e23bb705f7537fb095a9665d0e5"
@@ -358,8 +408,8 @@
     },
     {
       "path": "gallery.css",
-      "bytes": 5888,
-      "sha256": "cb34990fc07d7675081bcdc0a842f4f0edea977b44a6952eab8835112554f612"
+      "bytes": 6225,
+      "sha256": "affd9d12193e2e37dbc7cf477e60cc93d95318d91f88c61707a556f627749885"
     },
     {
       "path": "gallery.mjs",
@@ -368,8 +418,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 4492,
-      "sha256": "289d1e1047cff60f6b1b3964ba8be4d7ccef0e4d39c1ab95e25674e8a04df620"
+      "bytes": 5856,
+      "sha256": "e74b524a22b5df591517cedd80586f7ff918ab5559dd9ce53f914a91bc40bcbb"
     },
     {
       "path": "listening-room/index.html",
@@ -400,6 +450,11 @@
       "path": "listening-room/station.css",
       "bytes": 2891,
       "sha256": "596f21251197aab873f1bf26b0580dc7feb1559b5e55d7c30fe6a7845d875cf2"
+    },
+    {
+      "path": "models/coastal-paramotor/coastal-paramotor.glb",
+      "bytes": 13904420,
+      "sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495"
     },
     {
       "path": "models/coastal-sound-engineer/coastal-sound-engineer.glb",
@@ -480,6 +535,66 @@
       "path": "renders/beeswax-light/top.jpg",
       "bytes": 53400,
       "sha256": "72d4a79f0449f677bc8663872e84c85985bb8dcfc5701db0173a7782e956b802"
+    },
+    {
+      "path": "renders/coastal-paramotor/back.jpg",
+      "bytes": 222346,
+      "sha256": "5beb3076ec7e8d6baee25fa246a4100c6b73934d870839cf979179b3da1e1f05"
+    },
+    {
+      "path": "renders/coastal-paramotor/bottom.jpg",
+      "bytes": 119653,
+      "sha256": "619229cf32cbb3d8af42c8d1ad412d8cfd68fc3aaafd3f8343490efdd1ceef41"
+    },
+    {
+      "path": "renders/coastal-paramotor/cylinder-and-propeller.jpg",
+      "bytes": 326185,
+      "sha256": "a64393a252b446be4b11569c6cee1cb2358a23b9c04c89f8f893a00a0b832f1c"
+    },
+    {
+      "path": "renders/coastal-paramotor/diagonal-back-left.jpg",
+      "bytes": 141061,
+      "sha256": "49bcf2a02d0cbc6632af59aef0685c66272431e455175bfc6bc7a1adf81f09e9"
+    },
+    {
+      "path": "renders/coastal-paramotor/diagonal-back-right.jpg",
+      "bytes": 138892,
+      "sha256": "fddd70491410bb8826adee4d7589965150ec52a1acb49b0c625ed94b48e7577a"
+    },
+    {
+      "path": "renders/coastal-paramotor/diagonal-front-left.jpg",
+      "bytes": 151251,
+      "sha256": "65a09716512f4ba6780ee372c82ce57e986ff17dd18b64b72ead98ea877b3aad"
+    },
+    {
+      "path": "renders/coastal-paramotor/diagonal-front-right.jpg",
+      "bytes": 144998,
+      "sha256": "e3efb0faa9109ab2d01ae6720c7af845ca9343fef36dc17c6b9a4bd0e3e9d928"
+    },
+    {
+      "path": "renders/coastal-paramotor/front.jpg",
+      "bytes": 232519,
+      "sha256": "793c90267f5d34714c274229709af9861491beb5424832ea852652c8343784b2"
+    },
+    {
+      "path": "renders/coastal-paramotor/guard-and-ignition.jpg",
+      "bytes": 361923,
+      "sha256": "b33753edf2720ea32fa916eec00aeecb9bc9193ce8d1ac15413973cfcb90383a"
+    },
+    {
+      "path": "renders/coastal-paramotor/left.jpg",
+      "bytes": 124019,
+      "sha256": "a121f6573964ab9cdda6fd7d2b04cb9a35628186a3695a212b250af63a492b35"
+    },
+    {
+      "path": "renders/coastal-paramotor/right.jpg",
+      "bytes": 122336,
+      "sha256": "5ff80d23a1f8b8548482a16eebacec9a98f80d573d64016cb554a15ab68633d6"
+    },
+    {
+      "path": "renders/coastal-paramotor/top.jpg",
+      "bytes": 123413,
+      "sha256": "88c12ed2cae7618c9ac5865b132bca29df280095fe8805e9f4f6b664ab9fcb1c"
     },
     {
       "path": "renders/coastal-sound-engineer/Face-and-hair.jpg",
@@ -803,8 +918,8 @@
     },
     {
       "path": "scenes/native-coast/worldifact-native-coast.zip",
-      "bytes": 24985505,
-      "sha256": "fef13e587a269876b0236903841b2dce2cdd0b11d70981515166fcf12bdc1cfc"
+      "bytes": 26265063,
+      "sha256": "21c2d4d6bbc7dc1e99f491f45f6033a746fae826f6b327ab3dd1193792c1259c"
     },
     {
       "path": "scenes/weaving-hall/weaving-cycle.mp4",

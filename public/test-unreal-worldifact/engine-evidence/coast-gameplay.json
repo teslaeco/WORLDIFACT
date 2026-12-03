@@ -1,0 +1,38 @@
+{
+  "engine_version": "5.8.4",
+  "platform": "Linux x86_64",
+  "gpu": "NVIDIA A40",
+  "project": "scenes/native-coast/worldifact-native-coast.zip",
+  "project_sha256": "21c2d4d6bbc7dc1e99f491f45f6033a746fae826f6b327ab3dd1193792c1259c",
+  "project_bytes": 26265063,
+  "frames": [
+    {
+      "stage": "on-foot",
+      "label": "On foot",
+      "path": "engine-evidence/coast-on-foot.png",
+      "bytes": 851556,
+      "sha256": "df6be65b5a6b302e066e01ea648a7b0fe1574e3533d54d5f958b45b39f84f68f"
+    },
+    {
+      "stage": "driving",
+      "label": "Driving",
+      "path": "engine-evidence/coast-driving.png",
+      "bytes": 923153,
+      "sha256": "c56b51ab7f4700e04333eddd9c2a1f15e99ed540a8b1dbee1b4891fc47606b63"
+    },
+    {
+      "stage": "swimming",
+      "label": "Swimming",
+      "path": "engine-evidence/coast-swimming.png",
+      "bytes": 768849,
+      "sha256": "a9ad0af725c81c4844e11f984f63420b1f990a7cb47c8d281cbccf128c8c5f7d"
+    },
+    {
+      "stage": "diving",
+      "label": "Diving",
+      "path": "engine-evidence/coast-diving.png",
+      "bytes": 848121,
+      "sha256": "de44b593db18f9a9f6e3ba2ff5fa74746e817572c83444b069dfd41f14cb367a"
+    }
+  ]
+}

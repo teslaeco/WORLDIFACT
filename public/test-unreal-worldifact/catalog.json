@@ -4798,9 +4798,526 @@
       "release_mode": "renders",
       "material_status": "Authored beeswax, brass, charred cotton and emissive flame. A warm point light is present in the Blender master and web study.",
       "unreal_verified": false
+    },
+    {
+      "id": "coastal-paramotor",
+      "name": "Napęd nad zalewem",
+      "description": "Reference-led red-ring paramotor with a two-blade laminated maple propeller, cylinder fins, fuel plumbing, braided net and original harness fitting surfaces.",
+      "triangles": 117128,
+      "mesh_objects": 9,
+      "materials": 16,
+      "glb_bytes": 13904420,
+      "glb_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+      "prior_source_sha256": "0d074b39f257902480657c2f14b1a62b750b7d6ab57aab1b643afa154e94e857",
+      "glb": "models/coastal-paramotor/coastal-paramotor.glb",
+      "coordinate_frame": "z_up_front_positive_y",
+      "dimensions_m": [
+        1.474768877029419,
+        0.9545000791549683,
+        1.5245174169540405
+      ],
+      "materials_note": "Sixteen materials and three packed 2048-pixel maps for laminated timber, fabric and cast metal.",
+      "views": [
+        {
+          "label": "Front",
+          "path": "renders/coastal-paramotor/front.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "793c90267f5d34714c274229709af9861491beb5424832ea852652c8343784b2",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              -1.0,
+              1.5099580252808664e-07,
+              -1.1399865765455465e-14,
+              0.0
+            ],
+            [
+              0.0,
+              7.549790126404332e-08,
+              1.0,
+              3.777250051498413
+            ],
+            [
+              1.5099580252808664e-07,
+              1.0,
+              -7.549790126404332e-08,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Back",
+          "path": "renders/coastal-paramotor/back.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "5beb3076ec7e8d6baee25fa246a4100c6b73934d870839cf979179b3da1e1f05",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.6292068494294654e-07,
+              -1.0,
+              -4.222750186920166
+            ],
+            [
+              0.0,
+              1.0,
+              -1.6292068494294654e-07,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Left",
+          "path": "renders/coastal-paramotor/left.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "a121f6573964ab9cdda6fd7d2b04cb9a35628186a3695a212b250af63a492b35",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -1.0,
+            0.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              -4.371138828673793e-08,
+              -1.0,
+              -4.0
+            ],
+            [
+              -1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Right",
+          "path": "renders/coastal-paramotor/right.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "5ff80d23a1f8b8548482a16eebacec9a98f80d573d64016cb554a15ab68633d6",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "camera_matrix": [
+            [
+              -4.371138828673793e-08,
+              4.371138828673793e-08,
+              1.0,
+              4.0
+            ],
+            [
+              1.0,
+              1.910685676922942e-15,
+              4.371138828673793e-08,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              1.0,
+              -4.371138828673793e-08,
+              0.8651220202445984
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Top",
+          "path": "renders/coastal-paramotor/top.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "88c12ed2cae7618c9ac5865b132bca29df280095fe8805e9f4f6b664ab9fcb1c",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              1.0,
+              0.0,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              4.865121841430664
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Bottom",
+          "path": "renders/coastal-paramotor/bottom.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "619229cf32cbb3d8af42c8d1ad412d8cfd68fc3aaafd3f8343490efdd1ceef41",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.0,
+            0.0,
+            -1.0
+          ],
+          "camera_matrix": [
+            [
+              1.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              -1.0,
+              8.742277657347586e-08,
+              -0.22275002300739288
+            ],
+            [
+              0.0,
+              -8.742277657347586e-08,
+              -1.0,
+              -3.134877920150757
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Front Left",
+          "path": "renders/coastal-paramotor/diagonal-front-left.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "65a09716512f4ba6780ee372c82ce57e986ff17dd18b64b72ead98ea877b3aad",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -0.5773502588272095,
+            0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              0.4082482159137726,
+              -0.5773503184318542,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.086651086807251
+            ],
+            [
+              -7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Front Right",
+          "path": "renders/coastal-paramotor/diagonal-front-right.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "e3efb0faa9109ab2d01ae6720c7af845ca9343fef36dc17c6b9a4bd0e3e9d928",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.5773502588272095,
+            0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              -0.7071067690849304,
+              -0.4082482159137726,
+              0.5773503184318542,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              -0.40824830532073975,
+              0.5773502588272095,
+              2.086651086807251
+            ],
+            [
+              7.88438683230197e-08,
+              0.8164966106414795,
+              0.5773502588272095,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Back Left",
+          "path": "renders/coastal-paramotor/diagonal-back-left.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "49bcf2a02d0cbc6632af59aef0685c66272431e455175bfc6bc7a1adf81f09e9",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -0.5773502588272095,
+            -0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              0.4082484245300293,
+              -0.5773501992225647,
+              -2.309401035308838
+            ],
+            [
+              -0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.532150983810425
+            ],
+            [
+              -1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Diagonal Back Right",
+          "path": "renders/coastal-paramotor/diagonal-back-right.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "fddd70491410bb8826adee4d7589965150ec52a1acb49b0c625ed94b48e7577a",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.5773502588272095,
+            -0.5773502588272095,
+            0.5773502588272095
+          ],
+          "camera_matrix": [
+            [
+              0.7071067690849304,
+              -0.4082484245300293,
+              0.5773501992225647,
+              2.309401035308838
+            ],
+            [
+              0.7071067690849304,
+              0.40824824571609497,
+              -0.5773502588272095,
+              -2.532150983810425
+            ],
+            [
+              1.1763476237547366e-07,
+              0.8164965510368347,
+              0.5773503184318542,
+              3.174523115158081
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "details": [
+        {
+          "label": "Cylinder And Propeller",
+          "path": "renders/coastal-paramotor/cylinder-and-propeller.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "a64393a252b446be4b11569c6cee1cb2358a23b9c04c89f8f893a00a0b832f1c",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            0.46723923087120056,
+            0.8652577996253967,
+            0.18170413374900818
+          ],
+          "camera_matrix": [
+            [
+              -0.8799054026603699,
+              -0.0863364189863205,
+              0.46723929047584534,
+              1.8689569234848022
+            ],
+            [
+              0.4751489460468292,
+              -0.15988227725028992,
+              0.8652578592300415,
+              3.461031198501587
+            ],
+            [
+              1.5774642037058584e-08,
+              0.9833532571792603,
+              0.18170392513275146,
+              1.6468164920806885
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        {
+          "label": "Guard And Ignition",
+          "path": "renders/coastal-paramotor/guard-and-ignition.jpg",
+          "source_dimensions": [
+            900,
+            900
+          ],
+          "image_sha256": "b33753edf2720ea32fa916eec00aeecb9bc9193ce8d1ac15413973cfcb90383a",
+          "source_sha256": "80f5a5580b0d9121bfde697df4507b3e7111ed1dab78d7c007df9fcc85178495",
+          "camera_direction": [
+            -0.7155742049217224,
+            0.6814992427825928,
+            0.15333732962608337
+          ],
+          "camera_matrix": [
+            [
+              -0.6896551251411438,
+              0.11103735864162445,
+              -0.7155742645263672,
+              -2.9822967052459717
+            ],
+            [
+              -0.7241379618644714,
+              -0.10574976354837418,
+              0.6814992427825928,
+              2.7139968872070312
+            ],
+            [
+              6.791540840822563e-08,
+              0.9881739020347595,
+              0.1533372402191162,
+              1.6533492803573608
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      ],
+      "release_mode": "glb",
+      "unreal_verified": false
     }
   ],
-  "receipt_note": "20 model studies · 200 inspection views · Engine evidence is linked per model.",
+  "receipt_note": "21 model studies · 210 inspection views · Engine evidence is linked per model.",
   "scene": {
     "name": "Music shop study",
     "image": "scenes/music-shop/music-shop-hero.jpg",
@@ -4825,8 +5342,8 @@
     },
     {
       "path": "scenes/native-coast/worldifact-native-coast.zip",
-      "size": 24985505,
-      "sha256": "fef13e587a269876b0236903841b2dce2cdd0b11d70981515166fcf12bdc1cfc"
+      "size": 26265063,
+      "sha256": "21c2d4d6bbc7dc1e99f491f45f6033a746fae826f6b327ab3dd1193792c1259c"
     }
   ],
   "scenes": [

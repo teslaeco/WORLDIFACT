@@ -11,6 +11,8 @@
 #include "Engine/DirectionalLight.h"
 #include "Engine/Engine.h"
 #include "Engine/StaticMesh.h"
+#include "Engine/Texture2D.h"
+#include "Components/ExponentialHeightFogComponent.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Materials/MaterialInstanceDynamic.h"
@@ -81,13 +83,20 @@ void AEstuaryPawn::MakeEnvironment() {
     AddInstanceComponent(Air);Air->SetupAttachment(WorldOrigin);Air->RegisterComponent();
     auto* Sky=NewObject<USkyLightComponent>(this);
     AddInstanceComponent(Sky);Sky->SetupAttachment(WorldOrigin);Sky->SetMobility(EComponentMobility::Movable);Sky->SetIntensity(.85f);Sky->RegisterComponent();Sky->RecaptureSky();
+    auto* Fog = NewObject<UExponentialHeightFogComponent>(this);
+    AddInstanceComponent(Fog);
+    Fog->SetupAttachment(WorldOrigin);
+    Fog->SetFogDensity(.004f);
+    Fog->SetStartDistance(5500.f);
+    Fog->RegisterComponent();
+    BuildTerrainExtension();
     UStaticMesh* Cube=LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Cube.Cube"));
     auto Layer=[&](FName Name,FLinearColor Colour,float Rough,float Metal){
         auto* ISM=NewObject<UInstancedStaticMeshComponent>(this,Name);
         AddInstanceComponent(ISM);ISM->SetupAttachment(WorldOrigin);ISM->SetStaticMesh(Cube);
         ISM->SetCollisionEnabled(ECollisionEnabled::NoCollision);ISM->SetMaterial(0,Finish(this,Colour,Rough,Metal));ISM->RegisterComponent();return ISM;
     };
-    auto* Asphalt=Layer(TEXT("Coastal road"),FLinearColor(.039,.044,.049),.83,0);
+
     auto* Line=Layer(TEXT("Painted centre line"),FLinearColor(.87,.77,.49),.55,0);
     auto* Rail=Layer(TEXT("Running rails"),FLinearColor(.32,.35,.38),.26,.86);
     auto* Tie=Layer(TEXT("Timber sleepers"),FLinearColor(.14,.083,.051),.87,0);
@@ -95,14 +104,15 @@ void AEstuaryPawn::MakeEnvironment() {
         C->AddInstance(FTransform(FRotator::ZeroRotator,FVector(X,Y,Z),FVector(L,W,H)/100));
     };
     for(int X=-11000;X<=12550;X+=200){
-        Place(Asphalt,X,RoadY,RoadH(X)-8,202,620,16);
-        if(X%400==0)Place(Line,X,RoadY,RoadH(X)+1,140,9,2);
+
+        if(X%400==0)Place(Line,X,RoadY,RoadH(X)+3,140,9,2);
         for(float S:{-1.f,1.f}) Place(Rail,X,RailY+S*74,RailH(X)+7,202,7,14);
         for(float O:{-80.f,-20.f,40.f})Place(Tie,X+O,RailY,RailH(X)-6,22,260,13);
     }
     Beacon->SetStaticMesh(LoadObject<UStaticMesh>(nullptr,TEXT("/Engine/BasicShapes/Sphere.Sphere")));
     Beacon->SetMaterial(0,Finish(this,FLinearColor(.09,.72,.65),.22,.34));Beacon->SetRelativeScale3D(FVector(.60));
-    Water->SetMaterial(0,Finish(this,FLinearColor(.026,.177,.186),.16,.22));
+    auto* TidalWater=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/CoastMaterials/M_TidalWater.M_TidalWater"));
+    Water->SetMaterial(0,TidalWater ? TidalWater : Finish(this,FLinearColor(.026,.177,.186),.16,.22));
     UpdateWaves();
 }
 void AEstuaryPawn::UpdateWaves() {
@@ -124,15 +134,28 @@ float AEstuaryPawn::Ground(float X,float Y) const {
     if(FMath::Abs(Y-RailY)<260)return RailH(X);
     return Sand(X,Y);
 }
+void AEstuaryPawn::SetMode(EMode Next) {
+    if (Mode == Next) return;
+    Mode = Next;
+    UE_LOG(LogTemp,Display,TEXT("WORLDIFACT_MODE %s x=%.1f y=%.1f"), *Readout(), Position.X, Position.Y);
+}
+
 void AEstuaryPawn::Interact() {
-    if(Mode==EMode::Drive){if(FMath::Abs(Speed)>200)return;Position=CarPosition+FVector(0,-306,0);Mode=EMode::Walk;return;}
-    if(Mode==EMode::Train){if(!bAtStation)return;Position=Train->GetComponentLocation()+FVector(0,-330,0);Mode=EMode::Walk;return;}
+    if(Mode==EMode::Drive){if(FMath::Abs(Speed)>200)return;Position=CarPosition+FVector(0,-306,0);SetMode(EMode::Walk);return;}
+    if(Mode==EMode::Train){if(!bAtStation)return;Position=Train->GetComponentLocation()+FVector(0,-330,0);SetMode(EMode::Walk);return;}
     const auto P=Horizontal(Position);
-    if(bAtStation&&FVector2D::Distance(P,Horizontal(Train->GetComponentLocation()))<555){Mode=EMode::Train;return;}
-    if(FVector2D::Distance(P,Horizontal(CarPosition))<580){Mode=EMode::Drive;Azimuth=Heading;return;}
+    const float CarDistance=FVector2D::Distance(P,Horizontal(CarPosition));
+    const float TrainDistance=FVector2D::Distance(P,Horizontal(Train->GetComponentLocation()));
+    const bool TrainAvailable=bAtStation && TrainDistance<555;
+    if(CarDistance<580 && (!TrainAvailable || CarDistance<=TrainDistance)){SetMode(EMode::Drive);Azimuth=Heading;return;}
+    if(TrainAvailable){SetMode(EMode::Train);return;}
     if(FVector2D::Distance(P,Horizontal(Beacon->GetComponentLocation()))<1450){bArena=!bArena;Hits=0;Shield=3;OpponentTime=4;}
 }
-void AEstuaryPawn::Dive(){if(Mode==EMode::Swim)bDive=!bDive;}
+void AEstuaryPawn::Dive(){
+    if (Mode != EMode::Swim) return;
+    bDive = !bDive;
+    UE_LOG(LogTemp,Display,TEXT("WORLDIFACT_WATER %s"), *Readout());
+}
 void AEstuaryPawn::Pulse(){
     if(!bArena||PulseAge<.3f)return;
     PulseAge=0;PulseOrigin=Camera->GetComponentLocation();const FVector Target=Beacon->GetComponentLocation();
@@ -148,6 +171,15 @@ void AEstuaryPawn::Step(float Dt) {
     const float Trip=bAtStation?0:(1-FMath::Cos((Leg-10)/40*PI))*.5f;
     const float TrainX=Phase<50?FMath::Lerp(300.f,11500.f,Trip):FMath::Lerp(11500.f,300.f,Trip);
     Train->SetWorldLocationAndRotation(FVector(TrainX,RailY,RailH(TrainX)+14),FRotator(0,90,0));
+    const float RailDelta = TrainX - PreviousTrainX;
+    if (!FMath::IsNearlyZero(RailDelta)) {
+        for (const auto& Part : RailGeometry.Parts) {
+            if (Part.Key.StartsWith(TEXT("Wheelset_"))) {
+                Part.Value->AddLocalRotation(FQuat(FVector::ForwardVector, -RailDelta/43.f));
+            }
+        }
+    }
+    PreviousTrainX = TrainX;
     Beacon->SetWorldLocation(FVector(-500+100*FMath::Sin(SeaTime*.55),800+75*FMath::Sin(SeaTime*.39),Ground(-500,800)+220+30*FMath::Sin(SeaTime*1.45)));
     Azimuth+=LookX*100*Dt;Pitch=FMath::Clamp(Pitch+LookY*77*Dt,-78.f,77.f);
     if(Mode==EMode::Drive){
@@ -159,8 +191,14 @@ void AEstuaryPawn::Step(float Dt) {
         CarPosition.Y=FMath::Clamp(CarPosition.Y,RoadY-425,RoadY+425);CarPosition.X=FMath::Clamp(CarPosition.X,-10000.,10000.);
         Position=CarPosition;
         Azimuth=Heading;
-        for(auto& Part:CarGeometry.Parts) if(Part.Key.StartsWith(TEXT("Wheel_")))
-            Part.Value->AddLocalRotation(FQuat(FVector::ForwardVector,-Speed*Dt/34.f));
+        WheelSpin = FMath::Fmod(WheelSpin-Speed*Dt/34.f, 2.f*PI);
+        SteeringAngle = FMath::FInterpTo(SteeringAngle, Side*27.f, Dt, 8.f);
+        for (const auto& Part : CarGeometry.Parts) {
+            if (!Part.Key.StartsWith(TEXT("Wheel_"))) continue;
+            const float Steer = Part.Key.StartsWith(TEXT("Wheel_F")) ? SteeringAngle : 0.f;
+            Part.Value->SetRelativeRotation(FQuat(FVector::UpVector, FMath::DegreesToRadians(Steer)) *
+                                            FQuat(FVector::ForwardVector, WheelSpin));
+        }
     } else if(Mode==EMode::Train)Position=Train->GetComponentLocation();
     else {
         const FVector Ahead=FRotator(0,Azimuth,0).Vector();
@@ -170,12 +208,20 @@ void AEstuaryPawn::Step(float Dt) {
         if(Free(Next.X,Position.Y))Position.X=FMath::Clamp(Next.X,-9800.,9800.);
         if(Free(Position.X,Next.Y))Position.Y=FMath::Clamp(Next.Y,-9500.,2950.);
         const float Floor=Ground(Position.X,Position.Y);
-        Mode=SeaZ-Floor>(Mode==EMode::Swim?68:86)?EMode::Swim:EMode::Walk;
+        SetMode(SeaZ-Floor>(Mode==EMode::Swim?68:86)?EMode::Swim:EMode::Walk);
         if(Mode==EMode::Swim){Depth=FMath::FInterpTo(Depth,bDive?FMath::Clamp(SeaZ-Floor-36.f,0.f,420.f):0.f,Dt,2.2f);Position.Z=Wave(Position.X,Position.Y,SeaTime)+24-Depth;}
         else {Position.Z=Floor+162;bDive=false;Depth=0;}
     }
-    CarPosition.Z=RoadH(CarPosition.X);
-    Car->SetWorldLocationAndRotation(CarPosition,FRotator(0,Heading+90,0));
+    // Fit the chassis to its front and rear contact heights and damp the lean.
+    const float Run = FMath::Cos(FMath::DegreesToRadians(Heading))*135.f;
+    const float Front = RoadH(CarPosition.X+Run), Rear = RoadH(CarPosition.X-Run);
+    const float TargetHeight = (Front+Rear)*.5f;
+    SuspensionHeight = SuspensionHeight==0 ? TargetHeight : FMath::FInterpTo(SuspensionHeight,TargetHeight,Dt,11.f);
+    AxlePitch = FMath::FInterpTo(AxlePitch,FMath::RadiansToDegrees(FMath::Atan2(Front-Rear,270.f)),Dt,9.f);
+    const float Lean = Mode==EMode::Drive ? -Side*FMath::Clamp(FMath::Abs(Speed)/1500.f,0.f,1.f)*2.2f : 0.f;
+    BodyRoll = FMath::FInterpTo(BodyRoll,Lean,Dt,6.f);
+    CarPosition.Z=SuspensionHeight;
+    Car->SetWorldLocationAndRotation(CarPosition,FRotator(BodyRoll,Heading+90,-AxlePitch));
     FVector Eye=Position;
     if(Mode==EMode::Drive){Eye=CarPosition-FRotator(0,Heading,0).Vector()*510+FVector(0,0,233);}
     if(Mode==EMode::Train){Eye=Train->GetComponentLocation()+FVector(0,-580,425);}

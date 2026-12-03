@@ -42,6 +42,7 @@ bool FCoastGeometry::Load(AActor* Owner,USceneComponent* Parent,const FString& M
     if (!Master) Master=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
     if (!Master) return false;
     TArray<UMaterialInstanceDynamic*> Mats;
+    TArray<FString> Labels;
     for (uint32 K=0;K<Count;++K) {
         FString Label; if (!ReadName(File,Label)) return false;
         FVector RGB=ReadVector(File); float Alpha=1,Metal=0,Rough=1; File<<Alpha<<Metal<<Rough;
@@ -62,7 +63,21 @@ bool FCoastGeometry::Load(AActor* Owner,USceneComponent* Parent,const FString& M
             const FString Tex=TEXT("T_")+Model+TEXT("_")+Clean;
             BindTexture(M,TEXT("RoughnessMap"),TEXT("/Game/CoastMaterials/")+Tex+TEXT(".")+Tex);
         }
+        if (Model == TEXT("Coast")) {
+            const TCHAR* Surface = nullptr;
+            if (Label.Contains(TEXT("timber"))) Surface = TEXT("Timber");
+            else if (Label.Contains(TEXT("limestone")) || Label.Contains(TEXT("Sandstone"))) Surface = TEXT("Limestone");
+            else if (Label.Contains(TEXT("lighthouse render"))) Surface = TEXT("Limewash");
+            else if (Label.Contains(TEXT("steel"))) Surface = TEXT("Steel");
+            else if (Label.Contains(TEXT("binocular shell"))) Surface = TEXT("Enamel");
+            if (Surface) {
+                const FString Path = FString::Printf(TEXT("/Game/CoastMaterials/%s.%s"), Surface, Surface);
+                BindTexture(M, TEXT("AlbedoMap"), Path);
+                M->SetVectorParameterValue(TEXT("Color"), FLinearColor::White);
+            }
+        }
         Mats.Add(M);
+        Labels.Add(Label);
     }
     File<<Count; if (!Count || Count>65536) return false;
     for (uint32 K=0;K<Count;++K) {
@@ -74,7 +89,25 @@ bool FCoastGeometry::Load(AActor* Owner,USceneComponent* Parent,const FString& M
         TArray<FVector> Vertices,Normals; TArray<FVector2D> UV;
         Vertices.Reserve(VCount); Normals.Reserve(VCount); UV.Reserve(VCount);
         for(uint32 V=0;V<VCount;++V) {
-            Vertices.Add(ReadVector(File)); Normals.Add(ReadVector(File));float U=0,T=0;File<<U<<T; UV.Emplace(U,T);
+            FVector P=ReadVector(File);
+            const FVector N=ReadVector(File);
+            float U=0,T=0; File<<U<<T;
+            const FVector W=P+Pivot;
+            if (Name==TEXT("grass")) {
+                // Recess existing blades beneath the constructed road and track beds.
+                const double Road=1.-FMath::SmoothStep(335.,365.,FMath::Abs(W.Y-1900.));
+                const double Track=1.-FMath::SmoothStep(216.,246.,FMath::Abs(W.Y-2700.));
+                P.Z-=150.*FMath::Max(Road,Track);
+            } else if (Name==TEXT("dune") && W.Y < -3200.) {
+                // Continue the photographed beach below the waterline along the playable seabed.
+                P.Z=23.-FMath::Min(1000.,(-3200.-W.Y)*.07+FMath::Max(0.,-4000.-W.Y)*.12)-Pivot.Z;
+            } else if (Model==TEXT("Coast") && Name!=TEXT("dune")) {
+                const float Tile=Labels[Material].Contains(TEXT("steel"))?33.f:Labels[Material].Contains(TEXT("lighthouse render"))?200.f:120.f;
+                const FVector A=N.GetAbs();
+                if (A.Z>=A.X && A.Z>=A.Y) {U=W.X/Tile;T=W.Y/Tile;}
+                else {U=(A.X>A.Y?W.Y:W.X)/Tile;T=-W.Z/Tile;}
+            }
+            Vertices.Add(P); Normals.Add(N); UV.Emplace(U,T);
         }
         TArray<int32> Indices; Indices.SetNumUninitialized(ICount);File.Serialize(Indices.GetData(),int64(ICount)*4);
         for(int32 I:Indices) if(I<0 || uint32(I)>=VCount) return false;

@@ -360,8 +360,11 @@ def run_worker(public, installed, ancestor, workspace, blender):
                 return fixture.open(original_open, opener, request, *args, **kwargs)
             with patch.object(urllib.request.OpenerDirector, 'open', intercepted_open), \
                  patch.object(socket.socket, 'connect', guarded_connect), \
+                 patch.object(spend, 'time', wraps=spend.time) as spend_clock, \
                  patch.object(spend, 'protect', wraps=spend.protect) as protect, \
                  patch.object(spend, 'settle_completed', wraps=spend.settle_completed) as settle:
+                # This offline gateway replays a particular price quote. Native renderer timeouts stay real.
+                spend_clock.time.return_value = spend.VALID_UNTIL - 1
                 try:
                     outcome = runtime.run(folder,
                         PROMPT,

@@ -22,6 +22,7 @@ public:
     bool IsReady() const { return bReady; }
 private:
     enum class EMode : uint8 { Walk, Swim, Drive, Train };
+    void SetMode(EMode Next);
     EMode Mode=EMode::Walk;
     UPROPERTY() TObjectPtr<UCameraComponent> Camera;
     UPROPERTY() TObjectPtr<USceneComponent> WorldOrigin;
@@ -30,8 +31,10 @@ private:
     UPROPERTY() TObjectPtr<UStaticMeshComponent> Beacon;
     UPROPERTY() TObjectPtr<UProceduralMeshComponent> Water;
     FCoastGeometry CoastGeometry,CarGeometry,RailGeometry;
-    FVector Position={400,1400,795}, CarPosition={800,1900,622}, PulseOrigin, PulseEnd;
-    float Azimuth=-56,Pitch=-8,Forward=0,Side=0,LookX=0,LookY=0,AnalogGas=0,AnalogBrake=0,Speed=0,Heading=0,TravelTime=0,SeaTime=0,PulseAge=10,Depth=0,RoundTime=0,OpponentTime=0;
+    FVector Position={480,2120,795}, CarPosition={800,1900,622}, PulseOrigin, PulseEnd;
+    float Azimuth=-35,Pitch=-9,Forward=0,Side=0,LookX=0,LookY=0,AnalogGas=0,AnalogBrake=0,Speed=0,Heading=0,TravelTime=0,SeaTime=0,PulseAge=10,Depth=0,OpponentTime=0;
+    float WheelSpin=0, SteeringAngle=0, SuspensionHeight=0, AxlePitch=0, BodyRoll=0;
+    float PreviousTrainX=300;
     int32 Hits=0,Shield=3,Wins=0;
     bool bDive=false,bReady=false,bAtStation=true,bArena=false,bSprint=false;
     void Interact(); void Dive(); void Pulse(); void StartSprint(){bSprint=true;} void EndSprint(){bSprint=false;}
@@ -41,6 +44,7 @@ private:
     void Gas(float V){AnalogGas=V;} void Brake(float V){AnalogBrake=V;}
     float Ground(float X,float Y) const;
     void MakeEnvironment();
+    void BuildTerrainExtension();
     void UpdateWaves();
     void Step(float Dt);
 };

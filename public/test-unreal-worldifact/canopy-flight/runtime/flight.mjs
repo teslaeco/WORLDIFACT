@@ -8,6 +8,7 @@ import {FixedStepClock,startLanding,restartFlight,stepFlight} from './flight-cor
 const $=id=>document.getElementById(id), mobile=matchMedia('(pointer:coarse)').matches;
 const base='/review/ogrod-o-swicie/assets/'; const seed=20261202;
 const pilotAsset='/test-unreal-worldifact/models/pilot-candidate/pilot-seated.glb';
+const motorAsset='/test-unreal-worldifact/models/coastal-paramotor/coastal-paramotor.glb';
 const controller=new GamepadInput(),frameClock=new FixedStepClock();let controllerInput=neutralInput(),cameraYaw=0,cameraPitch=0;
 const wingAsset = new URL('../models/ram-air-canopy/ram-air-canopy.glb', import.meta.url).pathname;
 let deformWing;
@@ -59,7 +60,7 @@ const pilot=new THREE.Group();scene.add(pilot);const pilotBody=new THREE.Group()
 // Proportioned human GLB replaces the former boxes, with elbows and knees.
 let pilotModel;
 const seatFit={position:[0,.80650383234,-.21525777876],sourcePelvis:[0,.9393914938,.00706252456],rotationY:Math.PI,geometricAnchorMeasured:true,offlineTransformVerified:true,visualCollisionApproved:false,liveWebGL:false};
-let motor,wingModel,treeTemplate,patchTemplate,propellerNodes=[];
+let motor,wingModel,treeTemplate,patchTemplate,propeller;
 const gltf=new GLTFLoader();let loaded=0;
 function loadModel(file){return gltf.loadAsync(file.startsWith('/')?file:base+file).then(g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];for(const m of ms)if(/leaf|blade|petal|ripstop/i.test(m.name))m.side=THREE.DoubleSide;}}});$('loadcount').textContent=++loaded+' / 5 modeli';return g.scene;});}
 const gates=[[-42,-190,36],[-140,-290,62],[-70,-430,88],[100,-390,75],[195,-220,52],[80,-105,35]];
@@ -104,20 +105,22 @@ function updateFoliage(){
 }
 async function ready(){
  try{
- [motor,wingModel,treeTemplate,patchTemplate,pilotModel]=await Promise.all([loadModel('paramotor-game.glb'),loadModel(wingAsset),loadModel('orchard-tree-game.glb'),loadModel('meadow-patch-game.glb'),loadModel(pilotAsset),addPhotographicSky(scene,mobile)]);
+ [motor,wingModel,treeTemplate,patchTemplate,pilotModel]=await Promise.all([loadModel(motorAsset),loadModel(wingAsset),loadModel('orchard-tree-game.glb'),loadModel('meadow-patch-game.glb'),loadModel(pilotAsset),addPhotographicSky(scene,mobile)]);
  // Preserve the authored seated bone transforms and inverse bind matrices.
  // Source forward +Z becomes the original scene's -Z; align the pelvis, not its bounding box.
  pilotModel.rotation.y=seatFit.rotationY;
  const pelvis=new THREE.Vector3(...seatFit.sourcePelvis).applyAxisAngle(new THREE.Vector3(0,1,0),seatFit.rotationY);
  pilotModel.position.copy(new THREE.Vector3(...seatFit.position).sub(pelvis));
  pilotBody.add(pilotModel);
- motor.position.set(0,.12,.31);motor.rotation.y=Math.PI;pilotBody.add(motor);motor.traverse(o=>{if(/propeller-spin/i.test(o.name))propellerNodes.push(o);});
+ motor.position.set(0,.12,.31);motor.rotation.y=Math.PI;pilotBody.add(motor);
+ propeller=motor.getObjectByName('propeller-spin');
+ if(!propeller)throw new Error('Brak osi śmigła w modelu napędu');
  pilotBody.add(wingModel);
  deformWing = prepareCanopy(wingModel);
  const trees=[[-8,10,.94,0],[-4,22,.8,1],[9,22,.9,2],[-29,7,1.15,.5],[-10,28,.85,0],[-28,-12,1,.6],[22,-38,1,1]];
  for(let i=0;i<(mobile?45:85);i++){const x=(rand()-.5)*1000,z=(rand()-.5)*1200;if(Math.abs(x)<40&&z>-150&&z<60)continue;if(Math.sin(x*.02+z*.01)>.2)trees.push([x,z,.7+rand()*.65,rand()*6.28]);}instanceTemplate(treeTemplate,trees,'tree');
  const patches=[];for(let i=0;i<(mobile?100:230);i++){const x=(rand()-.5)*80,z=30-rand()*150;if(Math.abs(x)<5&&z<-5)continue;patches.push([x,z,.65+rand()*.85,rand()*6.28]);}instanceTemplate(patchTemplate,patches,'grass');
- updateFoliage();state.ready=true;$('loading').hidden=true;$('next').disabled=false;updateUI();console.info('WORLDIFACT_WEB_SCENE_READY',JSON.stringify({version:'20261203-ripstop-canopy.2',models:loaded,quality:state.quality,terrainVertices:pos.count,treeInstances:trees.length,meadowInstances:patches.length,renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER)}));
+ updateFoliage();state.ready=true;$('loading').hidden=true;$('next').disabled=false;updateUI();console.info('WORLDIFACT_WEB_SCENE_READY',JSON.stringify({version:'20261203-paramotor.1',models:loaded,quality:state.quality,terrainVertices:pos.count,treeInstances:trees.length,meadowInstances:patches.length,renderer:renderer.getContext().getParameter(renderer.getContext().RENDERER)}));
  }catch(e){$('loading').innerHTML='<h2>Nie udało się wczytać modeli</h2><p>Odśwież stronę, aby wznowić pobieranie.</p><a href="/review/ogrod-o-swicie/">Otwórz poprzedni podgląd</a>'+fallbackProof;console.error('WORLDIFACT_ASSET_LOAD_FAILED',e);}
 }
 
@@ -173,6 +176,9 @@ function visuals(dt){
  const y=terrainHeight(state.x,state.z)+state.y;pilot.position.set(state.x,y,state.z);pilot.rotation.y=-state.heading;pilotBody.rotation.z=state.bank;const flying=state.phase===6||state.phase===7;const gait=walking?Math.sin(state.time*11)*.6:0;
  // The GLB contains the reviewed static seated pose. No untested retargeting is applied.
  if(motor)motor.visible=state.phase>0;
+ if(propeller && !state.paused && state.phase>=4 && state.phase<=7){
+   propeller.rotation.z=(propeller.rotation.z-dt*(22+state.throttle*86))%(2*Math.PI);
+ }
  if (wingModel) {
    wingModel.visible = state.phase >= 6;
    deformWing(state.bank);
@@ -193,4 +199,4 @@ function visuals(dt){
 }
 let frames=0;function frame(now){pollController();const timing=frameClock.advance(now,state.ready&&!state.paused,simulate);if(timing.interrupted)setPaused(true,'long-frame-gap');visuals(timing.seconds);renderer.render(scene,camera);frames++;if(frames===180)console.info('WORLDIFACT_WEB_FRAME_OK',JSON.stringify({frames,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,width:renderer.domElement.width,height:renderer.domElement.height,loadedModels:loaded}));requestAnimationFrame(frame);}camera.position.set(1.15,terrainHeight(0,13)+1.35,15.8);updateUI();ready();requestAnimationFrame(frame);
 // Read-only diagnostics support reproducible checks, without hidden control paths.
-window.worldifactDiagnostics=()=>({version:'20261203-ripstop-canopy.2',state:{...state},frames,models:loaded,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,foliage:foliageBatches.map(b=>({kind:b.kind,instances:b.mesh.count})),pixels:[renderer.domElement.width,renderer.domElement.height],wing:{cells:42,anchors:'shared pilotBody transform',photosphere:scene.background?.isTexture===true,brakeMorphs:!!deformWing},pilot:{asset:'pilot-seated.glb',pose:'authored seated',seatFit,hasSkeleton:!!pilotModel?.getObjectByName('pelvis')},gamepad:{status:controllerInput.status,mapping:'standard-only',deadzone:.15},validation:{unreal:false,physicalController:false,liveWebGL:false}});
+window.worldifactDiagnostics=()=>({version:'20261203-paramotor.1',state:{...state},frames,models:loaded,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,foliage:foliageBatches.map(b=>({kind:b.kind,instances:b.mesh.count})),pixels:[renderer.domElement.width,renderer.domElement.height],motor:{asset:motorAsset,propellerAngle:propeller?.rotation.z??null},wing:{cells:42,anchors:'shared pilotBody transform',photosphere:scene.background?.isTexture===true,brakeMorphs:!!deformWing},pilot:{asset:'pilot-seated.glb',pose:'authored seated',seatFit,hasSkeleton:!!pilotModel?.getObjectByName('pelvis')},gamepad:{status:controllerInput.status,mapping:'standard-only',deadzone:.15},validation:{unreal:false,physicalController:false,liveWebGL:false}});
