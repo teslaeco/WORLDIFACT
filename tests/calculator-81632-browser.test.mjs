@@ -21,7 +21,7 @@ window.addEventListener('load', () => {
     check('answer', '2551 pełnych grup')
     id('presets').querySelector('button:last-child').click()
     check('answer', '19 pełnych grup'); check('details', '288')
-    mode('hierarchy'); check('answer', '4864 pełnych ekip'); check('details', '3808')
+    mode('hierarchy'); check('answer', '4864 pełne ekipy'); check('details', '3808')
     mode('liquid'); check('answer', '19,9296875 l na naczynie')
     mode('cuts'); check('answer', '16 szt.'); fill('scope','total'); check('answer', '9 szt.')
     mode('balance'); fill('n','5'); fill('d','2'); check('details','Grupy po 3 os.: 1')
