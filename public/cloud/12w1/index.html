@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Daty instalacji i wyniki testów programów na Oracle i RunPod w pracowni WORLDIFACT.">
+<title>Cloud 12 w 1 · Katalog oprogramowania · WORLDIFACT</title>
+<style>
+:root{color-scheme:light;--ink:#152f34;--muted:#486067;--line:#c9d6d2;--teal:#00685b}
+*{box-sizing:border-box}body{margin:0;background:#f6f8f4;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+main{max-width:65rem;margin:auto;padding:3rem clamp(1rem,4vw,3rem) 4rem}nav{display:flex;gap:1.2rem;flex-wrap:wrap;margin-bottom:2.5rem}a{color:var(--teal);text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #ad6000;outline-offset:4px}
+h1,h2{line-height:1.12;text-wrap:balance}h1{font-size:clamp(2rem,6vw,3.5rem);letter-spacing:-.04em;margin:0 0 .65rem}h2{font-size:1.5rem;margin:2.5rem 0 .65rem}
+p{max-width:78ch}header p{margin:.35rem 0;color:var(--muted)}article{padding:1rem 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(11rem,1fr) 2.4fr;gap:1.2rem}
+h3{margin:0;font-size:1.08rem}article p{margin:.22rem 0}time{font-variant-numeric:tabular-nums}small{color:var(--muted)}ul{padding-left:1.35rem}li{margin:.45rem 0}details{margin:1.15rem 0}summary{cursor:pointer;color:var(--teal)}
+@media(max-width:38rem){main{padding-top:1.5rem}article{grid-template-columns:1fr;gap:.25rem}nav{margin-bottom:1.5rem}}
+code{overflow-wrap:anywhere;font-size:.9em}summary{min-height:2.5rem;padding:.35rem 0}
+</style>
+</head>
+<body><main>
+<nav aria-label="WORLDIFACT"><a href="/">WORLDIFACT</a><a href="/portal/games/">Portal gier</a><a href="/test-unreal-worldifact/">Galeria testów Unreal</a></nav>
+<header><h1>Cloud 12 w 1</h1><p>Katalog oprogramowania · aktualizacja <time datetime="2026-12-03">3 grudnia 2026</time></p></header>
+<p>Oracle przechowuje pliki projektów i archiwa edytorów. Do testów Unity i Unreal użyliśmy tymczasowej maszyny x86-64 z GPU na RunPod. Przy każdym programie podajemy datę, urządzenie i sprawdzoną czynność. Otworzenie katalogu nie uruchamia płatnej maszyny.</p>
+<section aria-labelledby="editor"><h2 id="editor">Edytory i wyniki testów</h2>
+<article><div><h3>Roblox Studio</h3><small>Oracle ARM64 · Wine/Hangover</small></div><div><p><time datetime="2026-11-11">11 listopada</time> · Wersja 0.747.0.7471481 pokazała obraz edytora i przycisk logowania. Audyt hosta wykazał 2 OCPU, 12 GiB <em>skonfigurowanej</em> pamięci i grafikę Virtio bez karty NVIDIA.</p><p><time datetime="2026-12-03">3 grudnia</time> · Pobrano pakiety wersji 0.749.0.7491426 na Oracle. Zgodność z manifestem Roblox potwierdzono dla 19 431 z 19 431 wpisów. Proces rozpoczyna tworzenie okna, po czym Wine zgłasza błąd odczytu pamięci. Próba nie dała stabilnej klatki. System widzi 10,64 GiB RAM. Ten test odbył się bez dodatkowego GPU. Logowanie, zapis projektu i płynność obrazu w nowej wersji wymagają ponownego testu.</p><p><a href="/portal/games/roblox-creator/">Publiczne wejście do Roblox Studio</a> odpowiada HTTP 200. <a href="/portal/games/roblox-creator/pilot/">Prywatny pulpit właściciela</a> wymaga sesji WORLDIFACT. Anonimowe żądania do pulpitu i jego statusu otrzymały HTTP 401.</p></div></article>
+<article><div><h3>Godot 4.7.2 stable</h3><small>Oracle Linux · ARM64</small></div><div><p><time datetime="2026-11-11">11 listopada</time> · Zainstalowano natywny edytor ARM64. Zaimportował bez interfejsu graficznego plik GLB z trzema siatkami przygotowanymi w Blenderze.</p><p><time datetime="2026-11-25">25 listopada</time> · Podgląd projektu Station wyrenderował 15 siatek. Log wskazuje Mesa llvmpipe, czyli renderowanie na CPU.</p></div></article>
+<article><div><h3>Blender 4.3.2</h3><small>Oracle · kontener ARM64</small></div><div><p><time datetime="2026-11-11">11 listopada</time> · Blender wyeksportował pliki BLEND, GLB i FBX. To najwcześniejszy potwierdzony tu test. Data pierwszej instalacji pozostaje nieznana.</p><p><time datetime="2026-11-25">25 listopada</time> · Otwarto Station.blend i zapisano obraz okna edytora.</p></div></article>
+<article><div><h3>Unity 6000.3.29f1</h3><small>RunPod · Linux x86-64 · NVIDIA A40</small></div><div><p><time datetime="2026-12-01">1 grudnia</time> · Edytor wyrenderował w Play Mode 181 klatek przez Vulkan. Samodzielna wersja linuksowa wyrenderowała 180 klatek. W teście lotu wykonano start, wznoszenie i lądowanie.</p><p>Projekt i kompilację zapisano na Oracle. Rejestracja interaktywnego edytora w Unity Hub pozostaje do potwierdzenia. <a href="/review/ogrod-o-swicie/">Ogród o świcie i render z Unity</a></p></div></article>
+<article><div><h3>Epic Games Launcher</h3><small>Archiwum instalatorów</small></div><div><p><time datetime="2026-12-02">2 grudnia</time> · Na Oracle zapisano instalator linuksowy x86-64 DEB oraz instalatory Windows MSI i EXE z plikami sum kontrolnych. Aktualna sesja logowania wymaga sprawdzenia po uruchomieniu pulpitu. <a href="/portal/games/unreal-studio/">Pulpit Epic / Unreal właściciela</a></p></div></article>
+<article><div><h3>Unreal Engine 5.8.4</h3><small>Archiwum na Oracle · test na RunPod Linux x86-64 / NVIDIA A40</small></div><div><p><time datetime="2026-12-03">3 grudnia</time> · Archiwum linuksowego edytora ma 39 819 212 076 bajtów. Sprawdzono CRC wpisów oraz ponownie odczytano cały plik z Oracle. SHA-256 jest zgodne z plikiem źródłowym na RunPod.</p><p><code>cdff1e0c02010eb4fcf9c38d293cfd0f1afda09272256c146d73db52f570f607</code></p><p>Edytor zaimportował 253 zasoby mikrofonu. Przy składaniu sceny powstało 247 nowych aktorów. W oddzielnym projekcie nadmorskim uruchomiono chodzenie, jazdę, pływanie i nurkowanie przez Vulkan. <a href="/test-unreal-worldifact/engine-evidence/microphone-import.json">Wynik importu</a> · <a href="/test-unreal-worldifact/engine-evidence/coast-gameplay.json">Test sceny nadmorskiej</a></p></div></article>
+</section>
+<section aria-labelledby="tools"><h2 id="tools">Biblioteki i narzędzia wiersza poleceń</h2>
+<article><div><h3>NVIDIA USD Exchange 3.0.1</h3><small>OpenUSD 26.08 · CPU</small></div><div><p><time datetime="2026-11-25">25 listopada</time> · Test sprawdził przypisania materiałów i przetworzył 15 siatek z 2820 trójkątami. Środowisko korzystało z CPU. Interaktywny rendering Omniverse RTX pozostaje niesprawdzony.</p></div></article>
+<article><div><h3>Narzędzia pomocnicze</h3><small>Oracle · lokalne programy</small></div><div><p><time datetime="2026-11-25">25 listopada</time> · W archiwum są GitLab CLI 1.133.0, Stripe CLI 1.55.15, Supabase CLI 3.4.0, Hugging Face CLI i cloudflared. Katalog programów 12 w 1 zawiera także walidator glTF. Dostęp do kont tych usług wymaga oddzielnego uwierzytelnienia.</p></div></article>
+</section>
+<details><summary>Źródła i nazwa „doto”</summary><ul>
+<li><a href="https://gitlab.com/xodobrox/worldifact/-/blob/main/release/20261111/creator-workstation/evidence/godot-installation-20261111.json">Instalacja Godota</a>, <a href="https://gitlab.com/xodobrox/worldifact/-/blob/main/release/20261111/creator-workstation/evidence/interop-20261111.json">wymiana Blender → Godot</a> i <a href="https://gitlab.com/xodobrox/worldifact/-/blob/main/release/20261111/creator-workstation/evidence/host-audit-20261111.json">audyt Oracle</a> wymagają dostępu do projektu na GitLab.</li>
+<li><a href="https://gitlab.com/xodobrox/worldifact/-/merge_requests/230">Test Unity na A40</a> i <a href="https://github.com/teslaeco/WORLDIFACT/pull/526">dokumentacja wydania Unreal</a>.</li>
+<li>W materiałach z 25 listopada zachowano logi podglądu Station, raport NVIDIA OpenUSD oraz pakiety narzędzi. W archiwum nie znaleziono oprogramowania o nazwie „doto”. Godota zidentyfikowano na podstawie programu i jego własnego logu wersji.</li>
+</ul></details>
+<details lang="en"><summary>English summary</summary><p>Oracle holds the assets. Godot 4.7.2 and Blender 4.3.2 ran on ARM. Unity 6000.3.29f1 and Unreal 5.8.4 were tested on an on-demand Linux x86-64 NVIDIA A40. The updated Roblox Studio 0.749.0.7491426 package matches 19,431 manifest entries. Its process currently fails in Wine before a stable frame appears. The public portal is accessible and the private desktop requires an authenticated owner session.</p></details>
+</main></body></html>

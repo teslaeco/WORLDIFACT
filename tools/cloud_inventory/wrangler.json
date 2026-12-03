@@ -1,0 +1,12 @@
+{
+  "name": "worldifact-cloud-inventory",
+  "main": "worker.mjs",
+  "base_dir": "../..",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "rules": [{ "type": "Text", "globs": ["**/cloud/12w1/index.html"], "fallthrough": true }],
+  "routes": [
+    { "pattern": "worldifact.com/cloud/12w1", "zone_name": "worldifact.com" },
+    { "pattern": "worldifact.com/cloud/12w1/", "zone_name": "worldifact.com" }
+  ]
+}
