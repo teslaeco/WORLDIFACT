@@ -1,8 +1,7 @@
 """Calculate a deterministic bilinear DSM baseline from data available to each model input."""
 import json
 import numpy as np
-from pathlib import Path
-ROOT=Path(__file__).resolve().parent
+from training_paths import ROOT
 def compare():
     residuals={s:[] for s in ("train","validation","test")}
     for path in sorted((ROOT/"observations").glob("*.json")):

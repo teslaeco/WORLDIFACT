@@ -2,14 +2,13 @@
 import gc
 import hashlib
 import json
-import os
 import sys
-from pathlib import Path
 import torch
 
-ROOT = Path(os.environ.get("EARTH_TRAIN_ROOT", Path(__file__).resolve().parent))
-ARCHIVE = Path(os.environ["WORLDIFACT_ARCHIVE"])
-BASE = ARCHIVE / "r9-width32-init-20261120"
+from training_paths import ROOT, PARENT_32B, archive_root
+
+ARCHIVE = archive_root()
+BASE = ARCHIVE / PARENT_32B
 UPDATE = ARCHIVE / "r10-multiview-20261120/training/latest.pt"
 SESSION = ARCHIVE / "reconstruction-r7-20261119/session"
 sys.path.insert(0, str(SESSION))

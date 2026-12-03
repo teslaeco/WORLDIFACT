@@ -5,11 +5,10 @@ import io
 import json
 import math
 import struct
-from pathlib import Path
 import numpy as np
 from PIL import Image
 
-ROOT=Path(__file__).resolve().parent
+from training_paths import ROOT
 SITE="andes"
 
 def write_glb(path, rows, height_field, image, meta):

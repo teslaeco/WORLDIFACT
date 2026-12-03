@@ -3,7 +3,7 @@ import concurrent.futures
 import hashlib
 import json
 import math
-from pathlib import Path
+from training_paths import ROOT as TRAIN_ROOT
 from urllib.parse import urlencode
 from urllib.request import urlopen
 import numpy as np
@@ -12,7 +12,7 @@ from rasterio.enums import Resampling
 from rasterio.transform import from_bounds
 from rasterio.vrt import WarpedVRT
 
-ROOT = Path(__file__).resolve().parent / "observations"
+ROOT = TRAIN_ROOT / "observations"
 N = 32
 # Nonoverlapping geographic splits with disjoint acquisition months.
 PLACES = [
@@ -65,7 +65,7 @@ def fetch(entry):
             return
     raise ValueError(name+" no clear scene within the specified 2025 window")
 if __name__=="__main__":
-    ROOT.mkdir(exist_ok=True)
+    ROOT.mkdir(parents=True, exist_ok=True)
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         futures={pool.submit(fetch,p):p[0] for p in PLACES}
         for task in concurrent.futures.as_completed(futures):

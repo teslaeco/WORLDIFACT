@@ -1,11 +1,11 @@
 """Acquire a third, previously unseen set of December locations for an independent small baseline."""
-from pathlib import Path
+from training_paths import ROOT
 import concurrent.futures
 import observations
 
 if __name__=="__main__":
-    observations.ROOT=Path(__file__).resolve().parent/"december-holdout"
-    observations.ROOT.mkdir(exist_ok=True)
+    observations.ROOT=ROOT / "december-holdout"
+    observations.ROOT.mkdir(parents=True, exist_ok=True)
     places=[("flinders",138.604,-31.494,"independent-test","12"),
             ("naukluft",16.125,-24.274,"independent-test","12"),
             ("oman",57.341,23.252,"independent-test","12")]

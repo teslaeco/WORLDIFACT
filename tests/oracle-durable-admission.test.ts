@@ -6,6 +6,9 @@ import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { detailedHealthFixture } from './detailed-studio-fixture.ts'
 import type { StudioInput } from '../src/lib/studioProtocol.ts'
 import { STUDIO_PRICING, STUDIO_PRICING_REVISION, type StudioBudgetTier } from '../src/lib/studioPricing.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const origin = 'https://admission.example.test'
 const alice = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'

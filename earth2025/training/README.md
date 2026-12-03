@@ -12,7 +12,7 @@ The 32B evaluation uses the actual R10 model with its optimizer-updated final ML
 
 ## Reproduction on the project training host
 
-The archive paths in `init16.py` describe the original native weight files. `WORLDIFACT_ARCHIVE` can point to a restored archive; `EARTH_TRAIN_ROOT` can point to a separate writable output directory. With the Python source and archived checkpoints in place, run:
+The archive paths in `init16.py` describe the original native weight files. Set `WORLDIFACT_ARCHIVE` to the restored model archive. Set `EARTH_TRAIN_ROOT` to a separate writable directory to place the downloaded observations and all generated results there. Its default is the directory containing these scripts. The verifier reads the 32B index from the configured model archive. For an offline evidence bundle with no configured archive it reads the bundled index in `reports/` under the results directory. With the Python source and archived checkpoints in place, run:
 
 ```sh
 python observations.py

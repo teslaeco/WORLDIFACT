@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 import { restoreDetailedConfig } from '../scripts/restore-detailed-studio-config.mjs'
 import { checkDetailedRuntime } from '../scripts/check-detailed-studio-runtime.mjs'
 import { detailedHealthFixture } from './detailed-studio-fixture.ts'
+import { installDetailedPolicyClock } from './detailed-policy-clock.ts'
+
+installDetailedPolicyClock()
 
 const config = () => ({name:'worldifact',vars:{ENABLE_PAID_GENERATION:'true',PUBLIC_PILOT:'true',ENFORCE_ACCOUNT_ENTITLEMENTS:'true',ENABLE_ASTRA_PLANS:'true',ENABLE_STUDIO_JOBS:'false',ENABLE_ORACLE_JOBS:'false',OPENAI_MODEL:'gpt-6-astra',ENABLE_APPROVED_FAST_TEST:'false',STUDIO_NEW_JOB_POLICY:'legacy-usd175-v1',GENERATION_REQUEST_LIMIT:'unlimited',FREE_SOL_SEED_JOBS:'10'}})
 const env = {ORACLE_ENDPOINT:'https://fixture-only.trycloudflare.com',ORACLE_API_TOKEN:'fixture-not-a-real-token-123456789012345678'}

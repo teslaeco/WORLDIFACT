@@ -2,9 +2,8 @@
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import numpy as np
-ROOT=Path(__file__).resolve().parent
+from training_paths import ROOT
 def collect(folder,splits):
     rows=[]
     for path in sorted(folder.glob("*.json")):

@@ -3,17 +3,17 @@ import csv
 import hashlib
 import json
 import math
-from pathlib import Path
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+from training_paths import ROOT, SOURCE_ROOT, index_for_verification
+
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def verify(size):
     folder=ROOT/f"run{size}"
     metrics=json.loads((folder/"metrics.json").read_text())
     assert metrics["checkpoint_sha256"]==digest(folder/"elevation-row.pt")
-    assert metrics["source"]["feature_code_sha256"]==digest(ROOT/"train_detail.py")
-    parent=ROOT/("init16" if size==16 else "reports/r9-width32-init-20261120")/"weights-index.json"
+    assert metrics["source"]["feature_code_sha256"]==digest(SOURCE_ROOT/"train_detail.py")
+    parent=index_for_verification(size)
     assert metrics["source"]["base_index_sha256"]==digest(parent)
     index=json.loads(parent.read_text())
     assert set(index["shards"])==set(metrics["feature_layers_verified"])
