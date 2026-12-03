@@ -1,0 +1,22 @@
+{
+  "network_size_bytes": 143666827,
+  "network_sha256": "38f46b8fbd1defb75467d7d17bf85d9781cf1d2d045dcfaa255f206b252a77f1",
+  "tiles_read": 247,
+  "unique_ids": 6838900,
+  "counts_unresolved_direct_incoming": [
+    759,
+    6804279,
+    33862
+  ],
+  "sample_reaches_verified": 38,
+  "hours_per_reach": 8760,
+  "finite_nonnegative_values_checked": 332880,
+  "packed_series_sha256": "c2157b12f33a92a078b07f5185a44ca2208f42b79ab664cb84d1341ddaf93424",
+  "checks": [
+    "decompress every indexed tile and verify record count, bounds, extent and direction field",
+    "global ID uniqueness and range",
+    "cross-check all sample outlet/directional coordinates",
+    "read every archived hourly discharge value",
+    "spatial search including no-match Antarctica"
+  ]
+}

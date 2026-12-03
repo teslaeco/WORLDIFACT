@@ -1,0 +1,103 @@
+{
+  "location": "Nazaré, Portugal",
+  "date": "2025-03-29",
+  "pixel_m": 10.0,
+  "window_m": 960.0,
+  "elapsed_s_from_B02": {
+    "B03": 0.527,
+    "B04": 1.005
+  },
+  "source_timing": "https://documentation.marine.copernicus.eu/QUID/CMEMS-GLO-QUID-SDB-016-001.pdf",
+  "algorithm_unit_test": {
+    "input_red_projection_px": 1.25,
+    "retrieved_red_projection_px": 1.2418712190940555,
+    "input_green_projection_px": 0.6,
+    "retrieved_green_projection_px": 0.5960981730201405
+  },
+  "method": "Separate within-granule acquisitions. Dominant Fourier mode in nonoverlapping 960 m windows, time-lagged spectral phase and static-land registration adjustment. P10/P90 span observed windows, not confidence limits.",
+  "target": "Apparent celerity of the dominant surface wave pattern, perpendicular to crests. Bulk water current, depth and discharge cannot be determined from this output.",
+  "validation": "Third-band internal agreement, static-land controls and an independent second overpass. No collocated buoy or instrument validation of speed.",
+  "license": "Contains modified Copernicus Sentinel data 2025. Crops from Element 84 Earth Search L2A COGs; see URL and SHA256 per original band crop in source.json.",
+  "scenes": [
+    {
+      "item": "S2A_29SMD_20250329_2_L2A",
+      "granule_time": "2025-03-29T11:40:37.849000Z",
+      "water_windows": 21,
+      "land_control_windows": 14,
+      "accepted_water_windows": 20,
+      "red_registration_offset_east_north_px": [
+        -0.0515235094337516,
+        0.03276768599233206
+      ],
+      "green_registration_offset_east_north_px": [
+        -0.006135993947828753,
+        -0.009566334159950698
+      ],
+      "static_registration_norm_error_m_s": {
+        "p10": 0.14923844005210343,
+        "median": 0.32683292795004215,
+        "p90": 0.9739081996999319
+      },
+      "apparent_wave_estimator_on_land_abs_m_s": {
+        "p10": 0.33897676838394336,
+        "median": 1.31458449512682,
+        "p90": 5.039963601136556
+      },
+      "apparent_crest_speed_m_s": {
+        "p10": 11.121127870288989,
+        "median": 11.842128026815049,
+        "p90": 13.441251601168814
+      },
+      "wavelength_m": {
+        "p10": 71.59925472808176,
+        "median": 83.10795249714192,
+        "p90": 153.58095766775116
+      },
+      "cross_band_abs_disagreement_m_s": {
+        "p10": 0.19415984114965712,
+        "median": 0.4519105253483353,
+        "p90": 1.023328547966131
+      }
+    },
+    {
+      "item": "S2B_29SMD_20250329_1_L2A",
+      "granule_time": "2025-03-29T11:30:34.085000Z",
+      "water_windows": 20,
+      "land_control_windows": 14,
+      "accepted_water_windows": 13,
+      "red_registration_offset_east_north_px": [
+        -0.0071219071439328745,
+        0.035288895969235956
+      ],
+      "green_registration_offset_east_north_px": [
+        0.005038165001825789,
+        0.016614599725076395
+      ],
+      "static_registration_norm_error_m_s": {
+        "p10": 0.14391810515271294,
+        "median": 0.39632827421055905,
+        "p90": 1.3053409582334312
+      },
+      "apparent_wave_estimator_on_land_abs_m_s": {
+        "p10": 0.6927017481660895,
+        "median": 1.8901812391890256,
+        "p90": 8.049022686314952
+      },
+      "apparent_crest_speed_m_s": {
+        "p10": 10.38560983197159,
+        "median": 11.388272865598122,
+        "p90": 15.01265807521042
+      },
+      "wavelength_m": {
+        "p10": 79.532878153419,
+        "median": 113.1370849898476,
+        "p90": 187.54112549695432
+      },
+      "cross_band_abs_disagreement_m_s": {
+        "p10": 0.11417682076696106,
+        "median": 0.47738023043910616,
+        "p90": 1.4289729806892884
+      }
+    }
+  ]
+}

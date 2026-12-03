@@ -1,0 +1,34 @@
+{
+  "id": "aletsch_snow_ice",
+  "process_graph": {
+    "scl": {
+      "process_id": "load_collection",
+      "arguments": {
+        "id": "Sentinel2B-SCL.tif"
+      }
+    },
+    "snow": {
+      "process_id": "apply",
+      "arguments": {
+        "data": {
+          "from_node": "scl"
+        },
+        "process": {
+          "process_graph": {
+            "class11": {
+              "process_id": "eq",
+              "arguments": {
+                "x": {
+                  "from_parameter": "x"
+                },
+                "y": 11
+              },
+              "result": true
+            }
+          }
+        }
+      },
+      "result": true
+    }
+  }
+}
