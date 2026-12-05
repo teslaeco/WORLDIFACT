@@ -2178,3 +2178,24 @@ test('pending concept recovery remains visible and blocks another paid request',
     assert.equal(h.calls.filter(c => c.method !== 'GET').length, 0)
   } finally { h.close() }
 })
+
+test('eight-hour saved Oracle receipt stops automatic status reads and keeps one-click recovery', async () => {
+  const issued = new Date(Date.now() - 477 * 60_000).toISOString()
+  const h = await harness({ ready: true, detailedReady: true, state: 'pending', receiptCreatedAt: issued, submittedAt: issued,
+    jobLookup: () => Response.json({ job: { id: oldId, state: 'pending', admissionPhase: 'staged' } }) })
+  try {
+    await h.poll()
+    assert.match(h.visible(), /Automatic status checks paused/)
+    assert.match(h.visible(), /Automatic status checks stopped after 45 minutes/)
+    assert.equal(h.activeIntervals(), 0, 'elapsed counter must not run forever')
+    assert.equal(h.calls.filter(c => c.path === '/api/studio/jobs/' + oldId).length, 1)
+    await assert.rejects(h.poll(), /Recovery should have scheduled a GET/, 'expired receipt must not auto-poll again')
+    h.button('Recover this job').props.onClick()
+    await h.settle()
+    await h.poll()
+    assert.equal(h.calls.filter(c => c.path === '/api/studio/jobs/' + oldId).length, 2, 'explicit click reads exactly the original receipt')
+    await assert.rejects(h.poll(), /Recovery should have scheduled a GET/)
+    assert.equal(h.calls.filter(c => c.method !== 'GET').length, 0, 'no paid duplicate POST or cancellation')
+    assert.equal(h.button('Generate Astra/Blender model').props.disabled, true, 'unknown settlement must block a new paid request')
+  } finally { h.close() }
+})
