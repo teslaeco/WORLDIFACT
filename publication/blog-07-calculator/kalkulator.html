@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a2927"><title>Kalkulator grup i części · WORLDIFACT</title>
+<style>
+:root{color-scheme:light;--ink:#152e2d;--muted:#516862;--green:#006657;--gold:#ffd18c;--border:#c6d6ce}
+*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:var(--ink);font:1rem/1.55 system-ui,sans-serif}
+header{background:#0a2927;color:#e6efe9;padding:1rem max(5vw,calc((100% - 67rem)/2));border-bottom:3px solid #d9ac61}
+header span{letter-spacing:.18em;font-weight:780;font-size:.84rem}main{width:min(90%,67rem);margin:3rem auto}
+h1,h2,p{margin:0}h1{font:clamp(2.6rem,5vw,4.7rem)/1.08 Georgia,serif;letter-spacing:-.045em}
+.intro{color:var(--muted);margin:.8rem 0 1.7rem}.layout{display:grid;grid-template-columns:minmax(16rem,.87fr) minmax(18rem,1.13fr);gap:1rem;align-items:start}
+form,.result{padding:clamp(1.1rem,3vw,2rem);border-radius:1rem}form{background:#fffefa;border:1px solid var(--border)}
+.result{background:#103531;color:#f3f6ee;min-height:20rem}.result h2,form h2{font-size:.82rem;text-transform:uppercase;letter-spacing:.095em}
+label{display:block;font-weight:650;font-size:.9rem;margin:1rem 0 .3rem}
+input,select,button{font:inherit;border-radius:.45rem}input,select{background:white;border:1px solid #9aafa5;color:var(--ink);padding:.63rem .75rem;width:100%;min-width:0}
+:focus-visible{outline:3px solid #cb861f;outline-offset:2px}button{min-height:2.75rem;padding:.52rem 1.15rem;cursor:pointer;font-weight:680}
+button[type=submit]{margin-top:1.3rem;border:0;background:var(--green);color:white}.presets{display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 .25rem}
+.presets button{min-height:2.45rem;background:#eef3ef;border:1px solid var(--border);padding:.28rem .72rem;color:#24433d}
+#expression{margin:.65rem 0 1rem;font:500 1rem/1.5 ui-monospace,monospace;color:#b7d1c5;overflow-wrap:anywhere}
+#answer{font:clamp(1.8rem,4vw,3.1rem)/1.12 Georgia,serif;color:var(--gold);overflow-wrap:anywhere}
+ul{margin:1rem 0;padding-left:1.2rem}li{margin:.4rem 0;overflow-wrap:anywhere}#explanation{color:#d6e1d8;font-size:.93rem}
+#copy{border:1px solid #8baaa1;color:#e4ede6;background:transparent;margin-top:1.3rem}#copied{margin-left:.6rem;font-size:.9rem}
+#error{color:#9e2820;font-weight:600}#error:not(:empty){margin-top:1rem}small{color:var(--muted)}
+[hidden]{display:none!important}@media(max-width:720px){main{margin:1.6rem auto;width:94%}.layout{grid-template-columns:1fr}.result{min-height:0}}
+</style></head><body>
+<header><span>WORLDIFACT</span></header><main>
+<h1>Kalkulator grup i części</h1>
+<p class="intro">Ile ekip powstanie, ile osób czeka na przydział, ile kawałków daje cięcie? Wybierz pytanie i jednostkę.</p>
+<div class="layout"><form id="form" novalidate><h2>Działanie</h2>
+<label for="mode">Co chcesz policzyć?</label><select id="mode">
+<option value="capacity">Grupy o określonej pojemności</option><option value="balance">Przydział do określonej liczby grup</option>
+<option value="hierarchy">Grupy → podgrupy → ekipy</option><option value="liquid">Równe porcje wody</option>
+<option value="cuts">Kawałki po przecięciu</option><option value="multiply">Mnożenie zestawów</option></select>
+<div id="unitBox"><label for="unit">Jednostka</label><select id="unit"><option value="os.">Osoby</option><option value="szt.">Sztuki</option></select></div>
+<label id="nLabel" for="n">Liczba osób lub sztuk</label><input id="n" inputmode="numeric" maxlength="160" value="81632">
+<label id="dLabel" for="d">Miejsc w grupie</label><input id="d" inputmode="numeric" maxlength="160" value="32">
+<div id="presets" class="presets" aria-label="Szybki wybór dzielnika"><button type="button">8</button><button type="button">16</button><button type="button">32</button><button type="button">4096</button></div>
+<div id="levels" hidden><label for="sub">Podgrup w każdej grupie</label><input id="sub" inputmode="numeric" maxlength="160" value="8">
+<label for="team">Miejsc w jednej ekipie</label><input id="team" inputmode="numeric" maxlength="160" value="16"></div>
+<div id="cutBox" hidden><label for="scope">Których przedmiotów dotyczą cięcia?</label><select id="scope"><option value="each">Tyle cięć każdego początkowego przedmiotu</option><option value="total">Tyle cięć łącznie w całej partii</option></select></div>
+<button type="submit">Oblicz</button><p id="error" role="alert"></p></form>
+<section class="result" aria-labelledby="resultTitle"><h2 id="resultTitle">Wynik</h2><div id="output" aria-live="polite" aria-atomic="true"><p id="expression"></p><p id="answer"></p><ul id="details"></ul><p id="explanation"></p></div>
+<button type="button" id="copy">Kopiuj obliczenie</button><span id="copied" role="status"></span></section></div></main>
+<script>
+// Exact integer operations for counts. All result fields representing quantities are BigInt.
+function count(value) {
+  if (typeof value === 'number' && !Number.isSafeInteger(value)) {
+    throw new RangeError('Podaj dużą liczbę jako tekst lub BigInt.')
+  }
+  const text = String(value).trim()
+  if (!/^(?:\d+|\d{1,3}(?:[ \u00A0\u202F]\d{3})+)$/.test(text)) {
+    throw new RangeError('Wpisz nieujemną liczbę całkowitą.')
+  }
+  return BigInt(text.replace(/[ \u00A0\u202F]/g, ''))
+}
+
+function positive(value) {
+  const n = count(value)
+  if (n === 0n) throw new RangeError('Dzielnik musi być większy od zera.')
+  return n
+}
+
+function capacity(total, size) {
+  const n = count(total)
+  const d = positive(size)
+  const full = n / d
+  const remaining = n % d
+  const needed = full + (remaining > 0n ? 1n : 0n)
+  return { full, remaining, needed, vacant: needed * d - n, allocated: full * d }
+}
+
+function balance(total, groups) {
+  const n = count(total)
+  const g = positive(groups)
+  const each = n / g
+  const larger = n % g
+  return { each, larger, smaller: g - larger, reserve: larger, allocated: each * g }
+}
+
+function hierarchy(total, groups, subgroups, teamSize) {
+  const n = count(total)
+  const g = positive(groups)
+  const s = positive(subgroups)
+  const t = positive(teamSize)
+  const first = balance(n, g)
+  const second = balance(first.each, s)
+  const last = capacity(second.each, t)
+  const reserves = [first.reserve, second.reserve * g, last.remaining * g * s]
+  const teams = last.full * g * s
+  return { first, second, last, reserves, teams, assigned: teams * t,
+    remaining: reserves.reduce((sum, reserve) => sum + reserve, 0n) }
+}
+
+// A single effective cut splits exactly one existing piece into two.
+function pieces(objects, cuts, scope = 'each') {
+  const n = count(objects)
+  const k = count(cuts)
+  if (scope === 'each') return n * (k + 1n)
+  if (scope !== 'total') throw new RangeError('Wybierz sposób liczenia cięć.')
+  if (n === 0n && k > 0n) throw new RangeError('Do wykonania cięcia potrzebny jest co najmniej jeden przedmiot.')
+  return n + k
+}
+
+function multiply(sets, perSet) {
+  return count(sets) * count(perSet)
+}
+
+// Give an exact decimal when it terminates; otherwise return the reduced fraction.
+function quotient(total, divisor) {
+  const n = count(total)
+  const d = positive(divisor)
+  let a = n, b = d
+  while (b !== 0n) [a, b] = [b, a % b]
+  const numerator = n / a
+  const denominator = d / a
+  let rest = denominator
+  for (const factor of [2n, 5n]) {
+    while (rest % factor === 0n) rest /= factor
+  }
+  if (rest !== 1n) return numerator + '/' + denominator
+  let r = numerator % denominator
+  let result = String(numerator / denominator)
+  if (r === 0n) return result
+  result += ','
+  while (r !== 0n) {
+    r *= 10n
+    result += String(r / denominator)
+    r %= denominator
+  }
+  return result
+}
+
+const el = id => document.getElementById(id)
+const number = n => n.toLocaleString('pl-PL', { useGrouping: 'always' })
+function amount(n, one, few, many) {
+  const last = n % 10n, pair = n % 100n
+  const noun = n === 1n ? one : (last >= 2n && last <= 4n && (pair < 12n || pair > 14n) ? few : many)
+  return number(n)+' '+noun
+}
+const settings = {
+  capacity: ['Liczba osób lub sztuk', 'Miejsc w grupie', '81632', '32'],
+  balance: ['Liczba osób lub sztuk', 'Liczba grup', '81632', '32'],
+  hierarchy: ['Liczba osób lub sztuk', 'Liczba grup na początku', '81632', '32'],
+  liquid: ['Objętość w pełnych litrach', 'Liczba naczyń', '81632', '4096'],
+  cuts: ['Liczba początkowych przedmiotów', 'Liczba skutecznych cięć', '8', '1'],
+  multiply: ['Liczba zestawów', 'Liczba osób lub sztuk w zestawie', '1', '1']
+}
+let lastResult = ''
+function render() {
+  const mode = el('mode').value
+  const n = count(el('n').value), d = count(el('d').value)
+  const u = el('unit').value, N = number(n), D = number(d)
+  switch (mode) {
+    case 'capacity': {
+      const x = capacity(n, d)
+      return [N+' '+u+' ÷ '+D+' miejsc/grupę', amount(x.full,'pełna grupa','pełne grupy','pełnych grup'),
+        ['Do przydzielenia: '+number(x.remaining)+' '+u, 'Grupy potrzebne dla wszystkich: '+number(x.needed), 'Wolne miejsca po przydzieleniu wszystkich: '+number(x.vacant)],
+        'Sprawdzenie: '+number(x.full)+' × '+D+' + '+number(x.remaining)+' = '+N+' '+u]
+    }
+    case 'balance': {
+      const b = balance(n, d)
+      const details = ['Grupy po '+number(b.each)+' '+u+': '+number(b.smaller)]
+      if (b.larger) details.push('Grupy po '+number(b.each+1n)+' '+u+': '+number(b.larger))
+      details.push('Przy jednakowej obsadzie: '+D+' grup po '+number(b.each)+' '+u+' i rezerwa '+number(b.reserve)+' '+u)
+      return [N+' '+u+' ÷ '+D+' grup', 'Przydział wszystkich '+N+' '+u, details, 'Przy zrównoważonym przydziale obsada dwóch grup różni się najwyżej o jedną osobę lub sztukę.']
+    }
+    case 'hierarchy': {
+      const s = count(el('sub').value), t = count(el('team').value)
+      const h = hierarchy(n, d, s, t)
+      return [N+' '+u+' → '+D+' grup → po '+number(s)+' podgrup → po '+number(t)+' '+u+' w ekipie',
+        amount(h.teams,'pełna ekipa','pełne ekipy','pełnych ekip'), [
+          'Etap 1. W grupie: '+number(h.first.each)+' '+u+' Rezerwa łącznie: '+number(h.reserves[0])+' '+u,
+          'Etap 2. W podgrupie: '+number(h.second.each)+' '+u+' Dodatkowa rezerwa: '+number(h.reserves[1])+' '+u,
+          'Etap 3. Ekip w podgrupie: '+number(h.last.full)+'. Dodatkowa rezerwa: '+number(h.reserves[2])+' '+u,
+          'Suma w rezerwie: '+number(h.remaining)+' '+u],
+          'Bilans: '+number(h.assigned)+' przydzielonych + '+number(h.remaining)+' w rezerwie = '+N+' '+u+' Rezerwę odkładamy na każdym etapie.']
+    }
+    case 'liquid': return [N+' l ÷ '+D+' naczyń', quotient(n, d)+' l na naczynie', [], 'Wszystkie naczynia otrzymują tę samą objętość. Wynik jest dokładny. Ułamek zwykły oznacza rozwinięcie dziesiętne okresowe.']
+    case 'cuts': {
+      const each = el('scope').value === 'each'
+      return [amount(n,'przedmiot','przedmioty','przedmiotów')+', cięcia '+(each?'na przedmiot: ':'w całej partii: ')+D,
+        number(pieces(n, d, el('scope').value))+' szt. po cięciu', [each?N+' × ('+D+' + 1) = '+number(pieces(n,d)):N+' + '+D+' = '+number(pieces(n,d,'total'))],
+        'Każde skuteczne cięcie rozdziela jeden istniejący kawałek na dwa. Przy idealnym cięciu łączna masa się zachowuje.']
+    }
+    case 'multiply': return [amount(n,'zestaw','zestawy','zestawów')+' × '+D+' '+u+'/zestaw', number(multiply(n, d))+' '+u, [], 'Policzono wszystkie elementy w jednakowo licznych zestawach.']
+  }
+}
+function update() {
+  el('copied').textContent = ''
+  try {
+    const [expr, answer, details, explanation] = render()
+    el('expression').textContent = expr
+    el('answer').textContent = answer
+    el('details').replaceChildren(...details.map(item => {const li = document.createElement('li'); li.textContent = item; return li}))
+    el('explanation').textContent = explanation
+    el('error').textContent = ''
+    el('output').hidden = false
+    el('copy').disabled = false
+    lastResult = [el('mode').selectedOptions[0].textContent, expr, answer, ...details, explanation].join('\n')
+  } catch (err) {
+    el('error').textContent = err.message
+    el('output').hidden = true
+    el('copy').disabled = true
+    lastResult = ''
+  }
+}
+function configure() {
+  const mode = el('mode').value
+  const [nLabel, dLabel, n, d] = settings[mode]
+  el('nLabel').textContent = nLabel; el('dLabel').textContent = dLabel
+  el('n').value = n; el('d').value = d
+  el('levels').hidden = mode !== 'hierarchy'
+  el('cutBox').hidden = mode !== 'cuts'
+  el('unitBox').hidden = ['cuts','liquid'].includes(mode)
+  el('presets').hidden = ['cuts','multiply','hierarchy'].includes(mode)
+  update()
+}
+el('mode').addEventListener('change', configure)
+el('form').addEventListener('submit', e => {e.preventDefault(); update()})
+el('form').addEventListener('input', e => { if (e.target !== el('mode')) update() })
+for (const btn of el('presets').querySelectorAll('button')) btn.onclick = () => {el('d').value = btn.textContent; update()}
+el('copy').onclick = async () => {
+  try {await navigator.clipboard.writeText(lastResult); el('copied').textContent = 'Skopiowano.'}
+  catch {const selection = window.getSelection(); const range = document.createRange(); range.selectNodeContents(el('output')); selection.removeAllRanges(); selection.addRange(range); el('copied').textContent = 'Zaznaczono wynik. Wybierz opcję kopiowania.'}
+}
+configure()
+</script></body></html>
