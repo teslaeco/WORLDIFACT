@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "status": "prepared_not_deployed",
+  "route": "/tools/touch-control/",
+  "files": {
+    "demo/index.html": {
+      "mime": "text/html; charset=utf-8",
+      "size": 3431,
+      "sha256": "07f5f9ecd4bb2a0b3ac406c1d3201a427b221577fa988b4be1070410f4888955"
+    },
+    "demo/demo.js": {
+      "mime": "text/javascript; charset=utf-8",
+      "size": 1067,
+      "sha256": "e79cb10b9071b0c29bf1f6b09b5db52cf36b942db518c7a4ff34f85b82022c21"
+    },
+    "demo/demo.css": {
+      "mime": "text/css; charset=utf-8",
+      "size": 2152,
+      "sha256": "9ee7342ec3a6e35f43bcaa973e46c18fa72fe674dcf75a4a1ece0b3f9d9da119"
+    },
+    "demo/creator-mouse.jpg": {
+      "mime": "image/jpeg",
+      "size": 55311,
+      "sha256": "3def0134a9d59a603e85f5b8563fccfa85fea5924b979ea9ad86f3caac1529f4"
+    },
+    "extension/editing.js": {
+      "mime": "text/javascript; charset=utf-8",
+      "size": 9210,
+      "sha256": "3874ad372bb6192e5af16dc6d21a395f7406bc636ec4b18532eab8ba8dec1a8e"
+    },
+    "extension/key-state.js": {
+      "mime": "text/javascript; charset=utf-8",
+      "size": 1330,
+      "sha256": "3207d7e708ebcb7bd65480770caac5b7f57f3848fa1f3e26d1b96d64a8ed2be8"
+    },
+    "extension/control.js": {
+      "mime": "text/javascript; charset=utf-8",
+      "size": 15947,
+      "sha256": "c4928402a666c87d905919fe40c1e5b94291032d45247ef5b9e4bb1a8b339da6"
+    },
+    "README.md": {
+      "mime": "text/plain; charset=utf-8",
+      "size": 6617,
+      "sha256": "fb559cd0e5b567d325fac74bb50f7de929f9ad450e48ae7b44d33c1e979d59f9"
+    },
+    "worldifact-touch-control-extension.zip": {
+      "mime": "application/zip",
+      "size": 13378,
+      "sha256": "f24ba81bc70fd71fdc8f35b169dfc10d8baeee397ccdd127136bcccff17d5271",
+      "download": "worldifact-touch-control-extension.zip"
+    }
+  },
+  "total_bytes": 108443,
+  "worker_sha256": "360b51cdbb53d0a08da3dac7bb36506d59291d94a39b113e41b8c287e685acd6"
+}

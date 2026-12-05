@@ -1,0 +1,4 @@
+interface:
+  display_name: "WORLDIFACT Touch Control"
+  short_description: "On-screen keyboard and touchpad"
+  default_prompt: "Help me open and use the WORLDIFACT on-screen keyboard and touchpad, checking which surface it can actually control."

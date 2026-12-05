@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+deploy/build/
+.wrangler/
+worldifact-touch-control-extension.zip
