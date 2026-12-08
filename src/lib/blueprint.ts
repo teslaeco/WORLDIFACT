@@ -234,17 +234,23 @@ export function meadowBlueprint(): WorldBlueprint {
 }
 export function demoBlueprint(prompt = ""): WorldBlueprint {
   const q = prompt.toLowerCase();
-  const biome = /moon|lunar|księżyc/.test(q) ? "lunar" : /ocean|neptun/.test(q) ? "ocean" : "valley";
+  const biome = /moon|lunar|księżyc/.test(q) ? "lunar" : /ocean|neptun|morz|morze|morsk|\bsea\b/i.test(q) ? "ocean" : "valley";
   const objects: WorldObject[] = [
     { id: "habitat-1", name: "River workshop", kind: "habitat", x: -9, z: 9, scale: 1, rotation: 0, color: "#ead5a7" },
     { id: "rover-1", name: "Solar rover", kind: "rover", x: 3, z: 12, scale: 1, rotation: 20, color: "#f4b34f" },
     { id: "array-1", name: "Community solar array", kind: "solar-array", x: -15, z: 14, scale: 1, rotation: 0, color: "#344fb4" },
     { id: "habitat-2", name: "Maker cabin", kind: "habitat", x: 13, z: 7, scale: 0.85, rotation: 330, color: "#a8ccbc" },
   ];
+  if (biome === "ocean") {
+    objects[0] = { ...objects[0], name: "Tide observatory", x: -12, z: 5, color: "#c6e4db" };
+    objects[1] = { ...objects[1], name: "Shore survey rover", x: -3, z: 10 };
+    objects[2] = { ...objects[2], name: "Beacon power array", x: 2, z: 17 };
+    objects[3] = { ...objects[3], name: "Coastal rescue station", x: 15, z: 13, color: "#ed9569" };
+  }
   if (/town|village|miastecz|osiedl/.test(q)) for (let i = 0; i < 4; i++) objects.push({ id: `village-${i}`, name: `Valley home ${i + 1}`, kind: "habitat", x: -18 + i * 12, z: -17, scale: 0.8, rotation: 180, color: ["#e3b982", "#c6bdde", "#a7cdd0", "#d4c89f"][i] });
   if (/red|czerw/.test(q)) objects.find((o) => o.kind === "rover")!.color = "#e85e55";
   if (/blue|niebies/.test(q)) objects.find((o) => o.kind === "rover")!.color = "#549fed";
   if (/forest|las|tree|drzew/.test(q)) for (let i = 0; i < 6; i++) objects.push({ id: `tree-${i}`, name: `Restored tree ${i + 1}`, kind: "tree", x: -23 + i * 8, z: 25, scale: 0.9, rotation: 0, color: "#387947" });
   if (/usu[nń]|bez dom|no houses|remove.*house|open meadow/.test(q)) return validateBlueprint({ ...meadowBlueprint(), biome, objects: objects.filter(o => o.kind !== "habitat" && o.kind !== "solar-array") });
-  return validateBlueprint({ version: 1, title: biome === "lunar" ? "Moon workshop" : "Riverlight village", biome, objects });
+  return validateBlueprint({ version: 1, title: biome === "lunar" ? "Moon workshop" : biome === "ocean" ? "Coastal research outpost" : "Riverlight village", biome, objects });
 }
