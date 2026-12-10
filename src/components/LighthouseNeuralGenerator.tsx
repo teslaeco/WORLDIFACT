@@ -56,6 +56,29 @@ async function savedJob(mode: Mode, signal: AbortSignal) {
   } catch { return idle[mode] }
 }
 
+function ConditioningText({pl}: {pl: boolean}) {
+  const [text, setText] = useState<string | null>(null)
+  useEffect(() => {
+    const abort = new AbortController()
+    async function read() {
+      try {
+        const response = await fetch(artifacts('text') + 'receipt.json', {signal: abort.signal, credentials: 'omit'})
+        if (!response.ok) throw new Error('Missing receipt')
+        const receipt = await response.json()
+        if (typeof receipt.conditioning_text !== 'string' || !receipt.conditioning_text) throw new Error('Missing conditioning text')
+        if (!abort.signal.aborted) setText(receipt.conditioning_text)
+      } catch {
+        if (!abort.signal.aborted) setText('')
+      }
+    }
+    void read()
+    return () => abort.abort()
+  }, [])
+  if (text) return <blockquote lang="en">{text}</blockquote>
+  return <p role="status">{text === null ? (pl ? 'Wczytywanie opisu…' : 'Loading prompt…') :
+    (pl ? 'Nie udało się odczytać opisu z metadanych.' : 'The conditioning prompt could not be read from the receipt.')}</p>
+}
+
 export default function LighthouseNeuralGenerator({language}: {language: 'pl' | 'en'}) {
   const pl = language === 'pl'
   const [jobs, setJobs] = useState<Jobs>(previousJobs)
@@ -172,10 +195,24 @@ export default function LighthouseNeuralGenerator({language}: {language: 'pl' | 
         </div>}
       </article>
     })}</div>
-    {showModel && jobs[showModel].state === 'completed' && <div className="lh-terrain-stage lh-shape-stage">
-      <LighthouseModelPreview key={showModel} path={artifacts(showModel) + 'model.glb'} lang={language}
-        label={showModel === 'text' ? (pl ? 'Model Shap-E z tekstu' : 'Shap-E text result') :
-          (pl ? 'Model Shap-E z obrazu' : 'Shap-E image result')} />
+    {showModel && jobs[showModel].state === 'completed' && <div className="lh-shape-comparison">
+      <section>
+        <h3>{showModel === 'image' ? (pl ? 'Render wejściowy' : 'Input render') : (pl ? 'Dokładny opis wejściowy' : 'Exact input prompt')}</h3>
+        {showModel === 'image' ? <img src={study + '/inputs/reference.png'} width="900" height="720"
+          alt={pl ? 'Render latarni podany do modelu Shap-E' : 'Reference render of the lighthouse supplied to Shap-E'} /> : <ConditioningText pl={pl} />}
+      </section>
+      <section>
+        <h3>{pl ? 'Wynik 3D' : '3D result'}</h3>
+        <div className="lh-terrain-stage lh-shape-stage"><LighthouseModelPreview key={showModel} path={artifacts(showModel) + 'model.glb'} lang={language}
+          label={showModel === 'text' ? (pl ? 'Model Shap-E z tekstu' : 'Shap-E text result') :
+            (pl ? 'Model Shap-E z obrazu' : 'Shap-E image result')} /></div>
+        <a download href={artifacts(showModel) + 'model.glb'}>{pl ? 'Pobierz wynik (GLB)' : 'Download result (GLB)'} ↓</a>
+      </section>
+      <section>
+        <h3>{pl ? 'Tekstura modelu' : 'Baked texture'}</h3>
+        <img src={artifacts(showModel) + 'texture.png'} alt={pl ? 'Atlas kolorów UV pobranego modelu' : 'UV color atlas baked into the downloadable model'} />
+        <a download href={artifacts(showModel) + 'texture.png'}>{pl ? 'Pobierz atlas (PNG)' : 'Download atlas (PNG)'} ↓</a>
+      </section>
     </div>}
     {error && <p role="alert">{pl ? 'Nie udało się potwierdzić przyjęcia zadania. Sprawdź jego stan.' :
       'The worker did not confirm the request. Check the job status.'}</p>}

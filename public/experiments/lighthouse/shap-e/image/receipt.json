@@ -1,0 +1,32 @@
+{
+  "job_id": "shap-e-image-8648b43cb9c74048a4ca39b71858f3b0",
+  "mode": "image",
+  "input_sha256": "ba4b2b17eec3c594405818b6a638a7eb9450dcc921b5f51ec172f049ceb143d3",
+  "model": "OpenAI Shap-E image300M",
+  "source_revision": "50131012ee11c9d2617f3886c10f000d3c7a3b43",
+  "clip_revision": "d05afc436d78f1c48dc0dbf8e5980a9d471f35f6",
+  "weights_and_configs": {
+    "image_cond.pt": "cb8072c64bbbcf6910488814d212227de5db291780d4ea99c6152f9346cf12aa",
+    "transmitter.pt": "af02a0b85a8abdfb3919584b63c540ba175f6ad4790f574a7fef4617e5acdc3b",
+    "image_cond_config.yaml": "4e0745605a533c543c72add803a78d233e2a6401e0abfa0cad58afb4d74ad0b0",
+    "transmitter_config.yaml": "ffe1bcb405104a37d9408391182ab118a4ef313c391e07689684f1f62071605e",
+    "diffusion_config.yaml": "efcb2cd7ee545b2d27223979d41857802448143990572a42645cd09c2942ed57",
+    "ViT-L-14.pt": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836"
+  },
+  "seed": 42,
+  "karras_steps": 32,
+  "guidance_scale": 3.0,
+  "mesh_grid": 64,
+  "runtime": "CPU / 2.6.0+cpu",
+  "elapsed_seconds": 1213.24,
+  "vertices": 27651,
+  "triangles": 36380,
+  "uv_atlas_px": [
+    1290,
+    1289
+  ],
+  "texture_source": "Shap-E linear RGB interpolated on the UV atlas then encoded as sRGB",
+  "coordinates": "unitless model space, rotated from Z-up into glTF Y-up",
+  "glb_sha256": "a25eeba80ad85ee8c1a2c09d416366a4ab9b60b96aff4503d7bd3d0caa3ae830",
+  "texture_sha256": "48d887c6d9083cc9a3890c8f4ad4d2e3a752f66b3d577cbc3e8bb8d0e3559ca7"
+}

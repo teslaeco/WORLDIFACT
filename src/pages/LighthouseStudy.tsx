@@ -46,7 +46,7 @@ export default function LighthouseStudy() {
   useEffect(() => {
     const initialLang = document.documentElement.lang, initialTitle = document.title
     document.documentElement.lang = lang
-    document.title = label + ' · WORLDIFACT Studio'
+    document.title = label + ' · WORLDIFACT Generator'
     return () => { document.documentElement.lang = initialLang; document.title = initialTitle }
   }, [lang, label])
   function chooseLanguage(value: Language) {
@@ -56,7 +56,7 @@ export default function LighthouseStudy() {
     history.replaceState(history.state, '', url)
   }
   return <main className="lighthouse-study">
-    <header className="lh-header"><span className="lh-brand">WORLDIFACT <span>Studio</span></span>
+    <header className="lh-header"><span className="lh-brand">WORLDIFACT <span>Generator</span></span>
       <div className="lh-lang" aria-label={t('Język', 'Language')} role="group">
         {(['en','pl'] as const).map(value => <button key={value} lang={value} aria-label={value === 'pl' ? 'Polski' : 'English'}
           aria-pressed={lang === value} onClick={() => chooseLanguage(value)}>{value.toUpperCase()}</button>)}
@@ -123,6 +123,20 @@ export default function LighthouseStudy() {
       <Suspense fallback={<p role="status">{t('Wczytywanie sekcji Shap-E…','Loading Shap-E section…')}</p>}>
         <LighthouseNeuralGenerator language={lang} />
       </Suspense>
+      <section className="lh-section" aria-labelledby="neural-comparison">
+        <h2 id="neural-comparison">{t('Porównanie wyników Shap-E','Shap-E results compared')}</h2>
+        <figure className="lh-comparison">
+          <img loading="lazy" src={base+'/qa/shap-e-blender-comparison.webp'} width="1128" height="996" alt={t('Trzy rzędy pokazują wzorzec, wynik tekstowy i wynik obrazowy, każdy z przodu, boku, tyłu i pod kątem.', 'Three rows show the authored reference, text result and image result, each from the front, side, rear and an oblique angle.')} />
+          <figcaption>{t('Rzeczywiste modele po otwarciu w Blenderze. Cztery kamery zachowują te same kąty. Wysokości obiektów wyrównano na potrzeby porównania.', 'The actual exported models opened in Blender. Four cameras retain the same angles. Objects are normalized to the same height for comparison.')}</figcaption>
+        </figure>
+        <p>{t('Z opisu powstał niski stożek z czerwonym czubkiem na szerokim dysku. W wyniku z obrazu widać wieżę, czerwony dach i pasy. Linia brzegu i przybudówka są uproszczone.', 'The text input produced a low cone with a red tip on a wide disk. The image result has a recognizable tower, red roof and bands. The shoreline and adjoining cottage are simplified.')}</p>
+        <table><caption>{t('Pokrycie obrysu ze wzorcem (IoU) po wyrównaniu wysokości. Miara dotyczy wyłącznie sylwetki.', 'Silhouette overlap with the reference (IoU) after height normalization. This measures the object outline.')}</caption>
+          <thead><tr><th>{t('Wejście','Input')}</th><th>{t('Trójkąty','Triangles')}</th><th>{t('Przód','Front')}</th><th>{t('Bok','Side')}</th></tr></thead>
+          <tbody><tr><td>{t('Tekst','Text')}</td><td>15 960</td><td>{t('47,33%','47.33%')}</td><td>{t('49,10%','49.10%')}</td></tr>
+          <tr><td>{t('Obraz','Image')}</td><td>36 380</td><td>{t('42,75%','42.75%')}</td><td>{t('33,19%','33.19%')}</td></tr></tbody></table>
+        <div className="lh-downloads"><a download href={base+'/qa/shap-e-blender-comparison.webp'}>{t('Pobierz planszę porównawczą (WebP)','Download the comparison sheet (WebP)')} ↓</a>
+          <a download href={base+'/qa/shap-e-blender-inspection.json'}>{t('Pobierz pomiary z Blendera (JSON)','Download Blender measurements (JSON)')} ↓</a></div>
+      </section>
       <section className="lh-section" aria-labelledby="terrain"><h2 id="terrain">{t('Co odtworzono z wyników 32B', 'What the archived 32B results show')}</h2>
         <p>{t('Dwie siatki Andów odtwarzają archiwalne przewidywania wysokości dla tego samego kadru Sentinel-2. Każda zawiera 16 punktów i 18 trójkątów. Warianty można pobrać i obrócić.', 'Two Andes meshes reconstruct archived elevation predictions for the same Sentinel-2 scene. Each has 16 points and 18 triangles. Download either mesh or rotate it here.')}</p>
         <div className="lh-terrain"><div className="lh-terrain-stage">{terrain === 'poster' ? <img loading="lazy" src={base+'/terrain/comparison.png'} alt={t('Porównanie siatek terenu Andów', 'Comparison of the Andes elevation meshes')} /> :

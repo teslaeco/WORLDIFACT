@@ -53,7 +53,7 @@
 .lh-model { aspect-ratio: auto; min-height: 14rem; align-content: start; }
 .lighthouse-study table { border-collapse: collapse; width: min(100%, 45rem); text-align: left; font-variant-numeric: tabular-nums }
 .lighthouse-study caption { text-align: left; font-size: .9rem; margin-bottom: .45rem }
-.lighthouse-study th, .lighthouse-study td { padding: .45rem .4rem; border-bottom: 1px solid var(--line) }
+.lighthouse-study th, .lighthouse-study td { min-width: 0; padding: .45rem .4rem; border-bottom: 1px solid var(--line) }
 .lh-downloads, .lh-export { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.6rem; }
 .lh-downloads { margin-top: 1rem }
 .lh-export { justify-content: space-between }
@@ -79,7 +79,7 @@
 .lh-neural-jobs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1.75rem }
 .lh-neural-jobs article { padding:1rem 0; border-top:1px solid var(--line) }
 .lh-neural-jobs h3 { margin:.25rem 0 .55rem }
-.lh-neural-jobs small { display:block; margin-top:.65rem; overflow-wrap:anywhere }
+.lh-neural-jobs small { display:block; margin-top:.65rem; overflow-wrap:anywhere; color:#3e5750; font-size:.8rem }
 .lh-neural-jobs button { color:white; background:var(--ink); border-radius:.35rem; padding:.55rem .95rem }
 .lh-jumps { display:flex; flex-wrap:wrap; gap:.1rem 1.15rem; width:min(94%,1180px); margin:auto; padding-top:.35rem }
 .lh-jumps a { font-size:.8rem; padding:.45rem 0 }
@@ -87,7 +87,14 @@
 .lh-map { margin-block: .7rem }
 .lh-map summary { cursor:pointer; padding-block:.4rem }
 .lh-map img { display:block; width:min(100%,19rem); height:auto; margin-top:.4rem }
-.lh-shape-stage { margin-top:1.5rem }
+.lh-shape-comparison { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr); align-items:start; gap:1rem; margin-top:1.5rem }
+.lh-shape-comparison section { min-width:0 }
+.lh-shape-comparison h3 { margin:.25rem 0 .6rem }
+.lh-shape-comparison section > img { display:block; width:100%; height:auto; border-radius:.4rem }
+.lh-shape-comparison blockquote { margin:0; padding:.75rem 1rem; border-inline-start:3px solid var(--sea); background:#e9ede3 }
+.lh-shape-comparison section > a { display:inline-block; padding-block:.45rem }
+.lh-shape-comparison .oracle-model-canvas { height:clamp(12rem,22vw,19rem) }
+@media (max-width:760px) { .lh-shape-comparison { grid-template-columns:minmax(0,1fr) } }
 .lh-recording { margin-top: 1.15rem }
 .lh-recording summary { color:var(--sea); cursor:pointer; padding-block:.5rem }
 .lh-recording video { display:block; width:min(100%,55rem); height:auto; margin-block:.5rem; border-radius:.4rem }
