@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {createHash, randomBytes, randomUUID} from 'node:crypto'
 import {mkdtemp, readFile, rm, stat} from 'node:fs/promises'
 import {spawn} from 'node:child_process'
+import {once} from 'node:events'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
 import {request as sendHttp} from 'node:http'
@@ -91,7 +92,13 @@ async function start(t, accounts) {
   let mf
   t.after(async () => {
     try { await mf?.dispose() } finally {
-      try { await store[Symbol.asyncDispose]() } finally { await rm(dir, {recursive: true, force: true}) }
+      try {
+        if (store.exitCode === null && store.signalCode === null) {
+          const exited = once(store, 'exit')
+          const force = setTimeout(() => store.kill('SIGKILL'), 3000)
+          try { store.kill('SIGTERM'); await exited } finally { clearTimeout(force) }
+        }
+      } finally { await rm(dir, {recursive: true, force: true}) }
     }
   })
   const deadline = Date.now() + 5000
