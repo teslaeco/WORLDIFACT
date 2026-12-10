@@ -1,0 +1,33 @@
+{
+  "job_id": "shap-e-text-44d2a2be5cc34d919ca680a16a4b864f",
+  "mode": "text",
+  "input_sha256": "95cc2d406ed84df35cf49073a8feda666f0be6a6a1d388a74608f7a7f15f7c6d",
+  "model": "OpenAI Shap-E text300M",
+  "source_revision": "50131012ee11c9d2617f3886c10f000d3c7a3b43",
+  "clip_revision": "d05afc436d78f1c48dc0dbf8e5980a9d471f35f6",
+  "weights_and_configs": {
+    "text_cond.pt": "e6b4fa599a7b3c3b16c222d5f5fe56f9db9289ff0b6575fbe5c11bc97106aad4",
+    "transmitter.pt": "af02a0b85a8abdfb3919584b63c540ba175f6ad4790f574a7fef4617e5acdc3b",
+    "text_cond_config.yaml": "f290beeea3d3e9ff15db01bde5382b6e549e463060c0744f89c049505be246c1",
+    "transmitter_config.yaml": "ffe1bcb405104a37d9408391182ab118a4ef313c391e07689684f1f62071605e",
+    "diffusion_config.yaml": "efcb2cd7ee545b2d27223979d41857802448143990572a42645cd09c2942ed57",
+    "ViT-L-14.pt": "b8cca3fd41ae0c99ba7e8951adf17d267cdb84cd88be6f7c2e0eca1737a03836"
+  },
+  "seed": 42,
+  "karras_steps": 32,
+  "guidance_scale": 15.0,
+  "mesh_grid": 64,
+  "runtime": "CPU / 2.6.0+cpu",
+  "elapsed_seconds": 839.73,
+  "vertices": 11805,
+  "triangles": 15960,
+  "uv_atlas_px": [
+    1177,
+    1178
+  ],
+  "texture_source": "Shap-E linear RGB interpolated on the UV atlas then encoded as sRGB",
+  "coordinates": "unitless model space, rotated from Z-up into glTF Y-up",
+  "glb_sha256": "fce6ac3488abb90645b1c04429fb3cad8451d21e109beb547898e433c52dfb5f",
+  "texture_sha256": "ad6dbc9417ae3d188d8298f16df4ae3625e2dedd14c243335647294f247e362a",
+  "conditioning_text": "A coastal lighthouse on a small basalt island. A tapering ivory masonry tower has two vermilion belts, a dark circular gallery railing and an amber lantern beneath a red conical roof. A white keeper's cottage with a gabled red roof stands beside it. Show the shoreline and distinguish plaster, rocks and metal."
+}

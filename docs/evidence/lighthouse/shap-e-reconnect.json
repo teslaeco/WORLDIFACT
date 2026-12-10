@@ -1,0 +1,43 @@
+{
+  "browser": "Chromium 156.0.8078.79",
+  "scope": "Actual opt-in local CPU job queue",
+  "initial": {
+    "text": {
+      "id": "shap-e-text-44d2a2be5cc34d919ca680a16a4b864f",
+      "state": "queued"
+    },
+    "image": {
+      "id": "shap-e-image-8648b43cb9c74048a4ca39b71858f3b0",
+      "state": "running"
+    }
+  },
+  "final": {
+    "text": {
+      "id": "shap-e-text-44d2a2be5cc34d919ca680a16a4b864f",
+      "state": "queued"
+    },
+    "image": {
+      "id": "shap-e-image-8648b43cb9c74048a4ca39b71858f3b0",
+      "state": "running"
+    }
+  },
+  "events": [
+    {
+      "at": "2026-12-10T00:48:03.242771+00:00",
+      "action": "Read live job IDs and status before disconnect"
+    },
+    {
+      "at": "2026-12-10T00:48:05.213318+00:00",
+      "action": "Chromium offline; last-known IDs retained and reconnecting message visible"
+    },
+    {
+      "at": "2026-12-10T00:48:06.239992+00:00",
+      "action": "Page refreshed with app assets reachable and status requests still interrupted; remembered IDs restored"
+    },
+    {
+      "at": "2026-12-10T00:48:09.069780+00:00",
+      "action": "Restored live polling with the same server job IDs"
+    }
+  ],
+  "browser_post_requests": 0
+}

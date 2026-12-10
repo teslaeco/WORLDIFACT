@@ -1,6 +1,7 @@
 """Create an editable Unreal Landscape and a self-contained Roblox Studio terrain place."""
 from pathlib import Path
 from xml.etree import ElementTree as ET
+from roblox_xml import item, vector, frame
 import json
 import numpy as np
 import rasterio
@@ -80,22 +81,14 @@ for z0=0,edge-1,block do
 end
 '''
 # Roblox XML natural formats. Studio runs Terrain creation on Play.
-def item(parent,clas,ref,name):
-    el=ET.SubElement(parent,'Item',{'class':clas,'referent':ref})
-    props=ET.SubElement(el,'Properties')
-    ET.SubElement(props,'string',name='Name').text=name
-    return el,props
 rb=ET.Element('roblox',{'version':'4'})
 ws,wsp=item(rb,'Workspace','RBX0','Workspace')
 spawn,ss=item(ws,'SpawnLocation','RBX1','Field start')
 ET.SubElement(ss,'bool',name='Anchored').text='true'
 ET.SubElement(ss,'bool',name='Neutral').text='true'
 ET.SubElement(ss,'float',name='Transparency').text='1'
-size=ET.SubElement(ss,'Vector3',name='size')
-for k,v in zip('XYZ',[4,1,4]):ET.SubElement(size,k).text=str(v)
-frame=ET.SubElement(ss,'CoordinateFrame',name='CFrame')
-for k,v in zip(['X','Y','Z','R00','R01','R02','R10','R11','R12','R20','R21','R22'],[0,float(heights[64,64]/15.625)+3,0,1,0,0,0,1,0,0,0,1]):
-    ET.SubElement(frame,k).text=str(v)
+vector(ss, 'size', (4,1,4))
+frame(ss, (0,float(heights[64,64]/15.625)+3,0))
 server,_=item(rb,'ServerScriptService','RBX2','ServerScriptService')
 script,props=item(server,'Script','RBX3','BuildAletsch')
 ET.SubElement(props,'ProtectedString',name='Source').text=lua

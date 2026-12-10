@@ -1,9 +1,11 @@
+import CrystalGameDownload from './CrystalGameDownload'
+import RobloxPlaceDownload from './RobloxPlaceDownload'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Group } from 'three'
 import StartingWorld from './StartingWorld'
 import ShopPage from '../pages/ShopPage'
-import { demoBlueprint, localSceneResult, meadowBlueprint } from '../lib/blueprint'
+import { demoBlueprint, localSceneResult, MAX_BLUEPRINT_BYTES, meadowBlueprint, parseBlueprintJson } from '../lib/blueprint'
 import type { GenerationResult, WorldBlueprint } from '../lib/blueprint'
 import { readArchive, saveArchive } from '../lib/archive'
 import { routeForPortal } from '../lib/portalRouting'
@@ -38,6 +40,7 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
   activeOwner.current = owner
   const [blueprint, setBlueprint] = useState<WorldBlueprint>(() => meadowBlueprint())
   const [result, setResult] = useState<GenerationResult | null>(null)
+  const [gamePrompt, setGamePrompt] = useState('')
   const [health, setHealth] = useState<Health>({})
   const [selectedModel, setSelectedModel] = useState<DraftModel>('sol')
   const [prompt, setPrompt] = useState('Design a solar exploration workshop with a rover beside a restored forest.')
@@ -96,12 +99,30 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
     reader.onabort = reader.onerror
     reader.readAsDataURL(file)
   }
+  async function importBlueprint(file?: File) {
+    if (!file || inFlight.current) return
+    const revision = ++generationRevision.current
+    const current = () => mounted.current && activeOwner.current === owner && generationRevision.current === revision
+    setError('')
+    try {
+      if (file.size > MAX_BLUEPRINT_BYTES) throw new Error('Choose a WorldBlueprint JSON file up to 100 KB.')
+      const imported = parseBlueprintJson(await file.text())
+      if (!current()) return
+      const local = localSceneResult(imported, 'Imported WorldBlueprint file, validated locally.')
+      setBlueprint(imported)
+      setResult(local)
+      setGamePrompt(imported.title)
+    } catch (error) {
+      if (current()) setError(error instanceof Error ? error.message : 'Could not read the blueprint file.')
+    }
+  }
   function generateDemo(input = prompt) {
     if (inFlight.current) return
     setError('')
     if (input.trim().length < 3 || input.length > 2000) { setError('Use a prompt between 3 and 2000 characters.'); return }
+    generationRevision.current++
     const demo = localSceneResult(demoBlueprint(input), 'DEMO / MOCK local scene. No GPT-6 Astra request was made; MAKE remains validation-required.')
-    setPrompt(input); setBlueprint(demo.blueprint); setResult(demo)
+    setPrompt(input); setBlueprint(demo.blueprint); setResult(demo); setGamePrompt(input)
   }
   async function generateLive(recoverOnly = false, archivedId?: string) {
     if (inFlight.current || readingImage.current) return
@@ -130,7 +151,7 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
       const proposal = recoverOnly ? await transport.recover(controller.signal) : await transport.submit({ worldId: 'ai-game-lab', prompt, image, mode: 'live', model: selectedModel, deliverable: 'procedural-blueprint' }, blueprint, controller.signal, accountQuote.quote.fundingSource)
       if (!mounted.current || activeOwner.current !== owner || generationId !== generationRevision.current || controller.signal.aborted) return
       const validated = proposal.result
-      setBlueprint(validated.blueprint); setResult(validated)
+      setBlueprint(validated.blueprint); setResult(validated); setGamePrompt(recoverOnly ? validated.blueprint.title : prompt.trim())
       try { if (!readArchive().some(item => item.result.requestId === validated.requestId)) saveArchive(validated) } catch { setError('Scene ready. Device storage is unavailable; download your blueprint to keep it.') }
     } catch (e) { if (mounted.current && activeOwner.current === owner && generationId === generationRevision.current) setError(e instanceof Error && e.name === 'AbortError' ? 'Stopped waiting. The previous scene is unchanged. Recover the same request; no replacement was started.' : e instanceof Error ? e.message : 'Generation failed.') }
     finally {
@@ -175,8 +196,14 @@ function WorldBlueprintLab({ onApplyBlueprint }: { onApplyBlueprint?: (blueprint
       <div className="studio-scene">
         <StartingWorld blueprint={blueprint} activePortalId="ai-game-lab" onPortalOpen={id => navigate(routeForPortal(id))} />
         <div className="scene-toolbar">
+          {result && <><RobloxPlaceDownload blueprint={blueprint} /><CrystalGameDownload blueprint={blueprint} prompt={gamePrompt} /></>}
           <button onClick={exportGameGlb}>Export scene asset · procedural GLB (not a full game)</button>
           {onApplyBlueprint && <button type="button" disabled={!result || !result.blueprint.objects.length || busy} onClick={() => { if (result) onApplyBlueprint(result.blueprint) }}>Add generated objects to My World →</button>}
+          <label>Open WorldBlueprint JSON<input type="file" accept=".json,application/json" disabled={busy} onChange={event => {
+            const file = event.currentTarget.files?.[0]
+            event.currentTarget.value = ''
+            void importBlueprint(file)
+          }} /></label>
           <button onClick={() => download(new Blob([JSON.stringify(blueprint, null, 2)], { type: 'application/json' }), 'WORLDIFACT-WorldBlueprint.json')}>Download WorldBlueprint</button>
           {spec && <button onClick={() => download(new Blob([JSON.stringify(spec, null, 2)], { type: 'application/json' }), 'WORLDIFACT-AssetSpec.json')}>Download AssetSpec</button>}
         </div>

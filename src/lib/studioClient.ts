@@ -183,6 +183,10 @@ export class StudioCoordinator {
     if (!saved) throw new Error('No held-point review receipt is saved for this account and job.')
     return this.poll(saved)
   }
+  private assertDeviceSelection(expected: SavedStudioJob | null) {
+    if (readSavedStudioJob(this.store)?.receipt.ticket !== expected?.receipt.ticket)
+      throw new Error('The saved model selection changed in another tab. Reload this page to recover the current receipt.')
+  }
   get current() { return this.saved }
   restore() {
     this.saved = readSavedStudioJob(this.store)
@@ -199,6 +203,7 @@ export class StudioCoordinator {
     return this.saved
   }
   async recoverCurrent(owner = '', signal?: AbortSignal): Promise<{ saved: SavedStudioJob; job: StudioJob } | null> {
+    this.assertDeviceSelection(this.saved)
     if (this.saved) return { saved: this.saved, job: this.confirmedJob ?? { id: this.saved.receipt.id, state: 'pending', detail: JOB_DETAILS.pending, ...(this.saved.pricing ? { pricing: this.saved.pricing } : {}) } }
     if (this.recovering || this.submitting) throw new Error('Wait for cloud recovery or submission to finish before changing jobs.')
     this.recovering = true
@@ -208,6 +213,7 @@ export class StudioCoordinator {
       const response = await this.fetcher('/api/studio/current', { headers: accessHeaders(owner), cache: 'no-store', signal: recoverySignal })
       const value = await responseJson(response)
       recoverySignal.throwIfAborted()
+      this.assertDeviceSelection(null)
       if (!object(value)) throw new Error('The cloud job recovery record is invalid.')
       if (value.current === null) return null
       if (!object(value.current) || typeof value.current.prompt !== 'string' || value.current.prompt.length > 4000 ||
@@ -238,12 +244,14 @@ export class StudioCoordinator {
     if (!this.saved) return
     if (this.submitting) throw new Error('Wait for submission to finish before changing jobs.')
     const selected = this.saved
+    this.assertDeviceSelection(selected)
     this.preserveReceipt(selected)
     const response = await this.fetcher('/api/studio/current', {
       method: 'DELETE', headers: { 'Content-Type': 'application/json', ...accessHeaders(owner) },
       body: JSON.stringify({ id: selected.receipt.id }), signal: AbortSignal.timeout(20_000),
     })
     await responseJson(response)
+    this.assertDeviceSelection(selected)
     this.store.removeItem(STUDIO_RECEIPT_KEY)
     this.saved = null; this.confirmedJob = null; this.rejectedJob = null
   }
@@ -283,6 +291,7 @@ export class StudioCoordinator {
     if (this.recovering) throw new Error('Wait for cloud recovery to finish before starting a new job.')
     if (this.submitting || (this.saved && (!replaceCompleted || !canSubmitNewDraft(this.saved.receipt.id, this.confirmedJob))))
       throw new Error('A job is already selected. Recover it instead of sending another paid request.')
+    this.assertDeviceSelection(this.saved)
     this.submitting = true
     const previous = this.saved
     try {
@@ -308,6 +317,8 @@ export class StudioCoordinator {
         ...(fundingSource ? { fundingSource } : {}),
         ...(snapshot.pricingRevision ? { pricing: { ...studioPricingFor(snapshot) } } : {}),
         ...(snapshot.generationProfile === FAST_DRAFT_PROFILE ? { generationProfile: FAST_DRAFT_PROFILE } : {}) }
+      // A prepared ticket alone has not submitted a job. Leave a newer tab's receipt in place.
+      this.assertDeviceSelection(previous)
       if (previous) this.preserveReceipt(previous)
       this.store.setItem(STUDIO_RECEIPT_KEY, JSON.stringify(saved))
       if (this.store.getItem(STUDIO_RECEIPT_KEY) !== JSON.stringify(saved)) throw new Error('The browser could not retain your receipt. No paid request was submitted.')
@@ -333,7 +344,7 @@ export class StudioCoordinator {
           this.confirmedJob = this.rejectedJob
           this.saved = { ...saved, rejection: error.message, ...(error.failureCode ? { rejectionCode: error.failureCode } : {}), ...(error.pointSettlement ? { pointSettlement: error.pointSettlement } : {}) }
           this.rememberCostReview(this.saved, this.rejectedJob, reviewKey)
-          try { this.store.setItem(STUDIO_RECEIPT_KEY, JSON.stringify(this.saved)) } catch { /* Explicit rejection is still terminal in this tab. */ }
+          try { this.assertDeviceSelection(saved); this.store.setItem(STUDIO_RECEIPT_KEY, JSON.stringify(this.saved)) } catch { /* Explicit rejection is still terminal in this tab. */ }
           return this.rejectedJob
         }
         return { id: receipt.id, state: 'pending', detail: JOB_DETAILS.pending, ...(saved.pricing ? { pricing: saved.pricing } : {}) }
@@ -375,6 +386,7 @@ export class StudioCoordinator {
       if (isManualPointClosure(job.pointSettlement)) {
         const settled = this.retainWaiver(saved, job)
         if (this.saved?.receipt.id === job.id) {
+          this.assertDeviceSelection(saved)
           const text = JSON.stringify(settled)
           this.store.setItem(STUDIO_RECEIPT_KEY, text)
           if (this.store.getItem(STUDIO_RECEIPT_KEY) !== text) throw new Error('The final waiver receipt could not be retained. No new generation was started.')
@@ -438,6 +450,7 @@ export class StudioCoordinator {
   }
   clearSelection() {
     if (this.submitting) throw new Error('Wait for submission to finish before changing jobs.')
+    this.assertDeviceSelection(this.saved)
     if (this.saved) this.preserveReceipt(this.saved)
     this.store.removeItem(STUDIO_RECEIPT_KEY); this.saved = null; this.confirmedJob = null; this.rejectedJob = null
   }

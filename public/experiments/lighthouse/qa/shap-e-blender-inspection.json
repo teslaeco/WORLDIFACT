@@ -1,0 +1,201 @@
+{
+  "checked_utc_date": "2026-12-10",
+  "importer": "Blender 4.3.2 glTF 2.0 importer, factory-empty scene per file",
+  "comparison": "shap-e-blender-comparison.webp",
+  "comparison_sha256": "d9dbe90ccf31f667493cc6ff606814a8f2e6f79cdbe1ff1ca75515e71453f49f",
+  "reference": {
+    "source": "../inputs/reference.glb",
+    "provenance": "Authored source scene used only as the labelled comparison row.",
+    "sha256": "bc5295b2816872ff4a56caf59893f0c586a2ed6a79e9671539a4ca22e9742876"
+  },
+  "render": "Cycles CPU, six samples per pixel, 416 × 416 transparent orthographic renders before compositing. Each camera looks at its model’s bounding-box center. Views use Blender directions (0,−1,0), (+1,0,0), (0,+1,0) and (+1.65,−2.15,+1). The camera scale is 1.05 times the bounding-box diagonal.",
+  "scale": "World-axis bounding-box extents in Blender units after glTF Y-up conversion. Models have no calibrated physical scale.",
+  "method": {
+    "topology": "Count unique vertices sharing exactly equal world-space coordinates, uniting UV and normal seams for edge incidence and connected components. Degenerate triangles have repeated indices or a geometric cross-product magnitude no greater than 1e-12. Self-intersections and 3D-print suitability were outside the measurement.",
+    "materials": "Decode the base-color PNG embedded in the GLB and compare its RGB pixels and dimensions with the separately downloaded PNG. Check UVs, per-vertex normal lengths, face winding versus average vertex normals and UV triangle areas from original GLB accessors.",
+    "fill": "Pixels with alpha ≥128 form the silhouette. For each of the four views, mask fill is foreground pixels divided by the area of its tight bounding rectangle.",
+    "silhouette_iou": "For front and side views, crop the reference and result silhouettes to their bounds, resize each to 256 px high with nearest-neighbor sampling and unchanged aspect ratio, then center horizontally. Divide intersection by union. No rotation, reflection or search for a better pose. This measures outline agreement at two fixed orientations for one sample per mode. It omits surface color and real-world scale."
+  },
+  "results": [
+    {
+      "mode": "text",
+      "job_id": "shap-e-text-44d2a2be5cc34d919ca680a16a4b864f",
+      "model": "OpenAI Shap-E text300M",
+      "conditioning_input": "prompt.txt",
+      "input_sha256": "95cc2d406ed84df35cf49073a8feda666f0be6a6a1d388a74608f7a7f15f7c6d",
+      "karras_steps": 32,
+      "elapsed_seconds_from_job_receipt": 839.73,
+      "glb": "../shap-e/text/model.glb",
+      "glb_sha256": "fce6ac3488abb90645b1c04429fb3cad8451d21e109beb547898e433c52dfb5f",
+      "bytes": 1086648,
+      "mesh_objects": 1,
+      "vertices_after_blender_import": 11805,
+      "triangles": 15960,
+      "dimensions_blender_units": [
+        1.83993,
+        1.86228,
+        0.96744
+      ],
+      "finite_coordinates": true,
+      "exact_position_welded_vertices": 7990,
+      "exact_position_connected_components": 5,
+      "boundary_edges_after_position_weld": 0,
+      "edges_with_more_than_two_faces_after_position_weld": 0,
+      "degenerate_triangles_area_tolerance_1e_12_twice_area": 0,
+      "uv_coordinate_range": [
+        0.0,
+        1.0
+      ],
+      "normal_length_range": [
+        1.0,
+        1.0
+      ],
+      "embedded_base_color_texture": {
+        "dimensions_px": [
+          1177,
+          1178
+        ],
+        "embedded_mime": "image/png",
+        "matches_downloaded_png_pixels": true,
+        "texture_png_sha256": "ad6dbc9417ae3d188d8298f16df4ae3625e2dedd14c243335647294f247e362a",
+        "embedded_bytes_sha256": "374d2aca599d2fba5d07d2adf96cfcc8dee81c46a103874899c321113a6c86be"
+      },
+      "has_normal_map": false,
+      "views": {
+        "front": {
+          "bounding_box_px": [
+            260,
+            137
+          ],
+          "mask_fill_percent_of_bounding_box": 24.12
+        },
+        "side": {
+          "bounding_box_px": [
+            263,
+            137
+          ],
+          "mask_fill_percent_of_bounding_box": 21.83
+        },
+        "rear": {
+          "bounding_box_px": [
+            259,
+            137
+          ],
+          "mask_fill_percent_of_bounding_box": 24.19
+        },
+        "oblique": {
+          "bounding_box_px": [
+            264,
+            155
+          ],
+          "mask_fill_percent_of_bounding_box": 47.4
+        }
+      },
+      "actual_conditioning": "First English paragraph of prompt.txt",
+      "face_and_uv_checks": {
+        "triangles_with_nonzero_uv_area_above_twice_area_1e_14": 15935,
+        "percent_surface_area_with_collapsed_uvs_at_tolerance": 1.6e-05,
+        "triangles_with_geometric_and_average_vertex_normals": 15960,
+        "mean_face_vertex_normal_angle_degrees": 4.25,
+        "median_face_vertex_normal_angle_degrees": 2.79,
+        "triangles_with_face_vs_mean_vertex_normal_opposed": 0,
+        "percent_surface_area_with_face_vs_mean_vertex_normal_opposed": 0.0
+      },
+      "reference_silhouette_iou_percent": {
+        "front": 47.33,
+        "side": 49.1
+      },
+      "visual_observations": "The text result shows a short tapered white spike with a red tip. A broad thin disk dominates the three-quarter view and a red mass projects under the base in the axial views. The cottage, tower belts, balcony and distinct rocks in the brief are unresolved. Small detached flecks are visible."
+    },
+    {
+      "mode": "image",
+      "job_id": "shap-e-image-8648b43cb9c74048a4ca39b71858f3b0",
+      "model": "OpenAI Shap-E image300M",
+      "conditioning_input": "reference.png",
+      "input_sha256": "ba4b2b17eec3c594405818b6a638a7eb9450dcc921b5f51ec172f049ceb143d3",
+      "karras_steps": 32,
+      "elapsed_seconds_from_job_receipt": 1213.24,
+      "glb": "../shap-e/image/model.glb",
+      "glb_sha256": "a25eeba80ad85ee8c1a2c09d416366a4ab9b60b96aff4503d7bd3d0caa3ae830",
+      "bytes": 2265196,
+      "mesh_objects": 1,
+      "vertices_after_blender_import": 27651,
+      "triangles": 36380,
+      "dimensions_blender_units": [
+        1.9572,
+        1.95236,
+        1.80088
+      ],
+      "finite_coordinates": true,
+      "exact_position_welded_vertices": 18172,
+      "exact_position_connected_components": 18,
+      "boundary_edges_after_position_weld": 0,
+      "edges_with_more_than_two_faces_after_position_weld": 0,
+      "degenerate_triangles_area_tolerance_1e_12_twice_area": 0,
+      "uv_coordinate_range": [
+        0.0,
+        1.0
+      ],
+      "normal_length_range": [
+        1.0,
+        1.0
+      ],
+      "embedded_base_color_texture": {
+        "dimensions_px": [
+          1290,
+          1289
+        ],
+        "embedded_mime": "image/png",
+        "matches_downloaded_png_pixels": true,
+        "texture_png_sha256": "48d887c6d9083cc9a3890c8f4ad4d2e3a752f66b3d577cbc3e8bb8d0e3559ca7",
+        "embedded_bytes_sha256": "7383c7e5ca371a6307ac65895fccabdfc5807e5043628e834ff23369f08e9b17"
+      },
+      "has_normal_map": false,
+      "views": {
+        "front": {
+          "bounding_box_px": [
+            235,
+            216
+          ],
+          "mask_fill_percent_of_bounding_box": 46.66
+        },
+        "side": {
+          "bounding_box_px": [
+            234,
+            216
+          ],
+          "mask_fill_percent_of_bounding_box": 37.42
+        },
+        "rear": {
+          "bounding_box_px": [
+            235,
+            216
+          ],
+          "mask_fill_percent_of_bounding_box": 46.65
+        },
+        "oblique": {
+          "bounding_box_px": [
+            257,
+            250
+          ],
+          "mask_fill_percent_of_bounding_box": 50.49
+        }
+      },
+      "actual_conditioning": "Rendered reference.png",
+      "face_and_uv_checks": {
+        "triangles_with_nonzero_uv_area_above_twice_area_1e_14": 36305,
+        "percent_surface_area_with_collapsed_uvs_at_tolerance": 2.4e-05,
+        "triangles_with_geometric_and_average_vertex_normals": 36380,
+        "mean_face_vertex_normal_angle_degrees": 6.02,
+        "median_face_vertex_normal_angle_degrees": 4.42,
+        "triangles_with_face_vs_mean_vertex_normal_opposed": 0,
+        "percent_surface_area_with_face_vs_mean_vertex_normal_opposed": 0.0
+      },
+      "reference_silhouette_iou_percent": {
+        "front": 42.75,
+        "side": 33.19
+      },
+      "visual_observations": "Across four views the broad pale tower, red cap and dark gallery band read as a lighthouse. The image result places red stripes close to the top, shifts the tower across the island and reduces the gabled keeper’s cottage to a low adjoining red mass. The oblique view shows a flat, nearly square slab with a ragged perimeter. Individual windows, railings and rocks in the authored reference are indistinct."
+    }
+  ]
+}

@@ -69,6 +69,7 @@ export default function App() {
         <Link to="/login">Account</Link>
         <Link to="/account/models">My models</Link>
         <Link to="/experiments/rapper-v6">3D experiments</Link>
+        <a href="/experiments/lighthouse">Lighthouse generator study</a>
         <Link to="/account/worlds">My saved worlds</Link>
         <a href="/blog/astra-vs-meshy-rim/">Astra vs Meshy: rim case study</a>
         <a href="/compare/mcc/">MCC cabinet: Astra and Meshy evidence</a>

@@ -12,14 +12,15 @@ import { createModelSlot } from '../lib/modelSlot'
 import { frameModel, type ModelBounds, type ModelView } from '../lib/modelFraming'
 import { buildSoftwareModel, inspectEmbeddedGlb, isEmbeddedPreviewImage, ModelPreviewError, readModelPreviewBytes, SOFTWARE_PREVIEW_LIMITS } from '../lib/softwareModelPreview'
 
-type Props = { url: string; label?: string; targetDimensionsMm?: [number, number, number]; customerMode?: boolean; renderedFallback?: ReactNode }
+type Props = { language?: 'en' | 'pl'; url: string; label?: string; targetDimensionsMm?: [number, number, number]; customerMode?: boolean; renderedFallback?: ReactNode }
 
 /** WORLDIFACT viewer; the externally hosted Froge generator is not modified. */
-export default function OracleModelPreview({ url, label = 'Generated 3D model', targetDimensionsMm, customerMode = false, renderedFallback }: Props) {
-  return <ModelPreviewSession key={JSON.stringify([url, label, targetDimensionsMm, customerMode, !!renderedFallback])} url={url} label={label} targetDimensionsMm={targetDimensionsMm} customerMode={customerMode} renderedFallback={renderedFallback} />
+export default function OracleModelPreview({ language = 'en', url, label = 'Generated 3D model', targetDimensionsMm, customerMode = false, renderedFallback }: Props) {
+  return <ModelPreviewSession language={language} key={JSON.stringify([url, label, targetDimensionsMm, customerMode, !!renderedFallback])} url={url} label={label} targetDimensionsMm={targetDimensionsMm} customerMode={customerMode} renderedFallback={renderedFallback} />
 }
 
-function ModelPreviewSession({ url, label, targetDimensionsMm, customerMode, renderedFallback }: Props & { label: string; customerMode: boolean }) {
+function ModelPreviewSession({ language, url, label, targetDimensionsMm, customerMode, renderedFallback }: Props & { label: string; customerMode: boolean }) {
+  const pl = language === 'pl'
   const host = useRef<HTMLDivElement>(null)
   const fitView = useRef<((view?: ModelView) => void) | null>(null)
   const [error, setError] = useState('')
@@ -250,20 +251,20 @@ function ModelPreviewSession({ url, label, targetDimensionsMm, customerMode, ren
   </div>
 
   return <div className="oracle-model-preview">
-    <p role={error ? 'alert' : 'status'} className="result-note">{error || status}</p>
+    <p role={error ? 'alert' : 'status'} className="result-note">{pl ? error ? 'Nie udało się wyświetlić modelu. Plik można pobrać.' : ready ? software ? 'Uproszczony widok bez tekstur.' : 'Podgląd gotowy.' : 'Wczytywanie podglądu…' : error || status}</p>
     <div ref={host} className="oracle-model-canvas" hidden={!!error} />
-    <div className="scene-toolbar" aria-label="Generated model views">
-      <button disabled={!ready} onClick={() => fitView.current?.('all')}>Whole model</button>
-      <button disabled={!ready} onClick={() => fitView.current?.('front')}>Front</button>
-      <button disabled={!ready} onClick={() => fitView.current?.('left')}>Left side</button>
-      <button disabled={!ready} onClick={() => fitView.current?.('right')}>Right side</button>
-      <button disabled={!ready} onClick={() => fitView.current?.('back')}>Back</button>
+    <div className="scene-toolbar" aria-label={pl ? 'Widoki modelu' : 'Generated model views'}>
+      <button disabled={!ready} onClick={() => fitView.current?.('all')}>{pl ? 'Cały model' : 'Whole model'}</button>
+      <button disabled={!ready} onClick={() => fitView.current?.('front')}>{pl ? 'Przód' : 'Front'}</button>
+      <button disabled={!ready} onClick={() => fitView.current?.('left')}>{pl ? 'Lewy bok' : 'Left side'}</button>
+      <button disabled={!ready} onClick={() => fitView.current?.('right')}>{pl ? 'Prawy bok' : 'Right side'}</button>
+      <button disabled={!ready} onClick={() => fitView.current?.('back')}>{pl ? 'Tył' : 'Back'}</button>
       {person ? <>
-        <button disabled={!ready} onClick={() => fitView.current?.('face')}>Face</button>
-        <button disabled={!ready} onClick={() => fitView.current?.('clothes')}>Clothes</button>
-        <button disabled={!ready} onClick={() => fitView.current?.('shoes')}>Shoes</button>
+        <button disabled={!ready} onClick={() => fitView.current?.('face')}>{pl ? 'Twarz' : 'Face'}</button>
+        <button disabled={!ready} onClick={() => fitView.current?.('clothes')}>{pl ? 'Odzież' : 'Clothes'}</button>
+        <button disabled={!ready} onClick={() => fitView.current?.('shoes')}>{pl ? 'Obuwie' : 'Shoes'}</button>
       </> : null}
-      <span className="result-note">{ready ? software ? 'Choose a view · simplified image' : 'Drag to rotate · pinch to zoom' : ''}</span>
+      <span className="result-note">{ready ? software ? pl ? 'Wybierz uproszczony widok' : 'Choose a view · simplified image' : pl ? 'Przeciągnij, aby obrócić. Zsuń lub rozsuń palce, aby zmienić powiększenie.' : 'Drag to rotate · pinch to zoom' : ''}</span>
     </div>
     {!customerMode && <small className="result-note">Views use the model’s authored +Y up / +Z front axes. Character detail regions are approximate. Switching views does not regenerate or alter the model.</small>}
   </div>
