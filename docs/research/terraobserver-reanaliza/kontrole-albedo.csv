@@ -1,0 +1,8 @@
+rgi_id,role,dist_km_scar,area_km2,zmean_m,slope_deg,hanging_ice_flag,albedo_2026-06-15,n_2026-06-15,albedo_2026-08-12,n_2026-08-12,delta_alb_jun15_aug12,note
+detachment_AOI,source_AOI,0.0,8.483,,36.42,True,0.887,23668,0.652,16719,-0.235,consensus scar AOI mask used in main text
+RGI2000-v7.0-G-15-05732,source_failed,1.4,9.842,5555.6,32.45,True,0.873,54186,0.69,37178,-0.183,RGI polygon mean (not detachment AOI mask)
+RGI2000-v7.0-G-15-05745,control_nonfailing,3.46,0.744,6328.6,43.94,True,0.841,6466,0.826,6242,-0.015,did not produce 26 Aug 2026 ice-rock avalanche
+RGI2000-v7.0-G-15-05757,control_nonfailing,6.57,1.865,5423.8,30.43,True,0.837,6790,0.654,6298,-0.183,did not produce 26 Aug 2026 ice-rock avalanche
+RGI2000-v7.0-G-15-05907,control_nonfailing,11.6,0.548,5731.1,33.95,False,0.777,4859,0.822,4307,0.045,did not produce 26 Aug 2026 ice-rock avalanche
+RGI2000-v7.0-G-15-05740,control_nonfailing,3.55,0.9,4882.4,29.16,False,0.706,4076,0.475,1106,-0.231,did not produce 26 Aug 2026 ice-rock avalanche
+RGI2000-v7.0-G-15-05762,control_nonfailing,4.22,3.201,5472.1,34.21,True,0.824,13202,0.668,10683,-0.156,did not produce 26 Aug 2026 ice-rock avalanche

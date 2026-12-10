@@ -24,3 +24,6 @@ Sprawdziliśmy zgodność obu kopii rejestru TEST 001–016 oraz 17 istniejącyc
 4. **10 minut H100 tylko jako test techniczny na zatwierdzonym zbiorze.** Najpierw zablokować podział danych i zapisać manifest; później logować konfigurację, czas GPU, wyniki na odłożonym zbiorze i potwierdzenie zatrzymania poda. GPU nie zastępuje walidacji. Nowy trening H100 nie został uruchomiony.
 
 Źródła: [USGS](https://www.usgs.gov/programs/landslide-hazards/science/2026-nepal-debris-avalanche-and-flash-flood), [ICIMOD](https://www.icimod.org/latest/news/second-major-himalayan-flood-in-seven-weeks-raises-new-questions-about-mountain-risk/), [analiza sygnału Sentinel-1](https://eartharxiv.org/repository/view/14902/), [historia TEST 015](https://github.com/Terraforming-Planet/Polar-Sun-Moon-Analysis/actions/runs/31920053852), [korekta TEST 001](https://github.com/Terraforming-Planet/Polar-Sun-Moon-Analysis/pull/264), [GUGiK](https://www.geoportal.gov.pl/pl/dane/ortofotomapa-orto/), [raport L4](https://terraforming-planet.github.io/Polar-Sun-Moon-Analysis/published/training-runs/stream_gibs_20260820T013036Z/).
+
+
+[Reanaliza szeregów, kontrola czasu dostępności, śnieg i testy na okresach kontrolnych](terraobserver-reanaliza/README.md)

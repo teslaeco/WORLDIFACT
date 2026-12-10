@@ -1,0 +1,5 @@
+stacja,pierwsza_epoka,ostatnia_epoka,liczba_wierszy_danych,adres
+SYBC,2008-10-04,2020-08-17,3075,https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/SYBC.tenv3
+LMJG,2011-04-20,2020-09-14,2497,https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/LMJG.tenv3
+CHLM,2004-04-01,2021-04-10,4904,https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/CHLM.tenv3
+KKN4,2004-03-22,2019-12-15,3404,https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/KKN4.tenv3
