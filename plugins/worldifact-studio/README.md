@@ -22,17 +22,21 @@ The reviewed 0.2.1 download is 15,155 bytes. Its SHA-256 is `ecdcb333660b143b0b4
 | Schemas, listing and images | `python3 kontrola/testy_lokalne.py` from the external owner package | Portable plugin schema, base MCP schema and OpenAI-specific auth checks passed. The generic MCP schema alone rejects the per-server OpenAI extension. Both listings describe access by approved pilot accounts. The static cover matches frame one pixel for pixel. |
 | Original RunIcon | Same command | 256 × 256, 12 frames, 2.4 s, 9,718 bytes. SHA-256 `4bd46e50ad3e448f0386021bd9201518fd77f9f9a3ba88a911bce6f0afe9481c`. |
 | Five offline outputs | Same command | Generated and compared the tower GLB, seeded island GLB, five-checkpoint HTML game, 12-frame sample icon and 10 mm cube GLB. The game reached the finish and restarted. All five matched the supplied reference bytes. |
-| Download handles | `python3 zmiana-serwera/check.py` in the external package and [the source and bundle check](./server-change/README.md) | The original wrapper passed 3/4 tests. The patched source passed 4/4. The compiled worker passed 4/4 and the workerd smoke test passed 1/1 with test identity and storage. Eight successful calls produced eight distinct handles. A synthetic owner fetched its GLB and another subject received 403. The full original broker archive is a separate build input. |
+| Download handles | `python3 zmiana-serwera/check.py` in the external package and [the source and bundle check](./server-change/README.md) | The original wrapper passed 3/4 tests. The patched source passed 4/4. The compiled worker passed 4/4 and the workerd smoke test passed 1/1 with test identity and storage. Eight successful calls produced eight distinct handles. A synthetic owner fetched its GLB and another subject received 403. This check covers the supplied wrapper and fixture. The reconstructed pilot is tested separately. |
 | Public endpoint | `python3 kontrola/publiczne_https.py` from the external package | The readiness client received 200 from health and both discovery documents. An anonymous MCP POST returned 401 with the protected resource metadata URL and scope. The default Python client encountered Cloudflare 403 (1010). |
 | Guest information | Anonymous GETs on the Studio host | Product root, support, privacy and terms returned 404. The GitHub Issues support link returned 200. |
 
 The [product page](./site/index.html) and [support page](./site/support/index.html) are bilingual site drafts. They use the package icons, including the static cover for reduced motion. The plugin build excludes the site drafts.
 
+## Reconstructed pilot
+
+The [standalone pilot](./pilot/README.md) contains the supplied generator and wrapper plus reconstructed account and OAuth modules. Run `npm ci`, `npm test` and `npm run source:zip` in `pilot/` to build the worker, exercise the local integration and create a separate source download. The upload dialog takes the 15,155-byte plugin ZIP linked above.
+
 ## Open before submission
 
 - Confirm the standalone ZIP imports and passes the portal scans in the intended publisher project. Obtain its exact client ID and redirect URI from that draft.
 - Exercise consent, all five positive and three negative review scenarios inside ChatGPT, and open the downloaded files. Use two approved real accounts in separate sessions to verify own-file access, denial across accounts, anonymous denial and grant revocation.
-- Verify how an ordinary catalog user obtains access. The listing currently describes a restricted pilot. Confirm the full broker build and the behavior of the dedicated public server, including download expiry.
+- Verify how an ordinary catalog user obtains access. The listing currently describes a restricted pilot. Confirm which build is running on the dedicated public server, along with grant revocation and download expiry on persistent storage.
 - Verify the Studio product, support, privacy and terms pages as a guest. Confirm the publisher identity, legal details and approved distribution countries with the owner.
 - Provide independent reviewer access in the portal's secure fields, record a real ChatGPT generation and download, and verify reviewer access to the recording. The owner completes personal and legal declarations.
 
