@@ -1,0 +1,39 @@
+# WORLDIFACT Studio
+
+[Download WORLDIFACT-Studio-DO-PANELU.zip](./WORLDIFACT-Studio-DO-PANELU.zip) and select that file in the OpenAI plugin upload dialog. The mobile error was reported for the outer owner package, where the plugin manifests sit inside another ZIP. The portal result for the standalone archive is pending.
+
+## Build and verify
+
+Run from the repository root with Python 3. The builder writes the ZIP next to this README. In the GitHub project, `npm run studio:zip` invokes the same builder and `npm test` includes the ZIP regressions. It packs five named files from `package/`, including the hidden manifest.
+
+```sh
+python3 plugins/worldifact-studio/archive.py build
+python3 plugins/worldifact-studio/test_archive.py
+python3 plugins/worldifact-studio/archive.py check /path/to/downloads/WORLDIFACT-Studio-DO-PANELU.zip
+```
+
+The reviewed 0.2.1 download is 15,155 bytes. Its SHA-256 is `ecdcb333660b143b0b463a34b96eddfd446485bdbf6f918c4b1a255dc5066e9c`. Both supplied copies of the inner draft and the new build have these exact bytes. The two manifests have matching English and Polish listing metadata. The single streamable HTTP MCP uses `https://studio-pilot.worldifact.com/mcp`, OAuth CIMD and the `studio:samples` scope. The public contact is support@worldifact.com.
+
+## Evidence for review
+
+| Check | Command or observation | Result |
+| --- | --- | --- |
+| Download format | `archive.py check` on both supplied archive types | Standalone ZIP passes. The outer package fails and the message names the standalone ZIP to select. |
+| Schemas, listing and images | `python3 kontrola/testy_lokalne.py` from the external owner package | Portable plugin schema, base MCP schema and OpenAI-specific auth checks passed. The generic MCP schema alone rejects the per-server OpenAI extension. Both listings describe access by approved pilot accounts. The static cover matches frame one pixel for pixel. |
+| Original RunIcon | Same command | 256 × 256, 12 frames, 2.4 s, 9,718 bytes. SHA-256 `4bd46e50ad3e448f0386021bd9201518fd77f9f9a3ba88a911bce6f0afe9481c`. |
+| Five offline outputs | Same command | Generated and compared the tower GLB, seeded island GLB, five-checkpoint HTML game, 12-frame sample icon and 10 mm cube GLB. The game reached the finish and restarted. All five matched the supplied reference bytes. |
+| Download handles | `python3 zmiana-serwera/check.py` in the external package and [the source and bundle check](./server-change/README.md) | The original wrapper passed 3/4 tests. The patched source passed 4/4. The compiled worker passed 4/4 and the workerd smoke test passed 1/1 with test identity and storage. Eight successful calls produced eight distinct handles. A synthetic owner fetched its GLB and another subject received 403. The full original broker archive is a separate build input. |
+| Public endpoint | `python3 kontrola/publiczne_https.py` from the external package | The readiness client received 200 from health and both discovery documents. An anonymous MCP POST returned 401 with the protected resource metadata URL and scope. The default Python client encountered Cloudflare 403 (1010). |
+| Guest information | Anonymous GETs on the Studio host | Product root, support, privacy and terms returned 404. The GitHub Issues support link returned 200. |
+
+The [product page](./site/index.html) and [support page](./site/support/index.html) are bilingual site drafts. They use the package icons, including the static cover for reduced motion. The plugin build excludes the site drafts.
+
+## Open before submission
+
+- Confirm the standalone ZIP imports and passes the portal scans in the intended publisher project. Obtain its exact client ID and redirect URI from that draft.
+- Exercise consent, all five positive and three negative review scenarios inside ChatGPT, and open the downloaded files. Use two approved real accounts in separate sessions to verify own-file access, denial across accounts, anonymous denial and grant revocation.
+- Verify how an ordinary catalog user obtains access. The listing currently describes a restricted pilot. Confirm the full broker build and the behavior of the dedicated public server, including download expiry.
+- Verify the Studio product, support, privacy and terms pages as a guest. Confirm the publisher identity, legal details and approved distribution countries with the owner.
+- Provide independent reviewer access in the portal's secure fields, record a real ChatGPT generation and download, and verify reviewer access to the recording. The owner completes personal and legal declarations.
+
+Portal import, scans, submission ID and review decision require evidence from the publisher portal.

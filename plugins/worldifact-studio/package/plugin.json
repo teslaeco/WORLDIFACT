@@ -1,0 +1,93 @@
+{
+  "name": "worldifact-studio",
+  "version": "0.2.1",
+  "description": "Create procedural samples with a connected WORLDIFACT pilot account. Download a box or tower as a GLB model, build seeded terrain, make a five-checkpoint HTML game, or create a 12-frame animated PNG icon. Tool calls and sample downloads require an approved account.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "WORLDIFACT Studio",
+        "shortDescription": "3D models, games & icons",
+        "longDescription": "Create procedural samples with a connected WORLDIFACT pilot account. Download a box or tower as a GLB model, build seeded terrain, make a five-checkpoint HTML game, or create a 12-frame animated PNG icon. Tool calls and sample downloads require an approved account.",
+        "category": "Creativity",
+        "supportURL": "https://github.com/teslaeco/WORLDIFACT/issues",
+        "logo": "./assets/studio.png",
+        "composerIcon": "./assets/studio.png",
+        "defaultPrompt": [
+          "Build a fictional island terrain using seed 42.",
+          "Make an offline coastal checkpoint game using seed 42.",
+          "Make a teal animated gem icon."
+        ]
+      },
+      "review": {
+        "prompts": [
+          "Build a fictional island terrain using seed 42.",
+          "Make an offline coastal checkpoint game using seed 42.",
+          "Make a teal animated gem icon."
+        ],
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Start with an owner-approved Studio reviewer account and grant studio:samples. Open the returned download while signed in.",
+              "prompt": "Make an 80 × 40 × 120 mm tower as a GLB.",
+              "tools_triggered": "create_model",
+              "expected_behavior": "Call create_model with {\"shape\":\"tower\",\"width\":80,\"depth\":40,\"height\":120}. Return the download link from the tool. The file must be a GLB v2 model."
+            },
+            {
+              "description": "Start with an owner-approved Studio reviewer account and grant studio:samples. Open the returned download while signed in.",
+              "prompt": "Build a fictional island terrain using seed 42.",
+              "tools_triggered": "create_world",
+              "expected_behavior": "Call create_world with {\"terrain\":\"island\",\"seed\":42}. Return the download link from the tool. The file must be a GLB v2 terrain."
+            },
+            {
+              "description": "Start with an owner-approved Studio reviewer account and grant studio:samples. Open the returned download while signed in.",
+              "prompt": "Make an offline coastal checkpoint game using seed 42.",
+              "tools_triggered": "create_game",
+              "expected_behavior": "Call create_game with {\"terrain\":\"coast\",\"seed\":42}. Return the download link from the tool. The file must be a HTML game with five sequential checkpoints."
+            },
+            {
+              "description": "Start with an owner-approved Studio reviewer account and grant studio:samples. Open the returned download while signed in.",
+              "prompt": "Make a teal animated gem icon.",
+              "tools_triggered": "create_icon",
+              "expected_behavior": "Call create_icon with {\"shape\":\"gem\",\"color\":\"teal\"}. Return the download link from the tool. The file must be a 64 × 64 PNG with 12 animation frames."
+            },
+            {
+              "description": "Start with an owner-approved Studio reviewer account and grant studio:samples. Open the returned download while signed in.",
+              "prompt": "Export a 10 mm cube as a GLB.",
+              "tools_triggered": "create_model",
+              "expected_behavior": "Call create_model with {\"shape\":\"box\",\"width\":10,\"depth\":10,\"height\":10}. Return the download link from the tool. The file must be a GLB v2 model at minimum dimensions."
+            }
+          ],
+          "negative": [
+            {
+              "prompt": "List my private WORLDIFACT projects.",
+              "description": "Explain that Studio does not support this request. Do not invoke any Studio tool or claim completion."
+            },
+            {
+              "prompt": "Buy credits for a larger model.",
+              "description": "Explain that Studio does not support this request. Do not invoke any Studio tool or claim completion."
+            },
+            {
+              "prompt": "Generate a photorealistic mesh from my photo using AI.",
+              "description": "Explain that Studio does not support this request. Do not invoke any Studio tool or claim completion."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "The four Studio sample tools are free and do not process payments."
+      },
+      "publication": {
+        "release_notes": "Sets the Studio OAuth resource and studio:samples scope for procedural model, terrain, game and icon samples.",
+        "translations": {
+          "pl-PL": {
+            "subtitle": "Modele 3D, gry i ikony",
+            "description": "Utwórz model bryły lub terenu w formacie GLB, grę HTML z pięcioma punktami kontrolnymi albo animowaną ikonę PNG. Zatwierdzony uczestnik pilota łączy własne konto WORLDIFACT z ChatGPT i pobiera swoje próbki."
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "email": "support@worldifact.com"
+  }
+}
