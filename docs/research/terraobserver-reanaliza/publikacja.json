@@ -1,0 +1,13 @@
+{
+  "article": "https://worldifact.com/blog/langtang-czas-przed-osuwiskiem/",
+  "index": "https://worldifact.com/blog/",
+  "verified": [
+    "article title and content",
+    "index links in apex and www",
+    "previous entries wpis-10 and wpis-09",
+    "index-linked RunIcon static asset"
+  ],
+  "scope": "two exact paths for article, inserted one card into existing index",
+  "index_old_version": "01c300d6-bd6c-48b4-b6c2-c5593a803995",
+  "index_new_version": "d16191b3-32cf-42ac-a7ab-588e3e0c6205"
+}

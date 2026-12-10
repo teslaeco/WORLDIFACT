@@ -19,6 +19,10 @@ while url:
     doc=get(url)
     for s in doc['features']:items[s['id']]=(s['properties']['datetime'],s['assets']['qa_pixel']['href'])
     url=next((l['href'] for l in doc['links'] if l['rel']=='next'),None)
+if len(sys.argv)==3 and sys.argv[1]=='--retry-jsonl':
+    with open(sys.argv[2]) as previous:
+        failed={r[0] for line in previous if line.strip() for r in [json.loads(line)] if r[2] is None}
+    items={key:value for key,value in items.items() if key in failed}
 token=get('https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2?x='+str(int(time.time())))['token']
 w=osr.SpatialReference();w.ImportFromEPSG(4326);w.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
 t=osr.SpatialReference();t.ImportFromEPSG(2180)

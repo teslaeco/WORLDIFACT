@@ -1,0 +1,11 @@
+{
+  "archive": "Planetary Computer landsat-c2-l2",
+  "shape": "[STAC item ID, UTC day, valid 10m samples, water-flagged valid 10m samples]",
+  "total": 2605,
+  "first_pass_read": 1911,
+  "first_pass_errors": 694,
+  "read_on_retry": 694,
+  "remaining_errors": 0,
+  "date_unique_rule": "most valid samples; equal -> ascending STAC id",
+  "stac_ids_sha256": "12f5240c508586ec16131d42397dd031bf23ce6e6aa6fec404ae48b01a4e5d16"
+}
