@@ -1,0 +1,99 @@
+.lighthouse-study {
+  --ink: #1b332f; --paper: #f7f5eb; --line: #cbd2c8; --sea: #1e5b54;
+  min-height: 100vh; color-scheme: light; color: var(--ink); background: var(--paper);
+  font: 1rem/1.6 "Inter", system-ui, sans-serif;
+}
+.lighthouse-study *, .lighthouse-study *::before { box-sizing: border-box }
+.lh-header, .lh-content { width: min(94%, 1180px); margin-inline: auto }
+.lh-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--line) }
+.lh-brand { font-weight: 850; letter-spacing: -.05em; font-size: 1.12rem }
+.lh-brand span { margin-left: .25rem; font-weight: 450; letter-spacing: -.025em }
+.lighthouse-study button, .lighthouse-study a { font: inherit }
+.lighthouse-study button { cursor: pointer; color: var(--ink); border: 1px solid transparent; background: transparent }
+.lighthouse-study a { color: var(--sea); text-decoration-thickness: 1px; text-underline-offset: .23em }
+.lighthouse-study :focus-visible { outline: 3px solid #ba4f27; outline-offset: 3px }
+.lh-lang { display: flex; gap: .15rem }
+.lh-lang button { padding: .3rem .6rem; font-size: .83rem; min-height: 2.45rem }
+.lh-lang button[aria-pressed=true] { border-radius: 2rem; background: var(--ink); color: white }
+.lh-content { padding-bottom: 3rem }
+.lh-intro { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(18rem, .8fr); gap: 2rem; align-items: end; padding-block: clamp(2rem,4vw,4rem) 2rem }
+.lh-intro h1, .lh-section h2, .lh-notes h2 { font-family: "Baskervville", Georgia, serif; font-weight: 500; letter-spacing: -.045em; line-height: 1.05; color: var(--ink); margin: 0 }
+.lh-intro h1 { font-size: clamp(2.6rem,6.6vw,5.25rem); max-width: 13em }
+.lh-intro p { margin: 0; font-size: 1.04rem; max-width: 38rem }
+.lh-workbench { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(16rem, .76fr); gap: clamp(1.4rem,4vw,3rem); align-items: start }
+.lh-object, .lh-notes { min-width: 0 }
+.lh-stage, .lh-terrain-stage { background: #d7dfd8; overflow: hidden; border-radius: .45rem }
+.lh-stage { display: grid; place-items: center; aspect-ratio: 5 / 4 }
+.lh-stage > img, .lh-stage video { width: 100%; height: 100%; object-fit: contain; display:block; min-height: 0 }
+.lh-texture > img { width: min(82%, 350px); height: auto; }
+.lh-sketch { background: #f2e9d0 }
+.lh-film { background: #243d39 }
+.lh-tabs { display: flex; flex-wrap: wrap; gap: .3rem; padding: .6rem 0; border-bottom: 1px solid var(--line) }
+.lh-tabs button, .lighthouse-study .scene-toolbar button { padding: .4rem .8rem; min-height: 2.65rem; border-radius: .35rem; font-size: .9rem; }
+.lh-tabs button:hover, .lh-lang button:hover { border-color: var(--sea) }
+.lh-tabs button[aria-pressed=true] { background: var(--sea); color: white }
+.lh-caption, .lh-source { color: #48605a; font-size: .9rem }
+.lh-caption { margin: .55rem 0 0 }
+.lh-notes h2, .lh-section h2 { font-size: clamp(1.85rem, 3.2vw, 2.55rem) }
+.lh-notes p { margin: .85rem 0 }
+.lh-files { padding-top: .5rem; border-bottom: 1px solid var(--line) }
+.lh-files a { color: var(--ink); display: flex; justify-content: space-between; align-items: center; min-height: 2.8rem; border-top: 1px solid var(--line); text-decoration: none }
+.lh-files a:hover { color: var(--sea); text-decoration: underline }
+.lh-files small { font-size: .72rem; color: var(--sea); font-weight: 650; letter-spacing: .06em }
+.lh-section { margin-top: clamp(2.3rem, 5vw, 4.5rem); padding-top: 2rem; border-top: 1px solid var(--line) }
+.lh-section > p, .lh-export p { max-width: 54rem }
+.lh-terrain-stage img { display: block; width: 100%; height: auto; max-height: 33rem; object-fit: contain }
+.lh-terrain { max-width: 58rem; margin-block: 1.25rem }
+.lighthouse-study .oracle-model-preview { width: 100%; padding: .75rem; min-width: 0; align-self: stretch }
+.lighthouse-study .oracle-model-canvas { width: 100%; height: clamp(9.2rem, 24vw, 23rem); overflow: hidden; background: #142426 }
+.lighthouse-study .oracle-model-canvas canvas, .lighthouse-study .oracle-model-canvas svg { width: 100%; height: 100%; display: block }
+.lighthouse-study .scene-toolbar { display:flex; flex-wrap:wrap; gap:.3rem; align-items:center; margin-top:.4rem }
+.lighthouse-study .scene-toolbar button { background: var(--paper); border:1px solid #aeb9af; min-height:2.2rem; padding: .15rem .5rem }
+.lighthouse-study .result-note { color:#354843; font-size:.8rem; margin:.2rem 0 }
+.lh-model { aspect-ratio: auto; min-height: 14rem; align-content: start; }
+.lighthouse-study table { border-collapse: collapse; width: min(100%, 45rem); text-align: left; font-variant-numeric: tabular-nums }
+.lighthouse-study caption { text-align: left; font-size: .9rem; margin-bottom: .45rem }
+.lighthouse-study th, .lighthouse-study td { padding: .45rem .4rem; border-bottom: 1px solid var(--line) }
+.lh-downloads, .lh-export { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem 1.6rem; }
+.lh-downloads { margin-top: 1rem }
+.lh-export { justify-content: space-between }
+.lh-export > div { max-width: 44rem }
+.lh-export > a { background:var(--ink); color:white; padding: .65rem 1rem; border-radius:.35rem; text-decoration:none }
+.lh-tools { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .7rem 1.2rem }
+.lh-tools > div { border-top: 1px solid var(--line); padding-block: .7rem }
+.lh-tools dt { color: var(--sea) }
+.lh-tools dd { margin: .35rem 0 0 }
+@media (max-width: 720px) {
+  .lh-header, .lh-content { width: min(100% - 2rem, 40rem) }
+  .lh-intro, .lh-workbench { grid-template-columns: 1fr; gap: 1.25rem }
+  .lh-notes { margin-top: .65rem }
+  .lh-tabs button { padding-inline:.55rem }
+  .lh-intro { padding-bottom: 1.3rem }
+}
+.lh-standard { display: inline-block; margin-top: 1rem }
+.lh-game-actions { display: grid; gap: .75rem; align-items: start }
+.lh-game-actions button { background:var(--ink); color:white; border-radius:.35rem; padding:.6rem 1rem }
+.lh-comparison { margin: 1.4rem 0 0 }
+.lh-comparison img { display: block; width: min(100%, 60rem); height: auto; border-radius: .4rem }
+.lh-comparison figcaption { color: #48605a; max-width: 60rem; font-size: .92rem }
+.lh-neural-jobs { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap:1.75rem }
+.lh-neural-jobs article { padding:1rem 0; border-top:1px solid var(--line) }
+.lh-neural-jobs h3 { margin:.25rem 0 .55rem }
+.lh-neural-jobs small { display:block; margin-top:.65rem; overflow-wrap:anywhere }
+.lh-neural-jobs button { color:white; background:var(--ink); border-radius:.35rem; padding:.55rem .95rem }
+.lh-jumps { display:flex; flex-wrap:wrap; gap:.1rem 1.15rem; width:min(94%,1180px); margin:auto; padding-top:.35rem }
+.lh-jumps a { font-size:.8rem; padding:.45rem 0 }
+@media (max-width:720px) { .lh-jumps { width:min(100% - 2rem,40rem); gap:0 .9rem } }
+.lh-map { margin-block: .7rem }
+.lh-map summary { cursor:pointer; padding-block:.4rem }
+.lh-map img { display:block; width:min(100%,19rem); height:auto; margin-top:.4rem }
+.lh-shape-stage { margin-top:1.5rem }
+.lh-recording { margin-top: 1.15rem }
+.lh-recording summary { color:var(--sea); cursor:pointer; padding-block:.5rem }
+.lh-recording video { display:block; width:min(100%,55rem); height:auto; margin-block:.5rem; border-radius:.4rem }
+.lh-section[aria-labelledby="html-game"] form { max-width: 56rem; margin-top:1.15rem }
+.lh-section[aria-labelledby="html-game"] label { display:grid; gap:.3rem; font-weight:600 }
+.lh-section[aria-labelledby="html-game"] textarea { min-height:4rem; width:100%; padding:.6rem; color:var(--ink); background:#fffef7; border:1px solid #718a80; border-radius:.35rem; font:inherit; font-weight:400 }
+.lh-section[aria-labelledby="html-game"] button { color:#fff; background:var(--sea); border-radius:.35rem; padding:.55rem .95rem; margin-block:.55rem }
+.lh-angle-sheet summary { cursor:pointer; padding-block:.45rem; color:var(--sea) }
+.lh-angle-sheet img { max-width:min(100%,55rem); height:auto; display:block; margin-block:.55rem }

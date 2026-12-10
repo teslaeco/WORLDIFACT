@@ -1,0 +1,94 @@
+{
+  "checked_utc_date": "2026-12-10",
+  "generator": "Browser visual hull from two silhouettes",
+  "download_name": "worldifact-visual-hull.glb",
+  "importer": "Blender 4.3.2 glTF 2.0 importer, factory-empty scene per file",
+  "render": "Cycles CPU, fixed three-quarter orthographic view, 12 samples per pixel",
+  "bounds": "World-space dimensions in Blender units after glTF Y-up conversion to Blender Z-up. The generator normalizes its model scale.",
+  "comparison": "blender-comparison.webp",
+  "reviewed_files": [
+    {
+      "sha256": "bc303c9d4019ec0a5edce61e5846c7dea121937119ab1d47e96b0ea540e8ceec",
+      "blender": "4.3.2",
+      "bytes": 985152,
+      "mesh_objects": 1,
+      "vertices": 8720,
+      "triangles": 17572,
+      "dimensions_blender_units": [
+        0.9019,
+        0.75316,
+        0.97654
+      ],
+      "materials": 1,
+      "images": 1,
+      "glb_primitives": 1,
+      "primitives_with_normals": 1,
+      "primitives_with_vertex_colors": 1,
+      "primitives_with_uvs": 1,
+      "materials_with_normal_maps": 1,
+      "embedded_images": 1,
+      "test_copy": "render.glb",
+      "inputs": [
+        "front.png",
+        "side.png"
+      ],
+      "visual_observations": "Red belts, roof and lantern are visible. The island base is rectangular. The cottage blends into the tower foot.",
+      "public_artifact": "../exports/lighthouse-render-hull.glb"
+    },
+    {
+      "sha256": "1249d8c23d28806a9c88827bdca8b170fa53458aabedac0b2f5e27d08a3f458f",
+      "blender": "4.3.2",
+      "bytes": 894300,
+      "mesh_objects": 1,
+      "vertices": 7408,
+      "triangles": 14812,
+      "dimensions_blender_units": [
+        0.85621,
+        0.68627,
+        0.97654
+      ],
+      "materials": 1,
+      "images": 1,
+      "glb_primitives": 1,
+      "primitives_with_normals": 1,
+      "primitives_with_vertex_colors": 1,
+      "primitives_with_uvs": 1,
+      "materials_with_normal_maps": 1,
+      "embedded_images": 1,
+      "test_copy": "sketch.glb",
+      "inputs": [
+        "front-sketch.png",
+        "side-sketch.png"
+      ],
+      "visual_observations": "The tower and lantern remain distinct. The sketch produces a lighter base, simpler side geometry and fewer triangles.",
+      "public_artifact": "../exports/lighthouse-sketch-hull.glb"
+    },
+    {
+      "sha256": "a283c690dba9e6206068bf046c45b732af955a2edec314f4cac46f06f6e0cc26",
+      "blender": "4.3.2",
+      "bytes": 992764,
+      "mesh_objects": 1,
+      "vertices": 8832,
+      "triangles": 17796,
+      "dimensions_blender_units": [
+        0.90506,
+        0.75633,
+        0.99577
+      ],
+      "materials": 1,
+      "images": 1,
+      "glb_primitives": 1,
+      "primitives_with_normals": 1,
+      "primitives_with_vertex_colors": 1,
+      "primitives_with_uvs": 1,
+      "materials_with_normal_maps": 1,
+      "embedded_images": 1,
+      "test_copy": "video.glb",
+      "inputs": [
+        "front-side.mp4"
+      ],
+      "visual_observations": "The video-derived tower and gallery resemble the render-pair result. The separate cottage and curved island shoreline are difficult to distinguish.",
+      "public_artifact": "../exports/lighthouse-video-hull.glb"
+    }
+  ]
+}

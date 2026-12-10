@@ -1,0 +1,168 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-10T00:49:32+00:00",
+  "route": "/experiments/lighthouse",
+  "browser": "Chromium 156.0.8078.79",
+  "timing": "One run per preset. Browser performance.now() from the Generate GLB click to the visible download link and to the first reading after Playwright saves the file. Input selection and video decoding precede the click.",
+  "algorithm": {
+    "name": "WORLDIFACT generator-v21 visual hull",
+    "source_pin_commit": "567398296a716677bf794a3937dc791e4d43cbb7",
+    "module_sha256": {
+      "silhouette.js": "ab19bb0a76f2177ebb4c546dff5cda3520a81ed81e679915ec2c577891b1e444",
+      "finish.js": "86c36911b7638e2d90173be452014119d7980f6bff56a7b1352416f7c8714e1b",
+      "web-surface.js": "d76ea13e0affc3135e49e77edf9a0cccada61e36332fea7db73a237778a62736"
+    }
+  },
+  "settings": {
+    "quality": "hq",
+    "vertical_grid_cells": 52,
+    "normal_map_px": [
+      1024,
+      1024
+    ],
+    "dimensions": "normalized",
+    "azimuth_reference": "Front is 0 degrees; right is 90 degrees.",
+    "projection": "horizontal orthographic",
+    "orthographic_extent": 7.2
+  },
+  "runs": [
+    {
+      "input_type": "render",
+      "sources": [
+        {
+          "file": "inputs/front.png",
+          "bytes": 113747,
+          "sha256": "d8f8d0e152c6478fd0f6c04731444cf70323f01ac87bcfc887ecde5598ff869f"
+        },
+        {
+          "file": "inputs/side.png",
+          "bytes": 112588,
+          "sha256": "0be3213e4a85d63bf5c1a9f74636d0c8e04b22b6cd81934bf76e9e2f2116b4ff"
+        }
+      ],
+      "selected_views": [
+        {
+          "name": "front.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 113747,
+          "sha256": "d8f8d0e152c6478fd0f6c04731444cf70323f01ac87bcfc887ecde5598ff869f",
+          "view": "front",
+          "azimuth_deg": 0,
+          "elevation_deg": 0
+        },
+        {
+          "name": "side.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 112588,
+          "sha256": "0be3213e4a85d63bf5c1a9f74636d0c8e04b22b6cd81934bf76e9e2f2116b4ff",
+          "view": "right",
+          "azimuth_deg": 90,
+          "elevation_deg": 0
+        }
+      ],
+      "generate_to_ready_ms": 529.3,
+      "generate_to_saved_ms": 782.8,
+      "download": {
+        "file": "exports/lighthouse-render-hull.glb",
+        "bytes": 985152,
+        "triangles": 17572,
+        "vertices": 8720,
+        "sha256": "bc303c9d4019ec0a5edce61e5846c7dea121937119ab1d47e96b0ea540e8ceec",
+        "matches_shipped_bytes": true
+      }
+    },
+    {
+      "input_type": "sketch",
+      "sources": [
+        {
+          "file": "inputs/front-sketch.png",
+          "bytes": 17859,
+          "sha256": "b73fabad575c552942310ccebcef11f3efed1bb74825e06c8218258e96509702"
+        },
+        {
+          "file": "inputs/side-sketch.png",
+          "bytes": 15535,
+          "sha256": "8104ec50568b91f38e13b87a6cd2cb9ddb3a498d9de98a26c4c627e4873a39a1"
+        }
+      ],
+      "selected_views": [
+        {
+          "name": "front-sketch.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 17859,
+          "sha256": "b73fabad575c552942310ccebcef11f3efed1bb74825e06c8218258e96509702",
+          "view": "front",
+          "azimuth_deg": 0,
+          "elevation_deg": 0
+        },
+        {
+          "name": "side-sketch.png",
+          "width": 384,
+          "height": 384,
+          "bytes": 15535,
+          "sha256": "8104ec50568b91f38e13b87a6cd2cb9ddb3a498d9de98a26c4c627e4873a39a1",
+          "view": "right",
+          "azimuth_deg": 90,
+          "elevation_deg": 0
+        }
+      ],
+      "generate_to_ready_ms": 356.8,
+      "generate_to_saved_ms": 7229.4,
+      "download": {
+        "file": "exports/lighthouse-sketch-hull.glb",
+        "bytes": 894300,
+        "triangles": 14812,
+        "vertices": 7408,
+        "sha256": "1249d8c23d28806a9c88827bdca8b170fa53458aabedac0b2f5e27d08a3f458f",
+        "matches_shipped_bytes": true
+      }
+    },
+    {
+      "input_type": "video",
+      "sources": [
+        {
+          "file": "inputs/front-side.mp4",
+          "bytes": 36526,
+          "sha256": "01b366dd4f1ac875682a9bcc14ae42c87c12c8da2875207bc7e1519f41f2c7b0"
+        }
+      ],
+      "selected_views": [
+        {
+          "name": "front-side.mp4 · 0.40 s.jpg",
+          "width": 384,
+          "height": 384,
+          "bytes": 12089,
+          "sha256": "4adfe9f1a068b6809c8ae4e6280771ec2f4440ee79aa425540613beade74cc50",
+          "view": "front",
+          "azimuth_deg": 0,
+          "elevation_deg": 0,
+          "video_time_s": 0.4
+        },
+        {
+          "name": "front-side.mp4 · 3.60 s.jpg",
+          "width": 384,
+          "height": 384,
+          "bytes": 11332,
+          "sha256": "33711c9b6be5fde2df5a26b4d8a71b60bbab971aff1bd8921104ff6c9b8e615b",
+          "view": "right",
+          "azimuth_deg": 90,
+          "elevation_deg": 0,
+          "video_time_s": 3.6
+        }
+      ],
+      "generate_to_ready_ms": 288.8,
+      "generate_to_saved_ms": 7745.3,
+      "download": {
+        "file": "exports/lighthouse-video-hull.glb",
+        "bytes": 992764,
+        "triangles": 17796,
+        "vertices": 8832,
+        "sha256": "a283c690dba9e6206068bf046c45b732af955a2edec314f4cac46f06f6e0cc26",
+        "matches_shipped_bytes": true
+      }
+    }
+  ]
+}

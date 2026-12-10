@@ -1,0 +1,83 @@
+{
+  "scope": "New native mesh export of archived predictions. No new transformer inference or training run.",
+  "model": "WORLDIFACT Surface Flow 32B, R9 parent materialization with R10 final MLP",
+  "model_metadata_hub_revision": "5113391bd653599a22a60283e4769f7d49a9bb11",
+  "historical_prediction_job_id": null,
+  "loaded_parameters_in_archived_experiment": 32067596876,
+  "trainable_row_and_bias_elements": 6145,
+  "parent_index_sha256": "1c40179b16cdaa072b445a922d888a11c50139bffeb3ab63113ada156746e690",
+  "r10_overlay_sha256": "6698969ecaf3d61e6adaa42992de4f3c59a522ce3a759acf6bf41b57d79a5734",
+  "calibrated_output_row_sha256": "888a12d8275993a525490f2931c2fa7ea255846c1918f9afe4de88cc548b8fa5",
+  "point_predictions_sha256": "757e9d630ccf439cc4b3c9e703721b75c3638d671345e834947f9a609c64c8fc",
+  "scene": "S2B_19JDG_20251118_0_L2A",
+  "scene_metadata_url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_19JDG_20251118_0_L2A",
+  "rgb_source": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/19/J/DG/2025/11/S2B_19JDG_20251118_0_L2A/TCI.tif",
+  "bounds_lon_lat": [
+    -69.829324501762,
+    -30.25763038327274,
+    -69.818675498238,
+    -30.24836961672726
+  ],
+  "imagery_credit": "Contains modified Copernicus Sentinel data 2025.",
+  "elevation_credit": "Produced using Copernicus WorldDEM-30 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "dem_source": "https://doi.org/10.5270/ESA-c5d3d65",
+  "texture_sha256": "dbd707325f44057e652abc0a15797de1fe0f9dc0420c3c761695796e5308a144",
+  "texture_pixels": [
+    32,
+    32
+  ],
+  "height_datum": "Copernicus DSM, metres above EGM2008",
+  "mesh_support": {
+    "sampled_vertices": 16,
+    "interpolated_triangles": 18,
+    "normals": "No stored NORMAL accessor; importer computes face normals.",
+    "uv": "TEXCOORD_0 registered to scene bounds",
+    "material": "One rough nonmetallic PBR material with an embedded Sentinel-2 RGB texture"
+  },
+  "andes": {
+    "native_before_height_m": {
+      "count": 16,
+      "mae_m": 36.84992599487305,
+      "rmse_m": 43.48736526789426
+    },
+    "adapted_height_m": {
+      "count": 16,
+      "mae_m": 45.39040422439575,
+      "rmse_m": 51.378258009728974
+    }
+  },
+  "both_held_out_sites": {
+    "native_before_height_m": {
+      "count": 32,
+      "mae_m": 26.13961172103882,
+      "rmse_m": 34.65306921197378
+    },
+    "adapted_height_m": {
+      "count": 32,
+      "mae_m": 35.50835759937763,
+      "rmse_m": 42.43384418687035
+    }
+  },
+  "published_bilinear_baseline_both_sites": {
+    "n": 32,
+    "rmse_m": 15.894914098654409,
+    "mae_m": 11.833680331707
+  },
+  "outputs": [
+    {
+      "file": "andes-native-32b.glb",
+      "sha256": "4e67f7a082623f9bc7cc450f6adcbe2ccf87cb9ec94f505f97bc5c814dabb2d5",
+      "height_field": "native_before_height_m"
+    },
+    {
+      "file": "andes-adapted-32b.glb",
+      "sha256": "e15ab2158b929d82996005d3fffb90dd072c904b297d0f41653d4fcae4949af7",
+      "height_field": "adapted_height_m"
+    },
+    {
+      "file": "andes-dsm.glb",
+      "sha256": "3d1cd35e595dee8bb728e20c78896c034fa5141ade717fab8ed188301841ac01",
+      "height_field": "dsm_height_m"
+    }
+  ]
+}

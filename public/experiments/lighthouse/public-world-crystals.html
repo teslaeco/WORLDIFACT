@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gra WORLDIFACT</title><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#0c1821;color:white;font:16px system-ui}h1{margin:0;font-size:20px}canvas{width:100%;aspect-ratio:16/9;display:block;touch-action:none;border-radius:10px}p{margin:5px 0}button{padding:8px}</style><h1></h1><p>Zbierz wszystkie kryształy. Wybierz sposób sterowania. <output></output></p><canvas width="800" height="450" tabindex="0"></canvas><button hidden>Zagraj ponownie</button><script>(function play(cfg,scope=document){
+ const cv=scope.querySelector('canvas'),ctx=cv.getContext('2d'),score=scope.querySelector('output'),button=scope.querySelector('button');scope.querySelector('h1').textContent=cfg.title;
+ let rng=cfg.seed,player={x:.5,y:.5},goal=[],taken=0,dx=0,dy=0,held=new Set(),stamp=0,ended=false,target=null;
+ const random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
+ let pics=cfg.refs.map(s=>{const i=new Image();i.src=s;return i});
+ function reset(){rng=cfg.seed;goal=Array.from({length:cfg.count},()=>({x:.09+.82*random(),y:.12+.76*random(),hit:false}));player={x:.5,y:.5};taken=0;ended=false;target=null;score.textContent='0 / '+goal.length;button.hidden=true}
+ const keyName=e=>e.key.toLowerCase();cv.addEventListener('keydown',e=>{if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(keyName(e))){e.preventDefault();held.add(keyName(e))}});cv.addEventListener('keyup',e=>held.delete(keyName(e)));cv.addEventListener('blur',()=>held.clear());
+ const mode=document.createElement('select'),label=document.createElement('label');
+ label.textContent='Sterowanie ';label.append(mode);cv.before(label);for(const [v,n] of [['keys','Klawiatura'],['touch','Joystick ekranowy'],['pad','Pad konsolowy']])mode.add(new Option(n,v));
+ const stick=document.createElement('div'),nub=document.createElement('span');stick.append(nub);cv.after(stick);
+ stick.setAttribute('aria-label','Joystick ekranowy');stick.style.cssText='width:72px;height:72px;border-radius:50%;border:1px solid #809c93;touch-action:none;align-items:center;justify-content:center;margin:6px 0;background:#263e37';
+ nub.style.cssText='width:28px;height:28px;border-radius:50%;background:#cce2d4;pointer-events:none';
+ let pointer=null,jx=0,jy=0;
+ function release(){pointer=null;jx=jy=0;nub.style.transform='none'}
+ function change(){held.clear();target=null;release();stick.style.display=mode.value==='touch'?'flex':'none';cv.focus({preventScroll:true})}
+ mode.value=matchMedia('(pointer:coarse)').matches?'touch':'keys';mode.onchange=change;change();
+ function stickMove(e){if(pointer!==e.pointerId)return;const r=stick.getBoundingClientRect(),dx=(e.clientX-r.x-r.width/2)/(r.width/2),dy=(e.clientY-r.y-r.height/2)/(r.height/2),v=Math.max(1,Math.hypot(dx,dy));jx=dx/v;jy=dy/v;nub.style.transform='translate('+jx*20+'px,'+jy*20+'px)'}
+ stick.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e)};
+ stick.onpointermove=stickMove;stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId===pointer)release()};
+ const move=e=>{if(mode.value!=='touch')return;const r=cv.getBoundingClientRect();target={x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);move(e);cv.focus()};cv.onpointermove=e=>{if(e.buttons)move(e)};
+ function paint(t){if(!cv.isConnected)return;
+  let dt=Math.max(0,Math.min(.06,(t-stamp)/1000));stamp=t;let x=Number(held.has('d')||held.has('arrowright'))-Number(held.has('a')||held.has('arrowleft')),y=Number(held.has('s')||held.has('arrowdown'))-Number(held.has('w')||held.has('arrowup'));
+  if(mode.value==='touch'){x=jx;y=jy}
+  if(mode.value==='pad'){let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(p=>p?.connected)}catch{}const axis=i=>Math.abs(p?.axes?.[i]||0)>.14?p.axes[i]:0,b=i=>p?.buttons?.[i]?.value||0;x=axis(0)||b(15)-b(14);y=axis(1)||b(13)-b(12)}
+  if(x||y)target=null;else if(target){x=target.x-player.x;y=target.y-player.y;if(Math.hypot(x,y)<.018){target=null;x=y=0;}}
+  let m=Math.hypot(x,y);if(m&&!ended){player.x=Math.min(.98,Math.max(.02,player.x+x/Math.max(1,m)*dt*.37));player.y=Math.min(.97,Math.max(.03,player.y+y/Math.max(1,m)*dt*.53))}
+  const W=cv.width,H=cv.height;ctx.fillStyle=cfg.back;ctx.fillRect(0,0,W,H);const pic=pics[Math.min(pics.length-1,Math.floor(taken*pics.length/goal.length))];if(pic?.naturalWidth){ctx.globalAlpha=.46;ctx.drawImage(pic,0,0,W,H);ctx.globalAlpha=1}
+  for(let i=0;i<46;i++){let k=i*3643+cfg.seed%19271;ctx.fillStyle='#ffffff45';ctx.fillRect(k*17%W,k*13%H,2,2)}
+  for(const item of goal){if(item.hit)continue;if(Math.hypot((item.x-player.x)*W,(item.y-player.y)*H)<25){item.hit=true;score.textContent=(++taken)+' / '+goal.length;continue;}
+   const x=item.x*W,y=item.y*H;ctx.save();ctx.translate(x,y);ctx.rotate(.78+t/850);ctx.fillStyle=cfg.accent;ctx.fillRect(-6,-6,12,12);ctx.restore();}
+  ctx.fillStyle='#f3fffc';ctx.beginPath();ctx.arc(player.x*W,player.y*H,9,0,2*Math.PI);ctx.fill();ctx.strokeStyle=cfg.accent;ctx.lineWidth=3;ctx.stroke();
+  if(taken===goal.length&&!ended){ended=true;score.textContent='Misja ukończona · '+taken+'/'+goal.length;button.hidden=false}requestAnimationFrame(paint)
+ }
+ button.onclick=reset;reset();requestAnimationFrame(paint);
+})({"title":"Latarnia morska na małej bazaltowej wyspie, czerwony dach, domek latarnika i pięć kryształ","seed":2353329150,"refs":[],"count":8,"back":"#102334","accent":"#64f5d3"});</script>

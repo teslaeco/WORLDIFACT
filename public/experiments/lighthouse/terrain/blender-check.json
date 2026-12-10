@@ -1,0 +1,55 @@
+{
+  "importer": "Blender 4.3.2",
+  "renderer": "Cycles CPU",
+  "view": "Identical orthographic camera with fixed position, scale and lighting for all three models",
+  "files": {
+    "andes-native-32b.glb": {
+      "vertices": 16,
+      "triangles": 18,
+      "upward_faces": 18,
+      "uv_loops": 54,
+      "materials": 1,
+      "packed_color_image": [
+        32,
+        32
+      ],
+      "bounds_xyz_m": [
+        864.0,
+        928.0,
+        471.3974609375
+      ]
+    },
+    "andes-adapted-32b.glb": {
+      "vertices": 16,
+      "triangles": 18,
+      "upward_faces": 18,
+      "uv_loops": 54,
+      "materials": 1,
+      "packed_color_image": [
+        32,
+        32
+      ],
+      "bounds_xyz_m": [
+        864.0,
+        928.0,
+        459.11663818359375
+      ]
+    },
+    "andes-dsm.glb": {
+      "vertices": 16,
+      "triangles": 18,
+      "upward_faces": 18,
+      "uv_loops": 54,
+      "materials": 1,
+      "packed_color_image": [
+        32,
+        32
+      ],
+      "bounds_xyz_m": [
+        864.0,
+        928.0,
+        529.44140625
+      ]
+    }
+  }
+}

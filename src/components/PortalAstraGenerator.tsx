@@ -1,3 +1,5 @@
+import CrystalGameDownload from './CrystalGameDownload'
+import RobloxPlaceDownload from './RobloxPlaceDownload'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import StartingWorld from './StartingWorld'
@@ -35,6 +37,7 @@ export default function PortalAstraGenerator({ worldId, title }: { worldId: Worl
   const active = () => mounted.current && currentScope.current === scope && !accountLoading.current
   const [blueprint, setBlueprint] = useState<WorldBlueprint>(() => meadowBlueprint())
   const [result, setResult] = useState<GenerationResult | null>(null)
+  const [gamePrompt, setGamePrompt] = useState('')
   const [resultRequest, setResultRequest] = useState<string | null>(null)
   const [session, setSession] = useState<Session | null>(null)
   const [health, setHealth] = useState<Health>({})
@@ -140,7 +143,7 @@ export default function PortalAstraGenerator({ worldId, title }: { worldId: Worl
   function generateDemo() {
     if (!active() || operation.current || fileOperation.current || recovery?.state === 'pending' || prompt.trim().length < 3) return
     const demo = localSceneResult(demoBlueprint(`${title}: ${prompt}`), 'DEMO / MOCK local scene. No API request was made; references were not analyzed; MAKE remains validation-required.')
-    setBlueprint(demo.blueprint); setResult(demo); setResultRequest(null); setError('')
+    setBlueprint(demo.blueprint); setResult(demo); setGamePrompt(prompt); setResultRequest(null); setError('')
   }
 
   async function runRequest(recoverOnly: boolean, archivedId?: string) {
@@ -156,7 +159,7 @@ export default function PortalAstraGenerator({ worldId, title }: { worldId: Worl
         worldId, prompt: prompt.trim(), mode: 'live', model: selectedModel, deliverable: 'procedural-blueprint', references: blueprintReferences({ references }),
       }, { worldId, blueprint }, task.controller.signal, accountQuote.quote.fundingSource)
       if (!active() || operation.current !== task) return
-      setBlueprint(proposal.result.blueprint); setResult(proposal.result); setResultRequest(client.current()!.id)
+      setBlueprint(proposal.result.blueprint); setResult(proposal.result); setGamePrompt(recoverOnly ? proposal.result.blueprint.title : prompt.trim()); setResultRequest(client.current()!.id)
     } catch (reason) {
       if (active() && operation.current === task) setError(task.controller.signal.aborted
         ? 'Stopped waiting. The request may still finish. Recover the same request; no replacement was started. The previous preview is preserved.' : message(reason))
@@ -239,6 +242,7 @@ export default function PortalAstraGenerator({ worldId, title }: { worldId: Worl
           <strong>{live ? 'LIVE · GENERATED' : 'DEMO · MOCK'}{live && ` · ${result.model}`}</strong>
           <span>{result.assetSpec?.name ?? result.blueprint.title}</span>
           <small>GAME: procedural preview · MAKE: VALIDATION REQUIRED</small>
+          {worldId === 'ai-game-lab' && <><RobloxPlaceDownload blueprint={result.blueprint} /><CrystalGameDownload blueprint={result.blueprint} prompt={gamePrompt} /></>}
         </div>}
       </div>
     </div>

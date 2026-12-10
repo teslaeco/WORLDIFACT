@@ -1,0 +1,421 @@
+<!doctype html><meta charset="utf-8" /><meta
+  name="viewport"
+  content="width=device-width,initial-scale=1"
+/><title>WORLDIFACT · Crystal Island</title
+><style>
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    margin: 0 auto;
+    max-width: 900px;
+    padding: 12px;
+    background: #0c1821;
+    color: white;
+    font: 16px system-ui;
+  }
+  h1 {
+    margin: 0;
+    font-size: 20px;
+  }
+  canvas {
+    width: 100%;
+    aspect-ratio: 16/9;
+    display: block;
+    touch-action: none;
+    border-radius: 10px;
+  }
+  p {
+    margin: 5px 0;
+  }
+  button {
+    padding: 8px;
+  }
+</style>
+<h1></h1>
+<p id="instructions">Zbierz wszystkie kryształy. <output></output></p>
+<canvas width="800" height="450" tabindex="0"></canvas
+><button hidden>Zagraj ponownie</button>
+<script>
+  (function play(cfg, scope = document) {
+    const cv = scope.querySelector("canvas"),
+      ctx = cv.getContext("2d"),
+      score = scope.querySelector("output"),
+      button = scope.querySelector("button");
+    scope.querySelector("h1").textContent = cfg.title;
+    const en = cfg.language === "en";
+    document.documentElement.lang = en ? "en" : "pl";
+    if (en) {
+      scope.querySelector("#instructions").firstChild.textContent =
+        "Collect every crystal. ";
+      button.textContent = "Play again";
+    }
+    let rng = cfg.seed,
+      player = { x: 0.5, y: 0.5 },
+      goal = [],
+      taken = 0,
+      held = new Set(),
+      stamp = 0,
+      ended = false,
+      target = null;
+    function paintIsland(ctx) {
+      const sky = ctx.createLinearGradient(0, 0, 0, 450);
+      sky.addColorStop(0, "#83bdc8");
+      sky.addColorStop(0.42, "#e1d7b4");
+      sky.addColorStop(0.43, "#3b8090");
+      sky.addColorStop(1, "#18495d");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, 800, 450);
+      function ellipse(x, y, rx, ry, fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function polygon(points, fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.moveTo(...points[0]);
+        for (const point of points.slice(1)) ctx.lineTo(...point);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ellipse(640, 92, 28, 28, "#fff0c1");
+      for (let i = 0; i < 34; i++) {
+        const x = (i * 97) % 800,
+          y = 210 + ((i * 37) % 235);
+        ctx.fillStyle = "#87b8b440";
+        ctx.fillRect(x, y, 20 + (i % 35), 2);
+      }
+      ellipse(400, 310, 352, 93, "#c7ddd4");
+      ellipse(400, 305, 345, 91, "#575f63");
+      ellipse(400, 290, 341, 88, "#998b78");
+      ellipse(400, 282, 326, 81, "#9baf78");
+      ellipse(400, 271, 309, 62, "#b3bb83");
+      // Basalt blocks break the shoreline silhouette.
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2,
+          x = 400 + Math.cos(a) * 338,
+          y = 302 + Math.sin(a) * 86;
+        polygon(
+          [
+            [x - 12, y],
+            [x - 8, y - 7],
+            [x + 5, y - 9],
+            [x + 12, y],
+            [x + 3, y + 3],
+          ],
+          "#64696a",
+        );
+      }
+      // Keeper's cottage, tower with two vermilion belts, gallery and lantern.
+      ctx.fillStyle = "#e7dcc6";
+      ctx.fillRect(424, 202, 71, 41);
+      polygon(
+        [
+          [415, 202],
+          [458, 175],
+          [503, 202],
+        ],
+        "#a74339",
+      );
+      ctx.fillStyle = "#415760";
+      ctx.fillRect(435, 213, 12, 12);
+      ctx.fillRect(477, 211, 11, 30);
+      polygon(
+        [
+          [325, 244],
+          [343, 93],
+          [370, 93],
+          [389, 244],
+        ],
+        "#f7ead1",
+      );
+      polygon(
+        [
+          [330, 202],
+          [334, 173],
+          [381, 173],
+          [385, 202],
+        ],
+        "#b43a35",
+      );
+      polygon(
+        [
+          [338, 133],
+          [340, 115],
+          [373, 115],
+          [376, 133],
+        ],
+        "#b43a35",
+      );
+      ctx.fillStyle = "#46535a";
+      ctx.fillRect(337, 89, 40, 5);
+      ctx.fillRect(332, 91, 50, 5);
+      for (let i = 0; i < 6; i++) ctx.fillRect(334 + i * 9, 82, 2, 10);
+      ctx.fillRect(332, 81, 50, 2);
+      ctx.fillStyle = "#ffc45e";
+      ctx.fillRect(345, 62, 24, 20);
+      ctx.fillStyle = "#46535a";
+      ctx.fillRect(343, 62, 3, 21);
+      ctx.fillRect(356, 62, 2, 21);
+      ctx.fillRect(368, 62, 3, 21);
+      polygon(
+        [
+          [337, 62],
+          [357, 47],
+          [377, 62],
+        ],
+        "#a63833",
+      );
+      ctx.fillStyle = "#514348";
+      ctx.fillRect(355, 42, 3, 8);
+      ctx.fillStyle = "#345361";
+      ctx.fillRect(351, 146, 10, 14);
+      ctx.fillRect(350, 221, 13, 22);
+    }
+    let island;
+    if (cfg.scene === "lighthouse") {
+      island = document.createElement("canvas");
+      island.width = cv.width;
+      island.height = cv.height;
+      paintIsland(island.getContext("2d"));
+    }
+    const random = () =>
+      (rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0) / 4294967296;
+    let pics = cfg.refs.map((s) => {
+      const i = new Image();
+      i.src = s;
+      return i;
+    });
+    function reset() {
+      rng = cfg.seed;
+      goal = Array.from({ length: cfg.count }, (_, index) => {
+        if (cfg.scene === "lighthouse") {
+          const angle = ((index + 0.35 * random()) / cfg.count) * 2 * Math.PI,
+            radius = 0.68 + 0.27 * random();
+          return {
+            x: 0.5 + Math.cos(angle) * radius * 0.365,
+            y: 0.65 + Math.sin(angle) * radius * 0.14,
+            hit: false,
+          };
+        }
+        return {
+          x: 0.09 + 0.82 * random(),
+          y: 0.12 + 0.76 * random(),
+          hit: false,
+        };
+      });
+      player = { x: 0.5, y: island ? 0.65 : 0.5 };
+      taken = 0;
+      ended = false;
+      target = null;
+      score.textContent = "0 / " + goal.length;
+      button.hidden = true;
+    }
+    const keyName = (e) => e.key.toLowerCase();
+    cv.addEventListener("keydown", (e) => {
+      if (
+        [
+          "arrowup",
+          "arrowdown",
+          "arrowleft",
+          "arrowright",
+          "w",
+          "a",
+          "s",
+          "d",
+        ].includes(keyName(e))
+      ) {
+        e.preventDefault();
+        held.add(keyName(e));
+      }
+    });
+    cv.addEventListener("keyup", (e) => held.delete(keyName(e)));
+    cv.addEventListener("blur", () => held.clear());
+    const mode = document.createElement("select"),
+      label = document.createElement("label");
+    label.textContent = en ? "Controls " : "Sterowanie ";
+    label.append(mode);
+    cv.before(label);
+    for (const [v, n] of [
+      ["keys", en ? "Keyboard" : "Klawiatura"],
+      ["touch", en ? "Touch joystick" : "Joystick ekranowy"],
+      ["pad", en ? "Gamepad" : "Pad konsolowy"],
+    ])
+      mode.add(new Option(n, v));
+    const stick = document.createElement("div"),
+      nub = document.createElement("span");
+    stick.append(nub);
+    cv.after(stick);
+    stick.setAttribute("aria-label", "Joystick ekranowy");
+    stick.style.cssText =
+      "width:72px;height:72px;border-radius:50%;border:1px solid #809c93;touch-action:none;align-items:center;justify-content:center;margin:6px 0;background:#263e37";
+    nub.style.cssText =
+      "width:28px;height:28px;border-radius:50%;background:#cce2d4;pointer-events:none";
+    let pointer = null,
+      jx = 0,
+      jy = 0;
+    function release() {
+      pointer = null;
+      jx = jy = 0;
+      nub.style.transform = "none";
+    }
+    function change() {
+      held.clear();
+      target = null;
+      release();
+      stick.style.display = mode.value === "touch" ? "flex" : "none";
+      cv.focus({ preventScroll: true });
+    }
+    mode.value = matchMedia("(pointer:coarse)").matches ? "touch" : "keys";
+    mode.onchange = change;
+    change();
+    function stickMove(e) {
+      if (pointer !== e.pointerId) return;
+      const r = stick.getBoundingClientRect(),
+        dx = (e.clientX - r.x - r.width / 2) / (r.width / 2),
+        dy = (e.clientY - r.y - r.height / 2) / (r.height / 2),
+        v = Math.max(1, Math.hypot(dx, dy));
+      jx = dx / v;
+      jy = dy / v;
+      nub.style.transform = "translate(" + jx * 20 + "px," + jy * 20 + "px)";
+    }
+    stick.onpointerdown = (e) => {
+      if (pointer !== null) return;
+      pointer = e.pointerId;
+      stick.setPointerCapture(pointer);
+      stickMove(e);
+    };
+    stick.onpointermove = stickMove;
+    stick.onpointerup =
+      stick.onpointercancel =
+      stick.onlostpointercapture =
+        (e) => {
+          if (e.pointerId === pointer) release();
+        };
+    const move = (e) => {
+      if (mode.value !== "touch") return;
+      const r = cv.getBoundingClientRect();
+      target = {
+        x: (e.clientX - r.left) / r.width,
+        y: (e.clientY - r.top) / r.height,
+      };
+    };
+    cv.onpointerdown = (e) => {
+      cv.setPointerCapture(e.pointerId);
+      move(e);
+      cv.focus();
+    };
+    cv.onpointermove = (e) => {
+      if (e.buttons) move(e);
+    };
+    function paint(t) {
+      if (!cv.isConnected) return;
+      let dt = Math.max(0, Math.min(0.06, (t - stamp) / 1000));
+      stamp = t;
+      let x =
+          Number(held.has("d") || held.has("arrowright")) -
+          Number(held.has("a") || held.has("arrowleft")),
+        y =
+          Number(held.has("s") || held.has("arrowdown")) -
+          Number(held.has("w") || held.has("arrowup"));
+      if (mode.value === "touch") {
+        x = jx;
+        y = jy;
+      }
+      if (mode.value === "pad") {
+        let p;
+        try {
+          p = Array.from(navigator.getGamepads?.() || []).find(
+            (p) => p?.connected,
+          );
+        } catch {}
+        const axis = (i) =>
+            Math.abs(p?.axes?.[i] || 0) > 0.14 ? p.axes[i] : 0,
+          b = (i) => p?.buttons?.[i]?.value || 0;
+        x = axis(0) || b(15) - b(14);
+        y = axis(1) || b(13) - b(12);
+      }
+      if (x || y) target = null;
+      else if (target) {
+        x = target.x - player.x;
+        y = target.y - player.y;
+        if (Math.hypot(x, y) < 0.018) {
+          target = null;
+          x = y = 0;
+        }
+      }
+      let m = Math.hypot(x, y);
+      if (m && !ended) {
+        player.x = Math.min(
+          0.98,
+          Math.max(0.02, player.x + (x / Math.max(1, m)) * dt * 0.37),
+        );
+        player.y = Math.min(
+          0.97,
+          Math.max(0.03, player.y + (y / Math.max(1, m)) * dt * 0.53),
+        );
+      }
+      const W = cv.width,
+        H = cv.height;
+      ctx.fillStyle = cfg.back;
+      ctx.fillRect(0, 0, W, H);
+      const pic =
+        pics[
+          Math.min(
+            pics.length - 1,
+            Math.floor((taken * pics.length) / goal.length),
+          )
+        ];
+      if (pic?.naturalWidth) {
+        ctx.globalAlpha = 0.46;
+        ctx.drawImage(pic, 0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+      if (island) ctx.drawImage(island, 0, 0);
+      else
+        for (let i = 0; i < 46; i++) {
+          let k = i * 3643 + (cfg.seed % 19271);
+          ctx.fillStyle = "#ffffff45";
+          ctx.fillRect((k * 17) % W, (k * 13) % H, 2, 2);
+        }
+      for (const item of goal) {
+        if (item.hit) continue;
+        if (Math.hypot((item.x - player.x) * W, (item.y - player.y) * H) < 25) {
+          item.hit = true;
+          score.textContent = ++taken + " / " + goal.length;
+          continue;
+        }
+        const x = item.x * W,
+          y = item.y * H;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(0.78 + t / 850);
+        ctx.fillStyle = cfg.accent;
+        ctx.fillRect(-6, -6, 12, 12);
+        ctx.restore();
+      }
+      ctx.fillStyle = "#f3fffc";
+      ctx.beginPath();
+      ctx.arc(player.x * W, player.y * H, 9, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.strokeStyle = cfg.accent;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      if (taken === goal.length && !ended) {
+        ended = true;
+        score.textContent =
+          (en ? "Mission complete · " : "Misja ukończona · ") +
+          taken +
+          "/" +
+          goal.length;
+        button.hidden = false;
+      }
+      requestAnimationFrame(paint);
+    }
+    button.onclick = reset;
+    reset();
+    requestAnimationFrame(paint);
+  })(__WORLDIFACT_GAME_CONFIG__);
+</script>
