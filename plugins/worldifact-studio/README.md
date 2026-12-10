@@ -1,6 +1,6 @@
 # WORLDIFACT Studio
 
-[Download WORLDIFACT-Studio-DO-PANELU.zip](./WORLDIFACT-Studio-DO-PANELU.zip) and select that file in the OpenAI plugin upload dialog. The mobile error was reported for the outer owner package, where the plugin manifests sit inside another ZIP. The portal result for the standalone archive is pending.
+[Download WORLDIFACT-Studio-DO-PANELU.zip](./WORLDIFACT-Studio-DO-PANELU.zip) and select that file in the OpenAI plugin upload dialog. The mobile error was reported for the outer owner package, where the plugin manifests sit inside another ZIP. The publisher’s December 10 screenshot shows an existing unpublished 0.2.1 draft with incomplete MCP setup and missing website, privacy, terms and review information. The screenshot does not identify the uploaded ZIP digest or show a successful portal scan.
 
 ## Build and verify
 
@@ -26,7 +26,7 @@ The reviewed 0.2.1 download is 15,155 bytes. Its SHA-256 is `ecdcb333660b143b0b4
 | Public endpoint | `python3 kontrola/publiczne_https.py` from the external package | The readiness client received 200 from health and both discovery documents. An anonymous MCP POST returned 401 with the protected resource metadata URL and scope. The default Python client encountered Cloudflare 403 (1010). |
 | Guest information | Anonymous GETs on the Studio host | Product root, support, privacy and terms returned 404. The GitHub Issues support link returned 200. |
 
-The [product page](./site/index.html) and [support page](./site/support/index.html) are bilingual site drafts. They use the package icons, including the static cover for reduced motion. The plugin build excludes the site drafts.
+The bilingual [product](./site/index.html), [privacy](./site/privacy/index.html), [terms](./site/terms/index.html) and [support](./site/support/index.html) pages are review drafts. [Prepare and verify the guest site](./review/guest-pages.md) describes the static site ZIP, the original icons and the approval and live checks. [Review walkthrough](./review/walkthrough.md) covers the eight prompts and the evidence required from ChatGPT. The portal ZIP excludes these drafts.
 
 ## Reconstructed pilot
 
@@ -34,10 +34,10 @@ The [standalone pilot](./pilot/README.md) contains the supplied generator and wr
 
 ## Open before submission
 
-- Confirm the standalone ZIP imports and passes the portal scans in the intended publisher project. Obtain its exact client ID and redirect URI from that draft.
+- Use the existing 0.2.1 draft in the intended publisher project. Verify its imported version, portal scans and exact CIMD client ID and redirect URI.
 - Exercise consent, all five positive and three negative review scenarios inside ChatGPT, and open the downloaded files. Use two approved real accounts in separate sessions to verify own-file access, denial across accounts, anonymous denial and grant revocation.
 - Verify how an ordinary catalog user obtains access. The listing currently describes a restricted pilot. Confirm which build is running on the dedicated public server, along with grant revocation and download expiry on persistent storage.
 - Verify the Studio product, support, privacy and terms pages as a guest. Confirm the publisher identity, legal details and approved distribution countries with the owner.
 - Provide independent reviewer access in the portal's secure fields, record a real ChatGPT generation and download, and verify reviewer access to the recording. The owner completes personal and legal declarations.
 
-Portal import, scans, submission ID and review decision require evidence from the publisher portal.
+The publisher screenshot establishes draft existence. The portal scan result, client details, submission ID and review decision still require separate evidence.
