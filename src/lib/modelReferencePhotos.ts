@@ -2,10 +2,10 @@ import { Box3, Color, DirectionalLight, HemisphereLight, OrthographicCamera, Sce
 import { parseReferenceModel } from './modelReferenceGeometry.ts'
 import { disposeObject } from './worldGeometry.ts'
 import type { StudioPhoto } from './studioProtocol.ts'
-import type { ReferenceFileKind } from './studioFileReferences.ts'
+import type { ModelReferenceKind } from './studioFileReferences.ts'
 
 /** Render the selected local model into the existing image-reference contract. No upload or AI call. */
-export async function modelReferencePhotos(bytes: ArrayBuffer, name: string, kind: Exclude<ReferenceFileKind, 'text'>): Promise<StudioPhoto[]> {
+export async function modelReferencePhotos(bytes: ArrayBuffer, name: string, kind: ModelReferenceKind): Promise<StudioPhoto[]> {
   let renderer: WebGLRenderer | undefined
   const root = await parseReferenceModel(bytes, kind)
   try {

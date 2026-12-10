@@ -5,12 +5,12 @@ import { STLLoader } from 'three/addons/loaders/STLLoader.js'
 import { inspectGLB } from './glb.ts'
 import { inspectEmbeddedGlb, isEmbeddedPreviewImage } from './softwareModelPreview.ts'
 import { disposeObject } from './worldGeometry.ts'
-import { MODEL_REFERENCE_BYTES, type ReferenceFileKind } from './studioFileReferences.ts'
+import { MODEL_REFERENCE_BYTES, type ModelReferenceKind } from './studioFileReferences.ts'
 
 export const REFERENCE_TRIANGLE_LIMIT = 300_000
 
 /** Parse only bounded local geometry, with no external resources or executable files. */
-export async function parseReferenceModel(bytes: ArrayBuffer, kind: Exclude<ReferenceFileKind, 'text'>): Promise<Group> {
+export async function parseReferenceModel(bytes: ArrayBuffer, kind: ModelReferenceKind): Promise<Group> {
   if (!bytes.byteLength || bytes.byteLength > MODEL_REFERENCE_BYTES) throw new Error('Use a model reference up to 20 MB.')
   const manager = new LoadingManager()
   manager.setURLModifier(url => {

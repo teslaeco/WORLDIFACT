@@ -103,7 +103,7 @@ async function harness({ store = new Map(), io = transport(), accountRead, healt
       if (id === 'react') return react
       if (id === 'react/jsx-runtime') return localRequire(id)
       if (id === 'react-router-dom') return { ...localRequire(id), useNavigate: () => () => {} }
-      if (id === './StartingWorld') return { __esModule: true, default: () => null }
+      if (id === './StartingWorld' || id === './RobloxPlaceDownload' || id === './CrystalGameDownload') return { __esModule: true, default: () => null }
       if (id.endsWith('.css')) return {}
       throw new Error('Unexpected portal dependency ' + id)
     } }, { filename: url.pathname, timeout: 1000 })

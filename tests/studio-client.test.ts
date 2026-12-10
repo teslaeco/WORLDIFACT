@@ -672,3 +672,44 @@ test('versioned extended receipt confirms pricing before submission and retains 
     assert.equal(submitted, false)
   }
 })
+
+for (const operation of ['discover', 'prepare', 'dismiss'] as const) {
+  test(`a later tab keeps its signed receipt when the older tab completes ${operation}`, async () => {
+    const prior = { receipt, prompt: input.prompt, startedAt: receipt.createdAt }
+    const nextId = '87654321-1234-4234-8234-123456789abc'
+    const next = { ...receipt, id: nextId, ticket: receipt.ticket.replace(id, nextId) }
+    const storage = store(), requests: string[] = []
+    let sent!: () => void, finish!: (response: Response) => void
+    const entered = new Promise<void>(resolve => { sent = resolve })
+    const reply = new Promise<Response>(resolve => { finish = resolve })
+    const oldTab = new StudioCoordinator(storage, async (url, init) => {
+      requests.push((init?.method ?? 'GET') + ' ' + url)
+      if (requests.length > 1) throw new Error('Unexpected follow-up request')
+      sent()
+      return reply
+    })
+    if (operation === 'dismiss') {
+      storage.setItem(STUDIO_RECEIPT_KEY, JSON.stringify(prior))
+      oldTab.restore()
+    }
+    const action = operation === 'discover' ? oldTab.recoverCurrent()
+      : operation === 'prepare' ? oldTab.start(input, () => {}) : oldTab.dismissCurrent()
+    await entered
+    // Exercise the same prepare/store/submit path as the Shop in a second tab.
+    const newTab = new StudioCoordinator(storage, async url => {
+      if (String(url).endsWith('/prepare')) return Response.json(next)
+      if (String(url).endsWith('/jobs')) return Response.json({ job: { id: nextId, state: 'queued' } })
+      if (String(url).endsWith('/' + id)) return Response.json({ job: { id, state: 'succeeded' } })
+      throw new Error('Unexpected fixture request')
+    })
+    if (newTab.restore()) await newTab.poll()
+    await newTab.start(input, () => {}, '', operation === 'dismiss')
+    assert.deepEqual(readSavedStudioJob(storage)?.receipt, next)
+    finish(Response.json(operation === 'discover' ? { current: { ...prior, financialState: 'reserved' } }
+      : operation === 'prepare' ? receipt : { cleared: true }))
+    await assert.rejects(action, /selection changed/i)
+    assert.deepEqual(readSavedStudioJob(storage)?.receipt, next)
+    assert.equal(requests.length, 1)
+    assert.ok(!requests.includes('POST /api/studio/jobs'))
+  })
+}
