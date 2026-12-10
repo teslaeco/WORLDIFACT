@@ -13,7 +13,7 @@ npm run source:zip
 sha256sum dist/studio.mjs dist/WORLDIFACT-Studio-pilot-source.zip
 ```
 
-`npm run build` bundles the full worker with esbuild and the locked Cloudflare OAuth provider. `npm test` rebuilds it first. The integration tests run the compiled worker locally with synthetic identities, temporary storage and local service bindings. No publisher session or external accounts are required. The source ZIP contains the selected source, lockfile, tests and build instructions. Extracting it into a fresh directory supports the same commands.
+`npm run build` bundles the full worker with esbuild and the locked Cloudflare OAuth provider. `npm test` rebuilds it first. The integration tests send HTTP over an ephemeral IPv4 loopback listener to the compiled worker. The private storage binding sends HTTP over a Unix socket to a separate SQLite process. These tests require a host that allows both kinds of socket. Two generated test identities and a local CIMD response replace external services. The route renderer in `review-ingress.mjs` only prints a candidate for review; it does not deploy it. No publisher session or external accounts are required. The source ZIP contains the selected source, lockfile, tests and build instructions. Extracting it into a fresh directory supports the same commands.
 
 The ChatGPT upload is the separately built `WORLDIFACT-Studio-DO-PANELU.zip`. Its one MCP entry connects to the configured HTTPS server. The server source ZIP and `dist/studio.mjs` are maintainer artifacts.
 

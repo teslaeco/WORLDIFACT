@@ -17,6 +17,7 @@ FILES = (
     "package.json",
     "pilot.mjs",
     "private-store.mjs",
+    "review-ingress.mjs",
     "server/accounts.ts",
     "server/entry.ts",
     "server/guard.ts",

@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict'
 import {createHash, randomBytes, randomUUID} from 'node:crypto'
-import {readFile} from 'node:fs/promises'
+import {mkdtemp, readFile, rm, stat} from 'node:fs/promises'
+import {spawn} from 'node:child_process'
+import {setTimeout as delay} from 'node:timers/promises'
+import {fileURLToPath} from 'node:url'
+import {request as sendHttp} from 'node:http'
+import {tmpdir} from 'node:os'
+import {DatabaseSync} from 'node:sqlite'
+import {pilotIngressRule} from '../review-ingress.mjs'
+import {join} from 'node:path'
 import test from 'node:test'
 import {Miniflare, convertV4MiniflareOptions} from 'miniflare'
-import {openStore} from '../private-store.mjs'
 
 const issuer = 'https://studio-test.invalid'
 const resource = issuer + '/mcp'
@@ -46,15 +53,67 @@ function identityDirectory(accounts) {
   }
 }
 
+// Connect only to the test listener. The Host header preserves the worker's
+// external issuer. No DNS lookup or TLS termination is part of this test.
+function viaHttp(address, url, init) {
+  return new Promise((resolve, reject) => {
+    const headers = Object.fromEntries(new Headers(init.headers))
+    headers.host = url.host
+    const req = sendHttp({...address, path: url.pathname + url.search,
+      method: init.method || 'GET', headers, timeout: 10000}, res => {
+      const chunks = []
+      res.on('data', chunk => chunks.push(chunk))
+      res.on('error', reject)
+      res.on('end', () => {
+        const fields = new Headers()
+        for (let i = 0; i < res.rawHeaders.length; i += 2) {
+          fields.append(res.rawHeaders[i], res.rawHeaders[i + 1])
+        }
+        const body = [204, 205, 304].includes(res.statusCode) ? null : Buffer.concat(chunks)
+        resolve(new Response(body, {status: res.statusCode, headers: fields}))
+      })
+    })
+    req.on('error', reject)
+    req.on('timeout', () => req.destroy(new Error('Local Studio HTTP timeout')))
+    req.end(init.body)
+  })
+}
+
 async function start(t, accounts) {
   const cimdCalls = []
   const directory = identityDirectory(accounts)
   const limits = {global: 1000, peer: 1000, download: 1000, login: 1000, account: 1000, broker: 1000}
-  const store = openStore(':memory:', limits)
-  const mf = new Miniflare(convertV4MiniflareOptions({
-    cf: false, modules: true, compatibilityDate: '2026-09-11', compatibilityFlags: ['global_fetch_strictly_public'],
+  const dir = await mkdtemp(join(tmpdir(), 'worldifact-http-'))
+  const filename = join(dir, 'studio.sqlite')
+  const socketPath = join(dir, 'studio-store.sock')
+  const store = spawn(process.execPath, [fileURLToPath(new URL('../private-store.mjs', import.meta.url)), dir],
+    {env: {STUDIO_LIMITS_JSON: JSON.stringify(limits)}, stdio: 'ignore'})
+  let mf
+  t.after(async () => {
+    try { await mf?.dispose() } finally {
+      try { await store[Symbol.asyncDispose]() } finally { await rm(dir, {recursive: true, force: true}) }
+    }
+  })
+  const deadline = Date.now() + 5000
+  for (;;) {
+    try {
+      assert.ok((await stat(socketPath)).isSocket())
+      break
+    } catch (e) {
+      if (store.exitCode !== null) throw new Error('Test SQLite process exited before binding its Unix socket (exit ' + store.exitCode + ')')
+      if (e.code !== 'ENOENT' || Date.now() >= deadline) throw e
+      await delay(25)
+    }
+  }
+  mf = new Miniflare(convertV4MiniflareOptions({
+    host: '127.0.0.1', port: 0, cf: false, modules: true, compatibilityDate: '2026-09-11', compatibilityFlags: ['global_fetch_strictly_public'],
     script: await readFile(new URL('../dist/studio.mjs', import.meta.url), 'utf8'),
-    serviceBindings: {PRIVATE_STORE: request => store.fetch(request), STUDIO_IDENTITY_FETCHER: directory},
+    serviceBindings: {
+      PRIVATE_STORE: async request => viaHttp({socketPath}, new URL(request.url), {
+        method: request.method, headers: request.headers, body: Buffer.from(await request.arrayBuffer()),
+      }),
+      STUDIO_IDENTITY_FETCHER: directory,
+    },
     bindings: {
       MCP_RESOURCE_URL: resource, PILOT_SUBJECTS: accounts.map(a => a.id).join(','),
       MCP_OAUTH_CLIENT_ID: client, MCP_OAUTH_REDIRECT_URI: redirect,
@@ -69,13 +128,14 @@ async function start(t, accounts) {
         response_types: ['code'], token_endpoint_auth_method: 'none'})
     },
   }))
-  t.after(async () => {
-    try { await mf.dispose() } finally { store.close() }
-  })
-  return {cimdCalls, fetch: (path, init = {}) => {
+  const listener = await mf.ready
+  assert.equal(listener.hostname, '127.0.0.1')
+  const routes = new RegExp(pilotIngressRule('/private/test-studio.sock').path)
+  return {cimdCalls, filename, fetch: (path, init = {}) => {
     const url = new URL(path, issuer)
     assert.equal(url.origin, issuer)
-    return mf.dispatchFetch(url.href, {...init, redirect: 'manual'})
+    assert.ok(routes.test(url.pathname), 'Full-service candidate must route every tested path')
+    return viaHttp({hostname: '127.0.0.1', port: listener.port}, url, init)
   }}
 }
 
@@ -112,7 +172,12 @@ async function connect(studio, user) {
   const login = new URL(prompt.headers.get('location'), issuer)
   assert.equal(login.origin, issuer)
   assert.equal(login.pathname, '/login')
-  assert.equal((await browse(login)).status, 200)
+  const page = await browse(login)
+  assert.equal(page.status, 200)
+  assert.match(await page.text(), /src="\/studio-login\.js"/)
+  const script = await browse('/studio-login.js')
+  assert.match(script.headers.get('content-type'), /javascript/)
+  assert.equal((await browse('/api/account/config')).status, 200)
   const signedIn = await browse('/api/account/login', post({email: user.email, password: user.password}, {origin: issuer}))
   assert.equal(signedIn.status, 200, 'The fixture account signs in through the Studio adapter')
 
@@ -141,6 +206,8 @@ async function connect(studio, user) {
   assert.ok(token.access_token)
   assert.equal(token.token_type.toLowerCase(), 'bearer')
   assert.equal(token.scope, scope)
+  assert.equal(token.refresh_token, undefined)
+  assert.ok(token.expires_in >= 60 && token.expires_in <= 3600)
   return {browse, token: token.access_token}
 }
 
@@ -230,6 +297,14 @@ test('built Studio worker issues scoped grants and enforces download ownership a
   assert.equal((await owner.browse(otherLink)).status, 403)
   assert.equal((await studio.fetch(otherLink, {headers: bearer(other.token)})).status, 200)
 
+  const audit = new DatabaseSync(studio.filename, {readOnly: true})
+  try {
+    const rows = audit.prepare("SELECT count(*) AS n, min(expires) AS soonest, max(expires) AS latest FROM kv WHERE key LIKE 'studio-download:%'").get()
+    assert.equal(rows.n, handles.size + 1)
+    const now = Math.floor(Date.now() / 1000)
+    assert.ok(rows.soonest > now && rows.latest <= now + 3600)
+  } finally { audit.close() }
+
   const grants = await owner.browse('/api/mcp/connection')
   assert.equal(grants.status, 200)
   const {grants: [grant]} = await grants.json()
@@ -238,4 +313,18 @@ test('built Studio worker issues scoped grants and enforces download ownership a
   assert.ok(revoked.ok)
   assert.equal((await call(samples[0], owner.token)).status, 401)
   assert.equal((await call(samples[0], other.token)).status, 200)
+  const priorFile = [...handles][0]
+  assert.equal((await studio.fetch(priorFile, {headers: bearer(owner.token)})).status, 401)
+  assert.equal((await owner.browse(priorFile)).status, 200, 'Grant revocation preserves the separate owner browser session')
+})
+
+test('offline full-service rule leaves listing, private storage and unapproved routes outside its scope', () => {
+  const rule = pilotIngressRule('/private/test-studio.sock')
+  assert.equal(rule.hostname, 'studio-pilot.worldifact.com')
+  const matcher = new RegExp(rule.path)
+  for (const path of ['/', '/support', '/health', '/privacy', '/terms', '/assets/runicon.png',
+    '/kv', '/claim', '/limit', '/api/account/oauth/google', '/api/account/oauth/callback', '/download/test']) {
+    assert.equal(matcher.test(path), false, path)
+  }
+  assert.throws(() => pilotIngressRule('/private/studio-store.sock'))
 })
