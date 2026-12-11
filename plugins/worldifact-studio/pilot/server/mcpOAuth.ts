@@ -220,6 +220,10 @@ async function showConsent(request: Request, env: McpOAuthEnv, oauth: Provider, 
   await env.OAUTH_KV.put('studio:consent:' + await digest(transaction.handle), session.user.id, { expirationTtl: 600 })
   for (const cookie of transaction.headers.getSetCookie()) headers.append('Set-Cookie', cookie)
   headers.set('Content-Type', 'text/html; charset=utf-8')
+  // A no-referrer document can send Origin: null on its native POST. Send
+  // only the HTTPS origin, never the continuation URL, and still require
+  // the exact issuer in decideConsent.
+  headers.set('Referrer-Policy', 'strict-origin')
   // Chromium checks form-action on the consent POST's redirect as well.
   // Keep the callback's query out of the policy and delimiters inside its path.
   const callback = new URL(redirectUri)

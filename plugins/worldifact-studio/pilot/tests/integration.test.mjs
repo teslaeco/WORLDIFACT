@@ -382,7 +382,11 @@ test('independent sample reviewer signs in from a clean Chromium context', async
   await allow.waitFor()
   const consentReply = page.waitForResponse(r => new URL(r.url()).pathname === '/oauth/authorize' && r.request().method() === 'POST')
   await allow.click()
-  assert.equal((await consentReply).status(), 303, 'Broker must redirect the normal consent form')
+  const decision = await consentReply
+  const submittedHeaders = await decision.request().allHeaders()
+  assert.ok(submittedHeaders.origin === issuer, 'Native consent form sends the exact issuer origin')
+  assert.ok(!submittedHeaders.referer || submittedHeaders.referer === issuer + '/', 'Only the origin may be sent as referrer')
+  assert.equal(decision.status(), 303, 'Broker must redirect the normal consent form')
 
   await page.waitForFunction(() => document.title === 'Local test client')
   assert.ok(callback && callback.searchParams.get('state') === state && callback.searchParams.get('iss') === issuer)
