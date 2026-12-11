@@ -1,0 +1,24 @@
+--- a/server/entry.ts
++++ b/server/entry.ts
+@@ -76,7 +76,20 @@
+  if(m.method==='tools/list'){
+   const resp=await forward();const data=await resp.json()
+   if(!data.result?.tools)return Response.json(data,{status:resp.status,headers})
+-  return json(m.id,{tools:data.result.tools.map((tool: Record<string,unknown>)=>({...tool,securitySchemes:[{type:'oauth2',scopes:[scope]}],_meta:{securitySchemes:[{type:'oauth2',scopes:[scope]}]}}))})
++  const securitySchemes = [{type:'oauth2',scopes:[scope]}]
++  const tools = data.result.tools.map((tool: Record<string,unknown>) => ({
++    ...tool,
++    // Each successful sample call stores a fresh, owner-bound download handle.
++    annotations: {
++      readOnlyHint: false,
++      destructiveHint: false,
++      idempotentHint: false,
++      openWorldHint: false,
++    },
++    securitySchemes,
++    _meta: {securitySchemes},
++  }))
++  return json(m.id,{tools})
+  }
+  let auth
+  try{auth=await getMcpOAuthSession(r,env)}catch{return err(503,'account-verification-unavailable')}
