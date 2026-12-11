@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import {createHash, randomBytes, randomUUID} from 'node:crypto'
 import {mkdtemp, readFile, rm, stat} from 'node:fs/promises'
-import {spawn} from 'node:child_process'
+import {execFileSync, spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
 import {request as sendHttp} from 'node:http'
-import {request as sendHttps} from 'node:https'
+import {createServer as serveHttps, request as sendHttps} from 'node:https'
 import {chromium} from 'playwright-core'
 import {tmpdir} from 'node:os'
 import {DatabaseSync} from 'node:sqlite'
@@ -346,30 +346,44 @@ test('independent sample reviewer signs in from a clean Chromium context', async
   const owners = [account('pilot-one'), account('pilot-two')]
   const reviewer = account('dedicated-review')
   const studio = await start(t, owners, {reviewer, reviewSubject: reviewer.id, browserTls: true})
+  const state = nonce(), verifier = nonce()
+  const temp = await mkdtemp(join(tmpdir(), 'studio-test-callback-'))
+  t.after(() => rm(temp, {recursive: true, force: true}))
+  const key = join(temp, 'key.pem'), cert = join(temp, 'cert.pem')
+  execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+    '-subj', '/CN=client.example.test', '-keyout', key, '-out', cert], {stdio: 'ignore'})
+  let callback
+  const receiver = serveHttps({key: await readFile(key), cert: await readFile(cert)}, (req, res) => {
+    const target = new URL(req.url, redirect)
+    if (req.method !== 'GET' || req.headers.host !== new URL(redirect).host ||
+        target.origin + target.pathname !== redirect) return res.writeHead(404).end()
+    callback = target
+    res.writeHead(200, {'content-type': 'text/html', 'cache-control': 'no-store'}).end('<title>Local test client</title>')
+  })
+  await new Promise(resolve => receiver.listen(0, '127.0.0.1', resolve))
+  t.after(() => { receiver.closeAllConnections(); return new Promise(resolve => receiver.close(resolve)) })
   const executablePath = process.env.STUDIO_TEST_CHROME || '/usr/bin/google-chrome'
-  const chrome = await chromium.launch({executablePath, args: [
-    '--no-proxy-server', '--host-resolver-rules=MAP studio-test.invalid:443 127.0.0.1:' + studio.port,
-  ]})
+  const chrome = await chromium.launch({executablePath, args: ['--no-proxy-server',
+    '--host-resolver-rules=MAP studio-test.invalid:443 127.0.0.1:' + studio.port +
+    ', MAP client.example.test:443 127.0.0.1:' + receiver.address().port]})
   t.after(() => chrome.close())
   const context = await chrome.newContext({ignoreHTTPSErrors: true})
   assert.equal((await context.cookies()).length, 0)
-  const state = nonce(), verifier = nonce()
-  let callback
-  await context.route('**/*', async route => {
-    const target = new URL(route.request().url())
-    if (target.origin === issuer) return route.continue()
-    if (target.origin + target.pathname === redirect && route.request().isNavigationRequest()) {
-      callback = target
-      return route.fulfill({contentType: 'text/html', body: '<title>Local test client</title>'})
-    }
-    return route.abort()
+  await context.route('**/*', route => {
+    const url = new URL(route.request().url())
+    return url.origin === issuer || url.origin + url.pathname === redirect ? route.continue() : route.abort()
   })
   const page = await context.newPage()
   await page.goto(issuer + authorizationRequest(state, verifier))
   await page.getByLabel('Email', {exact: true}).fill(reviewer.email)
   await page.getByLabel('Password', {exact: true}).fill(reviewer.password)
   await page.getByRole('button', {name: 'Sign in', exact: true}).click()
-  await page.getByRole('button', {name: 'Allow Studio samples'}).click()
+  const allow = page.getByRole('button', {name: 'Allow Studio samples'})
+  await allow.waitFor()
+  const consentReply = page.waitForResponse(r => new URL(r.url()).pathname === '/oauth/authorize' && r.request().method() === 'POST')
+  await allow.click()
+  assert.equal((await consentReply).status(), 303, 'Broker must redirect the normal consent form')
+
   await page.waitForFunction(() => document.title === 'Local test client')
   assert.ok(callback && callback.searchParams.get('state') === state && callback.searchParams.get('iss') === issuer)
   const exchange = await studio.fetch('/oauth/token', form({grant_type: 'authorization_code',
@@ -377,24 +391,26 @@ test('independent sample reviewer signs in from a clean Chromium context', async
   assert.equal(exchange.status, 200)
   const token = await exchange.json()
   assert.equal(token.scope, scope)
-  const generate = async access => {
+  const generate = async (access, [name, args]) => {
     const reply = await studio.fetch('/mcp', post({jsonrpc: '2.0', id: 1, method: 'tools/call',
-      params: {name: samples[0][0], arguments: samples[0][1]}}, bearer(access)))
+      params: {name, arguments: args}}, bearer(access)))
     assert.equal(reply.status, 200)
     return (await reply.json()).result.structuredContent.downloadUrl
   }
-  const ownFile = await generate(token.access_token)
-  const owner = await connect(studio, owners[0])
-  const otherFile = await generate(owner.token)
   await page.goto(issuer + '/login')
-  const results = await page.evaluate(async ([own, other]) => {
-    const reply = await fetch(own)
-    const digest = await crypto.subtle.digest('SHA-256', await reply.arrayBuffer())
-    return {status: reply.status, sha: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join(''),
-      otherStatus: (await fetch(other)).status}
-  }, [ownFile, otherFile])
-  assert.deepEqual(results, {status: 200, sha: samples[0][2], otherStatus: 403})
-  assert.equal((await owner.browse(ownFile)).status, 403)
+  const owner = await connect(studio, owners[0])
+  for (const sample of samples) {
+    const ownFile = await generate(token.access_token, sample)
+    const bytes = await page.evaluate(async url => {
+      const reply = await fetch(url)
+      const digest = await crypto.subtle.digest('SHA-256', await reply.arrayBuffer())
+      return {status: reply.status, sha: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('')}
+    }, ownFile)
+    assert.deepEqual(bytes, {status: 200, sha: sample[2]})
+    assert.equal((await owner.browse(ownFile)).status, 403)
+  }
+  const ownerFile = await generate(owner.token, samples[0])
+  assert.equal(await page.evaluate(async url => (await fetch(url)).status, ownerFile), 403)
 })
 
 test('review access is operator opt-in and a duplicate or malformed subject fails closed', async t => {

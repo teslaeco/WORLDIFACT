@@ -220,7 +220,11 @@ async function showConsent(request: Request, env: McpOAuthEnv, oauth: Provider, 
   await env.OAUTH_KV.put('studio:consent:' + await digest(transaction.handle), session.user.id, { expirationTtl: 600 })
   for (const cookie of transaction.headers.getSetCookie()) headers.append('Set-Cookie', cookie)
   headers.set('Content-Type', 'text/html; charset=utf-8')
-  headers.set('Content-Security-Policy', "default-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+  // Chromium checks form-action on the consent POST's redirect as well.
+  // Keep the callback's query out of the policy and delimiters inside its path.
+  const callback = new URL(redirectUri)
+  const callbackPath = callback.pathname.replace(/['*,;]/g, c => '%' + c.charCodeAt(0).toString(16))
+  headers.set('Content-Security-Policy', `default-src 'none'; form-action 'self' ${callback.origin}${callbackPath}; base-uri 'none'; frame-ancestors 'none'`)
   headers.set('X-Content-Type-Options', 'nosniff')
   const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Connect WORLDIFACT Studio</title><main><h1>Connect WORLDIFACT Studio</h1>
