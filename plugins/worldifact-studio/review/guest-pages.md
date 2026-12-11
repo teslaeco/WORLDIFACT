@@ -1,6 +1,6 @@
 # Review and release the Studio guest pages
 
-The existing 0.2.1 publisher draft is unpublished. The dedicated Studio host now serves the product and support pages without login. Privacy and terms are still owner drafts. The portal website field can be filled individually; the current portal ZIP and saved GitHub support field stay in place.
+The existing 0.2.1 publisher draft is unpublished. The dedicated Studio host now serves the product and support pages without login. Privacy and terms are still owner drafts. OpenAI documents Website, Privacy and Terms as package-managed metadata. Change the manifest source and rebuild the ZIP for an eventual authorized upload. The saved GitHub support URL is already present.
 
 ## Preview the exact site bundle
 
@@ -40,3 +40,9 @@ The dedicated support page at https://studio-pilot.worldifact.com/support also r
 To roll back just the public pages, read and compare the dedicated tunnel configuration with the post-change version, remove only the exact static rule, preserve discovery, health and catch-all, and recheck those endpoints before disabling the listing user service. The pre-change snapshot is held on the pilot host.
 
 The guest check validates page identity and selected visible content. Also read the complete live pages to confirm their coverage and publisher identity. Use separate ordinary-browser guest and portal scan checks. When verified, set only the approved URL fields in the portable manifest and compatibility overlay, keeping existing review metadata, release notes, translation, CIMD and icons. Reconcile the ZIP checksum and associated regression test when intentionally changing a portal upload. Inspect the existing saved draft before any replacement. Submission comes after the confirmed live OAuth flow, reviewer access, recording, required scans and personal declarations.
+
+## Publisher field ownership and independent reviewer
+
+The [OpenAI submission guide](https://developers.openai.com/plugins/deploy/submission#3-submit-for-review) identifies the package details as read-only. For this dual-format package put websiteURL, privacyPolicyURL and termsOfServiceURL in the root manifest's extensions.com.openai.interface and in the Codex manifest's interface. Check the final URLs and the generated ZIP before an authorized upload. The reviewer login URL, credentials, sample workspace and sign-in instructions belong only in the private Review information → Review details drawer. Never commit them or include them in the ZIP. The public website URL is verified. The two legal pages are still unpublished.
+
+For an eventual review, provision a dedicated sample-only password account whose independent access is approved. Confirm it has no access to real customer data, operator resources or billing in any service reachable with those credentials. Only then set its verified subject in the optional server-side STUDIO_REVIEW_SUBJECT binding on the isolated pilot and test the regular Studio connection. The two owner identities and their security settings remain separate. No credentials have been provisioned for a live reviewer in this change. To withdraw the candidate access, remove the reviewer binding, revoke its grants and disable the dedicated test account at the provider when review access is no longer required. Hold the account and samples available for subsequent reviews as OpenAI requests.

@@ -4,7 +4,7 @@ This is the reconstructed server source for review. The pilot entry point, reque
 
 ## Build and test
 
-Run these commands from this directory on Linux with Node 24, npm and Python 3.11 or later.
+Run these commands from this directory on Linux with Node 24, npm, Python 3.11 or later and Chrome. The clean-browser test uses the installed `/usr/bin/google-chrome`; set `STUDIO_TEST_CHROME` to the executable path if needed.
 
 ```sh
 npm ci --no-audit --no-fund
@@ -25,7 +25,8 @@ The outer handler is `pilot.mjs`. Its `PRIVATE_STORE` binding reaches the pilot'
 | --- | --- |
 | `MCP_RESOURCE_URL` | Exact public HTTPS resource URL ending in `/mcp` |
 | `MCP_OAUTH_CLIENT_ID`, `MCP_OAUTH_REDIRECT_URI` | Exact verified CIMD URL and redirect URI supplied by the publisher |
-| `PILOT_SUBJECTS` | Two distinct approved subject IDs, supplied at runtime |
+| `PILOT_SUBJECTS` | Two distinct approved pilot subject IDs, supplied at runtime |
+| `STUDIO_REVIEW_SUBJECT` | Optional third subject, dedicated solely to sample review. Omit to keep the original two-person cohort. A duplicate or invalid value stops service. |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Existing identity provider origin and publishable client key for sign-in and identity verification |
 | `STUDIO_GOOGLE_CALLBACK_URL`, `SUPABASE_GOOGLE_REDIRECT_READY` | Optional Google sign-in using an explicitly confirmed provider callback |
 | `PRIVATE_STORE` | Private service binding for `/kv`, `/claim` and `/limit` |

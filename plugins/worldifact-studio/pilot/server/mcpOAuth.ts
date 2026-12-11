@@ -13,6 +13,7 @@ export interface McpOAuthEnv extends AccountEnv {
   MCP_OAUTH_CLIENT_ID?: string
   MCP_OAUTH_REDIRECT_URI?: string
   PILOT_SUBJECTS: string
+  STUDIO_REVIEW_SUBJECT?: string
   OAUTH_KV: KVNamespace
   STUDIO_CLAIMS: Fetcher
   ACCOUNT_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> }
@@ -21,10 +22,19 @@ export type McpOAuthContext = ExecutionContext
 type Provider = OAuthAuthorizationServer<McpOAuthEnv>
 type GrantProps = { userId: string; accessToken: string; expiresAt: number }
 
+type Audience = Pick<McpOAuthEnv, 'PILOT_SUBJECTS' | 'STUDIO_REVIEW_SUBJECT'>
+
+export function studioSubjects(env: Audience): string[] | null {
+  const owners = (env.PILOT_SUBJECTS || '').split(',')
+  if (owners.length !== 2 || new Set(owners).size !== 2 || !owners.every(id => uuid.test(id))) return null
+  const reviewer = env.STUDIO_REVIEW_SUBJECT
+  if (reviewer === undefined) return owners
+  if (typeof reviewer !== 'string' || !uuid.test(reviewer) || owners.includes(reviewer)) return null
+  return [...owners, reviewer]
+}
+
 export function approved(env: McpOAuthEnv, subject: string) {
-  const subjects = (env.PILOT_SUBJECTS || '').split(',')
-  return subjects.length === 2 && subjects[0] !== subjects[1] &&
-    subjects.every(value => uuid.test(value)) && subjects.includes(subject)
+  return studioSubjects(env)?.includes(subject) === true
 }
 
 export function mcpOAuthBrokerConfig(env: McpOAuthEnv) {

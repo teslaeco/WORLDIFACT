@@ -6,6 +6,8 @@ import {once} from 'node:events'
 import {setTimeout as delay} from 'node:timers/promises'
 import {fileURLToPath} from 'node:url'
 import {request as sendHttp} from 'node:http'
+import {request as sendHttps} from 'node:https'
+import {chromium} from 'playwright-core'
 import {tmpdir} from 'node:os'
 import {DatabaseSync} from 'node:sqlite'
 import {pilotIngressRule} from '../review-ingress.mjs'
@@ -60,7 +62,8 @@ function viaHttp(address, url, init) {
   return new Promise((resolve, reject) => {
     const headers = Object.fromEntries(new Headers(init.headers))
     headers.host = url.host
-    const req = sendHttp({...address, path: url.pathname + url.search,
+    const send = address.protocol === 'https:' ? sendHttps : sendHttp
+    const req = send({...address, path: url.pathname + url.search,
       method: init.method || 'GET', headers, timeout: 10000}, res => {
       const chunks = []
       res.on('data', chunk => chunks.push(chunk))
@@ -80,9 +83,9 @@ function viaHttp(address, url, init) {
   })
 }
 
-async function start(t, accounts) {
+async function start(t, accounts, {reviewer, reviewSubject, browserTls = false} = {}) {
   const cimdCalls = []
-  const directory = identityDirectory(accounts)
+  const directory = identityDirectory(reviewer ? [...accounts, reviewer] : accounts)
   const limits = {global: 1000, peer: 1000, download: 1000, login: 1000, account: 1000, broker: 1000}
   const dir = await mkdtemp(join(tmpdir(), 'worldifact-http-'))
   const filename = join(dir, 'studio.sqlite')
@@ -113,7 +116,7 @@ async function start(t, accounts) {
     }
   }
   mf = new Miniflare(convertV4MiniflareOptions({
-    host: '127.0.0.1', port: 0, cf: false, modules: true, compatibilityDate: '2026-09-11', compatibilityFlags: ['global_fetch_strictly_public'],
+    host: '127.0.0.1', port: 0, https: browserTls, cf: false, modules: true, compatibilityDate: '2026-09-11', compatibilityFlags: ['global_fetch_strictly_public'],
     script: await readFile(new URL('../dist/studio.mjs', import.meta.url), 'utf8'),
     serviceBindings: {
       PRIVATE_STORE: async request => viaHttp({socketPath}, new URL(request.url), {
@@ -123,6 +126,7 @@ async function start(t, accounts) {
     },
     bindings: {
       MCP_RESOURCE_URL: resource, PILOT_SUBJECTS: accounts.map(a => a.id).join(','),
+      ...(reviewSubject !== undefined ? {STUDIO_REVIEW_SUBJECT: reviewSubject} : {}),
       MCP_OAUTH_CLIENT_ID: client, MCP_OAUTH_REDIRECT_URI: redirect,
       SUPABASE_URL: identityOrigin, SUPABASE_ANON_KEY: 'sb_publishable_' + nonce(),
     },
@@ -138,11 +142,13 @@ async function start(t, accounts) {
   const listener = await mf.ready
   assert.equal(listener.hostname, '127.0.0.1')
   const routes = new RegExp(pilotIngressRule('/private/test-studio.sock').path)
-  return {cimdCalls, filename, fetch: (path, init = {}) => {
+  const transport = {hostname: '127.0.0.1', port: listener.port}
+  if (browserTls) Object.assign(transport, {protocol: 'https:', rejectUnauthorized: false})
+  return {cimdCalls, filename, port: listener.port, fetch: (path, init = {}) => {
     const url = new URL(path, issuer)
     assert.equal(url.origin, issuer)
     assert.ok(routes.test(url.pathname), 'Full-service candidate must route every tested path')
-    return viaHttp({hostname: '127.0.0.1', port: listener.port}, url, init)
+    return viaHttp(transport, url, init)
   }}
 }
 
@@ -334,4 +340,74 @@ test('offline full-service rule leaves listing, private storage and unapproved r
     assert.equal(matcher.test(path), false, path)
   }
   assert.throws(() => pilotIngressRule('/private/studio-store.sock'))
+})
+
+test('independent sample reviewer signs in from a clean Chromium context', async t => {
+  const owners = [account('pilot-one'), account('pilot-two')]
+  const reviewer = account('dedicated-review')
+  const studio = await start(t, owners, {reviewer, reviewSubject: reviewer.id, browserTls: true})
+  const executablePath = process.env.STUDIO_TEST_CHROME || '/usr/bin/google-chrome'
+  const chrome = await chromium.launch({executablePath, args: [
+    '--no-proxy-server', '--host-resolver-rules=MAP studio-test.invalid:443 127.0.0.1:' + studio.port,
+  ]})
+  t.after(() => chrome.close())
+  const context = await chrome.newContext({ignoreHTTPSErrors: true})
+  assert.equal((await context.cookies()).length, 0)
+  const state = nonce(), verifier = nonce()
+  let callback
+  await context.route('**/*', async route => {
+    const target = new URL(route.request().url())
+    if (target.origin === issuer) return route.continue()
+    if (target.origin + target.pathname === redirect && route.request().isNavigationRequest()) {
+      callback = target
+      return route.fulfill({contentType: 'text/html', body: '<title>Local test client</title>'})
+    }
+    return route.abort()
+  })
+  const page = await context.newPage()
+  await page.goto(issuer + authorizationRequest(state, verifier))
+  await page.getByLabel('Email', {exact: true}).fill(reviewer.email)
+  await page.getByLabel('Password', {exact: true}).fill(reviewer.password)
+  await page.getByRole('button', {name: 'Sign in', exact: true}).click()
+  await page.getByRole('button', {name: 'Allow Studio samples'}).click()
+  await page.waitForFunction(() => document.title === 'Local test client')
+  assert.ok(callback && callback.searchParams.get('state') === state && callback.searchParams.get('iss') === issuer)
+  const exchange = await studio.fetch('/oauth/token', form({grant_type: 'authorization_code',
+    client_id: client, redirect_uri: redirect, code: callback.searchParams.get('code'), code_verifier: verifier, resource}))
+  assert.equal(exchange.status, 200)
+  const token = await exchange.json()
+  assert.equal(token.scope, scope)
+  const generate = async access => {
+    const reply = await studio.fetch('/mcp', post({jsonrpc: '2.0', id: 1, method: 'tools/call',
+      params: {name: samples[0][0], arguments: samples[0][1]}}, bearer(access)))
+    assert.equal(reply.status, 200)
+    return (await reply.json()).result.structuredContent.downloadUrl
+  }
+  const ownFile = await generate(token.access_token)
+  const owner = await connect(studio, owners[0])
+  const otherFile = await generate(owner.token)
+  await page.goto(issuer + '/login')
+  const results = await page.evaluate(async ([own, other]) => {
+    const reply = await fetch(own)
+    const digest = await crypto.subtle.digest('SHA-256', await reply.arrayBuffer())
+    return {status: reply.status, sha: Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join(''),
+      otherStatus: (await fetch(other)).status}
+  }, [ownFile, otherFile])
+  assert.deepEqual(results, {status: 200, sha: samples[0][2], otherStatus: 403})
+  assert.equal((await owner.browse(ownFile)).status, 403)
+})
+
+test('review access is operator opt-in and a duplicate or malformed subject fails closed', async t => {
+  const owners = [account('pilot-one'), account('pilot-two')], reviewer = account('review')
+  const studio = await start(t, owners, {reviewer})
+  const browse = browser(studio.fetch)
+  const prompt = await browse(authorizationRequest(nonce(), nonce()))
+  const login = new URL(prompt.headers.get('location'), issuer)
+  const signIn = await browse('/api/account/login', post({email: reviewer.email, password: reviewer.password}, {origin: issuer}))
+  assert.equal(signIn.status, 200)
+  assert.equal((await browse(login.searchParams.get('next'))).status, 403)
+  for (const reviewSubject of [owners[0].id, 'invalid']) {
+    const invalid = await start(t, owners, {reviewer, reviewSubject})
+    assert.equal((await invalid.fetch('/mcp', post({jsonrpc: '2.0', id: 1, method: 'tools/list'}))).status, 503)
+  }
 })
