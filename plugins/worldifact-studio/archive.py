@@ -51,6 +51,7 @@ def validate(path):
                 {key: ext[key] for key in ("review", "publication")}, "Plugin manifests disagree")
         require(all(data.get("apps") is None for data in
                     (root, overlay, ext, overlay["extensions"]["com.openai"])), "Unexpected apps declaration")
+        require(ui.get("websiteURL") == STUDIO + "/", "Incorrect Studio website URL")
         require(ui["logo"] == ui["composerIcon"] == "./assets/studio.png", "Invalid cover path")
         servers = mcp["mcpServers"]
         require(set(servers) == {"worldifact-studio"}, "Expected one Studio MCP server")

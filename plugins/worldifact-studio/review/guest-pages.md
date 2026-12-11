@@ -1,6 +1,6 @@
 # Review and release the Studio guest pages
 
-The existing 0.2.1 publisher draft is unpublished. The dedicated Studio host now serves the product and support pages without login. Privacy and terms are still owner drafts. OpenAI documents Website, Privacy and Terms as package-managed metadata. Change the manifest source and rebuild the ZIP for an eventual authorized upload. The saved GitHub support URL is already present.
+The existing 0.2.1 publisher draft is unpublished. The dedicated Studio host now serves the product and support pages without login. Privacy and terms are still owner drafts. OpenAI documents Website, Privacy and Terms as package-managed metadata. The working ZIP now contains the verified website URL. Privacy and terms are pending. The saved GitHub support URL is already present.
 
 ## Preview the exact site bundle
 
@@ -30,7 +30,7 @@ python3 -B plugins/worldifact-studio/review/check_public_pages.py
 
 | Portal field | Candidate or saved URL | December 10 guest result |
 | --- | --- | --- |
-| websiteURL | https://studio-pilot.worldifact.com/ | 200; verified for the website field |
+| websiteURL | https://studio-pilot.worldifact.com/ | 200; present in both manifests of the working ZIP |
 | privacyPolicyURL | https://studio-pilot.worldifact.com/privacy | 404; leave unset |
 | termsOfServiceURL | https://studio-pilot.worldifact.com/terms | 404; leave unset |
 | supportURL | https://github.com/teslaeco/WORLDIFACT/issues | 200, public issue tracker; already supplied |

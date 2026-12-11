@@ -1,6 +1,6 @@
 # WORLDIFACT Studio
 
-[Download WORLDIFACT-Studio-DO-PANELU.zip](./WORLDIFACT-Studio-DO-PANELU.zip) and select that file in the OpenAI plugin upload dialog. The mobile error was reported for the outer owner package, where the plugin manifests sit inside another ZIP. The publisher’s December 10 screenshot shows an existing unpublished 0.2.1 draft with incomplete MCP setup and missing website, privacy, terms and review information. The screenshot does not identify the uploaded ZIP digest or show a successful portal scan.
+[Download the 0.2.1 working ZIP](./WORLDIFACT-Studio-DO-PANELU.zip) for local inspection. The mobile error was reported for the outer owner package, where the plugin manifests sit inside another ZIP. The publisher’s December 10 screenshot shows an existing unpublished 0.2.1 draft with incomplete MCP setup and missing website, privacy, terms and review information. The screenshot does not identify the uploaded ZIP digest or show a successful portal scan.
 
 ## Build and verify
 
@@ -12,7 +12,7 @@ python3 plugins/worldifact-studio/test_archive.py
 python3 plugins/worldifact-studio/archive.py check /path/to/downloads/WORLDIFACT-Studio-DO-PANELU.zip
 ```
 
-The reviewed 0.2.1 download is 15,155 bytes. Its SHA-256 is `ecdcb333660b143b0b463a34b96eddfd446485bdbf6f918c4b1a255dc5066e9c`. Both supplied copies of the inner draft and the new build have these exact bytes. The two manifests have matching English and Polish listing metadata. The single streamable HTTP MCP uses `https://studio-pilot.worldifact.com/mcp`, OAuth CIMD and the `studio:samples` scope. The public contact is support@worldifact.com.
+The 0.2.1 working ZIP is 15,189 bytes. Its SHA-256 is `145c5154cedf25bd0bb61e35cc06529cbd2d9ccdb118cc9311b7de1f56416de2`. Compared with the previous ZIP, only the two manifests changed. Both now set `websiteURL` to https://studio-pilot.worldifact.com/. This artifact has not been uploaded to OpenAI. The two manifests have matching English and Polish listing metadata. The single streamable HTTP MCP uses `https://studio-pilot.worldifact.com/mcp`, OAuth CIMD and the `studio:samples` scope. The public contact is support@worldifact.com.
 
 ## Evidence for review
 
@@ -24,13 +24,13 @@ The reviewed 0.2.1 download is 15,155 bytes. Its SHA-256 is `ecdcb333660b143b0b4
 | Five offline outputs | Same command | Generated and compared the tower GLB, seeded island GLB, five-checkpoint HTML game, 12-frame sample icon and 10 mm cube GLB. The game reached the finish and restarted. All five matched the supplied reference bytes. |
 | Download handles | `python3 zmiana-serwera/check.py` in the external package and [the source and bundle check](./server-change/README.md) | The original wrapper passed 3/4 tests. The patched source passed 4/4. The compiled worker passed 4/4 and the workerd smoke test passed 1/1 with test identity and storage. Eight successful calls produced eight distinct handles. A synthetic owner fetched its GLB and another subject received 403. This check covers the supplied wrapper and fixture. The reconstructed pilot is tested separately. |
 | Public endpoint | `python3 kontrola/publiczne_https.py` from the external package | The readiness client received 200 from health and both discovery documents. An anonymous MCP POST returned 401 with the protected resource metadata URL and scope. The default Python client encountered Cloudflare 403 (1010). |
-| Guest information | Anonymous GETs on the Studio host | Product root, support, privacy and terms returned 404. The GitHub Issues support link returned 200. |
+| Guest information | Anonymous GETs on the Studio host | The dedicated product page and GitHub Issues support URL returned 200 in the website-field check. The last guest check of privacy and terms returned 404. |
 
-The bilingual [product](./site/index.html), [privacy](./site/privacy/index.html), [terms](./site/terms/index.html) and [support](./site/support/index.html) pages are review drafts. [Prepare and verify the guest site](./review/guest-pages.md) describes the static site ZIP, the original icons and the approval and live checks. [Review walkthrough](./review/walkthrough.md) covers the eight prompts and the evidence required from ChatGPT. The portal ZIP excludes these drafts.
+The bilingual [product](./site/index.html), [privacy](./site/privacy/index.html), [terms](./site/terms/index.html) and [support](./site/support/index.html) pages are maintained on this branch. Privacy and terms are review drafts. [Prepare and verify the guest site](./review/guest-pages.md) describes the static site ZIP, the original icons and the approval and live checks. [Review walkthrough](./review/walkthrough.md) covers the eight prompts and the evidence required from ChatGPT. The portal ZIP excludes these drafts.
 
 ## Reconstructed pilot
 
-The [standalone pilot](./pilot/README.md) contains the supplied generator and wrapper plus reconstructed account and OAuth modules. Run `npm ci`, `npm test` and `npm run source:zip` in `pilot/` to build the worker, exercise the local integration and create a separate source download. The upload dialog takes the 15,155-byte plugin ZIP linked above.
+The [standalone pilot](./pilot/README.md) contains the supplied generator and wrapper plus reconstructed account and OAuth modules. Run `npm ci`, `npm test` and `npm run source:zip` in `pilot/` to build the worker, exercise the local integration and create a separate source download. The upload dialog takes the standalone plugin ZIP linked above.
 
 ## Open before submission
 

@@ -9,6 +9,7 @@
         "shortDescription": "3D models, games & icons",
         "longDescription": "Create procedural samples with a connected WORLDIFACT pilot account. Download a box or tower as a GLB model, build seeded terrain, make a five-checkpoint HTML game, or create a 12-frame animated PNG icon. Tool calls and sample downloads require an approved account.",
         "category": "Creativity",
+        "websiteURL": "https://studio-pilot.worldifact.com/",
         "supportURL": "https://github.com/teslaeco/WORLDIFACT/issues",
         "logo": "./assets/studio.png",
         "composerIcon": "./assets/studio.png",
