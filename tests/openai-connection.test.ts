@@ -6,7 +6,7 @@ import type { WorkerSecrets } from "../scripts/connect-openai.ts";
 const key = "sk-test-" + "a".repeat(40);
 const access = "b".repeat(40);
 const validConfig = (): { name: string; vars: Record<string, string> } => ({ name: "worldifact", vars: {
-  OPENAI_MODEL: "gpt-6.3-astra", ENABLE_PAID_GENERATION: "false", PUBLIC_PILOT: "false", ENABLE_ORACLE_JOBS: "false",
+  OPENAI_MODEL: "gpt-6-astra", ENABLE_PAID_GENERATION: "false", PUBLIC_PILOT: "false", ENABLE_ORACLE_JOBS: "false",
   GENERATION_REQUEST_LIMIT: "0", GENERATION_EXPIRES_AT: "",
 } });
 const ok = () => Response.json({ id: "gpt-6.3-astra", object: "model" });

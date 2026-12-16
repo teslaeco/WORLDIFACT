@@ -5,7 +5,7 @@ import { buildContestLiveConfig, CONTEST_LIVE_CEILING, CONTEST_LIVE_EXPIRES_AT }
 const base = {
   name: 'worldifact',
   vars: {
-    OPENAI_MODEL: 'gpt-6.3-astra',
+    OPENAI_MODEL: 'gpt-6-astra',
     ENABLE_PAID_GENERATION: 'false',
     PUBLIC_PILOT: 'false',
     ENABLE_ORACLE_JOBS: 'false',
@@ -18,7 +18,7 @@ const base = {
 test('contest LIVE config is derived only from the disabled reviewed base and keeps a fixed cumulative ceiling', () => {
   const config = buildContestLiveConfig(base, Date.parse('2026-09-18T00:00:00Z'))
   assert.equal(CONTEST_LIVE_CEILING, 50)
-  assert.equal(config.vars.OPENAI_MODEL, 'gpt-6.3-astra')
+  assert.equal(config.vars.OPENAI_MODEL, 'gpt-6-astra')
   assert.equal(config.vars.ENABLE_PAID_GENERATION, 'true')
   assert.equal(config.vars.PUBLIC_PILOT, 'true')
   assert.equal(config.vars.ENABLE_ORACLE_JOBS, 'true')

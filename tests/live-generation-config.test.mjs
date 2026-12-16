@@ -6,7 +6,7 @@ import { buildLiveGenerationConfig } from '../scripts/build-live-generation-conf
 const base = {
   name: 'worldifact',
   vars: {
-    OPENAI_MODEL: 'gpt-6.3-astra',
+    OPENAI_MODEL: 'gpt-6-astra',
     ENABLE_PAID_GENERATION: 'false',
     PUBLIC_PILOT: 'false',
     ENABLE_ORACLE_JOBS: 'false',

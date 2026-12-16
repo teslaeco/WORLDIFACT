@@ -11,7 +11,7 @@ if (!Number.isSafeInteger(limit) || limit < 1 || limit > 5) fail('Pilot absolute
 if (!Number.isSafeInteger(minutes) || minutes < 15 || minutes > 360) fail('Pilot duration must be 15-360 minutes.')
 if (!['true', 'false'].includes(oracleJobs)) fail('PILOT_ORACLE_JOBS must be true or false.')
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8')) as { name?: string; vars?: Record<string, string> }
-if (config.name !== 'worldifact' || !config.vars || config.vars.OPENAI_MODEL !== 'gpt-6.3-astra' ||
+if (config.name !== 'worldifact' || !config.vars || config.vars.OPENAI_MODEL !== 'gpt-6-astra' ||
     config.vars.ENABLE_PAID_GENERATION !== 'false' || config.vars.PUBLIC_PILOT !== 'false' ||
     config.vars.ENABLE_ORACLE_JOBS !== 'false' || config.vars.GENERATION_REQUEST_LIMIT !== '0' || config.vars.GENERATION_EXPIRES_AT !== '')
   fail('Pilot must be generated from the reviewed disabled production config.')

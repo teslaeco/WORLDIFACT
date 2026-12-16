@@ -11,7 +11,7 @@ export function buildContestLiveConfig(base: WranglerConfig, now = Date.now()): 
   if (!Number.isFinite(now) || now >= Date.parse(CONTEST_LIVE_EXPIRES_AT)) fail('Contest LIVE window has ended.')
   if (
     base?.name !== 'worldifact' || !base.vars ||
-    base.vars.OPENAI_MODEL !== 'gpt-6.3-astra' ||
+    base.vars.OPENAI_MODEL !== 'gpt-6-astra' ||
     base.vars.ENABLE_PAID_GENERATION !== 'false' ||
     base.vars.PUBLIC_PILOT !== 'false' ||
     base.vars.ENABLE_ORACLE_JOBS !== 'false' ||
