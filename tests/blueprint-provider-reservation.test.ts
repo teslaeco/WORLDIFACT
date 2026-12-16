@@ -4,7 +4,7 @@ import { handle, type Env } from '../server/worker.ts'
 import { AccountEntitlements, entitlementCall, entitlementStatus, type EntitlementStorage } from '../server/entitlements.ts'
 import { assetSpecForBlueprint, demoBlueprint } from '../src/lib/blueprint.ts'
 import { blueprintRequestId } from '../src/lib/blueprintRequest.ts'
-import { MODEL_CATALOG, type BlueprintModel } from '../src/lib/modelCatalog.ts'
+import { BLUEPRINT_CATALOG as MODEL_CATALOG, type BlueprintModel } from '../src/lib/modelCatalog.ts'
 
 const origin = 'https://worldifact.test'
 const user = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
@@ -34,7 +34,7 @@ async function fixture() {
   let beforeCount: (() => Promise<void>) | undefined
   let afterAccount: ((path: string, response: Response) => Promise<Response>) | undefined
   const env: Env = {
-    OPENAI_API_KEY: 'fixture-only-no-real-provider', OPENAI_MODEL: 'gpt-6-astra', OPENAI_FAST_MODEL: 'gpt-6.1-sol',
+    OPENAI_API_KEY: 'fixture-only-no-real-provider', OPENAI_MODEL: 'gpt-6.3-astra', OPENAI_FAST_MODEL: 'gpt-6.1-sol',
     ENABLE_PAID_GENERATION: 'true', ENABLE_ASTRA_PLANS: 'true', PUBLIC_PILOT: 'true', GENERATION_REQUEST_LIMIT: 'unlimited',
     ENFORCE_ACCOUNT_ENTITLEMENTS: 'true', GENERATION_LIMITER: { async limit() { return { success: true } } },
     GENERATION_BUDGET: { idFromName: name => name, get: () => ({ async fetch() {

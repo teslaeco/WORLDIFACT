@@ -6,7 +6,7 @@ import { demoBlueprint, localSceneResult, meadowBlueprint } from '../lib/bluepri
 import type { GenerationResult, WorldBlueprint } from '../lib/blueprint'
 import { blueprintReferences, BLUEPRINT_REFERENCE_LIMIT, type BlueprintReference } from '../lib/blueprintRequest'
 import { ScopedBlueprintClient, blueprintRecoveryDetail, type ScopedBlueprintRecovery } from '../lib/scopedBlueprintClient'
-import { MODEL_CATALOG, type GenerationModel } from '../lib/modelCatalog'
+import { BLUEPRINT_CATALOG as MODEL_CATALOG, type GenerationModel } from '../lib/modelCatalog'
 import { useAccount } from '../lib/account'
 import { useGenerationQuote } from '../lib/useGenerationQuote'
 import { routeForPortal } from '../lib/portalRouting'
@@ -216,7 +216,7 @@ export default function PortalAstraGenerator({ worldId, title }: { worldId: Worl
         {health.accessRequired && <label>Preview access code<input type="password" autoComplete="off" value={accessCode} disabled={controlsLocked || !!recovery} onChange={event => setAccessCode(event.target.value)} /></label>}
         {recovery && <div className="portal-astra-result" aria-live="polite">
           <strong>{recovery.state === 'pending' ? 'Saved request · recover before another attempt' : recovery.state === 'failed' ? recovery.pointSettlement?.state === 'pending-cost' ? 'Previous attempt failed · points held' : recovery.pointSettlementUnconfirmed ? 'Previous attempt failed · point review needed' : 'Previous attempt closed' : 'Previous attempt completed'}</strong>
-          <span>{MODEL_CATALOG[recovery.model as GenerationModel].label} · Request {recovery.id}</span>
+          <span>{recovery.providerModel ?? ('gpt-6-' + recovery.model)} · Request {recovery.id}</span>
           <small>{blueprintRecoveryDetail(recovery)}</small>
           {(recovery.pointSettlement?.state === 'pending-cost' || recovery.pointSettlementUnconfirmed) && <a href="/account/generation-funding">Review all held points</a>}
           <button type="button" disabled={controlsLocked || loading || !current?.client} onClick={() => { void runRequest(true) }}>Recover same request · no new charge</button>

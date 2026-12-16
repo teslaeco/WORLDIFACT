@@ -7,7 +7,7 @@ function fail(message: string): never { throw new Error(message) }
 export function buildLiveGenerationConfig(base: WranglerConfig): WranglerConfig {
   if (
     base?.name !== 'worldifact' || !base.vars ||
-    base.vars.OPENAI_MODEL !== 'gpt-6-astra' ||
+    base.vars.OPENAI_MODEL !== 'gpt-6.3-astra' ||
     base.vars.ENABLE_PAID_GENERATION !== 'false' ||
     base.vars.PUBLIC_PILOT !== 'false' ||
     base.vars.ENABLE_ORACLE_JOBS !== 'false' ||

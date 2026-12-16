@@ -7,6 +7,7 @@ export const BLUEPRINT_RECONCILIATION_TERMS = Object.freeze({
   astra: { model: 'gpt-6-astra', points: 250, capCents: 175, inputRate: 14, outputRate: 55 },
 })
 // Prospective Sol 6.1 writer; keep historical gpt-6-sol terms unchanged.
+const ASTRA63_RECONCILIATION_TERMS = Object.freeze({ model: 'gpt-6.3-astra', points: 250, capCents: 175, inputRate: 14, outputRate: 55 })
 const SOL61_RECONCILIATION_TERMS = Object.freeze({ model: 'gpt-6.1-sol', points: 50, capCents: 35, inputRate: 6, outputRate: 17 })
 export type BlueprintTerminalUsage = {
   revision: 'blueprint-terminal-usage-v1'
@@ -32,7 +33,8 @@ const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/
 export function validateBlueprintTerminalUsage(value: unknown): value is BlueprintTerminalUsage {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== fields.length || Object.keys(value).some(key => !fields.includes(key))) return false
   const proof = value as BlueprintTerminalUsage
-  const terms = proof.model === SOL61_RECONCILIATION_TERMS.model ? SOL61_RECONCILIATION_TERMS
+  const terms = proof.model === ASTRA63_RECONCILIATION_TERMS.model ? ASTRA63_RECONCILIATION_TERMS
+    : proof.model === SOL61_RECONCILIATION_TERMS.model ? SOL61_RECONCILIATION_TERMS
     : Object.values(BLUEPRINT_RECONCILIATION_TERMS).find(entry => entry.model === proof.model)
   return proof.revision === 'blueprint-terminal-usage-v1' && typeof proof.accountId === 'string' && uuid.test(proof.accountId) &&
     typeof proof.requestId === 'string' && uuid.test(proof.requestId) && typeof proof.fingerprint === 'string' && /^[a-f0-9]{64}$/.test(proof.fingerprint) &&

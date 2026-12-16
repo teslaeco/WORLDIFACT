@@ -6,7 +6,7 @@ import { handle } from '../server/worker.ts'
 const ACCESS = 'p0-preview-access-code-with-more-than-32-characters'
 const liveEnv = {
   OPENAI_API_KEY: 'test-key-not-real',
-  OPENAI_MODEL: 'gpt-6-astra',
+  OPENAI_MODEL: 'gpt-6.3-astra',
   OPENAI_FAST_MODEL: 'gpt-6.1-sol',
   ENABLE_PAID_GENERATION: 'true',
   GENERATION_ACCESS_TOKEN: ACCESS,

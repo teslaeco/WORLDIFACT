@@ -65,7 +65,7 @@ async function checkGenerationReady(fetcher: typeof fetch = fetch) {
   return {
     sol: value.generationReady === true && value.model === 'gpt-6.1-sol',
     luna: value.generationReady === true && (value.lunaBlueprintReady === true || (value.lunaBlueprintReady === undefined && Array.isArray(value.draftModels) && value.draftModels.includes('luna'))),
-    astra: value.generationReady === true && value.qualityModel === 'gpt-6-astra' && value.astraBlueprintReady === true,
+    astra: value.generationReady === true && value.qualityModel === 'gpt-6.3-astra' && value.astraBlueprintReady === true,
   }
 }
 

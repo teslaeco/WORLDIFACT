@@ -11,7 +11,7 @@ import { ADMISSION_FAILURE_CODES, blueprintAdmissionDetail } from '../src/lib/ge
 const origin = 'https://worldifact.test', uid = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', other = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lN8AAAAASUVORK5CYII='
 const views = ['front','left','right','back','detail','other']
-const payload = (count=0) => ({ worldId:'enchanted-ai-shop', mode:'live', model:'astra', prompt:'MCC cabinet color and shape concept', deliverable:'procedural-blueprint', references:views.slice(0,count).map(view=>({view,dataUrl:png})) })
+const payload = (count=0) => ({ worldId:'enchanted-ai-shop', mode:'live', model:'astra', providerModel:'gpt-6.3-astra', prompt:'MCC cabinet color and shape concept', deliverable:'procedural-blueprint', references:views.slice(0,count).map(view=>({view,dataUrl:png})) })
 function memory() {
   const data = new Map<string,unknown>();let queue:Promise<unknown>=Promise.resolve()
   const storage:EntitlementStorage={async get<T>(k:string){return structuredClone(data.get(k)) as T|undefined},async put(k,v){data.set(k,structuredClone(v))},transaction<T>(fn:(s:EntitlementStorage)=>Promise<T>){const p=queue.then(()=>fn(storage));queue=p.catch(()=>{});return p}}
@@ -20,7 +20,7 @@ function memory() {
 async function fixture() {
   let now=Date.now(),providerCalls=0,preflights=0,budgetCalls=0,mode='ok',sent:any
   const ledgers=new Map<string,ReturnType<typeof memory>>()
-  const env:Env={OPENAI_API_KEY:'fixture-only',OPENAI_MODEL:'gpt-6-astra',OPENAI_FAST_MODEL:'gpt-6.1-sol',ENABLE_PAID_GENERATION:'true',ENABLE_ASTRA_PLANS:'true',PUBLIC_PILOT:'true',GENERATION_REQUEST_LIMIT:'unlimited',ENFORCE_ACCOUNT_ENTITLEMENTS:'true',GENERATION_LIMITER:{async limit(){return {success:true}}},GENERATION_BUDGET:{idFromName:n=>n,get:()=>({async fetch(){budgetCalls++;return Response.json({allowed:true})}})}}
+  const env:Env={OPENAI_API_KEY:'fixture-only',OPENAI_MODEL:'gpt-6.3-astra',OPENAI_FAST_MODEL:'gpt-6.1-sol',ENABLE_PAID_GENERATION:'true',ENABLE_ASTRA_PLANS:'true',PUBLIC_PILOT:'true',GENERATION_REQUEST_LIMIT:'unlimited',ENFORCE_ACCOUNT_ENTITLEMENTS:'true',GENERATION_LIMITER:{async limit(){return {success:true}}},GENERATION_BUDGET:{idFromName:n=>n,get:()=>({async fetch(){budgetCalls++;return Response.json({allowed:true})}})}}
   env.ACCOUNT_ENTITLEMENTS={idFromName:n=>n,get:n=>{const key=String(n);if(!ledgers.has(key))ledgers.set(key,memory());return new AccountEntitlements({storage:ledgers.get(key)!.storage},env,()=>now)}}
   const provider=(async(url:string|URL|Request,init?:RequestInit)=>{
     const path=new URL(String(url)).pathname
@@ -338,7 +338,7 @@ test('charged Blueprint settlement stays in its durable receipt without altering
     calls++
     if (init?.method === 'POST') {
       const blueprint = demoBlueprint('Fixture')
-      result = { mode: 'LIVE', provenance: 'GENERATED', blueprint, assetSpec: assetSpecForBlueprint(blueprint), requestId: await blueprintRequestId(new Headers(init.headers).get('X-WORLDIFACT-Request')!), model: 'gpt-6-astra', limitation: 'Inert fixture.', evidence: { providerResponseId: 'resp_held_fixture', receivedAt: '2026-10-07T00:00:00.000Z', blueprintSha256: await blueprintFingerprint(blueprint), inputTokens: null, outputTokens: null, totalTokens: null }, delivery: { kind: 'procedural-blueprint', referenceCount: 0, fallbackUsed: false } }
+      result = { mode: 'LIVE', provenance: 'GENERATED', blueprint, assetSpec: assetSpecForBlueprint(blueprint), requestId: await blueprintRequestId(new Headers(init.headers).get('X-WORLDIFACT-Request')!), model: 'gpt-6.3-astra', limitation: 'Inert fixture.', evidence: { providerResponseId: 'resp_held_fixture', receivedAt: '2026-10-07T00:00:00.000Z', blueprintSha256: await blueprintFingerprint(blueprint), inputTokens: null, outputTokens: null, totalTokens: null }, delivery: { kind: 'procedural-blueprint', referenceCount: 0, fallbackUsed: false } }
       return Response.json({ ...result, pointSettlement })
     }
     return Response.json({ state: 'completed', result, pointSettlement })

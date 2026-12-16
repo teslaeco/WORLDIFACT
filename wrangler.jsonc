@@ -10,7 +10,7 @@
     "run_worker_first": ["/api/*"]
   },
   "vars": {
-    "OPENAI_MODEL": "gpt-6-astra",
+    "OPENAI_MODEL": "gpt-6.3-astra",
     "OPENAI_FAST_MODEL": "gpt-6.1-sol",
     "STUDIO_NEW_JOB_POLICY": "legacy-usd175-v1",
     "FREE_SOL_SEED_JOBS": "10",

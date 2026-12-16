@@ -1,3 +1,4 @@
+import { BLUEPRINT_CATALOG } from '../src/lib/modelCatalog.ts'
 import { studioApi, type StudioEnv } from '../server/studio.ts'
 import { GenerationBudget, type BudgetStorage } from '../server/budget.ts'
 import { detailedHealthFixture, detailedGLBFixture } from './detailed-studio-fixture.ts'
@@ -35,7 +36,7 @@ function fixture(overrides: Partial<AdminAllocation> = {}) {
     return { fetch: r=>instances.get(name)!.fetch(r) }
   } }
   return { env, allocation, data: (user=USER)=>maps.get('account:sandbox:v1:'+user)!, restart:()=>instances.clear(), advance:(ms:number)=>{now+=ms}, fail:(key:string)=>{fail=key},
-    reserve: (id=crypto.randomUUID(),user=USER,channel:'studio'|'blueprint'='studio',model:'astra'|'sol'|'luna'='astra')=>reserveUserGeneration(env,user,id,model==='astra'?'slow':'fast',model,HASH,'standard',{channel,prompt:'Test object',...(channel==='blueprint'?{blueprintDispatch:'fenced-v1',providerModel:MODEL_ECONOMICS[model].model}:{})}),
+    reserve: (id=crypto.randomUUID(),user=USER,channel:'studio'|'blueprint'='studio',model:'astra'|'sol'|'luna'='astra')=>reserveUserGeneration(env,user,id,model==='astra'?'slow':'fast',model,HASH,'standard',{channel,prompt:'Test object',...(channel==='blueprint'?{blueprintDispatch:'fenced-v1',providerModel:BLUEPRINT_CATALOG[model].model}:{})}),
     call: <T=any>(path:string,body?:unknown,user=USER)=>entitlementCall<T>(env,user,path,body) }
 }
 test('Sol and Luna detailed jobs keep the existing bounded admin allocation and original model terms', async () => {

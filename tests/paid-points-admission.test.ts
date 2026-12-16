@@ -1,3 +1,4 @@
+import { BLUEPRINT_CATALOG } from '../src/lib/modelCatalog.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { AccountEntitlements, type EntitlementStorage } from '../server/entitlements.ts'
@@ -39,7 +40,7 @@ function fixture() {
     disableAstra: () => { env = { ENABLE_ASTRA_PLANS: 'false' }; ledger = new AccountEntitlements({ storage }, env, () => now) } }
 }
 function request(id: string, channel = 'studio', model: 'astra' | 'sol' | 'luna' = 'astra', pricing?: typeof STUDIO_PRICING[keyof typeof STUDIO_PRICING]) {
-  return { id, paidPointsPolicy: PAID_POINTS_POLICY, ...(channel === 'studio' ? { requiredFundingMode: PAID_POINTS_FUNDING } : {}), profile: model === 'astra' ? 'slow' : 'fast', model, channel, fingerprint, ...(channel === 'studio' ? { prompt: 'Inert account contract model' } : { blueprintDispatch: 'fenced-v1', providerModel: MODEL_ECONOMICS[model].model }), ...(pricing ? { pricing } : {}) }
+  return { id, paidPointsPolicy: PAID_POINTS_POLICY, ...(channel === 'studio' ? { requiredFundingMode: PAID_POINTS_FUNDING } : {}), profile: model === 'astra' ? 'slow' : 'fast', model, channel, fingerprint, ...(channel === 'studio' ? { prompt: 'Inert account contract model' } : { blueprintDispatch: 'fenced-v1', providerModel: BLUEPRINT_CATALOG[model].model }), ...(pricing ? { pricing } : {}) }
 }
 const proof = (id: string) => ({ revision: 'worldifact-terminal-budget-v1', jobId: id, model: 'gpt-6-astra', policyRevision: 'astra-low-reconciled-v2', capMicroUsd: 1750000, maximumLiabilityMicroUsd: 420001, sealed: true, sealId: 'b'.repeat(64) })
 
@@ -147,7 +148,7 @@ test('all paid Blueprint models retain failed-cost holds and accept only exact t
     await f.call('/reserve', request(id, 'blueprint', model))
     const dispatch = await f.call('/blueprint-dispatch', { id, fingerprint })
     const evidence = { revision: 'blueprint-terminal-usage-v1', accountId: evidenceMode === 'wrong-account' ? 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb' : ACCOUNT,
-      requestId: id, fingerprint, model: evidenceMode === 'wrong-model' ? 'gpt-6-sol' : MODEL_ECONOMICS[model].model,
+      requestId: id, fingerprint, model: evidenceMode === 'wrong-model' ? 'gpt-6-sol' : BLUEPRINT_CATALOG[model].model,
       dispatchDeadline: dispatch.deadline, dispatchedAt: NOW, receivedAt: NOW, maxOutputTokens: 4000, reservedCents: cap,
       providerResponseId: 'resp_paid_fixture', providerStatus: 'incomplete', incompleteReason: 'max_output_tokens', inputTokens: 1000, outputTokens: 100, totalTokens: 1100 }
     if (evidenceMode === 'timeout') { f.advance(600001); assert.equal((await f.call('/blueprint-status', { id })).refunded, false) }

@@ -23,7 +23,7 @@ function fixture() {
   const calls = { oraclePost: 0, provider: 0, count: 0, ordinaryReserve: 0, testReserve: 0, poolClaim: 0 }
   let upstreamFailure = false, countFailure = false, oracleLoss = false, legacyAccount = false
   let afterInternal: ((name: string, path: string, response: Response) => Promise<Response>) | undefined
-  const env: Env & StudioEnv = { OPENAI_API_KEY: 'inert-only', OPENAI_MODEL: 'gpt-6-astra', OPENAI_FAST_MODEL: 'gpt-6.1-sol',
+  const env: Env & StudioEnv = { OPENAI_API_KEY: 'inert-only', OPENAI_MODEL: 'gpt-6.3-astra', OPENAI_FAST_MODEL: 'gpt-6.1-sol',
     ENABLE_PAID_GENERATION: 'true', ENABLE_ASTRA_PLANS: 'true', ENABLE_STUDIO_JOBS: 'true', PUBLIC_PILOT: 'true', ENFORCE_ACCOUNT_ENTITLEMENTS: 'true',
     STUDIO_NEW_JOB_POLICY: 'legacy-usd175-v1', GENERATION_REQUEST_LIMIT: 'unlimited',
     OWNER_ACCESS_TOKEN: 'inert-test-owner-'.repeat(4), ORACLE_ENDPOINT: 'https://worker.trycloudflare.com', ORACLE_API_TOKEN: 'inert-only',

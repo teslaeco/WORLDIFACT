@@ -30,7 +30,7 @@ import {
 } from "../src/lib/blueprint.ts";
 import { OVERNIGHT_TEST_APPROVAL } from "./overnightTestBudget.ts";
 import { budgetSettings } from "./budget.ts";
-import { blueprintModel, blueprintReservationMicroUsd, MODEL_CATALOG, type BlueprintModel } from "../src/lib/modelCatalog.ts";
+import { blueprintModel, blueprintReservationMicroUsd, BLUEPRINT_CATALOG as MODEL_CATALOG, type BlueprintModel } from "../src/lib/modelCatalog.ts";
 import type { BudgetEnv, BudgetNamespace } from "./budget.ts";
 export { GenerationBudget } from "./budget.ts";
 export interface Env extends ImageEnv, BudgetEnv, PlatformEnv, AccountEnv, EntitlementEnv, BillingEnv, PayPalEnv {
@@ -144,11 +144,11 @@ export async function handle(request: Request, env: Env = {}, fetcher: typeof fe
     } catch { return json({ error: 'Recovery status is temporarily unavailable. Do not start another paid attempt.' }, 503); }
   }
   const configured = !!env.OPENAI_API_KEY && env.ENABLE_PAID_GENERATION === "true";
-  const configuredModel = env.OPENAI_MODEL || "gpt-6-astra";
+  const configuredModel = env.OPENAI_MODEL || "gpt-6.3-astra";
   const fastModel = env.OPENAI_FAST_MODEL || "gpt-6.1-sol";
   const publicPilot = env.PUBLIC_PILOT === "true";
   const accessConfigured = publicPilot || ((env.GENERATION_ACCESS_TOKEN?.length ?? 0) >= 32 && (env.GENERATION_ACCESS_TOKEN?.length ?? 0) <= 256);
-  const generationConfigured = configured && !!env.GENERATION_LIMITER && !!env.GENERATION_BUDGET && !!budgetSettings(env) && accessConfigured && configuredModel === "gpt-6-astra" && fastModel === "gpt-6.1-sol";
+  const generationConfigured = configured && !!env.GENERATION_LIMITER && !!env.GENERATION_BUDGET && !!budgetSettings(env) && accessConfigured && configuredModel === "gpt-6.3-astra" && fastModel === "gpt-6.1-sol";
   if (url.pathname === "/api/health" && request.method === "GET") {
     let allowance: { used: number; limit: number | null; remaining: number | null; enabled: boolean; expiresAt: string | null; unlimited?: true } | null = null;
     if (generationConfigured) {
@@ -213,23 +213,24 @@ export async function handle(request: Request, env: Env = {}, fetcher: typeof fe
   const fingerprint = await blueprintFingerprint({ worldId, prompt: input.prompt.trim(), model: selectedModel, deliverable, references,
     ...(Object.hasOwn(input, 'providerModel') ? { providerModel: input.providerModel } : {}), ...(overnightTest ? { overnightTest: OVERNIGHT_TEST_APPROVAL } : {}) });
   const model = MODEL_CATALOG[selectedModel].model;
-  if (input.mode === 'live' && (Object.hasOwn(input, 'providerModel') && input.providerModel !== model || selectedModel === 'sol' && input.providerModel !== model)) {
-    // Old clients cannot consent to a new provider merely by sending alias Sol.
+  if (input.mode === 'live' && (Object.hasOwn(input, 'providerModel') && input.providerModel !== model || (selectedModel === 'sol' || selectedModel === 'astra') && input.providerModel !== model)) {
+    // Recover older receipts without re-dispatching or reserving points.
+    const historical = selectedModel === 'astra' ? 'gpt-6-astra' : 'gpt-6-sol'
     // This branch is recovery-only: it NEVER falls through into /reserve.
-    if (!Object.hasOwn(input, 'providerModel') && suppliedRequestId && env.ENFORCE_ACCOUNT_ENTITLEMENTS === 'true') {
+    if ((!Object.hasOwn(input, 'providerModel') || selectedModel === 'astra' && input.providerModel === historical) && suppliedRequestId && env.ENFORCE_ACCOUNT_ENTITLEMENTS === 'true') {
       try {
         const owner = await getVerifiedAccount(request, env, fetcher);
         if (owner) {
           if ((overnightTest || hasTestAccountHeaders(request.headers)) && !testAccountMatches(request.headers, owner.id)) return json({ error: 'The signed-in account changed. Recover from the original account.', diagnostic: 'TEST_ACCOUNT_NOT_APPROVED', failureCode: 'ACCOUNT_ADMISSION_UNAVAILABLE', requestId, noCharge: true }, 409);
           const status = await entitlementCall<{ state: string; owned?: boolean; result?: GenerationResult; refunded?: boolean; conflict?: boolean }>(env, owner.id,
-            '/blueprint-status', { id: requestId, fingerprint, expectedProviderModel: 'gpt-6-sol' });
-          if (status.state === 'completed' && status.result?.model === 'gpt-6-sol') return json(status.result);
+            '/blueprint-status', { id: requestId, fingerprint, expectedProviderModel: historical });
+          if (status.state === 'completed' && status.result?.model === historical) return json(status.result);
           if (status.owned !== false && status.state !== 'unknown' && status.state !== 'failed' || status.conflict)
-            return json({ error: 'Recover the original saved request. This older page cannot start the updated Sol model.', requestId, state: status.state }, 409);
+            return json({ error: 'Recover the original saved request. This older page cannot start the updated provider model.', requestId, state: status.state }, 409);
         }
       } catch { return json({ error: 'Saved-request status is unavailable. Recover the original request before trying again.', requestId }, 503); }
     }
-    return json({ error: 'Refresh this page, then explicitly prepare a new attempt to use GPT-6.1 Sol. No model request or new points reservation was made.', code: 'PROVIDER_MODEL_CONTRACT_REQUIRED', failureCode: 'ACCOUNT_ADMISSION_UNAVAILABLE', requestId, noCharge: true }, 409);
+    return json({ error: 'Refresh this page, then explicitly prepare a new attempt to use the updated model. No model request or new points reservation was made.', code: 'PROVIDER_MODEL_CONTRACT_REQUIRED', failureCode: 'ACCOUNT_ADMISSION_UNAVAILABLE', requestId, noCharge: true }, 409);
   }
   if (input.mode === "live" && !configured) return json({ error: "Live generation is unavailable. No substitute was generated.", requestId, noCharge: true }, 503);
   if (input.mode === "demo") {
@@ -248,7 +249,7 @@ export async function handle(request: Request, env: Env = {}, fetcher: typeof fe
   if (!publicPilot && !(await validAccess(request, env.GENERATION_ACCESS_TOKEN!))) return json({ error: "A valid preview access code is required.", requestId, noCharge: true }, 401);
   try { const { success } = await env.GENERATION_LIMITER!.limit({ key: request.headers.get("CF-Connecting-IP") || "unknown-client" }); if (!success) return json({ error: "Generation limit reached. Please try again later.", requestId, noCharge: true }, 429); }
   catch { return json({ error: "Generation limit service unavailable.", requestId, noCharge: true }, 503); }
-  if (!["gpt-6.1-sol", "gpt-6-luna", "gpt-6-astra"].includes(model)) return json({ error: "Selected model requires review.", requestId, noCharge: true }, 503);
+  if (!["gpt-6.1-sol", "gpt-6-luna", "gpt-6.3-astra"].includes(model)) return json({ error: "Selected model requires review.", requestId, noCharge: true }, 503);
   if (selectedModel === "astra" && env.ENABLE_ASTRA_PLANS !== "true") return json({ error: "ASTRA is not commercially enabled yet.", requestId, noCharge: true }, 503);
   if (selectedModel !== "astra" && references.length) return json({ error: "Sol and Luna are text-only. No image was discarded.", requestId, noCharge: true }, 400);
   let pointSettlement: PointSettlement | undefined;

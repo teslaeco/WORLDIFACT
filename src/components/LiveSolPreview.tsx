@@ -38,7 +38,7 @@ export default function LiveSolPreview({ result, prompt }: { result: GenerationR
     return () => { closed = true; if (url) URL.revokeObjectURL(url) }
   }, [result, prompt])
   const current = preview?.result === result && preview.prompt === prompt ? preview : null
-  const name = result.model === 'gpt-6-luna' ? 'LUNA' : result.model === 'gpt-6-astra' ? 'ASTRA' : 'SOL'
+  const name = result.model === 'gpt-6-luna' ? 'LUNA' : result.model === 'gpt-6.3-astra' ? 'ASTRA 6.3' : result.model === 'gpt-6-astra' ? 'ASTRA' : 'SOL'
   return <div className="live-sol-preview" aria-label={`${name} generated blueprint preview`}>
     {current?.url ? <OracleModelPreview url={current.url} label={`${name} blueprint-derived 3D model`} customerMode />
       : <p role="status">{current?.error || `Building the 3D preview from the returned ${name} specification…`}</p>}

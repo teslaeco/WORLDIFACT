@@ -4,7 +4,7 @@ import { appendFile, readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const MODEL = "gpt-6-astra";
+const MODEL = "gpt-6.3-astra";
 const MODEL_URL = `https://api.openai.com/v1/models/${MODEL}`;
 function fail(message: string): never { throw new Error(message); }
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);

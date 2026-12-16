@@ -20,6 +20,7 @@ import { overnightTestPoolRoute, overnightTestAuthority, overnightTestStatusDiag
 import { isOvernightTestDiagnostic, type OvernightTestDiagnostic } from '../src/lib/overnightTestDiagnostics.ts'
 import { TEST_ACCOUNT_CONTRACT, hasTestAccountHeaders, testAccountMatches } from '../src/lib/testAccountContract.ts'
 import { validateTerminalBudgetReceipt, type TerminalBudgetReceipt } from './studioBudgetReceipt.ts'
+import { BLUEPRINT_CATALOG } from '../src/lib/modelCatalog.ts'
 import { boundBlueprintProviderModel } from './blueprintModelBinding.ts'
 import { isStoredInvoiceReference, readGenerationFundingEvidenceQuery, type GenerationFundingSnapshot, type StoredGenerationFundingEvidence } from '../src/lib/generationFunding.ts'
 import { BLUEPRINT_RECONCILIATION_TERMS, blueprintRetainedCents, validateBlueprintTerminalUsage, type BlueprintTerminalUsage } from './blueprintTerminalUsage.ts'
@@ -1370,7 +1371,7 @@ export class AccountEntitlements {
         if (execution !== undefined && (!isStudioExecution(execution) || execution.model !== selectedModel || channel !== 'studio' || !fingerprint || input.pricing !== undefined || overnightRequest)) return json({ error: 'Invalid Studio execution binding' }, 400)
         if (channel === 'studio' && selectedModel !== 'astra' && !execution && input.requiredFundingMode !== undefined) return json({ error: 'Detailed model contract required' }, 400)
         const providerModel = input.providerModel
-        if (Object.hasOwn(input, 'providerModel') && (channel !== 'blueprint' || !fencedBlueprint || !fingerprint || providerModel !== MODEL_ECONOMICS[selectedModel].model))
+        if (Object.hasOwn(input, 'providerModel') && (channel !== 'blueprint' || !fencedBlueprint || !fingerprint || providerModel !== BLUEPRINT_CATALOG[selectedModel].model))
           return json({ error: 'Invalid Blueprint provider model binding' }, 400)
         if (Object.hasOwn(input, 'pricing') && (!isStudioPricing(input.pricing) || channel !== 'studio' || selectedModel !== 'astra' || !fingerprint))
           return json({ error: 'Invalid Studio pricing terms' }, 400)

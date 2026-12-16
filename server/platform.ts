@@ -144,8 +144,8 @@ export async function platformApi(request: Request, env: PlatformEnv, fetcher: t
   let openai = 'NOT_CONFIGURED';
   if (env.OPENAI_API_KEY) {
     try {
-      const model = env.OPENAI_MODEL || 'gpt-6-astra';
-      if (!/^[a-zA-Z0-9-]{1,80}$/.test(model)) throw new Error('Invalid model');
+      const model = env.OPENAI_MODEL || 'gpt-6.3-astra';
+      if (model !== 'gpt-6.3-astra' && !/^[a-zA-Z0-9-]{1,80}$/.test(model)) throw new Error('Invalid model');
       const r = await fetcher(`https://api.openai.com/v1/models/${model}`, {
         method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(8000),
         headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, Accept: 'application/json' },

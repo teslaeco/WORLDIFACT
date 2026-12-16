@@ -37,7 +37,7 @@ function transport({ lost = false, invalid = false, rejected = false, pause } = 
     if (method === 'POST') {
       const seed = headers.get('X-WORLDIFACT-Request')
       assert.match(seed, /^[a-f0-9-]{36}$/)
-      const value = await result(seed, invalid ? 'gpt-6-luna' : models.MODEL_CATALOG[body.model].model)
+      const value = await result(seed, invalid ? 'gpt-6-luna' : models.BLUEPRINT_CATALOG[body.model].model)
       records.set(seed, value)
       if (pause) await pause.promise
       if (lost) throw new Error('Fixture response lost after completion')
@@ -105,7 +105,7 @@ for (const name of forms) {
       assert.equal(h.primary().props.disabled, false, 'Modern public account mode needs no preview access code')
       click(); click(); await h.finish()
       assert.equal(t.posts().length, 1)
-      assert.equal(t.posts()[0].body.providerModel, name === 'P0GameLab' ? 'gpt-6.1-sol' : 'gpt-6-astra')
+      assert.equal(t.posts()[0].body.providerModel, name === 'P0GameLab' ? 'gpt-6.1-sol' : 'gpt-6.3-astra')
       assert.equal(t.posts()[0].body.deliverable, 'procedural-blueprint')
       assert.notDeepEqual(h.preview(), before)
       assert.equal(archive.readArchive(h.storage).length, 1)

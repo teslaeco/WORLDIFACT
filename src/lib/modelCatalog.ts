@@ -15,6 +15,14 @@ export const MODEL_CATALOG = Object.freeze({
   astra: Object.freeze({ model: 'gpt-6-astra', label: 'GPT-6 Astra', creditsPerGeneration: 250, maxProviderCents: 175,
     inputUsdPerMillion: 10, outputUsdPerMillion: 50, path: 'blueprint', description: 'Premium single-call blueprint/spec generation with procedural GAME GLB. Detailed Oracle mesh generation remains a separate beta workflow.' }),
 } as const)
+// The Oracle Studio protocol uses the original Astra identity and receipts.
+// Only new direct blueprints negotiate the 6.3 provider. No point price change.
+// https://developers.openai.com/api/docs/models/gpt-6.3-astra
+export const BLUEPRINT_CATALOG = Object.freeze({
+  ...MODEL_CATALOG,
+  astra: Object.freeze({ ...MODEL_CATALOG.astra, model: 'gpt-6.3-astra', label: 'GPT-6.3 Astra',
+    inputUsdPerMillion: 8, outputUsdPerMillion: 40 } as const),
+})
 export function draftModel(value: unknown): DraftModel {
   if (value === undefined || value === 'sol') return 'sol'
   if (value === 'luna') return 'luna'

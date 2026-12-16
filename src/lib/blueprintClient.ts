@@ -1,6 +1,6 @@
 import { validateGenerationResult, type GenerationResult } from './blueprint.ts'
 import { blueprintFingerprint, blueprintRequestId } from './blueprintRequest.ts'
-import { blueprintModel, MODEL_CATALOG } from './modelCatalog.ts'
+import { blueprintModel, BLUEPRINT_CATALOG as MODEL_CATALOG } from './modelCatalog.ts'
 import { blueprintAdmissionDetail, isAdmissionFailureCode, type AdmissionFailureCode } from './generationAdmission.ts'
 import { PAID_POINTS_POLICY, PAID_POINTS_POLICY_HEADER, PAID_POINTS_FUNDING, isPointSettlement, type PointSettlement } from './paidPointsFunding.ts'
 
@@ -33,7 +33,7 @@ export function blueprintRecoveryDetail(record: BlueprintRecovery): string {
 
 function validateRecovery(value: unknown): BlueprintRecovery {
   if (!object(value) || Object.keys(value).some(key => !['providerModel', 'id', 'fingerprint', 'model', 'state', 'createdAt', 'failureCode', 'fundingPolicy', 'pointSettlementUnconfirmed', 'pointSettlement'].includes(key)) || typeof value.id !== 'string' || !uuid.test(value.id) || typeof value.fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(value.fingerprint) || !['sol', 'luna', 'astra'].includes(String(value.model)) || !['pending', 'completed', 'failed'].includes(String(value.state)) || !Number.isSafeInteger(value.createdAt) || (value.failureCode !== undefined && (!isAdmissionFailureCode(value.failureCode) || value.state !== 'failed'))) throw new Error('Generation recovery metadata needs review. No new paid request was started.')
-  if (Object.hasOwn(value, 'providerModel') && value.providerModel !== `gpt-6-${value.model}` && !(value.model === 'sol' && value.providerModel === 'gpt-6.1-sol')) throw new Error('Saved provider model identity needs review. No new paid request was started.')
+  if (Object.hasOwn(value, 'providerModel') && value.providerModel !== `gpt-6-${value.model}` && !(value.model === 'astra' && value.providerModel === 'gpt-6.3-astra') && !(value.model === 'sol' && value.providerModel === 'gpt-6.1-sol')) throw new Error('Saved provider model identity needs review. No new paid request was started.')
   if (Object.hasOwn(value, 'fundingPolicy') && value.fundingPolicy !== PAID_POINTS_FUNDING) throw new Error(UNVERIFIED_SETTLEMENT)
   if (Object.hasOwn(value, 'pointSettlementUnconfirmed') && (value.pointSettlementUnconfirmed !== true || value.fundingPolicy !== PAID_POINTS_FUNDING || value.state !== 'failed' || Object.hasOwn(value, 'pointSettlement') || Object.hasOwn(value, 'failureCode'))) throw new Error(UNVERIFIED_SETTLEMENT)
   if (value.fundingPolicy && value.state !== 'pending' && !Object.hasOwn(value, 'pointSettlement') && value.pointSettlementUnconfirmed !== true) throw new Error(UNVERIFIED_SETTLEMENT)

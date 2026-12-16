@@ -6,7 +6,7 @@ import { buildLiveGenerationConfig } from '../scripts/build-live-generation-conf
 const base = {
   name: 'worldifact',
   vars: {
-    OPENAI_MODEL: 'gpt-6-astra',
+    OPENAI_MODEL: 'gpt-6.3-astra',
     ENABLE_PAID_GENERATION: 'false',
     PUBLIC_PILOT: 'false',
     ENABLE_ORACLE_JOBS: 'false',
@@ -19,7 +19,7 @@ const base = {
 
 test('ongoing LIVE config is derived from disabled base without cumulative quota or launch expiry', () => {
   const config = buildLiveGenerationConfig(base)
-  assert.equal(config.vars.OPENAI_MODEL, 'gpt-6-astra')
+  assert.equal(config.vars.OPENAI_MODEL, 'gpt-6.3-astra')
   assert.equal(config.vars.ENABLE_PAID_GENERATION, 'true')
   assert.equal(config.vars.PUBLIC_PILOT, 'true')
   assert.equal(config.vars.ENABLE_ORACLE_JOBS, 'false')

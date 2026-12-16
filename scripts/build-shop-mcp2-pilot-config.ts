@@ -15,7 +15,7 @@ if (!Number.isSafeInteger(minutes) || minutes < 15 || minutes > 180) fail('Shop 
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8')) as { name?: string; vars?: Record<string, string> }
 if (
   config.name !== 'worldifact' || !config.vars ||
-  config.vars.OPENAI_MODEL !== 'gpt-6-astra' ||
+  config.vars.OPENAI_MODEL !== 'gpt-6.3-astra' ||
   config.vars.ENABLE_PAID_GENERATION !== 'false' ||
   config.vars.PUBLIC_PILOT !== 'false' ||
   config.vars.ENABLE_ORACLE_JOBS !== 'false' ||

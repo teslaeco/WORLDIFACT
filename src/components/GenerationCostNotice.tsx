@@ -1,6 +1,6 @@
 import { STUDIO_PRICING, type StudioBudgetTier } from '../lib/studioPricing'
 import { Link } from 'react-router-dom'
-import { MODEL_CATALOG } from '../lib/modelCatalog'
+import { MODEL_CATALOG, BLUEPRINT_CATALOG } from '../lib/modelCatalog'
 import { type QuotedModel } from '../lib/generationQuote'
 import { PAID_POINTS_FUNDING } from '../lib/paidPointsFunding'
 import type { AdmissionFailureCode } from '../lib/generationAdmission'
@@ -43,7 +43,7 @@ function CostNotice({ minimal = false, compact = false, model, busy = false, det
   const adminFunded = quote.adminBudget === true
   const pointsFunded = quote.state === 'credits' && quote.fundingSource === PAID_POINTS_FUNDING
   return <section className={`generation-cost-notice${compact ? ' generation-cost-compact' : ''}`} aria-label="Selected model and cost for the next generation" aria-live="polite">
-    {!compact && <div><strong>{MODEL_CATALOG[model].label}</strong><span>{adminFunded ? 'ADMIN provider budget' : `${rate} points / paid generation`}</span></div>}
+    {!compact && <div><strong>{(detailed ? MODEL_CATALOG : BLUEPRINT_CATALOG)[model].label}</strong><span>{adminFunded ? 'ADMIN provider budget' : `${rate} points / paid generation`}</span></div>}
     <p><b>{(checking || busy) && !fundingBlocked ? 'Checking next generation cost…' : adminFunded ? 'Next generation: ADMIN budget, 0 customer points' : quote.points === 0 ? 'Next generation: 0 points, subject to funded free capacity' : quote.points !== null ? `Next generation: ${quote.points} points` : 'Next generation cost: not yet verified'}</b>{!minimal && quote.after !== null && !busy && <> · Balance after reservation: <strong>{quote.after} points</strong></>}</p>
     {!compact && <p>This quote is for the next generation only. It does not report the status or charges of a saved request.</p>}
     {adminFunded && <p>{quote.message} <a href="/api/account/admin-history">View private cost-bound history</a></p>}

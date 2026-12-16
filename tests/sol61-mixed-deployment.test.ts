@@ -28,7 +28,7 @@ async function fixture() {
     async put(key, value) { values.set(key, structuredClone(value)) },
     async transaction<T>(callback: (storage: EntitlementStorage) => Promise<T>) { const result = queue.then(() => callback(storage)); queue = result.catch(() => {}); return result },
   }
-  const env: Env = { OPENAI_API_KEY: 'inert-fixture-only', OPENAI_MODEL: 'gpt-6-astra', OPENAI_FAST_MODEL: 'gpt-6.1-sol',
+  const env: Env = { OPENAI_API_KEY: 'inert-fixture-only', OPENAI_MODEL: 'gpt-6.3-astra', OPENAI_FAST_MODEL: 'gpt-6.1-sol',
     ENABLE_PAID_GENERATION: 'true', PUBLIC_PILOT: 'true', GENERATION_REQUEST_LIMIT: 'unlimited', ENFORCE_ACCOUNT_ENTITLEMENTS: 'true',
     GENERATION_LIMITER: { async limit() { return { success: true } } },
     GENERATION_BUDGET: { idFromName: value => value, get: () => ({ async fetch() { return Response.json({ allowed: true }) } }) } }

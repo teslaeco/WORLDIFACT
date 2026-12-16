@@ -6,10 +6,10 @@ import type { WorkerSecrets } from "../scripts/connect-openai.ts";
 const key = "sk-test-" + "a".repeat(40);
 const access = "b".repeat(40);
 const validConfig = (): { name: string; vars: Record<string, string> } => ({ name: "worldifact", vars: {
-  OPENAI_MODEL: "gpt-6-astra", ENABLE_PAID_GENERATION: "false", PUBLIC_PILOT: "false", ENABLE_ORACLE_JOBS: "false",
+  OPENAI_MODEL: "gpt-6.3-astra", ENABLE_PAID_GENERATION: "false", PUBLIC_PILOT: "false", ENABLE_ORACLE_JOBS: "false",
   GENERATION_REQUEST_LIMIT: "0", GENERATION_EXPIRES_AT: "",
 } });
-const ok = () => Response.json({ id: "gpt-6-astra", object: "model" });
+const ok = () => Response.json({ id: "gpt-6.3-astra", object: "model" });
 
 test("automatic connection is BLOCKED without a key and makes no external call", async () => {
   const unexpected = () => { throw new Error("Unexpected external call"); };
@@ -43,7 +43,7 @@ test("secret validation never includes rejected values or enables billing", () =
 test("model access uses only a fixed read endpoint and refuses redirects", async () => {
   let calls = 0;
   await verifyModelAccess(key, async (url, options) => {
-    calls++; assert.equal(url, "https://api.openai.com/v1/models/gpt-6-astra");
+    calls++; assert.equal(url, "https://api.openai.com/v1/models/gpt-6.3-astra");
     assert.equal(options.method, "GET"); assert.equal(options.redirect, "error");
     assert.equal(new Headers(options.headers).get("Authorization"), `Bearer ${key}`);
     assert.equal(options.body, undefined); assert.ok(options.signal instanceof AbortSignal); return ok();

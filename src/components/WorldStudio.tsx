@@ -418,7 +418,7 @@ export default function WorldStudio() {
             >
               <option value="demo">DEMO · local rules, no AI charge</option>
               <option value="live" disabled={!live}>
-                LIVE · GPT-6 Astra
+                LIVE · GPT-6.3 Astra
               </option>
             </select>
           </label>

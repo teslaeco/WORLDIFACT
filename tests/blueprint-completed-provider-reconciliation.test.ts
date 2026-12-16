@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { AccountEntitlements, type EntitlementStorage } from '../server/entitlements.ts'
 import { assetSpecForBlueprint, demoBlueprint } from '../src/lib/blueprint.ts'
-import { MODEL_CATALOG, blueprintReservationMicroUsd, type GenerationModel } from '../src/lib/modelCatalog.ts'
+import { BLUEPRINT_CATALOG as MODEL_CATALOG, blueprintReservationMicroUsd, type GenerationModel } from '../src/lib/modelCatalog.ts'
 const NOW = Date.parse('2026-10-03T20:00:00Z'), PROVIDER = 'provider-budget-cents:v1', fingerprint = 'a'.repeat(64)
 const hash = async (value: unknown) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(value)))), n => n.toString(16).padStart(2, '0')).join('')
 function fixture() {
@@ -25,7 +25,7 @@ function fixture() {
     const id = crypto.randomUUID()
     await call('/reserve', { id, channel: 'blueprint', model, profile: model === 'astra' ? 'slow' : 'fast', fingerprint, ...(!legacy ? { blueprintDispatch: 'fenced-v1', providerModel: MODEL_CATALOG[model].model } : {}) })
     if (!legacy) assert.equal((await call('/blueprint-dispatch', { id, fingerprint })).value.dispatch, true)
-    const blueprint = demoBlueprint('An inert green tower'), result = { mode: 'LIVE', provenance: 'GENERATED', blueprint, assetSpec: assetSpecForBlueprint(blueprint), requestId: id, model: legacy && model === 'sol' ? 'gpt-6-sol' : MODEL_CATALOG[model].model, limitation: 'Inert fixture with no provider calls', delivery: { kind: 'procedural-blueprint', referenceCount: 0, fallbackUsed: false },
+    const blueprint = demoBlueprint('An inert green tower'), result = { mode: 'LIVE', provenance: 'GENERATED', blueprint, assetSpec: assetSpecForBlueprint(blueprint), requestId: id, model: legacy ? 'gpt-6-' + model : MODEL_CATALOG[model].model, limitation: 'Inert fixture with no provider calls', delivery: { kind: 'procedural-blueprint', referenceCount: 0, fallbackUsed: false },
       evidence: { providerResponseId: 'resp_fixture', receivedAt: new Date(NOW).toISOString(), blueprintSha256: await hash(blueprint), inputTokens: 1000, outputTokens: 100, totalTokens: 1100 } }
     assert.equal((await call('/blueprint-complete', { id, result })).value.saved, true)
     if (legacy) { const row = values.get(`job:${id}`) as Record<string, unknown>; delete row.channel; delete row.updatedAt }
