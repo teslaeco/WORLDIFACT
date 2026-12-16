@@ -115,9 +115,9 @@ async function harness({ ready = false, state = 'succeeded', failureCode, submis
     if (path === '/api/studio/current' && cloudLookup) { const response = await cloudLookup(); if (!response.ok) return response; try { const value = await response.clone().json(); return Response.json({ ...value, accountContract: 'approved-test-account-v1', ...(value.current ? { current: { ...value.current, fundingSource: 'ordinary' } } : {}) }) } catch { return response } }
     if (path === '/api/studio/current') return Response.json(cloudCurrent ? { accountContract: 'approved-test-account-v1', current: { fundingSource: 'ordinary', receipt: makeReceipt(oldId), prompt: selected.prompt, startedAt: selected.startedAt, financialState: 'reserved', reservedPoints: 250 } } : { accountContract: 'approved-test-account-v1', current: null })
     if (path === '/api/health' && healthLookup) return healthLookup()
-    if (path === '/api/health') return Response.json({ generationReady: solReady || lunaReady || ready, model: solReady ? 'gpt-6.1-sol' : null, lunaBlueprintReady: lunaReady, draftModels: [...(solReady ? ['sol'] : []), ...(lunaReady ? ['luna'] : [])], qualityModel: ready ? 'gpt-6-astra' : null, astraBlueprintReady: ready })
+    if (path === '/api/health') return Response.json({ generationReady: solReady || lunaReady || ready, model: solReady ? 'gpt-6.1-sol' : null, lunaBlueprintReady: lunaReady, draftModels: [...(solReady ? ['sol'] : []), ...(lunaReady ? ['luna'] : [])], qualityModel: ready ? 'gpt-6.3-astra' : null, astraBlueprintReady: ready })
     if (path === '/api/blueprint' && method === 'POST') return Response.json({ ...fastGeneration,
-      model: JSON.parse(init.body).model === 'sol' ? 'gpt-6.1-sol' : 'gpt-6-' + JSON.parse(init.body).model,
+      model: JSON.parse(init.body).model === 'sol' ? 'gpt-6.1-sol' : JSON.parse(init.body).model === 'astra' ? 'gpt-6.3-astra' : 'gpt-6-' + JSON.parse(init.body).model,
       requestId: await blueprintRequestId(new Headers(init.headers).get('X-WORLDIFACT-Request')),
       evidence: { providerResponseId: 'resp_ui_fixture', receivedAt: new Date().toISOString(), blueprintSha256: 'f'.repeat(64), inputTokens: null, outputTokens: null, totalTokens: null },
       delivery: { kind: 'procedural-blueprint', referenceCount: JSON.parse(init.body).references.length, fallbackUsed: false },

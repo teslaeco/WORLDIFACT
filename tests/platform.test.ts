@@ -68,11 +68,11 @@ test('authorized checks use GET metadata and health only', async () => {
   const paths: string[] = [];
   const fetcher = (async (input, init) => {
     paths.push(String(input)); assert.equal(init?.method, 'GET'); assert.equal(init?.redirect, 'manual');
-    return Response.json(paths.length === 1 ? { object: 'model', id: 'gpt-6-astra' } : oracleHealth);
+    return Response.json(paths.length === 1 ? { object: 'model', id: 'gpt-6.3-astra' } : oracleHealth);
   }) as typeof fetch;
   const result = await (await platformApi(request(), env, fetcher)).json() as Record<string, unknown>;
   assert.equal(result.openai, 'MODEL_ACCESS_VERIFIED'); assert.equal(result.oracle, 'CONNECTOR_READY');
-  assert.deepEqual(paths, ['https://api.openai.com/v1/models/gpt-6-astra', env.ORACLE_ENDPOINT + '/v1/health']);
+  assert.deepEqual(paths, ['https://api.openai.com/v1/models/gpt-6.3-astra', env.ORACLE_ENDPOINT + '/v1/health']);
 });
 
 test('Oracle URLs reject arbitrary hosts, private networks and credential redirects', async () => {

@@ -113,7 +113,7 @@ async function fixture(t) {
 }
 function input(id, channel = 'studio', model = 'astra', pricing) {
   return { id, ...(channel === 'studio' ? { requiredFundingMode: 'paid-membership-held-points-v1' } : {}), paidPointsPolicy: 'paid-membership-held-points-v1', fingerprint: FINGERPRINT, channel, model, profile: model === 'astra' ? 'slow' : 'fast',
-    ...(channel === 'blueprint' ? { blueprintDispatch: 'fenced-v1', providerModel: model === 'sol' ? 'gpt-6.1-sol' : 'gpt-6-' + model }
+    ...(channel === 'blueprint' ? { blueprintDispatch: 'fenced-v1', providerModel: model === 'sol' ? 'gpt-6.1-sol' : model === 'astra' ? 'gpt-6.3-astra' : 'gpt-6-' + model }
       : { prompt: 'Inert old-reader compatibility fixture' }), ...(pricing ? { pricing } : {}) }
 }
 function receipt(id, pricing) {
@@ -124,13 +124,21 @@ function receipt(id, pricing) {
 async function blueprint(id, model = 'sol') {
   const value = demoBlueprint('Inert old-reader fixture')
   return { mode: 'LIVE', provenance: 'GENERATED', blueprint: value, assetSpec: assetSpecForBlueprint(value), requestId: id,
-    model: model === 'sol' ? 'gpt-6.1-sol' : 'gpt-6-' + model, limitation: 'Synthetic result only; no paid generation.',
+    model: model === 'sol' ? 'gpt-6.1-sol' : model === 'astra' ? 'gpt-6.3-astra' : 'gpt-6-' + model, limitation: 'Synthetic result only; no paid generation.',
     delivery: { kind: 'procedural-blueprint', referenceCount: 0, fallbackUsed: false },
     evidence: { providerResponseId: 'resp_old_reader_fixture', receivedAt: new Date(NOW).toISOString(),
       blueprintSha256: createHash('sha256').update(JSON.stringify(value)).digest('hex'), inputTokens: 100, outputTokens: 50, totalTokens: 150 } }
 }
 async function oldOperationsStayInert(f, account, request) {
   const { id, pricing } = request, before = await f.inspect(account)
+  // The pinned reader rejects the new identity before consulting the fence.
+  // Also exercise the actual legacy wire identity against the same paid job.
+  if (request.providerModel === 'gpt-6.3-astra') {
+    const rejected = await f.call(account, '/reserve', request, 'legacy', 400)
+    assert.equal(rejected.error, 'Invalid Blueprint provider model binding')
+    assert.deepEqual(await f.inspect(account), before)
+    request = { ...request, providerModel: 'gpt-6-astra' }
+  }
   assert.equal((await f.call(account, '/reserve', request, 'legacy', 429)).allowed, false)
   for (const channel of ['studio', 'blueprint'])
     assert.equal((await f.call(account, '/' + channel + '-dispatch', { id, fingerprint: FINGERPRINT }, 'legacy')).dispatch, false)

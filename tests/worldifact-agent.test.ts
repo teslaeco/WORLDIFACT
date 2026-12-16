@@ -22,7 +22,7 @@ const completePlan={
   steps:['Audit references','Generate four-view candidate','Perform side and back QA','Validate MAKE'],
   risks:['Unseen parts remain uncertain'],
 }
-const completed={id:'resp_testing_1234',status:'completed',model:'gpt-6-astra',usage:{input_tokens:800,output_tokens:1300},
+const completed={id:'resp_testing_1234',status:'completed',model:'gpt-6.3-astra',usage:{input_tokens:800,output_tokens:1300},
   output:[{type:'function_call',name:PLAN_TOOL.name,call_id:'call_01',
     arguments:JSON.stringify(completePlan)}]}
 function env() {
@@ -41,7 +41,7 @@ function env() {
   }
   return { env:{
     OWNER_ACCESS_TOKEN:owner, OPENAI_API_KEY:'test-secret-123456',
-    OPENAI_MODEL:'gpt-6-astra', WORLDIFACT_AGENT_PAID:'true',
+    OPENAI_MODEL:'gpt-6.3-astra', WORLDIFACT_AGENT_PAID:'true',
     ENABLE_PAID_GENERATION:'true', WORLDIFACT_AGENT_PRICE_REVIEW_UNTIL:'2027-01-01T00:00:00Z',
     GENERATION_REQUEST_LIMIT:'15', GENERATION_EXPIRES_AT:'2027-01-01T00:00:00Z',
     GENERATION_BUDGET:scope,
@@ -81,7 +81,7 @@ test('paid execution counts real input tokens, reserves exactly once, uses force
     assert.equal(init?.redirect,'error')
     assert.equal((init?.headers as Record<string,string>).Authorization,'Bearer test-secret-123456')
     const value=JSON.parse(String(init?.body))
-    assert.equal(value.model,'gpt-6-astra')
+    assert.equal(value.model,'gpt-6.3-astra')
     assert.equal(value.tool_choice.name,PLAN_TOOL.name)
     assert.equal(value.tools[0].strict,true)
     assert.equal(value.parallel_tool_calls,false)
