@@ -1,0 +1,10 @@
+interface:
+  display_name: WORLDIFACT RunIcon
+  short_description: Export rotating WORLDIFACT and Earth icons
+  default_prompt: Use $runicon to show the original rotating WORLDIFACT logo and export
+    it as a looping GIF.
+  brand_color: '#157D70'
+  icon_small: ./assets/ikona.png
+  icon_large: ./assets/ikona.png
+policy:
+  allow_implicit_invocation: true

@@ -1,12 +1,45 @@
-# WORLDIFACT public downloads
+# WORLDIFACT plugins
+
+[Open Terraforming Planet](https://worldifact.com/apps/planet/water/) · [Downloads and support](https://worldifact.com/apps/planet/water/plugin/) · [SHA-256 checksums](SHA256SUMS)
 
 Published by Sebastian Laskowski.
 
-[Explore Terraforming Planet](https://worldifact.com/apps/planet/water/) · [Downloads and support](https://worldifact.com/apps/planet/water/plugin/)
+| Download | What you can do |
+| --- | --- |
+| [WORLDIFACT-1.4.0.zip](https://raw.githubusercontent.com/teslaeco/WORLDIFACT/public-plugins-20261217/plugins/worldifact-public/WORLDIFACT-1.4.0.zip) | Test 28 desert water routes offline, compare gravity and pumping, adjust three lake levels and export GeoJSON. The [online atlas](https://worldifact.com/apps/planet/water/) includes 18 river maps and 15 hypothetical transfers. |
+| [WORLDIFACT-RunIcon-1.0.2.zip](https://raw.githubusercontent.com/teslaeco/WORLDIFACT/public-plugins-20261217/plugins/worldifact-public/WORLDIFACT-RunIcon-1.0.2.zip) | Preview the rotating WORLDIFACT mark and Earth. Change the direction or speed and export an animated PNG or GIF. Each original has 12 frames. |
 
-- [WORLDIFACT-1.2.0.zip](WORLDIFACT-1.2.0.zip) includes the Terraforming Planet simulator with 28 regional experiments, off-channel lakes, gravity and pump comparisons, and GeoJSON export. Follow the links in the README to explore the online river atlas.
-- [WORLDIFACT-RunIcon-1.0.1.zip](WORLDIFACT-RunIcon-1.0.1.zip) includes the rotating WORLDIFACT mark and Earth icon as 12-frame animated PNGs. Customize the rotation direction and speed locally.
+These files are public on GitHub. They are distributed directly by WORLDIFACT. A GitHub installation is separate from listing in the public ChatGPT directory.
 
-Both packages are standalone downloads. Import into a compatible agent workspace that supports local script execution, or extract each into a separate directory and follow its README with Node.js 18 or later. No cloud credentials are needed. Check file integrity with `sha256sum -c SHA256SUMS`. These downloads are distributed directly by WORLDIFACT. The public ChatGPT directory does not yet list these plugins.
+## Install from GitHub with Codex
 
-The simulator is educational. A mapped river or a proposed channel does not guarantee available water or continuous flow. Data sources and license information are included with the simulator.
+Use a current Codex CLI with marketplace support. Add the collection once, then install either plugin or both.
+
+```sh
+codex plugin marketplace add teslaeco/WORLDIFACT --ref public-plugins-20261217 --sparse .agents/plugins --sparse plugins/worldifact --sparse plugins/worldifact-runicon
+codex plugin add worldifact@worldifact-plugins
+codex plugin add worldifact-runicon@worldifact-plugins
+```
+
+[Marketplace definition](../../.agents/plugins/marketplace.json) · [Simulator source](../worldifact/) · [RunIcon source](../worldifact-runicon/)
+
+## Use a ZIP locally
+
+Download your chosen archive and extract it to its own directory. The scripts use Node.js 18 or later. No cloud account, API key or remote server is needed to run them. On a phone you can [open the map](https://worldifact.com/apps/planet/water/#nile-dongola) directly.
+
+From the extracted WORLDIFACT directory, compare a first trial and a deeper first lake. The flow is an example assumption. Pumps remain off.
+
+```sh
+node skills/terraforming-planet/scripts/river.cjs colorado --flow 10 --depths 4,4,4
+node skills/terraforming-planet/scripts/river.cjs colorado --flow 10 --depths 8,4,4
+```
+
+From the extracted RunIcon directory, save the original looping logo. Use a fresh filename for each export.
+
+```sh
+node skills/runicon/scripts/runicon.cjs worldifact logo.png forward 200
+```
+
+To check a download on Linux, put the archive and [SHA256SUMS](SHA256SUMS) in one directory and run `sha256sum --ignore-missing -c SHA256SUMS`. Earlier versions remain available here for existing links.
+
+The simulator is educational. A mapped river or a proposed canal does not establish available water or continuous flow. The [source notes](../worldifact/skills/terraforming-planet/references/SOURCES.md) include data attribution and licensing.

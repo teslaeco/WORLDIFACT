@@ -1,0 +1,32 @@
+{
+  "name": "worldifact-plugins",
+  "interface": {
+    "displayName": "WORLDIFACT"
+  },
+  "plugins": [
+    {
+      "name": "worldifact",
+      "source": {
+        "source": "local",
+        "path": "./plugins/worldifact"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education & Research"
+    },
+    {
+      "name": "worldifact-runicon",
+      "source": {
+        "source": "local",
+        "path": "./plugins/worldifact-runicon"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Other"
+    }
+  ]
+}

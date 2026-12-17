@@ -1,0 +1,61 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "worldifact-runicon",
+  "version": "1.0.2",
+  "description": "Export the rotating WORLDIFACT logo or Earth as an animated PNG or GIF. Set the direction and speed of the 12-frame loop.",
+  "keywords": [
+    "worldifact",
+    "runicon",
+    "apng",
+    "gif",
+    "animation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "WORLDIFACT RunIcon",
+        "shortDescription": "Export rotating icons",
+        "longDescription": "Export the rotating WORLDIFACT logo or Earth as an animated PNG or GIF. Set the direction and speed of the 12-frame loop. Both designs are 256 × 256 pixels. The original animated PNG files are available directly. Custom exports require a workspace with Node.js 18 or later. Some previews show only the first frame.",
+        "category": "Other",
+        "capabilities": [],
+        "defaultPrompt": [
+          "Show me the original rotating WORLDIFACT logo and offer the animated PNG.",
+          "Export the rotating Earth as a looping GIF with a 1.2 second cycle.",
+          "Make the WORLDIFACT logo spin in reverse and give me the animated PNG."
+        ],
+        "logo": "./assets/icon-256_square.png",
+        "composerIcon": "./assets/icon-256_square.png",
+        "brandColor": "#157D70",
+        "developerName": "Sebastian Laskowski",
+        "logoDark": "./assets/icon-256_square.png",
+        "composerIconDark": "./assets/icon-256_square.png",
+        "websiteURL": "https://worldifact.com/apps/planet/water/plugin/",
+        "supportURL": "https://worldifact.com/apps/planet/water/plugin/#support",
+        "privacyPolicyURL": "https://worldifact.com/apps/planet/water/plugin/#privacy",
+        "termsOfServiceURL": "https://worldifact.com/apps/planet/water/plugin/#terms"
+      },
+      "review": {
+        "prompts": [
+          "Show me the original rotating WORLDIFACT logo and offer the animated PNG.",
+          "Export the rotating Earth as a looping GIF with a 1.2 second cycle.",
+          "Make the WORLDIFACT logo spin in reverse and give me the animated PNG.",
+          "Compare normal and reversed Earth animations at 150 ms per frame.",
+          "Create a slow WORLDIFACT GIF with a complete rotation every six seconds.",
+          "Give me both bundled animations in their original format.",
+          "Why might the rotating icon appear still in a product listing?",
+          "What is the fastest supported speed? Export Earth at that speed as a GIF."
+        ],
+        "commerce": false,
+        "commerce_description": "Free. No account or purchase is required."
+      },
+      "publication": {
+        "release_notes": "Uses the original rotating WORLDIFACT logo for both skill icon sizes. Includes the original two animations and local speed and direction controls.",
+        "countries": []
+      }
+    }
+  },
+  "author": {
+    "name": "Sebastian Laskowski"
+  },
+  "homepage": "https://worldifact.com/apps/planet/water/plugin/"
+}

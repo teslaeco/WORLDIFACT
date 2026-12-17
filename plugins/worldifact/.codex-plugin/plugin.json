@@ -1,0 +1,65 @@
+{
+  "interface": {
+    "brandColor": "#157D70",
+    "capabilities": [],
+    "category": "Education & Research",
+    "composerIcon": "./assets/worldifact.png",
+    "defaultPrompt": [
+      "Open Terraforming Planet and show me the Colorado River gravity experiment.",
+      "Test the Colorado at 10 m³/s. Raise lake one from 4 to 8 m. How much more water can the lakes store?",
+      "Compare the Nile route with and without pumps at 10 m³/s. Export both routes as GeoJSON."
+    ],
+    "developerName": "Sebastian Laskowski",
+    "displayName": "WORLDIFACT",
+    "logo": "./assets/worldifact.png",
+    "longDescription": "Use Terraforming Planet to follow water from a desert river to a coast. Compare 28 presets and three routing strategies. Test three side channels and see which lakes gravity could supply. Change lake depths, estimate evaporation and compare pumping power for the main route and side channels. Export GeoJSON for a GIS. Review six regional constraints. Explore 33 online atlas maps grouped by continent, including 15 hypothetical transfers. Online and offline routes may differ. The free offline simulator needs Node.js 18 or later in a compatible workspace. This educational model cannot establish a water surplus, forecast climate recovery or provide an engineering design.",
+    "privacyPolicyURL": "https://worldifact.com/apps/planet/water/plugin/#privacy",
+    "shortDescription": "Explore desert water routes",
+    "supportURL": "https://worldifact.com/apps/planet/water/plugin/#support",
+    "termsOfServiceURL": "https://worldifact.com/apps/planet/water/plugin/#terms",
+    "websiteURL": "https://worldifact.com/apps/planet/water/plugin/",
+    "logoDark": "./assets/worldifact.png",
+    "composerIconDark": "./assets/worldifact.png"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "commerce": false,
+        "commerce_description": "Free educational plugin. No purchases, subscriptions or paid API are required.",
+        "prompts": [
+          "Open Terraforming Planet and show me the Colorado River gravity experiment.",
+          "Test the Colorado at 10 m³/s. Raise lake one from 4 to 8 m. How much more water can the lakes store?",
+          "Compare the Nile route with and without pumps at 10 m³/s. Export both routes as GeoJSON.",
+          "Why did the Yellow River desert test in China find no route to the coast?",
+          "Test Wadi Bana for 20 days at an assumed 2 m³/s with lakes 2, 3 and 4 m deep. What could reach the Gulf of Aden?",
+          "Try the Nile route through 31.48125° E, 26.71875° N. Compare it to the original with the same flow of 10 m³/s.",
+          "Compare three Colorado River scenarios to the Gulf of California, each at 3 m³/s with an 80% coastal allocation.",
+          "Where do the regional elevation grid and the 30 m surface check differ for Wadi al Jizzi?",
+          "Open the hypothetical canal from the Nile near Dongola across the Sahara. Does a link to the coast mean it works by gravity?",
+          "Compare the three Saudi wadi experiments with the two desalinated seawater scenarios. Which ones start with zero intake?"
+        ]
+      },
+      "publication": {
+        "release_notes": "Adds seven hypothetical canal links in the Sahara and Saudi Arabia. The atlas groups 33 online maps by continent. The 28 offline experiments and six regional checks are unchanged.",
+        "countries": []
+      }
+    }
+  },
+  "name": "worldifact",
+  "version": "1.4.0",
+  "description": "Explore desert water routes with Terraforming Planet. Test three off-channel lakes, compare gravity and pumping, and export GeoJSON.",
+  "author": {
+    "name": "Sebastian Laskowski"
+  },
+  "keywords": [
+    "worldifact",
+    "terraforming-planet",
+    "hydrology",
+    "desert",
+    "lakes",
+    "geospatial",
+    "education"
+  ],
+  "homepage": "https://worldifact.com/apps/planet/water/plugin/",
+  "skills": "./skills"
+}

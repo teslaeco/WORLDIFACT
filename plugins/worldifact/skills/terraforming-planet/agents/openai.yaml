@@ -1,0 +1,9 @@
+interface:
+  display_name: "Terraforming Planet"
+  short_description: "Test gravity flow and three desert lakes"
+  default_prompt: "Use $terraforming-planet to test a Colorado River branch at 10 m³/s without pumps. Raise the first lake from 4 to 8 m, keep the others at 4 m, and compare storage and coastal delivery."
+  icon_small: "./assets/worldifact.png"
+  icon_large: "./assets/worldifact.png"
+  brand_color: "#157D70"
+policy:
+  allow_implicit_invocation: true
