@@ -1,0 +1,84 @@
+name: WORLDIFACT isolated provider and deployment preflight
+on:
+  push:
+    branches:
+      - 'diagnostics/openai-production-preflight-20261223-do-not-merge'
+permissions: {}
+jobs:
+  model-and-runtime-preflight:
+    if: github.event.created == true && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Confirm Astra metadata and active worker source provenance
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error, json, hashlib
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener=urllib.request.build_opener(NoRedirect())
+          def request(url, key, method='GET', body=None):
+              req=urllib.request.Request(url, data=body, headers={'Authorization':'Bearer '+key, **({'Content-Type':'application/json'} if body is not None else {})}, method=method)
+              return opener.open(req, timeout=25)
+          key=os.environ.get('OPENAI_API_KEY','')
+          for model in ['gpt-6.3-astra','gpt-6.2-sol','gpt-6-astra','gpt-6.1-sol']:
+              try:
+                  with request('https://api.openai.com/v1/models/'+model,key) as r:
+                      print(json.dumps({'text_model':model,'http':r.status,'id_matches':json.load(r).get('id')==model}))
+              except urllib.error.HTTPError as e: print(json.dumps({'text_model':model,'http':e.code}))
+              except Exception: print(json.dumps({'text_model':model,'status':'network_or_metadata_error'}))
+          token=os.environ.get('CLOUDFLARE_API_TOKEN','')
+          acct=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
+          if not token or acct!='44c5391a2e203041d393e4be4e760fd1':
+              print(json.dumps({'cloudflare':'credential_missing_or_unexpected_account'}))
+          else:
+              api='https://api.cloudflare.com/client/v4/accounts/'+acct+'/workers/scripts/worldifact'
+              try:
+                  with request(api+'/deployments',token) as r:
+                      deployed=json.load(r)['result']['deployments'][0]
+                  active=next(v['version_id'] for v in deployed['versions'] if v['percentage']==100)
+                  with request(api+'/versions/'+active,token) as r:
+                      v=json.load(r)['result']
+                  with request(api+'/content/v2',token) as r:
+                      content=r.read(25_000_000)
+                      h=r.headers
+                  print(json.dumps({'cloudflare':'read_ok','active_version':active,'active_script_etag':v['resources']['script'].get('etag'),'content_etag':h.get('etag'),'content_cf_entrypoint':h.get('cf-entrypoint'),'multipart_bytes':len(content),'multipart_sha256':hashlib.sha256(content).hexdigest(),'asset_binding_on_active':any(b['type']=='assets' for b in v['resources']['bindings'])}))
+              except urllib.error.HTTPError as e: print(json.dumps({'cloudflare':'read_failed','http':e.code}))
+              except Exception: print(json.dumps({'cloudflare':'read_failed','reason':'network_or_metadata_error'}))
+          PY
+      - name: One approved image generation; no retries or public artifact
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, base64, hashlib, struct
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          key=os.environ.get('OPENAI_API_KEY','')
+          if not key:
+              print('Image check blocked: no configured key.'); raise SystemExit(1)
+          payload={'model':'gpt-image-2.6-flare','prompt':'A detailed unbranded blue ceramic vase, studio lighting, centered on a neutral plain background, suitable as a 3D reconstruction reference.','size':'1024x1024','quality':'medium','n':1,'output_format':'png'}
+          req=urllib.request.Request('https://api.openai.com/v1/images/generations',data=json.dumps(payload).encode(),headers={'Authorization':'Bearer '+key,'Content-Type':'application/json'},method='POST')
+          try:
+              with urllib.request.build_opener(NoRedirect()).open(req,timeout=150) as r:
+                  result=json.load(r)
+                  item=result['data'][0]
+                  image=base64.b64decode(item['b64_json'],validate=True)
+                  if image[:8]!=b'\x89PNG\r\n\x1a\n': raise ValueError()
+                  w,h=struct.unpack('>II',image[16:24])
+                  if (w,h)!=(1024,1024): raise ValueError()
+                  usage=result.get('usage',{})
+                  safe_usage={k:v for k,v in usage.items() if k in ('input_tokens','output_tokens','total_tokens','input_tokens_details','output_tokens_details')}
+                  print(json.dumps({'image_test':'passed','http':r.status,'model':'gpt-image-2.6-flare','width':w,'height':h,'bytes':len(image),'sha256':hashlib.sha256(image).hexdigest(),'usage':safe_usage}))
+          except urllib.error.HTTPError as e:
+              print(json.dumps({'image_test':'failed','http':e.code})); raise SystemExit(1)
+          except Exception:
+              print(json.dumps({'image_test':'unverified','reason':'network_or_response_error','retry':False})); raise SystemExit(1)
+          PY
