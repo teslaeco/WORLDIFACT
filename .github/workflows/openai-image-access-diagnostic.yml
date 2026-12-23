@@ -1,0 +1,44 @@
+name: WORLDIFACT isolated OpenAI model-access diagnostic
+on:
+  push:
+    branches:
+      - 'diagnostics/openai-image-access-20261223-do-not-merge'
+permissions: {}
+jobs:
+  model-access:
+    if: github.event.created == true && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 3
+    env:
+      OPENAI_EXISTING_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_IMAGE_KEY: ${{ secrets.OPENAI_IMAGE_API_KEY }}
+    steps:
+      - name: Read-only authenticated metadata checks (no inference)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error, json
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect())
+          models = ('gpt-image-2.6-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst')
+          for label in ('OPENAI_EXISTING_KEY', 'OPENAI_IMAGE_KEY'):
+              key = os.environ.get(label)
+              if not key:
+                  print(json.dumps({'credential': label, 'configured': False}))
+                  continue
+              print(json.dumps({'credential': label, 'configured': True}))
+              for model in models:
+                  try:
+                      req = urllib.request.Request('https://api.openai.com/v1/models/' + model, headers={'Authorization': 'Bearer ' + key}, method='GET')
+                      with opener.open(req, timeout=12) as resp:
+                          result = json.loads(resp.read(65536))
+                          print(json.dumps({'credential': label, 'model': model, 'http': resp.status, 'id_matches': result.get('id') == model}))
+                  except urllib.error.HTTPError as exc:
+                      print(json.dumps({'credential': label, 'model': model, 'http': exc.code}))
+                  except Exception:
+                      print(json.dumps({'credential': label, 'model': model, 'status': 'network_or_metadata_error'}))
+          print('No image requests were sent. No runtime configuration was changed.')
+          PY
