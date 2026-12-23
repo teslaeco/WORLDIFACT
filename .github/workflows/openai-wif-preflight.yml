@@ -1,0 +1,40 @@
+name: WORLDIFACT read-only federation preflight
+on:
+  push:
+    branches:
+      - 'diagnostics/openai-wif-preflight-20261223-do-not-merge'
+permissions: {}
+jobs:
+  admin-capability:
+    if: github.event.created == true && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 3
+    env:
+      OPENAI_ADMIN_KEY: ${{ secrets.OPENAI_ADMIN_KEY }}
+      OPENAI_ADMIN_API_KEY: ${{ secrets.OPENAI_ADMIN_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Check configured credential capability without disclosing values
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.error, json
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          target='https://api.openai.com/v1/organization/workload_identity_providers?limit=100'
+          issuer='https://oidc.cloudflare.com/accounts/44c5391a2e203041d393e4be4e760fd1/federated'
+          for name in ('OPENAI_ADMIN_KEY','OPENAI_ADMIN_API_KEY','OPENAI_API_KEY'):
+              key=os.environ.get(name,'')
+              if not key:
+                  print(json.dumps({'credential_name':name,'configured':False})); continue
+              try:
+                  with opener.open(urllib.request.Request(target,headers={'Authorization':'Bearer '+key},method='GET'),timeout=20) as r:
+                      result=json.load(r)
+                      print(json.dumps({'credential_name':name,'configured':True,'http':r.status,'matching_provider_count':sum(1 for p in result.get('data',[]) if p.get('issuer')==issuer),'more':bool(result.get('has_more'))}))
+              except urllib.error.HTTPError as e:
+                  print(json.dumps({'credential_name':name,'configured':True,'http':e.code}))
+              except Exception:
+                  print(json.dumps({'credential_name':name,'configured':True,'status':'unverified'}))
+          PY
