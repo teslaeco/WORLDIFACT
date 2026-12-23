@@ -1,0 +1,91 @@
+name: WORLDIFACT stage image 2.6 from exact active production version
+on:
+  push:
+    branches:
+      - 'diagnostics/worldifact-image-26-stage-v2-20261223-do-not-merge'
+permissions: {}
+jobs:
+  stage-only:
+    if: github.event.created == true && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 6
+    env:
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Stage candidate with validated credential and exact inherited production resources
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.error,base64,subprocess,hashlib
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl): return None
+          opener=urllib.request.build_opener(NoRedirect())
+          acct=os.environ.get('CLOUDFLARE_ACCOUNT_ID','')
+          cf=os.environ.get('CLOUDFLARE_API_TOKEN','')
+          key=os.environ.get('OPENAI_API_KEY','')
+          expected='127c6d67-cbf2-47ba-8f8e-7a0bc64ad3f5'
+          if acct!='44c5391a2e203041d393e4be4e760fd1' or not cf or not key: raise SystemExit('CREDENTIALS_OR_ACCOUNT_MISMATCH')
+          root='https://api.cloudflare.com/client/v4/accounts/'+acct+'/workers'
+          def request(url, token, method='GET', body=None):
+              req=urllib.request.Request(url, data=json.dumps(body).encode() if body is not None else None, headers={'Authorization':'Bearer '+token,**({'Content-Type':'application/json'} if body is not None else {})},method=method)
+              try:
+                  with opener.open(req,timeout=90) as r: d=json.load(r)
+              except urllib.error.HTTPError as e:
+                  try:
+                      errors=json.load(e).get('errors',[])
+                      codes=[x.get('code') for x in errors]
+                      messages=[str(x.get('message','')) for x in errors]
+                      messages=[m.replace(cf,'[REDACTED]').replace(key,'[REDACTED]')[:350] for m in messages]
+                  except Exception: codes=[]; messages=[]
+                  print(json.dumps({'failure_http':e.code,'error_codes':codes,'safe_error_messages':messages})); raise SystemExit(1)
+              except Exception: raise SystemExit('NETWORK_OR_METADATA_ERROR')
+              return d
+          def assert_(ok,label):
+              if not ok: raise SystemExit(label)
+          def change(s,old,new,count,label):
+              assert_(s.count(old)==count,label+'_COUNT')
+              return s.replace(old,new)
+          deployed=request(root+'/scripts/worldifact/deployments',cf)['result']['deployments'][0]
+          assert_(any(x['version_id']==expected and x['percentage']==100 for x in deployed['versions']),'ACTIVE_VERSION_CHANGED')
+          base=root+'/workers/worldifact/versions'
+          src=request(base+'/'+expected+'?include=modules',cf)['result']
+          assert_(src['id']==expected and src['main_module']=='solar-entry.mjs' and len(src['modules'])==27 and any(b['type']=='assets' for b in src['bindings']),'SOURCE_OR_ASSETS_MISMATCH')
+          mod=next(m for m in src['modules'] if m['name']=='worker.js')
+          original=base64.b64decode(mod['content_base64']).decode('utf-8')
+          begin=original.index('// server/imageGeneration.ts')
+          end=original.index('// server/platform.ts',begin)
+          segment=original[begin:end]
+          segment=change(segment,'env.OPENAI_API_KEY','(env.OPENAI_IMAGE_API_KEY || env.OPENAI_API_KEY)',2,'IMAGE_API_KEY')
+          text=original[:begin]+segment+original[end:]
+          text=change(text,'var IMAGE_MODELS = ["gpt-image-2.5-flare", "gpt-image-2.5-sunburst"];','var IMAGE_MODELS = ["gpt-image-2.6-flare", "gpt-image-2.6-sunburst", "gpt-image-2.5-flare", "gpt-image-2.5-sunburst"];',1,'BACKEND_MODELS')
+          text=change(text,'[`gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`]','[`gpt-image-2.6-flare`, `gpt-image-2.6-sunburst`, `gpt-image-2.5-flare`, `gpt-image-2.5-sunburst`]',2,'FRONTEND_MODELS')
+          check=subprocess.run(['node','--input-type=module','--check','-'],input=text.encode(),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+          assert_(check.returncode==0,'WORKER_SYNTAX_INVALID')
+          mod['content_base64']=base64.b64encode(text.encode()).decode()
+          bindings=[]
+          for binding in src['bindings']:
+              if binding['type'] in ('secret_text','secret_key','assets'):
+                  bindings.append({'type':'inherit','name':binding['name'],'version_id':expected})
+              else:
+                  bindings.append(binding)
+          assert_('OPENAI_IMAGE_API_KEY' not in {b['name'] for b in bindings},'IMAGE_KEY_ALREADY_PRESENT')
+          bindings.append({'type':'secret_text','name':'OPENAI_IMAGE_API_KEY','text':key})
+          data={k:src[k] for k in ['main_module','compatibility_date','compatibility_flags','usage_model','limits','placement','package_dependencies','cache_options','containers','assets','modules'] if k in src}
+          data['bindings']=bindings
+          data['annotations']={'workers/message':'WORLDIFACT 2.6 image-only repair, exact active-version base, previous models and billing preserved'}
+          response=request(base+'?deploy=false',cf,'POST',data)
+          assert_(response.get('success')==True and response.get('result',{}).get('id'),'VERSION_UPLOAD_REJECTED')
+          vid=response['result']['id']
+          print(json.dumps({'candidate':vid,'base':expected,'changed_module':'worker.js','sha256':hashlib.sha256(text.encode()).hexdigest(),'existing_bindings':len(src['bindings']),'new_binding':'OPENAI_IMAGE_API_KEY','deployment':'not_requested','old_key':'inherited'}))
+          candidate=request(base+'/'+vid,cf)['result']
+          expected_names={b['name'] for b in src['bindings']}|{'OPENAI_IMAGE_API_KEY'}
+          actual_names={b['name'] for b in candidate.get('bindings',[])}
+          print(json.dumps({'candidate_binding_names_match':expected_names==actual_names,'assets_binding':any(b['type']=='assets' for b in candidate.get('bindings',[])),'assets_config_match':candidate.get('assets',{}).get('config')==src.get('assets',{}).get('config'),'entrypoint_match':candidate.get('main_module')==src.get('main_module')}))
+          assert_(expected_names==actual_names and any(b['type']=='assets' for b in candidate.get('bindings',[])) and candidate.get('assets',{}).get('config')==src.get('assets',{}).get('config'),'CANDIDATE_RESOURCE_CHECK_FAILED')
+          after=request(root+'/scripts/worldifact/deployments',cf)['result']['deployments'][0]
+          assert_(after['id']==deployed['id'],'DEPLOYMENT_CHANGED_UNEXPECTEDLY')
+          print('Candidate staged only; production remains unchanged.')
+          PY
