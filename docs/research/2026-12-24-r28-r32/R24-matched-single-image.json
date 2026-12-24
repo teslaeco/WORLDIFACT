@@ -1,0 +1,201 @@
+{
+  "source": "HSRD-100 CC BY 4.0; same rendered single input and exact six heldout cameras",
+  "scope": "local MIT TripoSR 256-grid CPU inference; R10 original actual export; both aligned from observed input only, separate preprocessing and registration; no commercial Tripo H3.5 or Meshy claims",
+  "registration": {
+    "selection": "same observed front alpha/color only; candidate cardinal orientation max IoU minus coverage RGB MAE, no heldout data used",
+    "selected": 0,
+    "scale": 0.9999142289161682,
+    "shift": [
+      0,
+      0,
+      0
+    ],
+    "centering": "same front input projected bbox height and center, depth center assumed; uniform scale",
+    "alternatives": [
+      {
+        "azimuth_quarter": 0,
+        "front_iou": 0.9399832955494571,
+        "front_rgb_mae": 0.07409295439720154
+      },
+      {
+        "azimuth_quarter": 1,
+        "front_iou": 0.4810190250961844,
+        "front_rgb_mae": 0.22385114431381226
+      },
+      {
+        "azimuth_quarter": 2,
+        "front_iou": 0.6411500714330083,
+        "front_rgb_mae": 0.19836127758026123
+      },
+      {
+        "azimuth_quarter": 3,
+        "front_iou": 0.42435840858170953,
+        "front_rgb_mae": 0.22565945982933044
+      }
+    ],
+    "source_input_sha": "2d741d6f51ed0302e08d2f4025f3653847db74cecde536c70df005a9e7eb5094",
+    "prediction_sha": "3712f4e46221d30de532a48472a577eadcb2320e8d1c5d25793277255a8dea16"
+  },
+  "R10": {
+    "mean": {
+      "silhouette_iou": 0.643661819746887,
+      "thin_recall": 0.5981756411067906,
+      "false_positive_rate": 0.046888991755994015,
+      "depth_mae_normalized_on_overlap": 0.15223403399189314,
+      "coverage_aware_albedo_mae": 0.20128430426120758
+    },
+    "views": [
+      {
+        "withheld_view": 0,
+        "silhouette_iou": 0.5126033310257767,
+        "thin_recall": 0.5873692367299497,
+        "false_positive_rate": 0.08118896417132919,
+        "depth_mae_normalized_on_overlap": 0.1008017435669899,
+        "coverage_aware_albedo_mae": 0.20375868678092957,
+        "overlap_pixels": 62940
+      },
+      {
+        "withheld_view": 1,
+        "silhouette_iou": 0.7043286933093849,
+        "thin_recall": 0.649581589958159,
+        "false_positive_rate": 0.04385325097568238,
+        "depth_mae_normalized_on_overlap": 0.08051896840333939,
+        "coverage_aware_albedo_mae": 0.17344847321510315,
+        "overlap_pixels": 78427
+      },
+      {
+        "withheld_view": 2,
+        "silhouette_iou": 0.5448395412925593,
+        "thin_recall": 0.5815053763440861,
+        "false_positive_rate": 0.07439596664727555,
+        "depth_mae_normalized_on_overlap": 0.11927299946546555,
+        "coverage_aware_albedo_mae": 0.2342902421951294,
+        "overlap_pixels": 61289
+      },
+      {
+        "withheld_view": 3,
+        "silhouette_iou": 0.7234277084382106,
+        "thin_recall": 0.4567034436643263,
+        "false_positive_rate": 0.03189616662621087,
+        "depth_mae_normalized_on_overlap": 0.07844506204128265,
+        "coverage_aware_albedo_mae": 0.17555028200149536,
+        "overlap_pixels": 83349
+      },
+      {
+        "withheld_view": 4,
+        "silhouette_iou": 0.7131965214985909,
+        "thin_recall": 0.6729048006509357,
+        "false_positive_rate": 0.023615674038726255,
+        "depth_mae_normalized_on_overlap": 0.24632678925991058,
+        "coverage_aware_albedo_mae": 0.2127000093460083,
+        "overlap_pixels": 41252
+      },
+      {
+        "withheld_view": 5,
+        "silhouette_iou": 0.6635751229167997,
+        "thin_recall": 0.6409893992932862,
+        "false_positive_rate": 0.026383928076739813,
+        "depth_mae_normalized_on_overlap": 0.2880386412143707,
+        "coverage_aware_albedo_mae": 0.2079581320285797,
+        "overlap_pixels": 41569
+      }
+    ],
+    "full_glb_reimport_triangle_count": 179482,
+    "embedded_map_dimensions": [
+      [
+        1152,
+        768
+      ],
+      [
+        1152,
+        768
+      ]
+    ],
+    "all_views_hard_gate": false,
+    "double_sided_diagnostic": true
+  },
+  "TripoSR": {
+    "mean": {
+      "silhouette_iou": 0.7203269151175996,
+      "thin_recall": 0.49941546184982183,
+      "false_positive_rate": 0.022720388665494085,
+      "depth_mae_normalized_on_overlap": 0.11481788754463196,
+      "coverage_aware_albedo_mae": 0.17539701610803604
+    },
+    "views": [
+      {
+        "withheld_view": 0,
+        "silhouette_iou": 0.6476616339628597,
+        "thin_recall": 0.4959318093762108,
+        "false_positive_rate": 0.02661575265390275,
+        "depth_mae_normalized_on_overlap": 0.10658764839172363,
+        "coverage_aware_albedo_mae": 0.18373478949069977
+      },
+      {
+        "withheld_view": 1,
+        "silhouette_iou": 0.7245608870572073,
+        "thin_recall": 0.4497907949790795,
+        "false_positive_rate": 0.024989059168416868,
+        "depth_mae_normalized_on_overlap": 0.07673659920692444,
+        "coverage_aware_albedo_mae": 0.1517438292503357
+      },
+      {
+        "withheld_view": 2,
+        "silhouette_iou": 0.636149905634942,
+        "thin_recall": 0.4778494623655914,
+        "false_positive_rate": 0.03606942020554586,
+        "depth_mae_normalized_on_overlap": 0.08678795397281647,
+        "coverage_aware_albedo_mae": 0.19633398950099945
+      },
+      {
+        "withheld_view": 3,
+        "silhouette_iou": 0.8176723824747512,
+        "thin_recall": 0.5112002674690739,
+        "false_positive_rate": 0.021472849400404285,
+        "depth_mae_normalized_on_overlap": 0.07181353867053986,
+        "coverage_aware_albedo_mae": 0.13795045018196106
+      },
+      {
+        "withheld_view": 4,
+        "silhouette_iou": 0.7500573569899052,
+        "thin_recall": 0.5663140764849471,
+        "false_positive_rate": 0.013453244012113426,
+        "depth_mae_normalized_on_overlap": 0.18090452253818512,
+        "coverage_aware_albedo_mae": 0.1898006796836853
+      },
+      {
+        "withheld_view": 5,
+        "silhouette_iou": 0.7458593245859324,
+        "thin_recall": 0.49540636042402825,
+        "false_positive_rate": 0.013722006552581326,
+        "depth_mae_normalized_on_overlap": 0.16607706248760223,
+        "coverage_aware_albedo_mae": 0.19281835854053497
+      }
+    ],
+    "receipt": {
+      "scope": "external TripoSR evaluation only; no training or export to third party; same exact rendered single reference as R10; heldout targets never read in inference",
+      "input_sha256": "2d741d6f51ed0302e08d2f4025f3653847db74cecde536c70df005a9e7eb5094",
+      "checkpoint_sha256": "429e2c6b22a0923967459de24d67f05962b235f79cde6b032aa7ed2ffcd970ee",
+      "resolution": 256,
+      "threshold": 25,
+      "device": "CPU",
+      "source": "TripoSR MIT code, HSRD-100 CC BY 4.0 Digital Reality Lab",
+      "glb_sha256": "3712f4e46221d30de532a48472a577eadcb2320e8d1c5d25793277255a8dea16",
+      "triangles": 42790,
+      "seconds": 260.7294076308608,
+      "vertices": 21397,
+      "bounds": [
+        [
+          -0.14547955989837646,
+          -0.17898482084274292,
+          -0.4810328483581543
+        ],
+        [
+          0.1328059434890747,
+          0.17946934700012207,
+          0.4878438711166382
+        ]
+      ]
+    }
+  }
+}

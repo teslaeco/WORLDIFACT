@@ -1,0 +1,521 @@
+{
+  "R28": {
+    "source": {
+      "source_scan": "HSR0015-Body-009",
+      "source_zip_sha256": "a90f6ae81b35b94db19caf9e5888084260ad16841ca575226eda48128269728e",
+      "triangles": 99998,
+      "texture_px": [
+        8192,
+        8192
+      ],
+      "license": "HSRD-100 Digital Reality Lab CC BY 4.0",
+      "scope": "consented adult scan renders not raw camera photographs"
+    },
+    "means": {
+      "old": {
+        "silhouette_iou": 0.9915596906745666,
+        "thin_recall": 0.9111998749039474,
+        "false_positive_rate": 0.0006241326880836315,
+        "depth_mae": 0.0022588460124097764,
+        "coverage_rgb_mae": 0.02760990026096503
+      },
+      "new": {
+        "silhouette_iou": 0.9924079877440418,
+        "thin_recall": 0.8966053021893763,
+        "false_positive_rate": 0.00014143530020315428,
+        "depth_mae": 0.0015005610233250384,
+        "coverage_rgb_mae": 0.023059484238425892
+      }
+    },
+    "views": {
+      "old": [
+        {
+          "silhouette_iou": 0.9922337057171874,
+          "thin_recall": 0.9357429718875502,
+          "false_positive_rate": 0.0006803969236885159,
+          "depth_mae": 0.0016898809699341655,
+          "coverage_rgb_mae": 0.028220972046256065
+        },
+        {
+          "silhouette_iou": 0.9920880018376254,
+          "thin_recall": 0.9346167816926989,
+          "false_positive_rate": 0.0007912211570583764,
+          "depth_mae": 0.0012525906786322594,
+          "coverage_rgb_mae": 0.026916857808828354
+        },
+        {
+          "silhouette_iou": 0.9918618926478592,
+          "thin_recall": 0.9599048589874278,
+          "false_positive_rate": 0.0010247644899547656,
+          "depth_mae": 0.0014981130370870233,
+          "coverage_rgb_mae": 0.030553005635738373
+        },
+        {
+          "silhouette_iou": 0.991909744549015,
+          "thin_recall": 0.9319537004559804,
+          "false_positive_rate": 0.0009113440541734604,
+          "depth_mae": 0.0011859392980113626,
+          "coverage_rgb_mae": 0.025936026126146317
+        },
+        {
+          "silhouette_iou": 0.9895277100938359,
+          "thin_recall": 0.8576317590691307,
+          "false_positive_rate": 0.0002158279905325873,
+          "depth_mae": 0.0025246990844607353,
+          "coverage_rgb_mae": 0.03023274801671505
+        },
+        {
+          "silhouette_iou": 0.991737089201878,
+          "thin_recall": 0.8473491773308958,
+          "false_positive_rate": 0.00012124151309408342,
+          "depth_mae": 0.005401853006333113,
+          "coverage_rgb_mae": 0.023799791932106018
+        }
+      ],
+      "new": [
+        {
+          "silhouette_iou": 0.9948112712385465,
+          "thin_recall": 0.914859437751004,
+          "false_positive_rate": 0.00015863186703973824,
+          "depth_mae": 0.0005313690053299069,
+          "coverage_rgb_mae": 0.02182808332145214
+        },
+        {
+          "silhouette_iou": 0.995362006892929,
+          "thin_recall": 0.9295314202687976,
+          "false_positive_rate": 0.0001836414537370059,
+          "depth_mae": 0.0003668653662316501,
+          "coverage_rgb_mae": 0.022615915164351463
+        },
+        {
+          "silhouette_iou": 0.9973905295315683,
+          "thin_recall": 0.9571865443425076,
+          "false_positive_rate": 0.00014276299192117917,
+          "depth_mae": 0.0005817366181872785,
+          "coverage_rgb_mae": 0.023312369361519814
+        },
+        {
+          "silhouette_iou": 0.9947763208864995,
+          "thin_recall": 0.9182742897229043,
+          "false_positive_rate": 0.00022585483081690109,
+          "depth_mae": 0.0003777623933274299,
+          "coverage_rgb_mae": 0.022207966074347496
+        },
+        {
+          "silhouette_iou": 0.984729652521685,
+          "thin_recall": 0.8288843258042436,
+          "false_positive_rate": 0.00008524298785740843,
+          "depth_mae": 0.0012162544298917055,
+          "coverage_rgb_mae": 0.02552315965294838
+        },
+        {
+          "silhouette_iou": 0.987378145393023,
+          "thin_recall": 0.8308957952468007,
+          "false_positive_rate": 0.00005247766984669282,
+          "depth_mae": 0.00592937832698226,
+          "coverage_rgb_mae": 0.02286941185593605
+        }
+      ]
+    },
+    "macro": {
+      "face-and-hair": {
+        "old": {
+          "highpass_correlation": 0.29145971506544466,
+          "rgb_mae": 0.023436039686203003,
+          "common_pixels": 485372
+        },
+        "new": {
+          "highpass_correlation": 0.5363781599150507,
+          "rgb_mae": 0.013993675820529461,
+          "common_pixels": 486402
+        }
+      },
+      "exposed-hand": {
+        "old": {
+          "highpass_correlation": 0.12525421294055802,
+          "rgb_mae": 0.015830550342798233,
+          "common_pixels": 295794
+        },
+        "new": {
+          "highpass_correlation": 0.35066009506605084,
+          "rgb_mae": 0.0093501266092062,
+          "common_pixels": 297618
+        }
+      },
+      "clothing": {
+        "old": {
+          "highpass_correlation": 0.5261711089680751,
+          "rgb_mae": 0.012383606284856796,
+          "common_pixels": 529231
+        },
+        "new": {
+          "highpass_correlation": 0.6914468560002537,
+          "rgb_mae": 0.008547062054276466,
+          "common_pixels": 529628
+        }
+      }
+    },
+    "export": {
+      "geometry_input_views": 24,
+      "focused_texture_views": 6,
+      "focused_chart_faces": 173813,
+      "method": "WORLDIFACT calibrated depth and material fusion",
+      "capture_sha256": "63e8f16ac2fcea96e5124cf3a64a27b92c3d021c39a5c07944f644846fe3025d",
+      "grid": 640,
+      "measurements": 30,
+      "triangle_count": 704112,
+      "uv_vertices": 497418,
+      "maps": [
+        7680,
+        6400
+      ],
+      "geometry_unit": "normalized object frame",
+      "sha256": "644c5736ac6112e34bbfc8e8704112650e9b941d69e1afbc64328135050c38bd",
+      "bytes": 48774364,
+      "material_scope": "observed RGB from 24 full-body and six focused synthetic scan-derived inputs; roughness and metalness are constant assumptions, not measured",
+      "source_mesh_read_by_reconstructor": false,
+      "geometry_refinement": {
+        "focused_depth_vertices": 78150,
+        "reliable_depth_vertices": 339659,
+        "mean_depth_shift": 0.0007199099636636674
+      }
+    },
+    "geometry_audit": {
+      "model_sha256": "644c5736ac6112e34bbfc8e8704112650e9b941d69e1afbc64328135050c38bd",
+      "old_sha256": "6f40e1665e0877e2800fc08c7e4711220bb3b9b965e91d1fd5d4deb9e9ff8624",
+      "method": "depth gradient normals from rendered frozen mesh, fixed front camera, 768px local crop; exact same observations both candidates; units normalized rather than metric",
+      "regions": {
+        "face-and-hair": {
+          "R27": {
+            "iou": 0.995721675234059,
+            "missing_fraction_of_ref": 0.0033387904546077728,
+            "false_fraction_of_prediction": 0.0009458367016976556,
+            "depth_mae_normalized": 0.0018511872040107846,
+            "depth_p95_normalized": 0.004599885083734989,
+            "normal_angle_median_deg": 17.125408172607422,
+            "normal_angle_p90_deg": 42.61105728149414,
+            "coverage_at_0.005": 0.9554807777607522
+          },
+          "R28": {
+            "iou": 0.9984762948974019,
+            "missing_fraction_of_ref": 0.0011794640192907893,
+            "false_fraction_of_prediction": 0.0003450544217412536,
+            "depth_mae_normalized": 0.000824221468064934,
+            "depth_p95_normalized": 0.002268043113872409,
+            "normal_angle_median_deg": 10.602944374084473,
+            "normal_angle_p90_deg": 38.252723693847656,
+            "coverage_at_0.005": 0.9761445841431647
+          }
+        },
+        "exposed-hand": {
+          "R27": {
+            "iou": 0.9825456009355021,
+            "missing_fraction_of_ref": 0.011720243853058285,
+            "false_fraction_of_prediction": 0.005870563134415207,
+            "depth_mae_normalized": 0.0014005237026140094,
+            "depth_p95_normalized": 0.004142771475017071,
+            "normal_angle_median_deg": 12.92292594909668,
+            "normal_angle_p90_deg": 27.35010528564453,
+            "coverage_at_0.005": 0.9538645953511092
+          },
+          "R28": {
+            "iou": 0.9918677817347237,
+            "missing_fraction_of_ref": 0.005588567057984196,
+            "false_fraction_of_prediction": 0.002572285078812494,
+            "depth_mae_normalized": 0.00043275835923850536,
+            "depth_p95_normalized": 0.001373880309984088,
+            "normal_angle_median_deg": 5.839020729064941,
+            "normal_angle_p90_deg": 18.6112003326416,
+            "coverage_at_0.005": 0.9914291498886464
+          }
+        },
+        "clothing": {
+          "R27": {
+            "iou": 0.9987904579749076,
+            "missing_fraction_of_ref": 0.0008573703227386858,
+            "false_fraction_of_prediction": 0.0003527762563012338,
+            "depth_mae_normalized": 0.0016789695946499705,
+            "depth_p95_normalized": 0.0034612473100423813,
+            "normal_angle_median_deg": 12.141938209533691,
+            "normal_angle_p90_deg": 26.903377532958984,
+            "coverage_at_0.005": 0.9753144155128355
+          },
+          "R28": {
+            "iou": 0.9994694615777026,
+            "missing_fraction_of_ref": 0.00012619303451565073,
+            "false_fraction_of_prediction": 0.00040444743760285114,
+            "depth_mae_normalized": 0.0006802958669140935,
+            "depth_p95_normalized": 0.0012682505184784532,
+            "normal_angle_median_deg": 5.035399913787842,
+            "normal_angle_p90_deg": 17.786941528320312,
+            "coverage_at_0.005": 0.9921908780993844
+          }
+        }
+      }
+    },
+    "frozen": {
+      "sha256": "644c5736ac6112e34bbfc8e8704112650e9b941d69e1afbc64328135050c38bd",
+      "freeze_sha256": "f8e87263d941ac917a0e2986b14849c64124ca615b4d0525ec475fd592577d41"
+    }
+  },
+  "R29": {
+    "source": {
+      "source_scan": "HSR0015-Body-009",
+      "source_zip_sha256": "a90f6ae81b35b94db19caf9e5888084260ad16841ca575226eda48128269728e",
+      "triangles": 99998,
+      "texture_px": [
+        8192,
+        8192
+      ],
+      "license": "HSRD-100 Digital Reality Lab CC BY 4.0",
+      "scope": "consented adult scan renders not raw camera photographs"
+    },
+    "means": {
+      "old": {
+        "silhouette_iou": 0.9924079877440418,
+        "thin_recall": 0.8966053021893763,
+        "false_positive_rate": 0.00014143530020315428,
+        "depth_mae": 0.0015005610233250384,
+        "coverage_rgb_mae": 0.023059484238425892
+      },
+      "new": {
+        "silhouette_iou": 0.9921690636152332,
+        "thin_recall": 0.8991567892972467,
+        "false_positive_rate": 0.00013795049263960556,
+        "depth_mae": 0.0015148261688106384,
+        "coverage_rgb_mae": 0.021996823760370415
+      }
+    },
+    "views": {
+      "old": [
+        {
+          "silhouette_iou": 0.9948112712385465,
+          "thin_recall": 0.914859437751004,
+          "false_positive_rate": 0.00015863186703973824,
+          "depth_mae": 0.0005313690053299069,
+          "coverage_rgb_mae": 0.02182808332145214
+        },
+        {
+          "silhouette_iou": 0.995362006892929,
+          "thin_recall": 0.9295314202687976,
+          "false_positive_rate": 0.0001836414537370059,
+          "depth_mae": 0.0003668653662316501,
+          "coverage_rgb_mae": 0.022615915164351463
+        },
+        {
+          "silhouette_iou": 0.9973905295315683,
+          "thin_recall": 0.9571865443425076,
+          "false_positive_rate": 0.00014276299192117917,
+          "depth_mae": 0.0005817366181872785,
+          "coverage_rgb_mae": 0.023312369361519814
+        },
+        {
+          "silhouette_iou": 0.9947763208864995,
+          "thin_recall": 0.9182742897229043,
+          "false_positive_rate": 0.00022585483081690109,
+          "depth_mae": 0.0003777623933274299,
+          "coverage_rgb_mae": 0.022207966074347496
+        },
+        {
+          "silhouette_iou": 0.984729652521685,
+          "thin_recall": 0.8288843258042436,
+          "false_positive_rate": 0.00008524298785740843,
+          "depth_mae": 0.0012162544298917055,
+          "coverage_rgb_mae": 0.02552315965294838
+        },
+        {
+          "silhouette_iou": 0.987378145393023,
+          "thin_recall": 0.8308957952468007,
+          "false_positive_rate": 0.00005247766984669282,
+          "depth_mae": 0.00592937832698226,
+          "coverage_rgb_mae": 0.02286941185593605
+        }
+      ],
+      "new": [
+        {
+          "silhouette_iou": 0.994735815948528,
+          "thin_recall": 0.9160642570281124,
+          "false_positive_rate": 0.00014716450315734752,
+          "depth_mae": 0.0004968166467733681,
+          "coverage_rgb_mae": 0.020899701863527298
+        },
+        {
+          "silhouette_iou": 0.9953870992542477,
+          "thin_recall": 0.9298946603705049,
+          "false_positive_rate": 0.00016605876135793087,
+          "depth_mae": 0.000335301854647696,
+          "coverage_rgb_mae": 0.02136729285120964
+        },
+        {
+          "silhouette_iou": 0.9973397484853114,
+          "thin_recall": 0.9571865443425076,
+          "false_positive_rate": 0.00015058562161549037,
+          "depth_mae": 0.0005463321576826274,
+          "coverage_rgb_mae": 0.02204841561615467
+        },
+        {
+          "silhouette_iou": 0.9945534152668709,
+          "thin_recall": 0.919677306208348,
+          "false_positive_rate": 0.00022981719626982916,
+          "depth_mae": 0.00033983172033913434,
+          "coverage_rgb_mae": 0.021120276302099228
+        },
+        {
+          "silhouette_iou": 0.9841558441558441,
+          "thin_recall": 0.8302532511978097,
+          "false_positive_rate": 0.00007436090430114353,
+          "depth_mae": 0.0012452710652723908,
+          "coverage_rgb_mae": 0.024286597967147827
+        },
+        {
+          "silhouette_iou": 0.9868424585805966,
+          "thin_recall": 0.8418647166361974,
+          "false_positive_rate": 0.00005971596913589183,
+          "depth_mae": 0.006125403568148613,
+          "coverage_rgb_mae": 0.022258657962083817
+        }
+      ]
+    },
+    "macro": {
+      "face-and-hair": {
+        "old": {
+          "highpass_correlation": 0.5363781599150507,
+          "rgb_mae": 0.013993675820529461,
+          "common_pixels": 486402
+        },
+        "new": {
+          "highpass_correlation": 0.5653683660885027,
+          "rgb_mae": 0.013095691800117493,
+          "common_pixels": 486520
+        }
+      },
+      "exposed-hand": {
+        "old": {
+          "highpass_correlation": 0.35066009506605084,
+          "rgb_mae": 0.0093501266092062,
+          "common_pixels": 297618
+        },
+        "new": {
+          "highpass_correlation": 0.34504526478789677,
+          "rgb_mae": 0.008980869315564632,
+          "common_pixels": 297745
+        }
+      },
+      "clothing": {
+        "old": {
+          "highpass_correlation": 0.6914468560002537,
+          "rgb_mae": 0.008547062054276466,
+          "common_pixels": 529628
+        },
+        "new": {
+          "highpass_correlation": 0.7132517505320216,
+          "rgb_mae": 0.007747848983854055,
+          "common_pixels": 529662
+        }
+      }
+    },
+    "export": {
+      "geometry_input_views": 24,
+      "focused_texture_views": 6,
+      "focused_chart_faces": 174353,
+      "method": "WORLDIFACT calibrated depth and material fusion",
+      "capture_sha256": "785eac176512f6791b7417bb5c68eeb429b529234d5b8ece465061faec889fe0",
+      "grid": 640,
+      "measurements": 30,
+      "triangle_count": 703886,
+      "uv_vertices": 488489,
+      "maps": [
+        9216,
+        7680
+      ],
+      "geometry_unit": "normalized object frame",
+      "sha256": "51768ab2350880c8ac7bbd87569c31e993e6faa36201a1755a67b21796a587db",
+      "bytes": 57776600,
+      "material_scope": "observed RGB from 24 full-body and six focused synthetic scan-derived inputs; roughness and metalness are constant assumptions, not measured",
+      "source_mesh_read_by_reconstructor": false,
+      "geometry_refinement": {
+        "focused_depth_vertices": 78171,
+        "reliable_depth_vertices": 339817,
+        "mean_depth_shift": 0.0006847258191555738
+      }
+    },
+    "geometry_audit": {
+      "model_sha256": "51768ab2350880c8ac7bbd87569c31e993e6faa36201a1755a67b21796a587db",
+      "old_sha256": "644c5736ac6112e34bbfc8e8704112650e9b941d69e1afbc64328135050c38bd",
+      "method": "depth gradient normals from rendered frozen mesh, fixed front camera, 768px local crop; same camera poses, different pixel sampling; units normalized rather than metric",
+      "regions": {
+        "face-and-hair": {
+          "R28": {
+            "iou": 0.9984762948974019,
+            "missing_fraction_of_ref": 0.0011794640192907893,
+            "false_fraction_of_prediction": 0.0003450544217412536,
+            "depth_mae_normalized": 0.000824221468064934,
+            "depth_p95_normalized": 0.002268043113872409,
+            "normal_angle_median_deg": 10.602944374084473,
+            "normal_angle_p90_deg": 38.252723693847656,
+            "coverage_at_0.005": 0.9761445841431647
+          },
+          "R29": {
+            "iou": 0.9985631662737037,
+            "missing_fraction_of_ref": 0.0009496197488648919,
+            "false_fraction_of_prediction": 0.00048814040693159375,
+            "depth_mae_normalized": 0.0007655200897715986,
+            "depth_p95_normalized": 0.0021055026445537806,
+            "normal_angle_median_deg": 10.284723281860352,
+            "normal_angle_p90_deg": 37.67538070678711,
+            "coverage_at_0.005": 0.9797293482906845
+          }
+        },
+        "exposed-hand": {
+          "R28": {
+            "iou": 0.9918677817347237,
+            "missing_fraction_of_ref": 0.005588567057984196,
+            "false_fraction_of_prediction": 0.002572285078812494,
+            "depth_mae_normalized": 0.00043275835923850536,
+            "depth_p95_normalized": 0.001373880309984088,
+            "normal_angle_median_deg": 5.839020729064941,
+            "normal_angle_p90_deg": 18.6112003326416,
+            "coverage_at_0.005": 0.9914291498886464
+          },
+          "R29": {
+            "iou": 0.9920115868840061,
+            "missing_fraction_of_ref": 0.0051000896613116265,
+            "false_fraction_of_prediction": 0.0029179683725723857,
+            "depth_mae_normalized": 0.00043786107562482357,
+            "depth_p95_normalized": 0.001274480135180056,
+            "normal_angle_median_deg": 5.482120513916016,
+            "normal_angle_p90_deg": 17.505964279174805,
+            "coverage_at_0.005": 0.9920622423040708
+          }
+        },
+        "clothing": {
+          "R28": {
+            "iou": 0.9994694615777026,
+            "missing_fraction_of_ref": 0.00012619303451565073,
+            "false_fraction_of_prediction": 0.00040444743760285114,
+            "depth_mae_normalized": 0.0006802958669140935,
+            "depth_p95_normalized": 0.0012682505184784532,
+            "normal_angle_median_deg": 5.035399913787842,
+            "normal_angle_p90_deg": 17.786941528320312,
+            "coverage_at_0.005": 0.9921908780993844
+          },
+          "R29": {
+            "iou": 0.9994120298325305,
+            "missing_fraction_of_ref": 0.000057529177499781946,
+            "false_fraction_of_prediction": 0.0005305020107139148,
+            "depth_mae_normalized": 0.0006363508873619139,
+            "depth_p95_normalized": 0.00116393668577075,
+            "normal_angle_median_deg": 4.751636505126953,
+            "normal_angle_p90_deg": 17.03247833251953,
+            "coverage_at_0.005": 0.9932950671513964
+          }
+        }
+      }
+    },
+    "frozen": {
+      "sha256": "51768ab2350880c8ac7bbd87569c31e993e6faa36201a1755a67b21796a587db",
+      "seconds": 60.54969608038664,
+      "freeze_sha256": "e9490207ded93d3cf198835ef02490373132da7a310a1f320bdbd32ad0a75733"
+    }
+  }
+}
