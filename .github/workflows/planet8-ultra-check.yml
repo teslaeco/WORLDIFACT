@@ -1,0 +1,32 @@
+name: Planet 8 • B300 availability check
+on:
+  push:
+    branches: [research/planet8-ultra-20261226]
+    paths: ['.github/workflows/planet8-ultra-check.yml']
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: Production
+    steps:
+      - name: Check authenticated RunPod read access without starting a GPU
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          python3 -I - <<'PY'
+          import os, urllib.request as u, urllib.error as e, sys
+          key = os.getenv('RUNPOD_API_KEY','').strip()
+          if not key:
+              sys.exit('RunPod is not configured for this job')
+          class NoRedirect(u.HTTPRedirectHandler):
+              def redirect_request(self,*args): return None
+          req = u.Request('https://api.runpod.io/v2/pods', headers={'Authorization':'Bearer '+key, 'Accept':'application/json'})
+          try:
+              with u.build_opener(NoRedirect).open(req,timeout=15) as result:
+                  if result.status != 200: sys.exit('No pod access')
+          except e.HTTPError as exc:
+              sys.exit('RunPod returned HTTP '+str(exc.code))
+          print('Read access ready. No resources started.')
+          PY
