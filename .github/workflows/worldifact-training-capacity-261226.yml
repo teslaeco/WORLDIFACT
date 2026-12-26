@@ -1,0 +1,33 @@
+name: WORLDIFACT training capacity check
+on:
+  push:
+    branches: ['qa/forecast-3d-261226']
+    paths: ['.github/workflows/worldifact-training-capacity-261226.yml']
+permissions: {}
+jobs:
+  inventory:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: Production
+    steps:
+      - name: Validate existing Runpod access without renting resources
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          python3 -I - <<'PY'
+          import datetime, os, sys, urllib.request, urllib.error
+          if datetime.datetime.now(datetime.timezone.utc) >= datetime.datetime.fromisoformat('2026-12-27T08:00:00+00:00'):
+              sys.exit('Check expired')
+          k = os.environ.get('RUNPOD_API_KEY')
+          if not k: sys.exit('No CI configuration')
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          request = urllib.request.Request('https://api.runpod.io/v2/pods', headers={'Authorization':'Bearer '+k,'Accept':'application/json'})
+          try:
+              with urllib.request.build_opener(NoRedirect).open(request,timeout=15) as response:
+                  if response.status != 200 or 'json' not in response.headers.get('content-type',''):sys.exit('Unavailable')
+                  print('Inventory access confirmed')
+          except urllib.error.HTTPError as ex:sys.exit('Provider status '+str(ex.code))
+          except Exception:sys.exit('Service unavailable')
+          PY
