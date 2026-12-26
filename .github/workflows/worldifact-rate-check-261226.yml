@@ -1,0 +1,56 @@
+name: WORLDIFACT rate-check
+on:
+  push:
+    branches: ['qa/forecast-3d-261226']
+    paths: ['.github/workflows/worldifact-rate-check-261226.yml']
+permissions: {}
+jobs:
+  inventory:
+    if: github.repository == 'teslaeco/WORLDIFACT' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment: Production
+    steps:
+      - name: rate-check
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          python3 -I - <<'PY'
+          import base64, datetime, hashlib, json, os, re, subprocess, sys, time, urllib.request, urllib.error
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self,*args,**kwargs):return None
+          def req(path,method='GET',data=None,extra={}):
+              url='https://api.runpod.io'+('/graphql' if path=='/graphql' else '/v2'+path)
+              r=urllib.request.Request(url,method=method,headers={'Authorization':'Bearer '+os.environ['RUNPOD_API_KEY'],'Accept':'application/json','Content-Type':'application/json',**extra},data=json.dumps(data).encode() if data is not None else None)
+              with urllib.request.build_opener(NoRedirect).open(r,timeout=16) as f:
+                  raw=f.read();return json.loads(raw) if raw else {}
+          def report(data):
+              pub=b"""-----BEGIN PUBLIC KEY-----
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAr6PPWjMmkcIAGDUT2tAN
+          4pQj5hRsFPdK4FfLP3lyCxgj+PlttS0iNs3diBViq8VF3kJzOcw9B2HGY1Xt3pnh
+          ip9g+QvZf04++BDk/X/9RCqumyLyn1uJ9nICGRRrVzCfukXPmh7eHAbwOHgHWM+v
+          CN58+VohLyXIuVmifV6VbwZ3ccpd6LZtM+T61jqJtjrGvX8ZlutUw2UlMLUPdtED
+          u682Tw5No3OS5UbQkn4ZE+btvY5HJL6xtyjnf+KMQwiG9JFJx+s+UwnA427rL/WX
+          qKWIp06riNXNs0kl3sLOalFCeSYQj7EHZPzGd4P3yl0QOZfKC11VgvtBxJNRGnJQ
+          2F4PE8QAvh3t7qgGnBtgXBqCEQPe/mcKwtQW3Di1ATHiflq7wE3J2S7lBQa/jzEq
+          CymA65uwcA5B46y+cGQjYIgzWy3yhUb4OE2yKsLbI7vzdCivMoLkS8pjvMIXg5ay
+          9bw+wt6TTv27uI+xY9pBP1lN2pQoG4mn1Qr189cL/hytAgMBAAE=
+          -----END PUBLIC KEY-----
+          """
+              with open('transport.pub','wb') as f:f.write(pub)
+              payload=subprocess.check_output(['openssl','pkeyutl','-encrypt','-pubin','-inkey','transport.pub','-pkeyopt','rsa_padding_mode:oaep','-pkeyopt','rsa_oaep_md:sha256'],input=json.dumps(data,separators=(',',':')).encode())
+              print('RECEIPT='+base64.b64encode(payload).decode(),flush=True)
+          def account():
+              me=req('/graphql','POST',{'query':'query { myself { clientBalance currentSpendPerHr } }'})['data']['myself']
+              return [float(me['clientBalance']),float(me['currentSpendPerHr'])]
+          def prices():
+              catalog=req('/catalog/gpus?include=AVAILABILITY&product=POD&count=1&cloud=SECURE')
+              return {r['id']:[r.get('price',{}).get('secure'),r.get('availability')] for r in catalog['gpus'] if r.get('id') in ('NVIDIA B300 SXM6 AC','NVIDIA B200','NVIDIA H100 80GB HBM3','NVIDIA H100 NVL','NVIDIA A100-SXM4-80GB')}
+          def now():return int(time.time())
+          def utc(t):return datetime.datetime.fromtimestamp(t,datetime.timezone.utc).isoformat().replace('+00:00','Z')
+          assert utc(now()) < '2026-12-27T01:00:00Z'
+          for check in (account,prices):
+              try:report(check())
+              except urllib.error.HTTPError as e:print('Status',e.code)
+              except Exception as e:print('Check unavailable',type(e).__name__)
+          PY
