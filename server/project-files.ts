@@ -1,3 +1,4 @@
+import { getVerifiedAccount, type AccountEnv } from './accounts.ts'
 import { oracleOrigin, ownerAuthorized, type PlatformEnv } from './platform.ts'
 import {
   PROJECT_ATTACHMENT_LIMIT,
@@ -8,10 +9,15 @@ import {
   type ProjectAttachmentScope,
 } from '../src/lib/projectAttachmentPolicy.ts'
 
-export interface ProjectFileEnv extends PlatformEnv {
+export type ProjectFileEnv = PlatformEnv & AccountEnv & {
+  GENERATION_EXPIRES_AT?: string
   PUBLIC_PILOT?: string
   ENABLE_ORACLE_JOBS?: string
 }
+
+// Workerd supplies a length-enforcing stream even when the inbound HTTP
+// request has no Content-Length. Node unit tests use the fixed-size path.
+declare const FixedLengthStream: new (length: number) => TransformStream<Uint8Array, Uint8Array>
 
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/
 const TOKEN = /^([a-f0-9-]{36})\.([0-9]{13})\.(shop|game-lab)\.([a-f0-9]{64})$/
@@ -34,38 +40,73 @@ async function hmacKey(env: ProjectFileEnv) {
 }
 
 const hex = (value: ArrayBuffer) => Array.from(new Uint8Array(value), byte => byte.toString(16).padStart(2, '0')).join('')
-const tokenBytes = (payload: string) => encoder.encode(`WORLDIFACT-PROJECT-FILE-v1:${payload}`)
+type Access = { account: string; pilotUntil: number }
+function pilotDeadline(env: ProjectFileEnv) {
+  // Outside the active Oracle pilot only the verified owner may start a session.
+  if (env.PUBLIC_PILOT !== 'true' || env.ENABLE_ORACLE_JOBS !== 'true') return 0
+  const stamp = env.GENERATION_EXPIRES_AT || ''
+  const until = Date.parse(stamp)
+  if (!Number.isFinite(until) || until <= Date.now() ||
+      new Date(until).toISOString() !== stamp.replace(/(T\d{2}:\d{2}:\d{2})Z$/, '$1.000Z'))
+    throw new ProjectFileError('The project-file pilot is closed.', 403)
+  return until
+}
 
-async function createToken(env: ProjectFileEnv, projectId: string, scope: ProjectAttachmentScope) {
+// Bind the authoritative identity and exact access window without disclosing
+// account identifiers to the browser. Private sessions use the zero sentinel.
+function tokenBytes(payload: string, access: Access) {
+  return encoder.encode(`WORLDIFACT-PROJECT-FILE-v2:${access.account}:${access.pilotUntil}:${payload}`)
+}
+
+function ensureCurrent(env: ProjectFileEnv, access: Access, expiresAt = Infinity) {
+  if (pilotDeadline(env) !== access.pilotUntil || Date.now() >= expiresAt)
+    throw new ProjectFileError('This project-file session expired. Local files are unchanged.', 401)
+}
+
+async function createToken(env: ProjectFileEnv, projectId: string, scope: ProjectAttachmentScope, access: Access) {
   const issued = Date.now()
   const payload = `${projectId}.${issued}.${scope}`
-  const signature = hex(await crypto.subtle.sign('HMAC', await hmacKey(env), tokenBytes(payload)))
-  return { projectId, scope, token: `${payload}.${signature}`, expiresAt: new Date(issued + PROJECT_ATTACHMENT_SESSION_MS).toISOString() }
+  const signature = hex(await crypto.subtle.sign('HMAC', await hmacKey(env), tokenBytes(payload, access)))
+  const until = Math.min(issued + PROJECT_ATTACHMENT_SESSION_MS, access.pilotUntil || Infinity)
+  ensureCurrent(env, access, until)
+  return { projectId, scope, token: `${payload}.${signature}`, expiresAt: new Date(until).toISOString() }
 }
 
-async function verifyToken(env: ProjectFileEnv, token: string, expectedProject?: string, expectedScope?: ProjectAttachmentScope) {
+async function verifyToken(env: ProjectFileEnv, token: string, project: string, scope: ProjectAttachmentScope, access: Access) {
   const match = TOKEN.exec(token)
-  if (!match || !secretReady(env)) throw new ProjectFileError('A valid project-file session is required.', 401)
-  const projectId = match[1], issued = Number(match[2]), scope = match[3] as ProjectAttachmentScope
-  if ((expectedProject && projectId !== expectedProject) || (expectedScope && scope !== expectedScope))
-    throw new ProjectFileError('The project-file session does not match this request.', 401)
-  if (issued > Date.now() + 30_000 || Date.now() - issued > PROJECT_ATTACHMENT_SESSION_MS)
-    throw new ProjectFileError('This project-file session expired. Create a new session; local files are unchanged.', 401)
+  if (!match || !secretReady(env) || match[1] !== project || match[3] !== scope)
+    throw new ProjectFileError('A matching project-file session is required.', 401)
+  const issued = Number(match[2])
+  const until = Math.min(issued + PROJECT_ATTACHMENT_SESSION_MS, access.pilotUntil || Infinity)
   const signature = Uint8Array.from(match[4].match(/../g)!, part => parseInt(part, 16))
-  const valid = await crypto.subtle.verify('HMAC', await hmacKey(env), signature, tokenBytes(`${projectId}.${match[2]}.${scope}`))
-  if (!valid) throw new ProjectFileError('The project-file session is not valid.', 401)
-  return { projectId, scope, issued }
+  const valid = await crypto.subtle.verify('HMAC', await hmacKey(env), signature, tokenBytes(`${project}.${match[2]}.${scope}`, access))
+  if (!valid || issued > Date.now() + 30_000) throw new ProjectFileError('The project-file session is not valid.', 401)
+  ensureCurrent(env, access, until)
 }
 
-async function rateLimit(request: Request, env: ProjectFileEnv, bucket: string) {
+async function rateLimit(request: Request, env: ProjectFileEnv, bucket: string, account?: string) {
   if (!env.GENERATION_LIMITER) throw new ProjectFileError('Project-file limiter is unavailable.', 503)
   try {
-    const key = `project-file:${bucket}:${request.headers.get('CF-Connecting-IP') || 'unknown-client'}`
+    const subject = account ? `account:${account}` : `ip:${request.headers.get('CF-Connecting-IP') || 'unknown-client'}`
+    const key = `project-file:${bucket}:${subject}`
     if (!(await env.GENERATION_LIMITER.limit({ key })).success) throw new ProjectFileError('Please wait before another project-file request.', 429)
   } catch (error) {
     if (error instanceof ProjectFileError) throw error
     throw new ProjectFileError('Project-file limiter is unavailable.', 503)
   }
+}
+
+async function authorize(request: Request, env: ProjectFileEnv, fetcher: typeof fetch, bucket: string): Promise<Access> {
+  await rateLimit(request, env, bucket)
+  const user = await getVerifiedAccount(request, env, fetcher)
+  if (!user?.emailVerified || !user.email.trim()) throw new ProjectFileError('Sign in with a verified account to use project files.', 401)
+  const account = user.id.toLowerCase()
+  await rateLimit(request, env, bucket, account)
+  const pilotUntil = pilotDeadline(env)
+  if (!secretReady(env)) throw new ProjectFileError('Project-file signing is not configured.', 503)
+  if (bucket === 'session' && !pilotUntil && !await ownerAuthorized(request, env.OWNER_ACCESS_TOKEN!))
+    throw new ProjectFileError('Owner access is required to create a private project-file session.', 401)
+  return { account, pilotUntil }
 }
 
 function oracleBase(env: ProjectFileEnv) {
@@ -120,7 +161,7 @@ function safeFileName(request: Request) {
   if (!encoded || encoded.length > 720) throw new ProjectFileError('Project file name is missing or too long.')
   let name = ''
   try { name = decodeURIComponent(encoded) } catch { throw new ProjectFileError('Project file name is invalid.') }
-  if (!name.trim() || name.length > 180 || /[\u0000-\u001f\u007f]/.test(name)) throw new ProjectFileError('Project file name is invalid.')
+  if (!name.trim() || name.length > 180 || [...name].some(char => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127)) throw new ProjectFileError('Project file name is invalid.')
   return name.trim()
 }
 
@@ -129,25 +170,17 @@ function safeCategory(value: string | null): ProjectAttachmentCategory {
   throw new ProjectFileError('Project file category is invalid.')
 }
 
-async function authorizedSessionRequest(request: Request, env: ProjectFileEnv) {
-  const publicPilot = env.ENABLE_ORACLE_JOBS === 'true' && env.PUBLIC_PILOT === 'true'
-  if (publicPilot) return
-  if (!secretReady(env) || !await ownerAuthorized(request, env.OWNER_ACCESS_TOKEN!))
-    throw new ProjectFileError('Owner access is required to create a project-file session.', 401)
-}
-
-async function forwardJson(env: ProjectFileEnv, fetcher: typeof fetch, path: string, init: RequestInit = {}) {
-  const response = await fetcher(oracleBase(env) + path, {
-    ...init,
+async function forwardJson(env: ProjectFileEnv, fetcher: typeof fetch, endpoint: string, method: 'GET' | 'DELETE') {
+  const response = await fetcher(endpoint, {
+    method,
     redirect: 'manual',
     signal: AbortSignal.timeout(45_000),
     headers: {
       Authorization: `Bearer ${env.ORACLE_API_TOKEN}`,
       Accept: 'application/json',
-      ...(init.headers || {}),
     },
   })
-  return { response, body: await smallJson(response, 32_768) }
+  return smallJson(response, 32_768)
 }
 
 export async function projectFileApi(request: Request, env: ProjectFileEnv, fetcher: typeof fetch = fetch): Promise<Response | null> {
@@ -169,13 +202,13 @@ export async function projectFileApi(request: Request, env: ProjectFileEnv, fetc
     if (url.pathname === '/api/project-files/session') {
       if (request.method !== 'POST') return json({ error: 'Use POST.' }, 405)
       if (request.headers.get('Origin') !== url.origin) return json({ error: 'Same-origin request required.' }, 403)
-      await authorizedSessionRequest(request, env)
-      await rateLimit(request, env, 'session')
+      const access = await authorize(request, env, fetcher, 'session')
       const scope = scopeValue(request.headers.get('X-WORLDIFACT-Project-Scope') || undefined)
       if (!scope) throw new ProjectFileError('Project-file scope is invalid.')
+      ensureCurrent(env, access)
       const health = await oracleHealth(env, fetcher)
       if (!health.ready) throw new ProjectFileError('Oracle project-file storage is not installed on the connected worker yet.', 503)
-      return json(await createToken(env, crypto.randomUUID(), scope), 201)
+      return json(await createToken(env, crypto.randomUUID(), scope, access), 201)
     }
 
     const match = /^\/api\/project-files\/(shop|game-lab)\/([a-f0-9-]{36})(?:\/(0|1))?$/.exec(url.pathname)
@@ -185,38 +218,35 @@ export async function projectFileApi(request: Request, env: ProjectFileEnv, fetc
     const slot = match[3] === undefined ? null : Number(match[3])
     if (!UUID.test(projectId)) throw new ProjectFileError('Project identifier is invalid.')
     if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) return json({ error: 'Same-origin request required.' }, 403)
-    const auth = await verifyToken(env, request.headers.get('X-WORLDIFACT-Project') || '', projectId, scope)
+    const method = request.method
+    if (method !== 'GET' && method !== 'PUT' && method !== 'DELETE') return json({ error: 'Use GET, PUT or DELETE.' }, 405)
+    if ((method === 'GET') !== (slot === null)) return json({ error: 'Invalid attachment slot for this method.' }, 400)
+    const access = await authorize(request, env, fetcher, method)
+    await verifyToken(env, request.headers.get('X-WORLDIFACT-Project') || '', projectId, scope, access)
+    const endpoint = oracleBase(env) + `/v1/project-files/${scope}/${projectId}`
+    if (slot === null) return json(await forwardJson(env, fetcher, endpoint, 'GET'))
 
-    if (request.method === 'GET' && slot === null) {
-      await rateLimit(request, env, `list:${auth.projectId}`)
-      const { body } = await forwardJson(env, fetcher, `/v1/project-files/${scope}/${projectId}`, { method: 'GET' })
+    const slotUrl = `${endpoint}/${slot}`
+    if (method === 'DELETE') {
+      const body = await forwardJson(env, fetcher, slotUrl, 'DELETE')
+      if (body.deleted !== true || body.slot !== slot) throw new ProjectFileError('Oracle did not confirm deletion.', 502)
       return json(body)
     }
 
-    if (slot === null) return json({ error: 'Choose attachment slot 0 or 1.' }, 400)
-
-    if (request.method === 'DELETE') {
-      await rateLimit(request, env, `delete:${auth.projectId}`)
-      const { body } = await forwardJson(env, fetcher, `/v1/project-files/${scope}/${projectId}/${slot}`, { method: 'DELETE' })
-      return json(body)
-    }
-
-    if (request.method !== 'PUT') return json({ error: 'Use GET, PUT or DELETE.' }, 405)
-    await rateLimit(request, env, `upload:${auth.projectId}`)
     const clientSize = Number(request.headers.get('X-WORLDIFACT-File-Size') || '0')
-    const declared = Number(request.headers.get('Content-Length') || '0')
+    const declared = request.headers.get('Content-Length')
     if (!Number.isSafeInteger(clientSize) || clientSize <= 0 || clientSize > PROJECT_ATTACHMENT_MAX_BYTES || !request.body)
       throw new ProjectFileError('Each project file must have a known size from 1 byte to 100 MB.', 413)
-    if (declared && (!Number.isSafeInteger(declared) || declared !== clientSize))
+    if ((declared !== null && declared !== String(clientSize)) || (declared === null && typeof FixedLengthStream === 'undefined'))
       throw new ProjectFileError('Project file size metadata does not match the request body.', 400)
     const name = safeFileName(request)
     const category = safeCategory(request.headers.get('X-WORLDIFACT-Category'))
     if (attachmentCategory({ name, type: request.headers.get('Content-Type') }) !== category)
       throw new ProjectFileError('Project file type does not match its file name.')
     const contentType = (request.headers.get('Content-Type') || 'application/octet-stream').slice(0, 160)
-    const response = await fetcher(oracleBase(env) + `/v1/project-files/${scope}/${projectId}/${slot}`, {
+    const response = await fetcher(slotUrl, {
       method: 'PUT',
-      body: request.body,
+      body: typeof FixedLengthStream === 'undefined' ? request.body : request.body.pipeThrough(new FixedLengthStream(clientSize)),
       redirect: 'manual',
       signal: AbortSignal.timeout(180_000),
       headers: {
@@ -229,6 +259,9 @@ export async function projectFileApi(request: Request, env: ProjectFileEnv, fetc
       },
     })
     const body = await smallJson(response, 32_768)
+    const file = body.file as Record<string, unknown> | undefined
+    if (body.stored !== true || body.projectId !== projectId || body.scope !== scope || file?.slot !== slot || file.bytes !== clientSize)
+      throw new ProjectFileError('Oracle did not confirm the expected project file.', 502)
     return json(body, response.status === 201 ? 201 : 200)
   } catch (error) {
     if (error instanceof ProjectFileError) return json({ error: error.message }, error.status)
